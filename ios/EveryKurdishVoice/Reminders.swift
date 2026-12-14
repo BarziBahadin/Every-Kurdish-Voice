@@ -528,9 +528,7 @@ struct ReminderList: View {
                     Text("Record morning or evening if asked. Weekly starts at the next occurrence of the time. For other times, use the editor. Confirm changes by recording a spoken yes.")
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(Color.calmBackground)
+            .calmList()
             .navigationTitle("Reminders")
             .toolbar { Button("Done") { dismiss() } }
             .task { await reminders.refresh() }

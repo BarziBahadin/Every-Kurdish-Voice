@@ -22,7 +22,16 @@ check("call before reminder", HomeCard.pick(s) == .call)
 s.recording = true
 check("listening hides the replies", HomeCard.pick(s) == .listening)
 s.recording = false; s.busy = true
+check("the question stays while the spoken answer is written down", HomeCard.pick(s) == .call)
+s = HomeCard.State(); s.busy = true
 check("working while writing it down", HomeCard.pick(s) == .working)
+s.reminderMessage = "x"
+check("a reminder reply stays while busy", HomeCard.pick(s) == .reminder)
+// History and Reminders stay one tap away: in the rows, or in the toolbar when the rows are hidden.
+s = HomeCard.State()
+check("rows on the idle screen", HomeCard.showsRows(s))
+s.callConfirming = true
+check("no rows during a question, so the toolbar has them", !HomeCard.showsRows(s))
 s = HomeCard.State(); s.reminderMessage = "x"; s.answer = "y"
 check("reminder before answer", HomeCard.pick(s) == .reminder)
 s = HomeCard.State(); s.answer = "y"

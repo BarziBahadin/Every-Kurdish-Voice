@@ -12,7 +12,7 @@ extension Color {
     static let kurdishGreen = dynamic(light: 0x1E7B3A, dark: 0x34C467, lightHigh: 0x145A26, darkHigh: 0x6BE08F)  // = AccentColor asset
     static let kurdishRed = dynamic(light: 0xD71920, dark: 0xFF5A52, lightHigh: 0xA50F15, darkHigh: 0xFF8A84)
     static let kurdishGold = dynamic(light: 0xE0A100, dark: 0xFEC72E, lightHigh: 0x8F6400, darkHigh: 0xFFD966)
-    /// The tint when the in-app high-contrast switch is on (the system setting is handled by the asset).
+    /// The tint when the in-app high-contrast switch is on (kurdishGreen already has Increase Contrast variants).
     static let kurdishGreenStrong = dynamic(light: 0x145A26, dark: 0x6BE08F, lightHigh: 0x145A26, darkHigh: 0x6BE08F)
 
     /// A light/dark pair, for backgrounds.

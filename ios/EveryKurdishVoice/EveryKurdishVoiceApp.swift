@@ -131,11 +131,11 @@ private struct DictationView: View {
                 if hasResult {
                     TranscriptReview(original: dictation.transcript, model: dictation.resultModel) {
                         if !calling.message.isEmpty {
-                            Section { callReply }
+                            Section { callReply.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                         } else if !reminders.message.isEmpty {
-                            Section { reminderReply }
+                            Section { reminderReply.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                         } else if !dictation.answer.isEmpty {
-                            Section { answerReply }
+                            Section { answerReply.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                         }
                     }
                     .id(dictation.transcript)
@@ -196,7 +196,7 @@ private struct DictationView: View {
                         }
                     }
                     ToolbarItemGroup(placement: .primaryAction) {
-                        if hasResult {
+                        if hasResult || !HomeCard.showsRows(homeState) {
                             Button { showHistory = true } label: {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
@@ -348,8 +348,12 @@ private struct DictationView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-        case .call: callReply
-        case .reminder: reminderReply
+        case .call:
+            callReply
+            if dictation.isBusy { ProgressView().controlSize(.large) }
+        case .reminder:
+            reminderReply
+            if dictation.isBusy { ProgressView().controlSize(.large) }
         case .answer: answerReply
         case .error:
             CalmCard {
@@ -404,7 +408,8 @@ private struct DictationView: View {
     }
 
     private var answerReply: some View {
-        CalmMessageCard(icon: "bubble.left.fill", tint: .kurdishGreen, message: Text(verbatim: dictation.answer)) { EmptyView() }
+        CalmMessageCard(icon: "bubble.left.fill", tint: .kurdishGreen, message: Text(verbatim: dictation.answer),
+                        arabic: KurdishType.isArabicScript(dictation.answer)) { EmptyView() }
     }
 
     private var reminderReply: some View {
@@ -446,7 +451,7 @@ private struct DictationView: View {
     }
 }
 
-private extension View {
+extension View {
     /// Design A for lists: inset grouped cards on the calm grey background.
     func calmList() -> some View {
         listStyle(.insetGrouped)
@@ -1145,7 +1150,7 @@ private struct TranscriptReview<Top: View>: View {
             }
             .font(.title3)
         }
-        .listStyle(.insetGrouped)
+        .calmList()
         .task(id: original) {
             guard revision == nil else { return }
             let cleaned = Self.clean(original)

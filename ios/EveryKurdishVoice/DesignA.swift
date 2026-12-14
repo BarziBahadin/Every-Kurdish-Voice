@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 // Design A, chosen by the owner on 2026-12-14: calm and minimal, like Voice Memos and Health.
 // Grouped grey background, white rounded cards, big rows with coloured icons, one red button at the bottom.
@@ -13,8 +16,10 @@ enum KurdishType {
     }
 
     static func lineSpacing(_ text: String, size: CGFloat) -> CGFloat {
-        size * (isArabicScript(text) ? 0.35 : 0.18)
+        lineSpacing(arabic: isArabicScript(text), size: size)
     }
+
+    static func lineSpacing(arabic: Bool, size: CGFloat) -> CGFloat { size * (arabic ? 0.35 : 0.18) }
 
     /// The default (Large) point size of each text style; Dynamic Type scales from these.
     static func baseSize(_ style: Font.TextStyle) -> CGFloat {
@@ -53,7 +58,7 @@ private struct KurdishLines: ViewModifier {
         let script = arabic ?? (direction == .rightToLeft)
         content
             .font(.system(style, weight: weight))
-            .lineSpacing(KurdishType.lineSpacing(script ? "ە" : "e", size: size))
+            .lineSpacing(KurdishType.lineSpacing(arabic: script, size: size))
             .padding(.vertical, script ? size * 0.08 : 0)
     }
 }
@@ -92,9 +97,10 @@ enum HomeCard: Equatable {
 
     static func pick(_ s: State) -> HomeCard {
         if s.recording { return .listening }
-        if s.busy { return .working }
+        // A question stays on screen while the spoken answer is written down (the view adds a spinner).
         if !s.callMessage.isEmpty { return .call }
         if !s.reminderMessage.isEmpty { return .reminder }
+        if s.busy { return .working }
         if !s.answer.isEmpty { return .answer }
         if !s.error.isEmpty { return .error }
         return .idle
@@ -104,13 +110,22 @@ enum HomeCard: Equatable {
     static func showsFamily(_ s: State) -> Bool {
         !s.recording && !s.busy && !s.callConfirming && !s.callChoosing && !s.reminderWaiting
     }
+
+    /// The Reminders and History rows show with the family; when they're hidden the toolbar carries them.
+    static func showsRows(_ s: State) -> Bool { showsFamily(s) }
 }
 
 // MARK: - Building blocks
 
 extension Color {
+#if canImport(UIKit)
+    // The system's grouped colours: native, with dark and Increase Contrast variants.
+    static let calmBackground = Color(uiColor: .systemGroupedBackground)
+    static let calmCard = Color(uiColor: .secondarySystemGroupedBackground)
+#else
     static let calmBackground = Color.kurdish(light: 0xF2F2F7, dark: 0x000000)
     static let calmCard = Color.kurdish(light: 0xFFFFFF, dark: 0x1C1C1E)
+#endif
 }
 
 /// A white rounded card on the grey background.
@@ -262,6 +277,7 @@ struct CalmHelpRow: View {
         Button(action: action) {
             HStack(spacing: 16) {
                 Image(systemName: "sos")
+                    .accessibilityHidden(true)
                     .font(.system(size: size * 0.34, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: size, height: size)
@@ -304,13 +320,15 @@ struct CalmMessageCard<Actions: View>: View {
     let icon: String
     let tint: Color
     let message: Text
+    /// The message's own script, when it isn't the interface's (an answer in Kurmanji under Sorani).
+    var arabic: Bool?
     @ViewBuilder var actions: Actions
 
     var body: some View {
         CalmCard {
             HStack(alignment: .top, spacing: 14) {
                 CalmIcon(systemName: icon, tint: tint)
-                message.kurdish(.title2, .semibold)
+                message.kurdish(.title2, .semibold, arabic: arabic)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
             }
