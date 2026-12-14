@@ -10,7 +10,7 @@ Code: [`EveryKurdishVoice/Calling.swift`](../../EveryKurdishVoice/Calling.swift)
 swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
 ```
 
-2026-12-14: all 130 checks pass on the Mac (round 1: 24; round 2: 62 for ring, WhatsApp, nicknames, numbers, yes/no; round 3: 44 for family roles and help, including 15 whole conversations); `Calling.swift` type-checks for iOS 16.4. Not yet run on the iPhone.
+2026-12-14: all 156 checks pass on the Mac (round 4: 12 for the user profile: gender filters wife/husband, «خێزان» / «هاوسەر» / hevser follow the gender) (round 1: 24; round 2: 62 for ring, WhatsApp, nicknames, numbers, yes/no; round 3: 44 for family roles and help, including 15 whole conversations); `Calling.swift` type-checks for iOS 16.4. Not yet run on the iPhone.
 
 ## Kurdish examples (all in [main.swift](main.swift))
 

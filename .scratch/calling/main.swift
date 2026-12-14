@@ -208,6 +208,28 @@ for text in ["بانگی دایکم بکە", "فریای دایکم کەون", "
 
 // 5. FamilyBook lives in a file excluded from backup, not in UserDefaults.
 let bookFile = FileManager.default.temporaryDirectory.appendingPathComponent("family-check/family.json")
+// Profile (2026-12-14): a man has a wife, a woman a husband; «خێزان» / «هاوسەر» (spouse) follows the user's gender.
+var profileChecks = 0
+func expect(_ ok: Bool, _ label: String) { profileChecks += 1; if !ok { failed += 1; print("FAIL profile", label) } }
+expect(Role.choices(for: .male).contains(.wife) && !Role.choices(for: .male).contains(.husband), "man sees wife only")
+expect(Role.choices(for: .female).contains(.husband) && !Role.choices(for: .female).contains(.wife), "woman sees husband only")
+expect(Role.choices(for: nil) == Role.allCases, "no gender: every role")
+expect(CallMatcher.role(in: "پەیوەندی بە خێزانەکەم بکە", gender: .male) == .wife, "man: خێزان is wife")
+expect(CallMatcher.role(in: "پەیوەندی بە خێزانەکەم بکە", gender: .female) == .husband, "woman: خێزان is husband")
+expect(CallMatcher.role(in: "پەیوەندی بە هاوسەرەکەم بکە", gender: .female) == .husband, "woman: هاوسەر is husband")
+expect(CallMatcher.role(in: "telefonî hevserê min bike", gender: .male) == .wife, "Kurmanji hevser, man")
+expect(CallMatcher.role(in: "پەیوەندی بە خێزانەکەم بکە") == .wife, "no gender keeps the old wife default")
+let husband = Person(name: "کاروان", phone: "0750666")
+var her = FamilyBook(); her.gender = .female; her.link(husband, as: .husband)
+expect(CallMatcher.find("پەیوەندی بە خێزانەکەم بکە", in: book, book: her) == [husband], "woman's linked husband found")
+expect(CallMatcher.role(in: "پەیوەندی بە ژنەکەم بکە", gender: .female) == nil, "a woman has no wife role")
+her.name = "گوڵاڵە"
+let profileFile = FileManager.default.temporaryDirectory.appendingPathComponent("family-check/profile.json")
+her.save(to: profileFile)
+expect(FamilyBook.load(from: profileFile) == her, "gender and name saved on the phone")
+let oldJSON = #"{"roles":[]}"#.data(using: .utf8)!
+expect((try? JSONDecoder().decode(FamilyBook.self, from: oldJSON))?.gender == nil, "old family file still loads")
+
 try? FileManager.default.removeItem(at: bookFile.deletingLastPathComponent())
 family.save(to: bookFile)
 let excluded = (try? bookFile.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup
@@ -222,4 +244,4 @@ extension Calling {
     func handles(_ text: String) async -> Bool { await receive(text) }
 }
 
-print(failed == 0 ? "ALL \(cases.count + numbers.count + answers.count + 3 + roleCases.count + 1 + helpYes.count + 3 + 6 + flows.count + reviewFlows.count + 1 + 1 + 8 + 1) PASS" : "\(failed) FAILED")
+print(failed == 0 ? "ALL \(cases.count + numbers.count + answers.count + 3 + roleCases.count + 1 + helpYes.count + 3 + 6 + flows.count + reviewFlows.count + 1 + 1 + 8 + 1 + profileChecks) PASS" : "\(failed) FAILED")
