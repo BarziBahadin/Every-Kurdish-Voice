@@ -35,6 +35,9 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · Test phone: the owner's iPhone 17 Pro Max, iOS 27.2.1. Mac: Apple M1, 8 GB RAM, Xcode 27.2. The Mac cannot train models.
 - **2026-12-14** · Codex worked on this project before Claude Code. Its skills live in `.agents/skills/` and are linked into `.claude/skills/`. `CLAUDE.md` loads `AGENTS.md`, so both agents follow the same rules.
 
+- **2026-12-14** · Interface (branch `claude/simple-ui-daeb16`): one big Speak button, auto-stop on by default, model picker and samples moved to Settings (samples Debug-only), first-launch family setup for the interface language. Strings live in `EveryKurdishVoice/Localizable.xcstrings`: Sorani done; Kurmanji, Southern and Hawrami need a fluent reviewer (Southern and Hawrami are Sorani placeholders). English shows only in Debug builds. Xcode stores Kurmanji as `ku.lproj`.
+- **2026-12-14** · The auto-stop pause is 1.2 s, set by `quiet >= 19_200` in `Microphone.swift` (`SpeechWindow.append`). The owner wants about 3 s (`48_000`); not yet changed.
+
 ## Measured results (development clips, not independent)
 
 - **2026-12-13** · Sorani CTC on iPhone: 8.51% CER, 47.20% WER, 20 FLEURS clips, about 2.1 s per clip.
