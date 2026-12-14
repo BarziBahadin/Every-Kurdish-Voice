@@ -26,3 +26,4 @@
 - **2026-12-14** · Entry licence check (`research`, `.scratch/entry/licence-check.md`): the disclaimer's "Everything else is Apache-2.0, CC BY or CC0" is inaccurate. The runtimes are MIT, and the app links espeak-ng (GPL-3.0) through the sherpa-onnx TTS build. Owner decision needed: no-tts build, or GPL notice. Entry docs in `docs/entry/`.
 - 2026-12-14 · Entry build config added (no TTS, Speaker excluded, text replies). Earlier espeak-in-main claim was a false positive: main's sherpa-onnx is already no-tts (247 objects, 0 espeak); TTS build only in spoken-replies worktree.
 - 2026-12-14 · SampleAttribution.txt fixed (ONNX Runtime 1.27.0, card DOLMA credit, Amin-khattab + sherpa-onnx added). Entry build clean after Design A merge.
+- 2026-12-14 · Entry freeze prepared (WBS 2.6): engine/tools/freeze-entry.sh <tag> <Documents copy> + test (11/11), docs/entry/SUBMIT-CHECKLIST.md. Entry models: 3 bundled + 8 in app Documents. Tag not run.
