@@ -4,6 +4,10 @@
 
 ## Status
 
+- **2026-12-14** · Owner: after calling, the top need is reminders of every kind, set however the person says it (any time, any repeat, any wording). Today's draft only handles one-time, daily and weekly with fixed phrasing.
+
+- **2026-12-14** · Owner: replies must sound warm and use the same dialect as the speaker.
+
 - **2026-12-14** · New need from the owner: older people should be able to say "call my son / brother / neighbour / grandson" and have the phone call that person. Not yet in the requirements list in desine.md; needs contacts access and family-word matching (son, grandson…) in all four varieties. iOS shows its own confirmation before an app places a call.
 
 - **2026-12-14** · Reminders are drafted in `EveryKurdishVoice/Reminders.swift` but untested. They work only after Stop, triggered by "Every Kurdish Voice", "Ovanya" or "ئۆڤانیا" at the start of a transcript.
