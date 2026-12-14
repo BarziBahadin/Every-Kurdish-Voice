@@ -1,7 +1,46 @@
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 #if canImport(llama)
 import llama
 #endif
+
+/// Fixed Sorani answers for everyday questions. No model, no download, instant and always correct.
+enum QuickAnswer {
+    /// Returns nil when the question is not one of the fixed ones.
+    static func answer(_ question: String, now: Date = .now) -> String? {
+        let q = question.replacingOccurrences(of: "ك", with: "ک").replacingOccurrences(of: "ي", with: "ی")
+        let has = { (words: [String]) in words.contains { q.contains($0) } }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ckb")
+        if has(["پاتری", "باتری", "شەحن", "شارژ"]) {
+            guard let level = batteryLevel() else { return nil }
+            return "پاترییەکەت لە سەدا \(level.formatted(.number.locale(formatter.locale)))ی ماوە."
+        }
+        if has(["سەعات", "کاتژمێر"]) || q.contains("کات چەندە") {
+            formatter.dateFormat = "h:mm"
+            let hour = Calendar.current.component(.hour, from: now)
+            let part = (5..<12).contains(hour) ? "بەیانییە" : (12..<15).contains(hour) ? "نیوەڕۆیە" : (15..<19).contains(hour) ? "ئێوارەیە" : "شەوە"
+            return "ئێستا کاتژمێر \(formatter.string(from: now))ی \(part)."
+        }
+        if has(["بەروار", "چەندی مانگە", "ئەمڕۆ چ ڕۆژێکە", "ئەمڕۆ چ ڕۆژە", "ئەمڕۆ چەندە"]) {
+            formatter.dateFormat = "EEEE، d MMMM yyyy"
+            return "ئەمڕۆ \(formatter.string(from: now))."
+        }
+        return nil
+    }
+
+    private static func batteryLevel() -> Int? {
+#if canImport(UIKit)
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        let level = UIDevice.current.batteryLevel
+        return level < 0 ? nil : Int((level * 100).rounded())
+#else
+        return nil
+#endif
+    }
+}
 
 /// Answers a question in Sorani Kurdish with SoftMaxRD/Qwen3.5-2B-Kurdish-Sorani (Q4_K_M GGUF) on llama.cpp.
 /// Keeps the conversation for follow-up questions. Not thread-safe: call from one background queue.
