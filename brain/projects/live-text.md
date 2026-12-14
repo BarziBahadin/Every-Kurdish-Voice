@@ -12,6 +12,8 @@
 - **2026-12-14** · Training prep done (nothing downloaded or rented). About 110–130 h of Sorani from ~2,000 speakers: Common Voice v28 (CC0 plus MDC terms) and FLEURS train (CC BY 4.0). Recipe: Icefall Zipformer1 streaming, 160 ms, encoder from desh2608's Apache-2.0 20M model, unigram 500 vocabulary covering both scripts. Estimate ~5–15 A100-hours, ~$15–35. Waiting on the owner to approve the files, download Common Voice via an MDC account, and set a GPU budget. [Plan](../../.scratch/sorani-training-data/README.md) · [Recipe](../../.scratch/sorani-training-data/RECIPE.md)
 - **2026-12-14** · Next: decision D2 (GPU budget) to train a Kurdish streaming model, Sorani first. See [roadmap Phase 2](../../docs/roadmap.md#phase-2--live-sorani-with-our-own-model-19-dec--8-jan).
 
+- **2026-12-14** · No training (owner). Best public live Sorani model: [Amin-khattab/sorani-zipformer2-streaming](https://huggingface.co/Amin-khattab/sorani-zipformer2-streaming) @ `020d828`: 66M, 320 ms steps, CER 4.54% on its own test set. Blockers: weights have no licence ("not yet specified"), and it's TorchScript only, so it needs an ONNX export. Fallback already in the app: OmniASR CTC (Apache-2.0, 8.51% CER, final text only, not live).
+
 ## Tried, and what happened
 
 | Date | Tried | Result |
