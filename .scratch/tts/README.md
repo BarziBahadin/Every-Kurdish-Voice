@@ -64,3 +64,31 @@ Options:
 1. ~~Convert Vekol~~ done 14 Dec 2026.
 2. On the iPhone, call `save(_:to:)` on a few public Kurdish sentences, pull the WAVs and listen.
 3. On the iPhone (after the manager queues it), log `EKV_TTS_COST` (render time per sentence) and check the voice is warm enough.
+
+## Badini, Southern Kurdish and Hawrami · 14 December 2026
+
+**There is no open on-device voice for any of the three.** Meta MMS has none (`mms-tts-sdh`, `-hac` and `-lki` don't exist), espeak-ng has no `ckb`, `sdh` or `hac`, and the only Badini voices (computeram CosyVoice3) are 6.7 GB. So the options are our two voices, or training a voice later (needs owner approval).
+
+### Test: do our two voices carry over?
+
+`roundtrip.py`: the Sorani voice (Vekol, run with ONNX Runtime on the Mac) speaks public sentences in each dialect. That dialect's own Whisper recogniser types back what it heard, and we score the character error rate (CER). The Sorani-on-Sorani row is the baseline: it includes the recogniser's own mistakes. Samples are tiny (2–8 sentences), so read these as rough signals. Full output: `roundtrip-2026-12-14.json`. The audio, ready to listen to, is in `LocalAssets/tts/samples/` (git-ignored).
+
+| Dialect | Text | Recogniser | Round-trip CER | Same recogniser on real people |
+| --- | --- | --- | --- | --- |
+| Sorani (baseline) | 8 FLEURS sentences | whisper-base-ckb | 18.5% | not measured |
+| Hawrami | 2 public sentences | app's Hawrami Whisper | 23.3% | 6.3% |
+| Southern Kurdish (Kalhori/Feyli) | 3 public sentences | whisper-base-sdh | 34.4% | 14.1% |
+| Laki | 3 public sentences | whisper-base-sdh | 48.3% | not measured |
+| Badini in Arabic script | 7 reply phrases, transliterated from Latin | Kurmanji Whisper | 33.9% | 18.9% |
+
+What it shows:
+- **Hawrami and Southern Kurdish:** the Sorani voice is understood, close to its Sorani baseline. It will sound like a Sorani speaker reading the dialect. Their extra letters (ۊ ڎ ۉ) are now mapped to the nearest Sorani letters in `Speaker.swift`.
+- **Laki:** much weaker. It's usable only as a fallback.
+- **Badini:** the Sorani voice reads Badini written in Arabic script poorly. Badini is a Kurmanji dialect, so the Kurmanji voice (berfin_renas, Latin text through espeak `ku`) is the natural fit. It can't be tested on the Mac (no espeak here); test it on the iPhone.
+
+### Recommendation
+
+- **Badini → Kurmanji voice** (berfin_renas, already in the app). Badini text written in Arabic script must first be converted to Latin. That is a mechanical letter mapping (`to_arabic` in `roundtrip.py`, reversed) and still to be written.
+- **Southern Kurdish and Hawrami → Sorani voice** (Vekol, already in the app) with the letter mapping. No download needed.
+- **Later, if the owner approves training:** a real Hawrami voice from `razhan/hawrami_speech` (CC-BY-4.0, about 4 h, 102 speakers). Southern Kurdish has no training data under a licence that allows it (the Bestun set is CC-BY-NC-ND).
+- **Not recommended now:** `facebook/mms-tts-kmr-script_arabic` (145 MB, CC-BY-NC) as an Arabic-script Badini voice. It's over the 100 MB limit, and the Kurmanji voice already covers Badini.

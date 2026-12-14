@@ -135,13 +135,14 @@ actor Speaker {
     /// Character voices read letters, not digits (dropped for now) or Arabic-keyboard look-alikes.
     /// The Sorani voice knows Arabic punctuation (؟ ، ؛), so Latin marks become Arabic ones.
     /// It was trained on decomposed text: ئ is ي plus a hamza mark, so the text is decomposed too.
+    /// Southern Kurdish and Hawrami use this voice too: their extra letters ۊ ڎ ۉ become the nearest Sorani ones.
     static func normalised(_ text: String, _ variety: Variety) -> String {
         switch variety {
         case .kurmanji:
             return text.lowercased()
         case .sorani:
             var text = text
-            for (from, to) in [("ي", "ی"), ("ى", "ی"), ("ك", "ک"), ("ة", "ە"), ("ه\u{200C}", "ە"),
+            for (from, to) in [("ۊ", "وو"), ("ڎ", "د"), ("ۉ", "و"), ("ي", "ی"), ("ى", "ی"), ("ك", "ک"), ("ة", "ە"), ("ه\u{200C}", "ە"),
                                ("\u{200C}", ""), ("ـ", ""), ("?", "؟"), (",", "،"), (";", "؛")] {
                 text = text.replacingOccurrences(of: from, with: to)
             }
