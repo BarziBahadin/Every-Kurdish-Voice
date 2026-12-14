@@ -27,6 +27,8 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · Today the app shows text only after Stop. No public Kurdish model streams in 160 ms steps under a usable licence (88 model revisions checked). Live text needs a model we train ourselves.
 - **2026-12-14** · Targets: first word on screen ≤ 300 ms, final text ≤ 800 ms after speech ends, processing ≤ 0.3× real time. These are competition targets, not pass/fail rules.
 
+- **2026-12-14** · Sorani spelling for app text: ی (not ي/ى), ک (not ك), ە for the vowel, ه (not ھ) for /h/, no ZWNJ, digits ٠–٩. iOS's `ckb` locale (CLDR) misspells some names («کانونی یەکەم», «ھەینی»), so the app uses its own month and weekday lists. Sources: `.scratch/kurdish-qa/spelling-sources.md`.
+
 ## Code and tools
 
 - **2026-12-14** · Public GitHub repo: https://github.com/BarziBahadin/Every-Kurdish-Voice (branch `main`). Anyone can read it.
@@ -34,6 +36,18 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · Runtimes: whisper.cpp 1.7.5 (Hawrami, Kurmanji, Southern), ONNX Runtime 1.27.0 from Microsoft's NuGet package (Sorani; upgraded from 1.24.4 so sherpa-onnx can run), sherpa-onnx 1.13.4 (streaming test).
 - **2026-12-14** · Test phone: the owner's iPhone 17 Pro Max, iOS 27.2.1. Mac: Apple M1, 8 GB RAM, Xcode 27.2. The Mac cannot train models.
 - **2026-12-14** · Codex worked on this project before Claude Code. Its skills live in `.agents/skills/` and are linked into `.claude/skills/`. `CLAUDE.md` loads `AGENTS.md`, so both agents follow the same rules.
+
+- **2026-12-14** · Interface (branch `claude/simple-ui-daeb16`): one big Speak button, auto-stop on by default, model picker and samples moved to Settings (samples Debug-only), first-launch family setup for the interface language. Strings live in `EveryKurdishVoice/Localizable.xcstrings`: Sorani done; Kurmanji, Southern and Hawrami need a fluent reviewer (Southern and Hawrami are Sorani placeholders). English shows only in Debug builds. Xcode stores Kurmanji as `ku.lproj`.
+- **2026-12-14** · The auto-stop pause is 1.2 s, set by `quiet >= 19_200` in `Microphone.swift` (`SpeechWindow.append`). The owner wants about 3 s (`48_000`); not yet changed.
+- **2026-12-14** · Local branch `integration` (not pushed) joins main + iOS-native UI + reminders + calling. Calling is asked first on every transcript, then reminders; a call needs a spoken or tapped «بەڵێ». Spoken replies and answers are not merged yet. ~~Spoken replies and answers are not merged yet.~~ (2026-12-14: both merged now.)
+- **2026-12-14** · `integration` has a second target, `ListeningWidget` (Live Activity + Control Center button). Action Button → «گوێ بگرە» → listens locked for «برادەر». Not yet tested on the iPhone.
+- **2026-12-14** · UI polish (branch `claude/ui-polish-d5da23`): Siri-style wave and a green ring while listening, start/stop system sounds (1113/1114) and haptics, a family photo grid on the main screen (one tap → «بەڵێ» → call), Settings → Display (light/dark/system, in-app high contrast), Kurdish flag accent colour (`AccentColor` asset, with dark and Increase Contrast variants), and a code-drawn app icon (`tools/make-app-icon.swift`). ~~The family grid uses contacts named with family words, else contacts with photos; iOS gives apps no access to Phone favourites. Switch it to the setup roles once `claude/calling-420690`'s roles are merged.~~ (struck 2026-12-14)
+- **2026-12-14** · Family grid: setup roles (`FamilyBook`) first; with none, only contacts saved with a family word (`FamilyPicker`, Mac check in `.scratch/ui-polish/`). Never strangers. iOS gives apps no access to Phone favourites.
+- **2026-12-14** · On `integration` the family photo grid reads the calling roles (`FamilyBook`): linked roles first, labelled with the role word (دایک, باوک…). Settings → «خێزان و کەسی فریاکەوتن» sets each role and the emergency contact. All 6 phone checks passed on the iPhone; History cleared.
+- **2026-12-14** · `integration` review fixes: reminders and prayer-time questions are routed before calling (`Routing.swift`); a confirmed call is spoken first, then dialled (`speakThenDial`); an interruption keeps a pending «بەڵێ» question; the Lock Screen shows only states, never words or contact names.
+- **2026-12-14** · A confirmed call is dropped if its spoken reply is cancelled (Stop, Cancel, a newer request). If the wake mic dies, the Lock Screen shows «مایکرۆفۆن کار ناکات» for a minute. Open owner questions are in `.scratch/reviews/2026-12-14-integration-2.md` (main checkout).
+- **2026-12-14** · WhatsApp calls are behind a Settings switch, off by default, until the owner decides. The family grid has a red «یارمەتی» tile for the emergency contact. A reply that is not yes or no now drops the waiting question and is routed as a new request. One shared letter normaliser: `KurdishText.letters`. Lock Screen text follows the app language.
+- **2026-12-14** · Language: Settings and first launch offer five varieties (Sorani default). The app asks «switch language?» once, after two sentences in another detected dialect (Automatic model only). The choice sets the interface language, not the recogniser (detection stays automatic, per decisions).
 
 ## Measured results (development clips, not independent)
 

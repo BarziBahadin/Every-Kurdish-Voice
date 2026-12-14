@@ -27,6 +27,25 @@
 		E1000000000000000000002A /* omniasr-ctc-v2-token-pieces.json in Resources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000029 /* omniasr-ctc-v2-token-pieces.json */; };
 		E1000000000000000000002C /* onnxruntime.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1000000000000000000002B /* onnxruntime.xcframework */; };
 		E1000000000000000000002E /* onnxruntime-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000002D /* onnxruntime-LICENSE.txt */; };
+		E1000000000000000000AA01 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA02 /* Localizable.xcstrings */; };
+		E1000000000000000000AA03 /* Calling.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA04 /* Calling.swift */; };
+		E1000000000000000000CC01 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC02 /* Theme.swift */; };
+		E1000000000000000000CC03 /* FamilyPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC04 /* FamilyPhotos.swift */; };
+		E1000000000000000000CC05 /* FamilyPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC06 /* FamilyPicker.swift */; };
+		E1000000000000000000AA05 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA06 /* History.swift */; };
+		E1000000000000000000AA07 /* Assistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA08 /* Assistant.swift */; };
+		E1000000000000000000AA09 /* WakeWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0A /* WakeWord.swift */; };
+		E1000000000000000000AA0B /* ListenIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0C /* ListenIntent.swift */; };
+		E1000000000000000000AA22 /* SpokenText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA23 /* SpokenText.swift */; };
+		E1000000000000000000AA24 /* KurdishText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA25 /* KurdishText.swift */; };
+		E1000000000000000000AA26 /* LanguageSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA27 /* LanguageSettings.swift */; };
+		E1000000000000000000AA20 /* Routing.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA21 /* Routing.swift */; };
+		E1000000000000000000AA0D /* WakeListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0E /* WakeListener.swift */; };
+		E1000000000000000000AB21 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AB22 /* Localizable.xcstrings */; };
+		E1000000000000000000AB01 /* ListeningWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AB02 /* ListeningWidget.swift */; };
+		E1000000000000000000AB03 /* ListenIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0C /* ListenIntent.swift */; };
+		E1000000000000000000AB04 /* ListeningWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AB05 /* ListeningWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E1000000000000000000AA0F /* Speaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA10 /* Speaker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -41,9 +60,39 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E1000000000000000000AB07 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E1000000000000000000AB04 /* ListeningWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E1000000000000000000AA10 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA0A /* WakeWord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeWord.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA0C /* ListenIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenIntent.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA23 /* SpokenText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenText.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA25 /* KurdishText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KurdishText.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA27 /* LanguageSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSettings.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA21 /* Routing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Routing.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA0E /* WakeListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeListener.swift; sourceTree = "<group>"; };
+		E1000000000000000000AB02 /* ListeningWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningWidget.swift; sourceTree = "<group>"; };
+		E1000000000000000000AB22 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		E1000000000000000000AB06 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E1000000000000000000AB05 /* ListeningWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ListeningWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E1000000000000000000AA08 /* Assistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Assistant.swift; sourceTree = "<group>"; };
+		E1000000000000000000CC02 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		E1000000000000000000CC04 /* FamilyPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyPhotos.swift; sourceTree = "<group>"; };
+		E1000000000000000000CC06 /* FamilyPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyPicker.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA06 /* History.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = History.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA04 /* Calling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Calling.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA02 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		E10000000000000000000038 /* StreamingTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingTranscriber.swift; sourceTree = "<group>"; };
 		E1000000000000000000003A /* sherpa-onnx.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = "sherpa-onnx.xcframework"; sourceTree = "<group>"; };
 		E1000000000000000000002F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -68,7 +117,24 @@
 		E1000000000000000000002D /* onnxruntime-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "onnxruntime-LICENSE.txt"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXContainerItemProxy section */
+		E1000000000000000000AB08 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E1000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E1000000000000000000AB10;
+			remoteInfo = ListeningWidget;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFrameworksBuildPhase section */
+		E1000000000000000000AB11 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E1000000000000000000001D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -86,6 +152,7 @@
 			isa = PBXGroup;
 			children = (
 				E10000000000000000000005 /* EveryKurdishVoice */,
+				E1000000000000000000AB09 /* ListeningWidget */,
 				E10000000000000000000006 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -96,8 +163,23 @@
 				E10000000000000000000002 /* EveryKurdishVoiceApp.swift */,
 				E10000000000000000000010 /* App.xcconfig */,
 				E1000000000000000000002F /* Assets.xcassets */,
+				E1000000000000000000AA02 /* Localizable.xcstrings */,
 				E10000000000000000000035 /* Microphone.swift */,
 				E10000000000000000000031 /* Reminders.swift */,
+				E1000000000000000000AA04 /* Calling.swift */,
+				E1000000000000000000AA08 /* Assistant.swift */,
+				E1000000000000000000AA06 /* History.swift */,
+				E1000000000000000000CC06 /* FamilyPicker.swift */,
+				E1000000000000000000AA10 /* Speaker.swift */,
+				E1000000000000000000CC04 /* FamilyPhotos.swift */,
+				E1000000000000000000CC02 /* Theme.swift */,
+				E1000000000000000000AA23 /* SpokenText.swift */,
+				E1000000000000000000AA25 /* KurdishText.swift */,
+				E1000000000000000000AA27 /* LanguageSettings.swift */,
+				E1000000000000000000AA21 /* Routing.swift */,
+				E1000000000000000000AA0E /* WakeListener.swift */,
+				E1000000000000000000AA0C /* ListenIntent.swift */,
+				E1000000000000000000AA0A /* WakeWord.swift */,
 				E10000000000000000000011 /* HawramiTranscriber.swift */,
 				E10000000000000000000033 /* Spelling.json */,
 				E10000000000000000000020 /* SampleAttribution.txt */,
@@ -116,6 +198,7 @@
 			isa = PBXGroup;
 			children = (
 				E10000000000000000000003 /* EveryKurdishVoice.app */,
+				E1000000000000000000AB05 /* ListeningWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -134,6 +217,16 @@
 			path = LocalAssets;
 			sourceTree = "<group>";
 		};
+		E1000000000000000000AB09 /* ListeningWidget */ = {
+			isa = PBXGroup;
+			children = (
+				E1000000000000000000AB02 /* ListeningWidget.swift */,
+				E1000000000000000000AB06 /* Info.plist */,
+				E1000000000000000000AB22 /* Localizable.xcstrings */,
+			);
+			path = ListeningWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -145,15 +238,34 @@
 				E1000000000000000000001D /* Frameworks */,
 				E1000000000000000000001F /* Resources */,
 				E1000000000000000000001E /* Embed Frameworks */,
+				E1000000000000000000AB07 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				E1000000000000000000AB12 /* PBXTargetDependency */,
 			);
 			name = EveryKurdishVoice;
 			productName = EveryKurdishVoice;
 			productReference = E10000000000000000000003 /* EveryKurdishVoice.app */;
 			productType = "com.apple.product-type.application";
+		};
+		E1000000000000000000AB10 /* ListeningWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E1000000000000000000AB13 /* Build configuration list for PBXNativeTarget "ListeningWidget" */;
+			buildPhases = (
+				E1000000000000000000AB14 /* Sources */,
+				E1000000000000000000AB11 /* Frameworks */,
+				E1000000000000000000AB20 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ListeningWidget;
+			productName = ListeningWidget;
+			productReference = E1000000000000000000AB05 /* ListeningWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -171,6 +283,10 @@
 			knownRegions = (
 				en,
 				Base,
+				ckb,
+				kmr,
+				sdh,
+				hac,
 			);
 			mainGroup = E10000000000000000000004;
 			productRefGroup = E10000000000000000000006 /* Products */;
@@ -178,6 +294,7 @@
 			projectRoot = "";
 			targets = (
 				E10000000000000000000007 /* EveryKurdishVoice */,
+				E1000000000000000000AB10 /* ListeningWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -189,6 +306,7 @@
 			files = (
 				E1000000000000000000001A /* hawrami-base.bin in Resources */,
 				E10000000000000000000030 /* Assets.xcassets in Resources */,
+				E1000000000000000000AA01 /* Localizable.xcstrings in Resources */,
 				E1000000000000000000001B /* hawrami-sample.wav in Resources */,
 				E1000000000000000000001C /* whisper-LICENSE.txt in Resources */,
 				E10000000000000000000034 /* Spelling.json in Resources */,
@@ -196,6 +314,14 @@
 				E10000000000000000000023 /* hawrami-comparison.wav in Resources */,
 				E1000000000000000000002A /* omniasr-ctc-v2-token-pieces.json in Resources */,
 				E1000000000000000000002E /* onnxruntime-LICENSE.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1000000000000000000AB20 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1000000000000000000AB21 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -209,6 +335,20 @@
 				E10000000000000000000001 /* EveryKurdishVoiceApp.swift in Sources */,
 				E10000000000000000000036 /* Microphone.swift in Sources */,
 				E10000000000000000000032 /* Reminders.swift in Sources */,
+				E1000000000000000000AA03 /* Calling.swift in Sources */,
+				E1000000000000000000AA07 /* Assistant.swift in Sources */,
+				E1000000000000000000AA05 /* History.swift in Sources */,
+				E1000000000000000000CC05 /* FamilyPicker.swift in Sources */,
+				E1000000000000000000AA0F /* Speaker.swift in Sources */,
+				E1000000000000000000CC03 /* FamilyPhotos.swift in Sources */,
+				E1000000000000000000CC01 /* Theme.swift in Sources */,
+				E1000000000000000000AA22 /* SpokenText.swift in Sources */,
+				E1000000000000000000AA24 /* KurdishText.swift in Sources */,
+				E1000000000000000000AA26 /* LanguageSettings.swift in Sources */,
+				E1000000000000000000AA20 /* Routing.swift in Sources */,
+				E1000000000000000000AA0D /* WakeListener.swift in Sources */,
+				E1000000000000000000AA0B /* ListenIntent.swift in Sources */,
+				E1000000000000000000AA09 /* WakeWord.swift in Sources */,
 				E10000000000000000000012 /* HawramiTranscriber.swift in Sources */,
 				E10000000000000000000025 /* OmniASRTranscriber.swift in Sources */,
 				E10000000000000000000037 /* StreamingTranscriber.swift in Sources */,
@@ -216,7 +356,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E1000000000000000000AB14 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1000000000000000000AB01 /* ListeningWidget.swift in Sources */,
+				E1000000000000000000AB03 /* ListenIntent.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E1000000000000000000AB12 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E1000000000000000000AB10 /* ListeningWidget */;
+			targetProxy = E1000000000000000000AB08 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		E1000000000000000000000C /* Debug */ = {
@@ -315,6 +472,50 @@
 			};
 			name = Release;
 		};
+		E1000000000000000000AB15 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 26VZ5SFQ34;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ListeningWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Every Kurdish Voice";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.barzy.everykurdishvoice.ListeningWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E1000000000000000000AB16 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 26VZ5SFQ34;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ListeningWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Every Kurdish Voice";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.barzy.everykurdishvoice.ListeningWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -332,6 +533,15 @@
 			buildConfigurations = (
 				E1000000000000000000000C /* Debug */,
 				E1000000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E1000000000000000000AB13 /* Build configuration list for PBXNativeTarget "ListeningWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E1000000000000000000AB15 /* Debug */,
+				E1000000000000000000AB16 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
