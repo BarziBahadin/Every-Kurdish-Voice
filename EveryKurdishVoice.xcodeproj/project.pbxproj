@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E10000000000000000000037 /* StreamingTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000038 /* StreamingTranscriber.swift */; };
+		E10000000000000000000039 /* sherpa-onnx.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1000000000000000000003A /* sherpa-onnx.xcframework */; };
 		E10000000000000000000030 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000002F /* Assets.xcassets */; };
 		E10000000000000000000001 /* EveryKurdishVoiceApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000002 /* EveryKurdishVoiceApp.swift */; };
 		E10000000000000000000036 /* Microphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000035 /* Microphone.swift */; };
@@ -42,6 +44,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E10000000000000000000038 /* StreamingTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingTranscriber.swift; sourceTree = "<group>"; };
+		E1000000000000000000003A /* sherpa-onnx.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = "sherpa-onnx.xcframework"; sourceTree = "<group>"; };
 		E1000000000000000000002F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E10000000000000000000002 /* EveryKurdishVoiceApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EveryKurdishVoiceApp.swift; sourceTree = "<group>"; };
 		E10000000000000000000003 /* EveryKurdishVoice.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = EveryKurdishVoice.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -71,6 +75,7 @@
 			files = (
 				E10000000000000000000014 /* whisper.xcframework in Frameworks */,
 				E1000000000000000000002C /* onnxruntime.xcframework in Frameworks */,
+				E10000000000000000000039 /* sherpa-onnx.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -98,6 +103,7 @@
 				E10000000000000000000020 /* SampleAttribution.txt */,
 				E10000000000000000000022 /* hawrami-comparison.wav */,
 				E10000000000000000000024 /* OmniASRTranscriber.swift */,
+				E10000000000000000000038 /* StreamingTranscriber.swift */,
 				E10000000000000000000026 /* OmniASRBridge.h */,
 				E10000000000000000000027 /* OmniASRBridge.mm */,
 				E10000000000000000000029 /* omniasr-ctc-v2-token-pieces.json */,
@@ -122,6 +128,7 @@
 				E10000000000000000000018 /* hawrami-sample.wav */,
 				E10000000000000000000019 /* whisper-LICENSE.txt */,
 				E1000000000000000000002B /* onnxruntime.xcframework */,
+				E1000000000000000000003A /* sherpa-onnx.xcframework */,
 				E1000000000000000000002D /* onnxruntime-LICENSE.txt */,
 			);
 			path = LocalAssets;
@@ -204,6 +211,7 @@
 				E10000000000000000000032 /* Reminders.swift in Sources */,
 				E10000000000000000000012 /* HawramiTranscriber.swift in Sources */,
 				E10000000000000000000025 /* OmniASRTranscriber.swift in Sources */,
+				E10000000000000000000037 /* StreamingTranscriber.swift in Sources */,
 				E10000000000000000000028 /* OmniASRBridge.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

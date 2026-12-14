@@ -4,7 +4,8 @@
 
 ## Status
 
-- **2026-12-14** · Step 1 in progress: sherpa-onnx with a free English streaming model, timed on the iPhone with public English clips. Session: "Live text on iPhone: English streaming test". Notes go in `.scratch/streaming-runtime/`.
+- ~~**2026-12-14** · Step 1 in progress: sherpa-onnx with a free English streaming model, timed on the iPhone with public English clips.~~ Done 2026-12-14.
+- **2026-12-14** · Step 1 done. On the iPhone, live English words appear every ~320 ms while the clip plays. Final text is ready ~30 ms after audio ends, at 0.07× real time and 175 MB peak. The runtime is fast enough; the Kurdish model is the missing piece. Debug launch arg `--live-replay` reruns it. [Results](../../.scratch/streaming-runtime/README.md)
 - **2026-12-14** · Next: decision D2 (GPU budget) to train a Kurdish streaming model, Sorani first. See [roadmap Phase 2](../../docs/roadmap.md#phase-2--live-sorani-with-our-own-model-19-dec--8-jan).
 
 ## Tried, and what happened
@@ -13,6 +14,7 @@
 | --- | --- | --- |
 | 2026-12-13 | Whisper "drafts": re-decode short windows while recording | Missed both targets. Short windows produced wrong or looping words. First draft state at 1.7–2.5 s. |
 | 2026-12-13 | Searched Hugging Face, GitHub and others for a Kurdish streaming model | 88 revisions checked. None has both reusable weights and 160 ms steps. Don't repeat this; check new releases monthly. |
+| 2026-12-14 | sherpa-onnx 1.13.4 + English Zipformer 20M (320 ms export), paced replay on iPhone | Works: live words, final +30 ms, RTF 0.07. But the model skips each clip's opening words, in live and whole-file decoding alike, so it isn't the feed. |
 | 2026-12-13 | Sorani XLS-R INT8, Qwen3-ASR Sorani, Amin-khattab Zipformer2 | No encoder state, too large, or unclear rights / fixed 320 ms steps. |
 
 ## Files that matter

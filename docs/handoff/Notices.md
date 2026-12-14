@@ -20,6 +20,8 @@ Whisper uses two threads, greedy decoding and no translation. The tokens control
 - [OpenAI Whisper](https://github.com/openai/whisper/tree/v20250625) supplies the original model family and conversion assets. [MIT licence](Whisper-MIT.txt).
 - [whisper.cpp 1.7.5](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.7.5) provides the Whisper runtime. Its MIT notice is in `Source/EveryKurdishVoice/LocalAssets/whisper-LICENSE.txt`.
 - [Microsoft ONNX Runtime 1.24.4](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.24.4) supplies the Sorani runtime and headers. Its MIT licence and third-party notices are in `Source/EveryKurdishVoice/LocalAssets/onnxruntime-LICENSE.txt`.
+- **14 December 2026, development build.** ONNX Runtime is now [1.27.0](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.27.0) from the same official NuGet package. Its MIT licence and third-party notices replace the 1.24.4 text in `onnxruntime-LICENSE.txt`.
+- **14 December 2026, development build.** [sherpa-onnx v1.13.4](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.4) (Apache-2.0, static `no-tts` xcframework) runs the streaming test model. Its Apache-2.0 notice must ship with any build that includes it. The test model, [csukuangfj/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17) (Apache-2.0, LibriSpeech test clips), is English and is for pipeline timing only; it isn't part of the Kurdish product.
 
 ## Audio and evaluation sources
 

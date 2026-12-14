@@ -67,7 +67,10 @@ final class Microphone {
             if !Task.isCancelled { self?.stop() }
         }
         worker = Task.detached(priority: .userInitiated) { [weak self, url] in
-            defer { window.previews.finish() }
+            defer {
+                window.previews.finish()
+                window.live?.finish()
+            }
             do {
                 let threshold = try await Self.write(stream, format: format, url: url, seconds: seconds,
                                      window: window, stopOnPause: stopOnPause) { time, power in
@@ -233,9 +236,12 @@ struct SpeechWindow {
         return min(voice / 2, max(40, floor * 2, voice * 0.12))
     }
     let previews: AsyncStream<DraftAudio>.Continuation
+    /// Every 16 kHz block, in order, for a streaming recognizer.
+    var live: AsyncStream<[Int16]>.Continuation?
 
     mutating func append(_ samples: UnsafeBufferPointer<Int16>) -> Bool {
         guard !samples.isEmpty else { return false }
+        live?.yield(Array(samples))
         let energy = samples.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(samples.count)
         if calibrating {
             levels.append(sqrt(energy))
