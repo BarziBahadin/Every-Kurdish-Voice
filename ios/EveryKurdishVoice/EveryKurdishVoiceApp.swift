@@ -264,6 +264,11 @@ private struct DictationView: View {
             } else if arguments.contains("--transcribe-kurmanji") {
                 dictation.model = arguments.contains("--meta") ? .omniASR : .kurmanji
                 Task { await dictation.transcribeFixtures(batchFolder: "kurmanji-dev") }
+            } else if arguments.contains("--transcribe-automatic") {
+                // Public FLEURS ckb test clips (Documents/latency-bench) through Automatic mode; logs each text.
+                dictation.history = nil  // test clips are not things the owner said
+                dictation.model = .automatic
+                Task { await dictation.transcribeFixtures(batchFolder: "latency-bench") }
             } else if arguments.contains("--transcribe-sorani-fixture") {
                 dictation.model = .omniASR
                 Task { await dictation.transcribeFixtures(batchFolder: arguments.contains("--batch") ? "sorani-dev" : nil) }
@@ -1938,7 +1943,7 @@ private final class DictationSession: NSObject, ObservableObject {
             let run = transcriptionTask
             await run?.value
             guard run?.isCancelled == false else { return }
-            print("EKV_DEVICE_METRICS file=\(clip.lastPathComponent) seconds=\(ProcessInfo.processInfo.systemUptime - start) peak_bytes=\(peakBytes)")
+            print("EKV_DEVICE_METRICS file=\(clip.lastPathComponent) seconds=\(ProcessInfo.processInfo.systemUptime - start) peak_bytes=\(peakBytes) model=\(resultModel) text=\(transcript)")
             if !errorMessage.isEmpty { print("EKV_BATCH failed"); return }
         }
         if regional { print("EKV_BATCH complete") }
