@@ -136,6 +136,7 @@ def score_norm(text):
 def train_norm(text):
     """Training targets: scoring rules plus Arabic ي/ى/ك to Kurdish ی/ک, as the tokenizer expects."""
     text = text.replace("ي", "ی").replace("ى", "ی").replace("ك", "ک").replace("ـ", "")
+    text = "".join(c for c in text if c not in "\u200e\u200f\u202a\u202b\u202c\u202d\u202e\ufeff")  # invisible direction marks
     text = "".join(c for c in text if c not in PUNCT_EXTRA)
     return score_norm(text)
 
