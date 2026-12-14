@@ -120,12 +120,6 @@ var copy = family; copy.unlink(son, from: .son)
 if copy.roles[.son] != nil || CallMatcher.find("پەیوەندی بە کوڕەکەم بکە", in: book, book: copy).map(\.phone) != ["3"] {
     failed += 1; print("FAIL unlink")
 }
-// Saved and loaded back unchanged.
-let defaults = UserDefaults(suiteName: "calling-check")!
-family.save(to: defaults)
-if FamilyBook.load(from: defaults) != family { failed += 1; print("FAIL save/load") }
-defaults.removePersistentDomain(forName: "calling-check")
-
 let helpYes = ["یارمەتی", "فریام کەون", "فریام بکەون", "برادەر یارمەتیم بدە",       // Sorani
                "alîkarî", "hawar, alîkariya min bikin", "hewar",                    // Kurmanji
                "هاوار", "هاریکاریا من بکەن", "ئالیکاری"]                             // Badini
@@ -167,9 +161,64 @@ for (hasEmergency, turns, want) in flows {
 
 extension Calling {
     func run(_ turns: [String]) async -> String? {
-        for turn in turns { _ = await receive(turn) }
+        for turn in turns { _ = await receive(turn); placeCall() }  // the app speaks, then dials
         return lastDialled
     }
 }
 
-print(failed == 0 ? "ALL \(cases.count + numbers.count + answers.count + 3 + roleCases.count + 2 + helpYes.count + 3 + 6 + flows.count) PASS" : "\(failed) FAILED")
+// Round 4: review fixes (2026-12-14 integration review), written before the fixes.
+// 1. "No" always wins over 112, and 112 must be the whole number.
+let reviewFlows: [(Bool, [String], String?)] = [
+    (true, ["یارمەتی", "نەخێر، ١١٢ مەکە"], nil),
+    (true, ["فریام کەون", "na, 112 neke"], nil),
+    (true, ["یارمەتی", "سفر حەوت پێنج سفر یەک یەک دوو سێ چوار پێنج شەش"], nil),  // longer number holding 112
+    (true, ["یارمەتی", "١١٢"], "112"),
+]
+for (hasEmergency, turns, want) in reviewFlows {
+    let got: String? = await MainActor.run {
+        let calling = Calling(); calling.book = family
+        if !hasEmergency { calling.book.emergency = nil }
+        return calling
+    }.run(turns)
+    if got != want { failed += 1; print("FAIL review flow", turns, "want", want ?? "nil", "got", got ?? "nil") }
+}
+if CallMatcher.says112("07501121234") { failed += 1; print("FAIL 112 inside a longer number") }
+
+// 2. WhatsApp that won't open: say so, and place no phone call.
+let whatsAppFailed: (String?, String) = await MainActor.run {
+    let calling = Calling(); calling.book = family
+    calling.opener = { url, done in done(url.scheme != "whatsapp") }
+    return calling
+}.runWithMessage(["لە واتساپ پەیوەندی بە کوڕەکەم بکە", "بەڵێ"])
+if whatsAppFailed.0 != nil || !whatsAppFailed.1.contains("واتساپ") {
+    failed += 1; print("FAIL whatsapp fallback", whatsAppFailed)
+}
+
+// 3. Prayer time and reminders are not calls or emergencies; Calling leaves them to Reminders.
+for text in ["بانگی ئێوارە", "کەی بانگ دەدەن", "بیرم بخەرەوە یارمەتی دایکم بدەم",
+             "بیرم بخەرەوە سبەی تەلەفۆن بۆ دایکم بکەم", "bîne bîra min ku telefonî diya xwe bikim"] {
+    let handled: Bool = await MainActor.run { Calling() }.handles(text)
+    if handled { failed += 1; print("FAIL should not be calling's", text) }
+}
+for text in ["بانگی دایکم بکە", "فریای دایکم کەون", "یارمەتی"] {
+    let handled: Bool = await MainActor.run { () -> Calling in let c = Calling(); c.book = family; return c }.handles(text)
+    if !handled { failed += 1; print("FAIL should be calling's", text) }
+}
+
+// 5. FamilyBook lives in a file excluded from backup, not in UserDefaults.
+let bookFile = FileManager.default.temporaryDirectory.appendingPathComponent("family-check/family.json")
+try? FileManager.default.removeItem(at: bookFile.deletingLastPathComponent())
+family.save(to: bookFile)
+let excluded = (try? bookFile.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup
+if FamilyBook.load(from: bookFile) != family || excluded != true { failed += 1; print("FAIL family file", excluded as Any) }
+
+extension Calling {
+    func runWithMessage(_ turns: [String]) async -> (String?, String) {
+        for turn in turns { _ = await receive(turn); placeCall() }  // the app speaks, then dials
+        await Task.yield()
+        return (lastDialled, message)
+    }
+    func handles(_ text: String) async -> Bool { await receive(text) }
+}
+
+print(failed == 0 ? "ALL \(cases.count + numbers.count + answers.count + 3 + roleCases.count + 1 + helpYes.count + 3 + 6 + flows.count + reviewFlows.count + 1 + 1 + 8 + 1) PASS" : "\(failed) FAILED")
