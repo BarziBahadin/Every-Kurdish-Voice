@@ -69,9 +69,16 @@ extension View {
 /// Short system sounds when listening starts and stops: no audio files, and they follow the ring/silent switch.
 enum Chime {
     /// Plays the start sound, then calls `then`, so the sound is not cut off by, or recorded into, the microphone.
-    static func start(then: @escaping () -> Void) {
-        AudioServicesPlaySystemSoundWithCompletion(1113) { DispatchQueue.main.async(execute: then) }
+    /// A second tap while the sound plays is ignored, so a double tap starts listening once.
+    @MainActor static func start(then: @escaping () -> Void) {
+        guard !playing else { return }
+        playing = true
+        AudioServicesPlaySystemSoundWithCompletion(1113) {
+            DispatchQueue.main.async { playing = false; then() }
+        }
     }
+
+    @MainActor private static var playing = false
 
     static func stop() { AudioServicesPlaySystemSound(1114) }
 }
@@ -86,7 +93,8 @@ struct ListeningWave: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { context in
-            let amplitude = smoother.next(level())
+            // Reduce Motion: a still wave, as the ring stays still too.
+            let amplitude = reduceMotion ? 0.5 : smoother.next(level())
             let time = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
             Canvas { canvas, size in
                 Self.draw(in: &canvas, size: size, amplitude: amplitude, time: time)

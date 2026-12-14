@@ -31,6 +31,7 @@
 		E1000000000000000000AA03 /* Calling.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA04 /* Calling.swift */; };
 		E1000000000000000000CC01 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC02 /* Theme.swift */; };
 		E1000000000000000000CC03 /* FamilyPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC04 /* FamilyPhotos.swift */; };
+		E1000000000000000000CC05 /* FamilyPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC06 /* FamilyPicker.swift */; };
 		E1000000000000000000AA05 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA06 /* History.swift */; };
 		E1000000000000000000AA07 /* Assistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA08 /* Assistant.swift */; };
 		E1000000000000000000AA09 /* WakeWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0A /* WakeWord.swift */; };
@@ -80,6 +81,7 @@
 		E1000000000000000000AA08 /* Assistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Assistant.swift; sourceTree = "<group>"; };
 		E1000000000000000000CC02 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		E1000000000000000000CC04 /* FamilyPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyPhotos.swift; sourceTree = "<group>"; };
+		E1000000000000000000CC06 /* FamilyPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyPicker.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA06 /* History.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = History.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA04 /* Calling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Calling.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA02 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -159,6 +161,7 @@
 				E1000000000000000000AA04 /* Calling.swift */,
 				E1000000000000000000AA08 /* Assistant.swift */,
 				E1000000000000000000AA06 /* History.swift */,
+				E1000000000000000000CC06 /* FamilyPicker.swift */,
 				E1000000000000000000AA10 /* Speaker.swift */,
 				E1000000000000000000CC04 /* FamilyPhotos.swift */,
 				E1000000000000000000CC02 /* Theme.swift */,
@@ -314,6 +317,7 @@
 				E1000000000000000000AA03 /* Calling.swift in Sources */,
 				E1000000000000000000AA07 /* Assistant.swift in Sources */,
 				E1000000000000000000AA05 /* History.swift in Sources */,
+				E1000000000000000000CC05 /* FamilyPicker.swift in Sources */,
 				E1000000000000000000AA0F /* Speaker.swift in Sources */,
 				E1000000000000000000CC03 /* FamilyPhotos.swift in Sources */,
 				E1000000000000000000CC01 /* Theme.swift in Sources */,

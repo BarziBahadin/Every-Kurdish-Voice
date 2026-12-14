@@ -489,7 +489,7 @@ struct ReminderList: View {
             List {
                 if !reminders.message.isEmpty { Text(reminders.message) }
                 Section("Upcoming") {
-                    if reminders.items.isEmpty { Text("No reminders scheduled").foregroundStyle(.secondary) }
+                    if reminders.items.isEmpty { Text("No reminders scheduled").secondaryText() }
                     ForEach(reminders.items) { item in
                         VStack(alignment: .leading) {
                             Text(item.summary)
