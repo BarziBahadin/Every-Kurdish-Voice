@@ -74,3 +74,13 @@ Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui
 - iPhone: strings OK (5 locales), sample transcribed, TTS load 426/609 ms, reminders 8/8, live replay pass, route test pass (answer, reminder, call + «نەخێر»).
 - History cleared on the phone (before and after tests; verified `[]`).
 - Screenshots: `iphone-main.jpg`, `iphone-family-setup.jpg`, `iphone-settings.jpg`. Grid shows "show family photos" until Contacts is allowed and a role is linked.
+
+## 2026-12-14 — review fixes on `integration` (review: /Users/barzy/code/vi/.scratch/reviews/2026-12-14-integration.md)
+
+- Item 3: new `Routing.callingFirst`: reminders and fixed answers (prayer time) skip calling unless a call is waiting or the sentence names a role, a number or help. Check: `.scratch/simple-ui/routing/main.swift` (12/12, red first).
+- Item 6: `Calling.dial` now only records `outgoing`; `DictationSession.speakThenDial()` speaks the reply, then `placeCall()` dials. Tapped «بەڵێ» uses it too.
+- Item 9: an audio interruption keeps a pending yes/no question; it's cleared only if it cut off a recording.
+- Item 10: `StartListeningIntent` ends the Live Activity with a "microphone not working" state if start fails.
+- Item 12: the Live Activity shows only states (listening, understood, failed), never words or names.
+- Mac: routing 12/12, calling 130/130, reminders 93/93, answers 73/73, wake ALL PASS, history 13/13. iPhone build installed, route test passes, History emptied, app open.
+- Not tested on the phone: interruption and Lock Screen states (need Siri / a locked phone).

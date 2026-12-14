@@ -19,7 +19,9 @@ final class Listening {
 /// widget extension, which must also compile this type.
 struct ListeningActivity: ActivityAttributes {
     struct ContentState: Codable, Hashable {
-        var heard = ""  // last words after «برادەر», so the user sees it understood
+        // Only states, never the words: the Lock Screen shows this without unlocking.
+        var heard = false  // «برادەر» and a command were understood
+        var failed = false  // the microphone didn't start
     }
 }
 
@@ -36,7 +38,15 @@ struct StartListeningIntent: AudioRecordingIntent {
             _ = try Activity.request(attributes: ListeningActivity(),
                                      content: .init(state: .init(), staleDate: nil))
         }
-        try await Listening.shared.start?()
+        do {
+            try await Listening.shared.start?()
+        } catch {
+            // Never leave "listening" on the Lock Screen when nothing listens.
+            for activity in Activity<ListeningActivity>.activities {
+                await activity.end(.init(state: .init(failed: true), staleDate: nil), dismissalPolicy: .after(.now + 60))
+            }
+            throw error
+        }
         return .result()
     }
 }

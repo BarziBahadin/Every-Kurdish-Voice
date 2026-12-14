@@ -35,6 +35,7 @@
 		E1000000000000000000AA07 /* Assistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA08 /* Assistant.swift */; };
 		E1000000000000000000AA09 /* WakeWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0A /* WakeWord.swift */; };
 		E1000000000000000000AA0B /* ListenIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0C /* ListenIntent.swift */; };
+		E1000000000000000000AA20 /* Routing.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA21 /* Routing.swift */; };
 		E1000000000000000000AA0D /* WakeListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0E /* WakeListener.swift */; };
 		E1000000000000000000AB01 /* ListeningWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AB02 /* ListeningWidget.swift */; };
 		E1000000000000000000AB03 /* ListenIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0C /* ListenIntent.swift */; };
@@ -71,6 +72,7 @@
 		E1000000000000000000AA10 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0A /* WakeWord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeWord.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0C /* ListenIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenIntent.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA21 /* Routing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Routing.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0E /* WakeListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeListener.swift; sourceTree = "<group>"; };
 		E1000000000000000000AB02 /* ListeningWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningWidget.swift; sourceTree = "<group>"; };
 		E1000000000000000000AB06 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -160,6 +162,7 @@
 				E1000000000000000000AA10 /* Speaker.swift */,
 				E1000000000000000000CC04 /* FamilyPhotos.swift */,
 				E1000000000000000000CC02 /* Theme.swift */,
+				E1000000000000000000AA21 /* Routing.swift */,
 				E1000000000000000000AA0E /* WakeListener.swift */,
 				E1000000000000000000AA0C /* ListenIntent.swift */,
 				E1000000000000000000AA0A /* WakeWord.swift */,
@@ -314,6 +317,7 @@
 				E1000000000000000000AA0F /* Speaker.swift in Sources */,
 				E1000000000000000000CC03 /* FamilyPhotos.swift in Sources */,
 				E1000000000000000000CC01 /* Theme.swift in Sources */,
+				E1000000000000000000AA20 /* Routing.swift in Sources */,
 				E1000000000000000000AA0D /* WakeListener.swift in Sources */,
 				E1000000000000000000AA0B /* ListenIntent.swift in Sources */,
 				E1000000000000000000AA09 /* WakeWord.swift in Sources */,

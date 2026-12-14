@@ -240,9 +240,12 @@ private struct DictationView: View {
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { event in
             if let type = event.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                type == AVAudioSession.InterruptionType.began.rawValue {
+                // A pending «بەڵێ» question survives Siri or a phone call; only a cut-off recording drops it.
+                if dictation.isRecording {
+                    reminders.clear()
+                    calling.clear()
+                }
                 dictation.interruptRecording()
-                reminders.clear()
-                calling.clear()
             }
         }
 #if DEBUG
@@ -310,11 +313,11 @@ private struct DictationView: View {
                 .accessibilityAddTraits(.isHeader)
             if calling.confirming && !dictation.isBusy {
                 HStack(spacing: 12) {
-                    Button { Task { _ = await calling.receive("نەخێر") } } label: {
+                    Button { Task { _ = await calling.receive("نەخێر"); dictation.speakThenDial() } } label: {
                         Text(verbatim: "نەخێر").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    Button { Task { _ = await calling.receive("بەڵێ") } } label: {
+                    Button { Task { _ = await calling.receive("بەڵێ"); dictation.speakThenDial() } } label: {
                         Label { Text(verbatim: "بەڵێ") } icon: { Image(systemName: "phone.fill") }
                             .frame(maxWidth: .infinity)
                     }
@@ -325,7 +328,7 @@ private struct DictationView: View {
                 .controlSize(.large)
             } else if !calling.choices.isEmpty && !dictation.isBusy {
                 ForEach(calling.choices, id: \.name) { person in
-                    Button { Task { _ = await calling.receive(person.name) } } label: {
+                    Button { Task { _ = await calling.receive(person.name); dictation.speakThenDial() } } label: {
                         Text(verbatim: person.name).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
@@ -1332,13 +1335,24 @@ private final class DictationSession: NSObject, ObservableObject {
         print("EKV_WAKE command=\(command)")
 #endif
         for activity in Activity<ListeningActivity>.activities {
-            await activity.update(.init(state: .init(heard: command), staleDate: nil))
+            await activity.update(.init(state: .init(heard: true), staleDate: nil))  // never the words: the phone may be locked
         }
         guard !isRecording, !isBusy else { return }
         reset()
         resultModel = .soraniLive
         transcript = command
         await handle(command)
+    }
+
+    /// Says the call reply, then dials a confirmed call, so the call doesn't cut off its own reply.
+    func speakThenDial() {
+        guard let calling else { return }
+        speak(calling.message)
+        let speech = speakTask
+        Task {
+            await speech?.value
+            calling.placeCall()
+        }
     }
 
     /// Says a reply aloud with the on-device Kurdish voice: Kurmanji for Latin script, otherwise Sorani
@@ -1542,13 +1556,14 @@ private final class DictationSession: NSObject, ObservableObject {
         }
     }
 
-    /// Routing order: calling, then reminders, then fixed answers. Every final transcript is saved to history.
+    /// Routing order: calling, then reminders, then fixed answers; reminders and fixed answers such as
+    /// prayer time skip calling (see `Routing`). Every final transcript is saved to history.
     private func handle(_ text: String) async {
         answer = ""
-        if let calling, await calling.receive(text) {
+        if let calling, Routing.callingFirst(text, callWaiting: calling.waiting), await calling.receive(text) {
             reminders?.clear()
             history?.record(text: text, action: .call)
-            speak(calling.message)
+            speakThenDial()
             return
         }
         calling?.message = ""

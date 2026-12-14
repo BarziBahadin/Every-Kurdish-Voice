@@ -19,21 +19,24 @@ struct ListeningLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ListeningActivity.self) { context in
             HStack(spacing: 14) {
-                Image(systemName: "ear")
+                Image(systemName: context.state.failed ? "mic.slash" : "ear")
                     .font(.title)
                     .foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: "گوێ دەگرم · بڵێ «برادەر»")
+                    Text(verbatim: context.state.failed ? "مایکرۆفۆن کار ناکات" : "گوێ دەگرم · بڵێ «برادەر»")
                         .font(.headline)
-                    if !context.state.heard.isEmpty {
-                        Text(verbatim: context.state.heard)
+                    if context.state.failed {
+                        Text(verbatim: "بەرنامەکە بکەرەوە و دووبارە هەوڵ بدە.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                            .lineLimit(2)
+                    } else if context.state.heard {
+                        Text(verbatim: "تێگەیشتم")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
-                if #available(iOS 18.0, *) {
+                if #available(iOS 18.0, *), !context.state.failed {
                     Button(intent: StopListeningIntent()) {
                         Image(systemName: "stop.fill")
                             .font(.title3)
@@ -50,7 +53,7 @@ struct ListeningLiveActivity: Widget {
                     Image(systemName: "ear").font(.title2)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text(verbatim: context.state.heard.isEmpty ? "بڵێ «برادەر»" : context.state.heard)
+                    Text(verbatim: context.state.failed ? "مایکرۆفۆن کار ناکات" : context.state.heard ? "تێگەیشتم" : "بڵێ «برادەر»")
                         .font(.headline)
                 }
             } compactLeading: {

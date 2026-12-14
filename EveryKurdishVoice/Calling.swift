@@ -203,6 +203,8 @@ final class Calling: ObservableObject {
     var book = FamilyBook.load()
     /// Last number handed to the phone, for history and the Mac self-check.
     private(set) var lastDialled: String?
+    /// Confirmed with «بەڵێ» but not dialled yet: the app speaks its reply first, then calls `placeCall()`.
+    private(set) var outgoing: Person?
     private var helpOffered = false
     private var deadline = ContinuousClock.now
     var waiting: Bool { pending != nil || !choices.isEmpty }
@@ -327,8 +329,14 @@ final class Calling: ObservableObject {
     }
 
     private func dial(_ person: Person) {
-        let digits = String(person.phone.compactMap { $0 == "+" ? "+" : $0.wholeNumberValue.map { Character(String($0)) } })
-        lastDialled = digits
+        outgoing = person
+        lastDialled = String(person.phone.compactMap { $0 == "+" ? "+" : $0.wholeNumberValue.map { Character(String($0)) } })
+    }
+
+    /// Dials the confirmed call. Called after the reply was spoken, so the call doesn't cut it off.
+    func placeCall() {
+        guard outgoing != nil, let digits = lastDialled else { return }
+        outgoing = nil
         #if canImport(UIKit)
         let phone = URL(string: "tel:\(digits)")
         // WhatsApp has no public "start a call" link: open the chat, where the call button is one tap.
