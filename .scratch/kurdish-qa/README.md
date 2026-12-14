@@ -52,3 +52,5 @@ Words the research could only weakly confirm (need a native speaker): پاتری
 
 Still open: 13 (Badini «نەهـ») and 14 (Hawrami final ه) wait for a native speaker. The general "Cancel" button text is still a verbal noun.
 Tests: answers 104/104, spoken text all pass, reminders 127/127. The app builds for iPhone.
+
+Round 3 (14 Dec 2026): after merging main with Design A, two new strings still used old words. «قفڵ» became «قوفڵ» (Action Button help, Lock Screen hint; String Catalog), and the Siri shortcut title «گوێ مەگرە» became «گوێگرتن بوەستێنە» (`ListeningShortcuts.swift`).
