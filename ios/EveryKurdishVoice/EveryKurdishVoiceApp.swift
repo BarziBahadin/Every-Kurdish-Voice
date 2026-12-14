@@ -16,6 +16,9 @@ struct EveryKurdishVoiceApp: App {
         // Set at launch, not in a view: the Action Button can start the app in the background, locked.
         Listening.shared.start = { try await AppObjects.dictation.startWakeListening() }
         Listening.shared.stop = { AppObjects.dictation.stopWakeListening() }
+#if DEBUG
+        LatencyBenchRunner.startIfAsked()  // --latency-bench [--one-thread]
+#endif
         // Re-index «گوێ بگرە» for Shortcuts and the Action Button after every install.
         if #available(iOS 18.0, *) { ListeningShortcuts.updateAppShortcutParameters() }
         // Phones set up before the five-variety picker: keep the interface language they already chose.
@@ -31,7 +34,7 @@ struct EveryKurdishVoiceApp: App {
     /// text fields) follow UIKit, which follows the iPhone's language. Point both at the person's choice.
     private static func applyInterfaceLanguage(_ code: String) {
         // Strings looked up outside views, and UIKit's own language from the next launch.
-        UserDefaults.standard.set([InterfaceLanguage.bundleCode(code)], forKey: "AppleLanguages")
+        UserDefaults.standard.set(InterfaceLanguage.preferredLanguages(code), forKey: "AppleLanguages")
         let direction: UISemanticContentAttribute = InterfaceLanguage.isRightToLeft(code) ? .forceRightToLeft : .forceLeftToRight
         UIView.appearance().semanticContentAttribute = direction
         UINavigationBar.appearance().semanticContentAttribute = direction

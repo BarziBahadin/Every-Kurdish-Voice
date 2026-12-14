@@ -4,6 +4,23 @@ import Foundation
 /// (calling, wake word, answers, spoken text). Order matters: ه plus a zero-width non-joiner is ە,
 /// so that pair is replaced before the joiners are removed; ھ (another keyboard's h) first of all.
 enum KurdishText {
+    /// Letters Kurdish is written with: Arabic script (Sorani, Southern, Hawrami), Latin Kurmanji, digits,
+    /// punctuation and the zero-width non-joiner. Anything else (Cyrillic, Han, Greek…) is not Kurdish.
+    private static let kurmanjiLetters = Set("çÇêÊîÎûÛşŞ".unicodeScalars)
+
+    static func canWrite(_ piece: String) -> Bool {
+        piece.unicodeScalars.allSatisfy { scalar in
+            (0x20...0x7E).contains(scalar.value) || (0x0600...0x06FF).contains(scalar.value)
+                || scalar.value == 0x200C || kurmanjiLetters.contains(scalar)
+        }
+    }
+
+    /// One flag per token of a multilingual model's vocabulary: true when the token can appear in Kurdish.
+    /// Token 0 (the CTC blank) is always allowed.
+    static func allowedTokens(_ pieces: [String]) -> [Bool] {
+        pieces.enumerated().map { index, piece in index == 0 || canWrite(piece) }
+    }
+
     private static let lookAlikes = [("ھ", "ه"), ("ه\u{200C}", "ە"), ("ي", "ی"), ("ى", "ی"), ("ك", "ک"), ("ة", "ە"),
                                      ("\u{200C}", ""), ("\u{200D}", ""), ("ـ", "")]
 

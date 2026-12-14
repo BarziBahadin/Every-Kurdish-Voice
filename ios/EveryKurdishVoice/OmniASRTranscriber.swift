@@ -35,6 +35,11 @@ enum OmniASRTranscriber {
         return pieces
     }
 
+    /// One byte per token, 1 where the token can appear in Kurdish (see `KurdishText.allowedTokens`).
+    private static let kurdishTokens = Result<Data, Error> {
+        Data(KurdishText.allowedTokens(try vocabulary.get()).map { $0 ? 1 : 0 })
+    }
+
     static func prepare() throws {
         guard installed else { throw Failure.missingAssets }
         _ = try vocabulary.get()
@@ -46,7 +51,7 @@ enum OmniASRTranscriber {
         let pieces = try vocabulary.get()
         guard let floats = buffer.floatChannelData?[0] else { throw HawramiTranscriber.Failure.invalidAudio }
         let samples = Data(bytes: floats, count: Int(buffer.frameLength) * MemoryLayout<Float>.size)
-        let tokens = try OmniASRBridge.transcribe(samples: samples, folder: folder) { Task.isCancelled }
+        let tokens = try OmniASRBridge.transcribe(samples: samples, folder: folder, allowed: kurdishTokens.get()) { Task.isCancelled }
         try Task.checkCancellation()
         let transcript = try tokens.map { token in
             guard pieces.indices.contains(token.intValue) else { throw Failure.invalidTokenizer }
