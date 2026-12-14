@@ -18,6 +18,7 @@ final class StreamingTranscriber {
     static let folder = URL.documentsDirectory.appendingPathComponent("streaming", isDirectory: true)
     // Trailing silence lets the encoder emit the last word once input ends.
     private static let tail = [Float](repeating: 0, count: 8_000)
+    static let blankPenalty: Float = 1
 
     private let recognizer: OpaquePointer
     /// Compute time (feeding plus finalising) of the last `run`, for the latency bench's RTF.
@@ -45,6 +46,9 @@ final class StreamingTranscriber {
                                 config.model_config.num_threads = threads
                                 config.model_config.provider = provider
                                 config.decoding_method = method
+                                // Fewer early blanks: first word 464 → 421 ms (Mac, 922 FLEURS ckb test
+                                // clips), CER 12.86 → 12.65%. 2026-12-14-first-word.md.
+                                config.blank_penalty = Self.blankPenalty
                                 return SherpaOnnxCreateOnlineRecognizer(&config)
                             }
                         }
@@ -60,24 +64,33 @@ final class StreamingTranscriber {
 
     /// Feeds blocks as they arrive, sends a `Partial` after every decoded chunk and returns the final text.
     func run(_ blocks: AsyncStream<[Int16]>, onPartial: (Partial) async -> Void) async throws -> String {
-        let stream = SherpaOnnxCreateOnlineStream(recognizer)
-        defer { SherpaOnnxDestroyOnlineStream(stream) }
+        let streams = [SherpaOnnxCreateOnlineStream(recognizer), SherpaOnnxCreateOnlineStream(recognizer)]
+        defer { streams.forEach { SherpaOnnxDestroyOnlineStream($0) } }
+        var race = FirstWordRace()
+        accept([Float](repeating: 0, count: race.offset(chunkSamples: model.chunkSamples)), streams[1])
         var partials = Partials()
         var busy: UInt64 = 0, samples = 0
         for await block in blocks {
             try Task.checkCancellation()
             let start = DispatchTime.now().uptimeNanoseconds
             var updates: [Partial] = []
-            accept(block.map { Float($0) / 32_768 }, stream) {
-                updates.append(partials.chunkDone(text: result(stream), at: DispatchTime.now().uptimeNanoseconds))
+            let floats = block.map { Float($0) / 32_768 }
+            for index in race.active {
+                accept(floats, streams[index]) {
+                    let text = result(streams[index])
+                    if race.chunkDone(stream: index, text: text) {
+                        updates.append(partials.chunkDone(text: text, at: DispatchTime.now().uptimeNanoseconds))
+                    }
+                }
             }
+            race.fed(block.count)
             busy += DispatchTime.now().uptimeNanoseconds - start
             samples += block.count
             for update in updates { await onPartial(update) }
         }
         try Task.checkCancellation()
         let start = DispatchTime.now().uptimeNanoseconds
-        let text = finish(stream)
+        let text = finish(streams[race.winner ?? 0])
         lastBusyNs = busy + DispatchTime.now().uptimeNanoseconds - start
 #if DEBUG
         let flush = DispatchTime.now().uptimeNanoseconds - start

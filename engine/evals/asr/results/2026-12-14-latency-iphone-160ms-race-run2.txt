@@ -1,0 +1,41 @@
+EKV_LIVE_COST samples=188394 busyMs=2203 flushMs=53 rtf=0.19167225503996943
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=13812515315495577421.wav firstPartialMs=265 firstWordMs=1451 finalMs=53 rtf=0.192 peakMB=180 pass=false text=لە ماوەی هەزار و نۆ سەد و شەستەکان برزیە سینسکی کاریبۆ جۆن ئێفەنەدی کرد وەک ڕاوێژکار و ئینجالیدارەی دیدۆن پیتزۆنسیسک کالیدەکرد
+EKV_LIVE_COST samples=229354 busyMs=2621 flushMs=51 rtf=0.1865278470835477
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=13977758067226031327.wav firstPartialMs=12 firstWordMs=333 finalMs=52 rtf=0.187 peakMB=180 pass=false text=هەندێک کەس پێیان وابوو ڕاست دەکات بەڵام خەڵکانی دژوێر باوەڕیان بەپێچەوانەی ئەمە هەبوو کە کۆمەڵەی خۆر بە دەوری زەویدا دەسوڕێتەوە بە لەفوگرتنی خۆریش و تەنانەت دەستێرەکانی تریش
+EKV_LIVE_COST samples=167914 busyMs=1906 flushMs=53 rtf=0.18667653232011627
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=14239219997420027532.wav firstPartialMs=71 firstWordMs=394 finalMs=53 rtf=0.187 peakMB=180 pass=false text=زمانە فەرمییەکانی بە شەرۆنە کە تەلوولی ئیسپانیە نزیکەی نیوەیان حەز دەکەن بەتەلۆنی قسە بکەن زۆرینەیان لێی تێدەگەن و هەمووشیان ئیسپانی دەزانن
+EKV_LIVE_COST samples=114666 busyMs=1313 flushMs=29 rtf=0.1874592073674847
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=1637243951569683115.wav firstPartialMs=9 firstWordMs=249 finalMs=30 rtf=0.187 peakMB=180 pass=true text=بەڵام هێشتا چەند شتومانە لە باڵندەکاندا کەوا دەکات لە دایناسۆر بچن
+EKV_LIVE_COST samples=151530 busyMs=1742 flushMs=52 rtf=0.1896214651092193
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=17757549476729708100.wav firstPartialMs=72 firstWordMs=395 finalMs=53 rtf=0.190 peakMB=180 pass=false text=منداڵەکە کێوییەکان ئەگەری هەیە توشی مامەڵەی نەشیاو ببن یان تووشی زەبری دەروونی ببنەوە پێش ئەوەی بەجێبهێ یان ڕابکەن
+EKV_LIVE_COST samples=145386 busyMs=1745 flushMs=60 rtf=0.19869647168228027
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=189707448772478016.wav firstPartialMs=12 firstWordMs=331 finalMs=60 rtf=0.199 peakMB=180 pass=false text=هاوپەیمانەی نێوان نەخۆشیی مێشک و ڕەفتار پشتیوانی لە زاناکان دەکات لە توێژینەوەکانیان
+EKV_LIVE_COST samples=196586 busyMs=2284 flushMs=60 rtf=0.19091641764927306
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=2816919334267287555.wav firstPartialMs=3 firstWordMs=242 finalMs=61 rtf=0.191 peakMB=180 pass=true text=ئۆتۆمبیلێکی بومری کرا تەقیوە لاوێستگەیەکی پۆلیس لە گازی ئەنتاڤە تورکیا بەیانی دوێنێ و دووئاسەری پۆلیسی کوشت و زیاتر لە بیست کەسی گریندارکرد
+EKV_LIVE_COST samples=192490 busyMs=2255 flushMs=27 rtf=0.18970159771416695
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=3628675427224233515.wav firstPartialMs=260 firstWordMs=1612 finalMs=27 rtf=0.190 peakMB=180 pass=false text=دەستەی ئەندازیارانی ئەمریکا پێشبینی ئەوەیانکرد کە چەند ئینج بارینی باران دەکرێت بەنداوەشکاراوەکانی پێشووتر تەپەڕ بکات
+EKV_LIVE_COST samples=153578 busyMs=1805 flushMs=35 rtf=0.19180896878459155
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=4217821570010761719.wav firstPartialMs=30 firstWordMs=430 finalMs=54 rtf=0.192 peakMB=180 pass=false text=لەڕێی کڕینگ وەک لەڕێی دەنگداری تەواویشێر نیە بەڵام زیاتر لە ڕستەیەکی وشەی هاوارکراو دەچێت
+EKV_LIVE_COST samples=296938 busyMs=3479 flushMs=35 rtf=0.18943781740295956
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=5014772102806699304.wav firstPartialMs=12 firstWordMs=410 finalMs=54 rtf=0.189 peakMB=180 pass=false text=درۆی لەگەڵ کردین هەر لە سەرەتاوە یەکەم بەوە ڕەفتاری کرد ئەمە بۆ حەق هۆکاری یاسایی بێت دووهەم بۆ خۆدەرخستنی ئەوەی گوێمان لێ دەگرێت تا باسی سڕینەوەی هونەرەکەی
+EKV_LIVE_COST samples=235498 busyMs=2693 flushMs=36 rtf=0.1854803584573967
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=5651872301985817578.wav firstPartialMs=32 firstWordMs=431 finalMs=54 rtf=0.185 peakMB=180 pass=false text=کارەکە هێندە ئاست بەرز وردە کە یەکێکە لەوانەیە بە پەنجەی دەست دەژمێردرێن لە ناوەوە بەناوبانگەکانی نیوکەرەوانەی پولدا هەندێک کە شارەزاییان هەیە تەنها لە کۆکردنەوەی کارەکانی ئەم دەڤ
+EKV_LIVE_COST samples=161770 busyMs=1897 flushMs=53 rtf=0.19295036221796377
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=6090652845395205169.wav firstPartialMs=1 firstWordMs=482 finalMs=53 rtf=0.193 peakMB=180 pass=false text=پێیەکانیان سکەی لودجەنگی هەیە هێلکە دەکەن و بەسەر دوو قاچی دواوە هاوشێوەی تیۆرکس دەڕۆن
+EKV_LIVE_COST samples=110570 busyMs=1298 flushMs=27 rtf=0.19193347258750115
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=6841040382647004683.wav firstPartialMs=39 firstWordMs=282 finalMs=27 rtf=0.192 peakMB=180 pass=true text=تەنکترە لە ژیر مەریادا و ئەستوترە لەژێر هایلەندا
+EKV_LIVE_COST samples=307178 busyMs=3610 flushMs=33 rtf=0.18981693819218823
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=6933791728239976283.wav firstPartialMs=12 firstWordMs=332 finalMs=51 rtf=0.190 peakMB=180 pass=false text=گەشتەکانی سانت پێدرسبۆرگ کات لە ناو شارۆچکەکەش دەکەن سەرنشینانی کەشتییەکان لە مەرجەکانی فیزادە بەخشرێن سەیری مەرجەکان بکە
+EKV_LIVE_COST samples=131050 busyMs=1554 flushMs=27 rtf=0.19310477222434183
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=7173346528279245643.wav firstPartialMs=260 firstWordMs=2091 finalMs=27 rtf=0.193 peakMB=180 pass=false text=دابڕاوە پشوودان لە سەرت کە یەکێک لە چیاکانی باکولمەکە ئەشکەوتەکە بەتەواوی لە هەموو جیهان
+EKV_LIVE_COST samples=182250 busyMs=2159 flushMs=53 rtf=0.19428448614540467
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=7391302970383307322.wav firstPartialMs=259 firstWordMs=1851 finalMs=54 rtf=0.194 peakMB=180 pass=false text=دانیشتوانی ژاری فاتیکانزیکەی حورسە کەسن بچوکترین وڵات سەربەخۆ لە جیهاندا و وڵاتەکە کەمتری ژمارە دانیشتوانی هەیە
+EKV_LIVE_COST samples=165866 busyMs=1869 flushMs=60 rtf=0.18625538215185752
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=7495282644131224775.wav firstPartialMs=249 firstWordMs=1122 finalMs=60 rtf=0.186 peakMB=180 pass=false text=بەشێوەیەکی گشتی تۆ گشت کاتێک گوێت لە دەنگی گەشتیار و فرۆشیارەکان دەبێت چیرۆکی دەنگ و ڕووناکی وەک کتێبی چیرۆکوایە
+EKV_LIVE_COST samples=143338 busyMs=1639 flushMs=50 rtf=0.1886496636481603
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=8522245314013302457.wav firstPartialMs=1 firstWordMs=321 finalMs=50 rtf=0.189 peakMB=180 pass=false text=بەهارهێنانی گەشتی بۆ گواستنەوەی گەروپەلە دارسترین ڕێگایە بۆ گواستنەوەی ژمارەی زۆری خەڵک و کارەبا و ئۆقیانووسەکاندا
+EKV_LIVE_COST samples=153578 busyMs=1768 flushMs=32 rtf=0.1876516781309823
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=8659398903718449266.wav firstPartialMs=68 firstWordMs=390 finalMs=52 rtf=0.188 peakMB=180 pass=false text=بۆمبی پارچە بوون لەسەر ئەو بنەمایە کار دەکەن کە وزەیێکی پێویستە بۆ پێکەوە نانی ناوەکی کە چەندین پرۆتۆن و نوێ تیرۆرنی هەیە
+EKV_LIVE_COST samples=229354 busyMs=2648 flushMs=34 rtf=0.18716001499864837
+EKV_LATENCY model=amin-khattab-sorani-ft-fleurs-160 chunkMs=160 threads=2 file=9182350144934518868.wav firstPartialMs=51 firstWordMs=207 finalMs=38 rtf=0.187 peakMB=180 pass=true text=چوار خلیسکێنەکان لە گروپی ژناندا شکستیان هێنا پێشبڕکێی یەکەم تەواو بکەن و چل و پێنج خلیسکێنەکان لە کۆی سۆکە دانا لە جیایانت سالالۆن و شکستیان هێنابلەبەند بکرێن لە پێشبڕکێکەدا
+EKV_LATENCY_SUMMARY threads=2 4/20 within targets; first partial median 35 ms, worst 265 ms; first word median 394 ms, worst 2091 ms, 0 with no words; final median 53 ms, worst 61 ms; RTF median 0.190, worst 0.199; peak 180 MB; quiet start 15/20: first word median 333 ms, p95 482 ms

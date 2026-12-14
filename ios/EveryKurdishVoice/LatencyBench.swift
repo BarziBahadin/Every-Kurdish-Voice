@@ -8,6 +8,8 @@ enum LatencyBench {
     static let rtfTarget = 0.3
     /// The same loudness gate as the app's SpeechWindow: RMS over 10 ms frames, in 16-bit units.
     static let threshold = 220.0
+    /// A clip must be quiet this long before the gate fires, or its speech start cannot be told from noise.
+    static let quietLeadSeconds = 0.05
 
     /// Seconds into the clip where speech starts and ends; nil when no frame is loud enough.
     static func speechBounds(_ samples: [Int16], rate: Int = 16_000) -> (start: Double, end: Double)? {
@@ -41,6 +43,9 @@ enum LatencyBench {
         var firstWordMs: Int? {
             firstTextNs.map(msAfterSpeech)
         }
+        /// False when the clip is loud from its first frames (a click, room noise): then the gate fires on
+        /// the noise and `firstWordMs` counts the silence-like noise before the speaker starts.
+        var onsetKnown: Bool { speechStart >= LatencyBench.quietLeadSeconds }
         /// From the last fed sample to the final text: the finalisation the user waits for after the pause.
         var finalMs: Int { Int((Int64(finalNs) - Int64(inputEndNs)) / 1_000_000) }
         var rtf: Double { Double(busyNs) / 1e9 / audioSeconds }
@@ -100,11 +105,16 @@ enum LatencyBench {
         let firsts = results.compactMap(\.firstWordMs), finals = results.map(\.finalMs)
         let partials = results.compactMap(\.firstPartialMs)
         let rtfs = results.map(\.rtf)
+        let quiet = results.filter(\.onsetKnown)
+        let quietFirsts = quiet.compactMap(\.firstWordMs).sorted()
+        // Nearest-rank p95.
+        let p95 = quietFirsts.isEmpty ? 0 : quietFirsts[Int((0.95 * Double(quietFirsts.count)).rounded(.up)) - 1]
         return "\(results.filter(\.passes).count)/\(results.count) within targets; "
             + (partials.isEmpty ? "" : "first partial median \(median(partials)) ms, worst \(partials.max()!) ms; ")
             + "first word median \(median(firsts)) ms, worst \(firsts.max() ?? 0) ms, \(results.count - firsts.count) with no words; "
             + "final median \(median(finals)) ms, worst \(finals.max() ?? 0) ms; "
             + "RTF median \(String(format: "%.3f", rtfs.sorted()[rtfs.count / 2])), worst \(String(format: "%.3f", rtfs.max() ?? 0)); "
-            + "peak \((results.map(\.peakBytes).max() ?? 0) / 1_048_576) MB"
+            + "peak \((results.map(\.peakBytes).max() ?? 0) / 1_048_576) MB; "
+            + "quiet start \(quiet.count)/\(results.count): first word median \(median(quietFirsts)) ms, p95 \(p95) ms"
     }
 }
