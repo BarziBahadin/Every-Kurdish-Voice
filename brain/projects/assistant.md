@@ -22,3 +22,6 @@
 | Date | Tried | Result |
 | --- | --- | --- |
 | 2026-12-13 | Reminder commands after Stop, with follow-up recordings that expire after 60 s | Built; not tested on the phone. |
+
+- **2026-12-14** · Reminders from free Kurdish sentences: `ReminderParser` in `Reminders.swift` (rules, no model). Trigger «بیرم بخەرەوە» etc., any word order, times, days, weekdays, daily/weekly, "in 10 minutes". 27/27 Mac tests pass; not yet tried on the iPhone. Examples and limits: `.scratch/reminders/README.md`. Branch `claude/reminders-458894`.
+- **2026-12-14** · Reminders on the iPhone (Debug, iOS 27.2.1, 2 runs, typed Kurdish): parser 8/8; sentence → proposal → «بەڵێ» → notification scheduled. Spoken input not yet tried. `.scratch/reminders/README.md`.
