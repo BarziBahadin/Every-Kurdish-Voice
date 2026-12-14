@@ -7,7 +7,7 @@ Goal: [what I want, and why it matters]
 Context: [who it's for, what already exists, files to read first]
 Done looks like: [the exact output: files, format, numbers, length]
 Avoid: [things already tried that failed, things I don't want]
-Check your work: [how to test it before showing me, e.g. "run on the physical iPhone", "score with evals/asr"]
+Check your work: [how to test it before showing me, e.g. "run on the physical iPhone", "score with engine/evals/asr"]
 
 Before you start, ask me up to five questions about anything unclear.
 For anything big, show me a plan first, and tell me what you'd do differently if this were your project.

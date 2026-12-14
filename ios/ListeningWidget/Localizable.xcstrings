@@ -1,0 +1,180 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Listening · say «برادەر»": {
+      "extractionState": "manual",
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوێ دەگرم · بڵێ «برادەر»"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guhdarî dikim · bêje «bradar»"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێ دەگرم · بڵێ «برادەر»"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێ دەگرم · بڵێ «برادەر»"
+          }
+        }
+      }
+    },
+    "Microphone not working": {
+      "extractionState": "manual",
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مایکرۆفۆن کار ناکات"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mîkrofon naxebite"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مایکرۆفۆن کار ناکات"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مایکرۆفۆن کار ناکات"
+          }
+        }
+      }
+    },
+    "Open the app and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بەرنامەکە بکەرەوە و دووبارە هەوڵ بدە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sepanê veke û dîsa biceribîne."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بەرنامەکە بکەرەوە و دووبارە هەوڵ بدە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بەرنامەکە بکەرەوە و دووبارە هەوڵ بدە."
+          }
+        }
+      }
+    },
+    "Say «برادەر»": {
+      "extractionState": "manual",
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بڵێ «برادەر»"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bêje «bradar»"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بڵێ «برادەر»"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بڵێ «برادەر»"
+          }
+        }
+      }
+    },
+    "Stop listening": {
+      "extractionState": "manual",
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوێ مەگرە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guhdarî neke"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێ مەگرە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێ مەگرە"
+          }
+        }
+      }
+    },
+    "Understood": {
+      "extractionState": "manual",
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تێگەیشتم"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Min fêm kir"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تێگەیشتم"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تێگەیشتم"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

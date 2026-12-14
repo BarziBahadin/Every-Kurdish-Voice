@@ -27,7 +27,7 @@ Design the first frame at **360 × 800 dp**. Work from the top down.
 4. **Prompt.** Center **Ready to record** above “Speak for up to 29 seconds.” Leave space around this pair so the instruction reads first.
 5. **Action.** Anchor a filled violet **Start recording** button with a microphone icon above a small lock and “Processed on this device”. Extend the background behind the system bars, keeping actions clear of [gesture and navigation insets](https://developer.android.com/develop/ui/compose/system/insets).
 
-The selector is a demo control. The [product plan](../../desine.md#confirmed-requirements) calls for automatic variety detection. Once validated on Android, remove the required choice and show the detected variety with the result. Only offer models available on the device. Android recognition and offline operation remain unverified.
+The selector is a demo control. The [product plan](../../docs/design.md#confirmed-requirements) calls for automatic variety detection. Once validated on Android, remove the required choice and show the detected variety with the result. Only offer models available on the device. Android recognition and offline operation remain unverified.
 
 ## 3. Design the recording states
 

@@ -4,7 +4,7 @@
 
 Implementation started on 14 December 2026, at the owner's instruction. App code and app dependencies may change. Model training, paid compute and deployment still need the owner's explicit approval.
 
-`docs/roadmap.md` is the single current plan; it wins over older plan files. For speech-engine background, read `desine.md`. Treat its model choices and performance budgets as proposals until validated on the target phone.
+`docs/roadmap.md` is the single current plan; it wins over older plan files. For speech-engine background, read `docs/design.md`. Treat its model choices and performance budgets as proposals until validated on the target phone.
 
 ## Memory: read first, update last
 
@@ -31,9 +31,10 @@ Implementation started on 14 December 2026, at the owner's instruction. App code
 - Work autonomously: take one request and deliver the result with as few questions and check-ins as possible. Bundle any unavoidable approvals into one short list (owner, 2026-12-14).
 - Never spend money: no paid GPUs, APIs or subscriptions. Use free compute or none (owner, 2026-12-14).
 - When interviewing or grilling the owner, send all the questions at once as a numbered list; the owner dislikes back-and-forth (2026-12-14). Check settled decisions in the project files first.
-- When interpreting the user's shorthand, consult the reference linked in `desine.md` if context is unclear.
+- When interpreting the user's shorthand, consult the reference linked in `docs/design.md` if context is unclear.
 - State consequential assumptions, make the smallest scoped change and verify the result.
 - Test with Kurdish speech only, never English: our users speak Kurdish (owner, 2026-12-14).
+- The Mac is an M1 with 8 GB: run at most 2 heavy jobs (model runs, builds) at once across all agents; check `uptime` and `memory_pressure` first, and keep at least 15 GB of disk free (2026-12-14).
 - Run all app and model tests on the owner's physical iPhone only. Never start a simulator. Use the Mac for preparation, building, transfer and collecting results.
 - For coding and code reviews, read `/Users/barzy/.codex/skills/ponytail/SKILL.md` and apply full level unless the user changes it or opts out.
 
@@ -41,7 +42,7 @@ Implementation started on 14 December 2026, at the owner's instruction. App code
 
 Always use the skills, not just know them (owner, 2026-12-14): `tdd` for new features and fixes, `diagnosing-bugs` for anything broken or slow, `code-review` before merging into `main` or pushing, `research` for look-ups, `grilling` to stress-test plans. Say which skill you used in your report.
 
-Project skills, written from real work: `add-dependency`, `ship-to-github`, `score-transcripts`. The rest of `.agents/skills/` comes from mattpocock/skills. When a correction repeats, add it to the skill's "Mistakes to avoid" with the date. Evals: `evals/asr/` for model accuracy, `evals/skills/` for skills.
+Project skills, written from real work: `add-dependency`, `ship-to-github`, `score-transcripts`. The rest of `.agents/skills/` comes from mattpocock/skills. When a correction repeats, add it to the skill's "Mistakes to avoid" with the date. Evals: `engine/evals/asr/` for model accuracy, `engine/evals/skills/` for skills.
 
 ### Issue tracker
 

@@ -8,7 +8,7 @@
 
 - **2026-12-14** · Only development clips exist, and they were used to choose models. Southern Kurdish speakers overlap with training data. Badini has 1 speaker, Bakur 2. Hawrami has no phone benchmark.
 - ~~**2026-12-14** · Next: recruit 10 consenting speakers per variety plus fluent reviewers (roadmap Phase 1, decision D3). Keep their audio sealed until a build is frozen.~~ Cancelled 2026-12-14: no volunteer recordings.
-- Score every run with [evals/asr](../../evals/asr/README.md).
+- Score every run with [engine/evals/asr](../../evals/asr/README.md).
 
 ## Tried, and what happened
 
@@ -21,3 +21,5 @@
 ## Files that matter
 
 [docs/handoff/Results.md](../../docs/handoff/Results.md) · [regional benchmark](../../docs/regional-benchmark.md) · [Sorani benchmark](../../docs/sorani-benchmark.md) · `.scratch/omniasr-evaluation/` · `.scratch/offline-whisper/`
+- **2026-12-14** · Public Kurdish test-audio sources researched (no downloads): top 10 and one approval list in `.scratch/test-audio/sources.md`. Only confirmed older speakers: Hewramî Zenodo corpus (5 speakers over 60, CC BY 4.0). No CC Badini test set.
+- **2026-12-14** · Public test audio downloaded (4.3 GB, kept): FLEURS ckb test (clean Sorani set), Hewramî over-60 speakers, MacKenzie 1950s Sorani/Badini, WOWA (Southern, Sorani, Gorani, Kurmanji), FLEURS-Kobani, DOLMA, hawrami_speech, Multi-CAST, Laki. See `.scratch/test-audio/README.md`.

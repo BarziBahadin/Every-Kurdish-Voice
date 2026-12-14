@@ -17,7 +17,7 @@ Feed 10–20 ms PCM blocks immediately. Waiting for complete 160 ms packets dela
 
 ## How this changes the iPhone plan
 
-**Start with [paced audio and timing](../.scratch/ovanya/issues/01-audio.md).** The [recorder](../EveryKurdishVoice/EveryKurdishVoiceApp.swift) finishes a WAV before invoking recognition. The [CTC bridge](../EveryKurdishVoice/OmniASRBridge.mm) sends a full waveform to an [audio-to-logits export](https://huggingface.co/EmreAkgul/omniASR-CTC-300M-v2-ONNX). Its reused session avoids reloading the model, but the interface has no per-stream encoder state. The [whisper.cpp example](https://github.com/ggml-org/whisper.cpp/blob/v1.7.5/examples/stream/stream.cpp) repeatedly decodes windows. Reprocessing a growing prefix every 160 ms would duplicate work, so keep these paths as accuracy references.
+**Start with [paced audio and timing](../.scratch/ovanya/issues/01-audio.md).** The [recorder](../ios/EveryKurdishVoice/EveryKurdishVoiceApp.swift) finishes a WAV before invoking recognition. The [CTC bridge](../ios/EveryKurdishVoice/OmniASRBridge.mm) sends a full waveform to an [audio-to-logits export](https://huggingface.co/EmreAkgul/omniASR-CTC-300M-v2-ONNX). Its reused session avoids reloading the model, but the interface has no per-stream encoder state. The [whisper.cpp example](https://github.com/ggml-org/whisper.cpp/blob/v1.7.5/examples/stream/stream.cpp) repeatedly decodes windows. Reprocessing a growing prefix every 160 ms would duplicate work, so keep these paths as accuracy references.
 
 | Decision | Practical action and evidence |
 | --- | --- |
@@ -36,7 +36,7 @@ Feed 10–20 ms PCM blocks immediately. Waiting for complete 160 ms packets dela
 
 ## What is eligible for further review
 
-Start with Apache-2.0, MIT, CC BY or CC0 and apply the [FAQ Q11 additions](../desine.md#organiser-participant-q-and-a-reviewed-on-11-december) to the stated categories. Verify each pinned weight, pretraining source, dependency and clip separately, retain credits and respect [unresolved competition eligibility](release-status.md). Exclude NC material even from evaluation.
+Start with Apache-2.0, MIT, CC BY or CC0 and apply the [FAQ Q11 additions](design.md#organiser-participant-q-and-a-reviewed-on-11-december) to the stated categories. Verify each pinned weight, pretraining source, dependency and clip separately, retain credits and respect [unresolved competition eligibility](release-status.md). Exclude NC material even from evaluation.
 
 | Variety | Evidence and limits |
 | --- | --- |
