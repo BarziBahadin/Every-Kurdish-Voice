@@ -21,8 +21,12 @@ The model is [Amin-khattab/sorani-zipformer2-streaming](https://huggingface.co/A
 
   - The live text was the same as decoding the whole file, and the feed had 0 holes, repeats or drops. There were 76 live text updates in total.
   - The final text arrives ~45 ms after speech ends, well inside the 800 ms target.
-  - [Log](iphone-live-replay-1.txt). There was **only 1 valid run:** reruns were killed with signal 9 or 15 right after launch, before any output. Another session may be using the phone. Rerun this once the phone is free.
-- **Not measured yet:** first-word latency against the reference, the live microphone path, and the 3 s pause before final text.
+  - **Two valid runs** ([run 1](iphone-live-replay-1.txt), [run 2](iphone-live-replay-2.txt)):
+    - The final texts are identical, with the same 76 live updates.
+    - Final latency: run 1 was 45–47 ms, run 2 was 42–47 ms.
+    - RTF was 0.117–0.120 and peak memory 225–227 MB.
+    - Earlier reruns had been killed because another session was installing its own build on the phone.
+- **Not measured yet:** first-word latency against the reference, the live microphone path, and the 3 s pause. The replay test skips the pause logic, so the pause needs a person speaking Kurdish into the phone.
 
 ## Accuracy gap, Mac (14 Dec)
 

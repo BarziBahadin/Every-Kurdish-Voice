@@ -60,17 +60,26 @@ Launch argument `--test-reminders`: 8 sentences through the parser, then the ful
 | Bîne bîra min piştî 10 deqeyan | (default) | in 10 min | once |
 | بینە بیرا من سەعەت پێنج دەرمانێ خۆ بخۆم (Badini) | دەرمانێ خۆ بخۆم | today 17:00 | once |
 
+### Added 14 Dec 2026 (second round)
+
+26 more sentences in [ReminderParserTests.swift](ReminderParserTests.swift): quarter-to («پێنج کەم چارەک», «هەشت کەم دە خولەک», «çaryek kêm heft»), «هەموو بەیانییەک», «ئەمشەو», «یەکشەممەی داهاتوو», «دوای چارەکێک», «لەبیرم مەچێت», «بیرخستنەوەیەک دابنێ», medicine, prayer, school and doctor reminders, Kurmanji «her sibeh», «îşev», and Badini «سوبەهی», «ئەینی». Plus 12 checks of the Kurdish reply wording. Total 67/67 pass on the Mac.
+
 Not reminders (parser returns nil): «سەعات چەندە», «ئەمڕۆ کەشەکە خۆشە», «کاتژمێر پێنج دەچم بۆ ماڵەوە».
+
+## Replies
+
+Every reply is Kurdish, in the dialect of the last sentence: Latin letters → Kurmanji, Arabic script with Badini words (ڤ, بیرا، سەعەت…) → Badini, else Sorani. A one-word answer such as «بەڵێ» keeps the dialect. Times are said the way people say them: «سبەی سەعات ٥ی ئێوارە», «هەموو ڕۆژێک سەعات ٨ی بەیانی», with Kurdish digits. Confirmation: «بیرت دەخەمەوە: «دەرمانەکەم بخۆم»، ئەمڕۆ سەعات ٥ی ئێوارە. ڕاستە؟ بڵێ بەڵێ.» Yes words: بەڵێ، ئا، باشە، erê، ئەرێ.
 
 ## Rules worth knowing
 
 - A request needs a trigger phrase: بیرم بخەرەوە / بێنەوە / بهێنەرەوە, یادم بخەرەوە, ئاگادارم بکەرەوە, بیرخستنەوە; Kurmanji bîne bîra min, bîra min bîne; Badini بینە بیرا من.
 - No part of the day said: the sooner of the two clock times (at 10:00, «سەعات ٥» means 17:00). On a named day (سبەی, a weekday): 7–12 is morning, 1–6 afternoon.
-- بەیانی is read as "morning". In some Sorani speech it means "tomorrow"; the spoken confirmation shows the time, so a wrong guess is caught before scheduling.
+- «بەیانی» from context: right after the hour («٥ی بەیانی») it is "morning". Elsewhere, if another part of the day is named («بەیانی سەعات ٥ی ئێوارە»), it is "tomorrow"; if not, it is the next morning at that time. The spoken confirmation catches a wrong guess.
+- «نانی بەیانی», «نوێژی نیوەڕۆ» and similar stay in the title; they are not read as times. Prayer names give no time on their own (prayer times change daily), so the editor opens.
 - A time already past on a named day («ئەمڕۆ سەعات ٨» at 10:00) gives no date, so the editor opens.
 
 ## Not done
 
-- Quarter-to («کەم چارەک», «çaryek kêm»), "in the mornings" phrases other than بەیانیان/ئێواران/شەوان, monthly or yearly repeats, Southern Kurdish and Hawrami words.
-- The confirmation text (`Reminder.summary`) is still English.
+- Monthly or yearly repeats, several times in one sentence («٨ی بەیانی و ٨ی ئێوارە»), «چارەکێکی ماوە بۆ پێنج», Southern Kurdish and Hawrami words (they get Sorani replies).
+- Reminder list and editor screens still have English labels (allowed for debugging); every spoken or written reply is Kurdish.
 - Badini and Kurmanji words are from general knowledge, not checked by a native speaker.
