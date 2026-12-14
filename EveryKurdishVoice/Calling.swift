@@ -278,7 +278,7 @@ final class Calling: ObservableObject {
         // "Help me call my son" is a call, not an emergency.
         let namedTarget = CallMatcher.isCall(text) && (CallMatcher.role(in: text) != nil || CallMatcher.number(in: text) != nil)
         if CallMatcher.isHelp(text), CallMatcher.answer(text) != true, !namedTarget {
-            offerHelp()
+            askForHelp()
             return true
         }
         if helpOffered, CallMatcher.answer(text) != false, CallMatcher.says112(text) {
@@ -289,8 +289,10 @@ final class Calling: ObservableObject {
         }
         if let person = pending {
             clear()
-            // "Call 0750…" while asked about Mum is a new request, not a yes to Mum.
-            switch namedTarget ? nil : CallMatcher.answer(text) {
+            // "Call 0750…" or "call Ahmed" while asked about Mum is a new request, not a yes to Mum
+            // («بکە» is a yes word). A yes is short: «بەڵێ»، «بەڵێ پەیوەندی بکە».
+            let newRequest = namedTarget || (CallMatcher.isCall(text) && CallMatcher.words(text).count > 3)
+            switch newRequest ? nil : CallMatcher.answer(text) {
             case true?:
                 message = "پەیوەندی دەکەم بە \(person.name)"
                 dial(person)
@@ -309,9 +311,10 @@ final class Calling: ObservableObject {
             clear()
             if picked.count == 1 { ask(picked[0]); return true }
             message = "پەیوەندی نەکرا."
-            if picked.isEmpty, CallMatcher.answer(text) == nil, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                // fall through: a new request
-            } else { return true }
+            // Only a sentence that is neither a name nor yes/no is routed anew.
+            let newRequest = picked.isEmpty && CallMatcher.answer(text) == nil
+                && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            if !newRequest { return true }
         }
         guard CallMatcher.isCall(text) else { return false }
         viaWhatsApp = UserDefaults.standard.bool(forKey: Self.whatsAppKey) && CallMatcher.isWhatsApp(text)
@@ -347,10 +350,8 @@ final class Calling: ObservableObject {
     }
 
     /// One «بەڵێ» calls the emergency contact; «١١٢» calls 112 instead. With no emergency contact, «بەڵێ» calls 112.
-    /// The red Help tile: the same «بەڵێ» question as saying «یارمەتی».
-    func askForHelp() { offerHelp() }
-
-    private func offerHelp() {
+    /// Saying «یارمەتی» or tapping the red Help tile.
+    func askForHelp() {
         clear()
         viaWhatsApp = false
         helpOffered = true

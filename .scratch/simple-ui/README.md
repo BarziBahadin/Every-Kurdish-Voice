@@ -101,3 +101,17 @@ Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui
 - `dictation.cancelQuestions()` replaces the repeated `reminders.clear(); calling.clear()`.
 - Lock Screen strings come from `ListeningWidget/Localizable.xcstrings`, in the app's chosen language (passed in `ListeningActivity.language`). The Control Center label stays Sorani: controls follow the iPhone's language, and iOS has no Kurdish.
 - Mac: routing (all), calling 144, reminders 127, answers 98, wake, history 13, TTS text, family picker: all pass. Generic iOS build OK. Not on the phone yet.
+
+## 2026-12-14 — language picker, dialect switch, third review
+
+- Merged reminders 12ef416 (`LanguageSettings.swift`) and answers efb7674 (Kurdish spelling). The answers branch's old `Speaker.swift` was dropped. Its call wording fix («پەیوەندی بە … دەکەم») is now in `SpokenText.swift`.
+- Settings and first launch list the five varieties, Sorani first and the default (Badini uses the Kurmanji interface). Choosing one saves both `LanguageSettings` and `interfaceLanguage`. Phones set up earlier keep their language (`App.init`).
+- The «switch language?» question replaces the old silent switch. It is asked once, after two sentences in another dialect, only when detection picked the model (Automatic), never after a wake command, and never while a call or reminder question waits. An answer that is neither yes nor no drops it without remembering a "no".
+- Not used on purpose: `KurdishVariety.recognizer`, `.voice` and `.replyDialect`. brain/decisions.md says detection must be automatic, so the choice doesn't fix the model. The voice already follows the script, and reminders take the dialect from the sentence.
+- Re-review fixes, test-first:
+  - "Call Ahmed" while the app asks about Mum is no longer a yes to Mum. A yes is short (≤ 3 words).
+  - A held wake command keeps its first time (30 s is a real limit), is dropped if a newer question is waiting, and also runs after a permission prompt.
+  - `cancelQuestions()` also drops the switch question.
+  - Reminders and the editor's "Use Kurdish letters" button now use `KurdishText.letters`, which also maps ھ to ه.
+  - `askForHelp()` replaces the old `offerHelp()` wrapper.
+- Mac: routing (all), calling 144, reminders 127, language 42, answers 101, wake, history 13, TTS text, family picker: all pass. Generic iOS build OK. Phone not used.

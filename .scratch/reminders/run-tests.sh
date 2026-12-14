@@ -3,5 +3,5 @@
 set -e
 root=${0:A:h:h:h}
 out=$(mktemp -d)
-swiftc -parse-as-library -o "$out/tests" "$root/EveryKurdishVoice/Reminders.swift" "${0:A:h}/MacTheme.swift" "${0:A:h}/ReminderParserTests.swift"
+swiftc -parse-as-library -o "$out/tests" "$root/EveryKurdishVoice/Reminders.swift" "$root/EveryKurdishVoice/KurdishText.swift" "${0:A:h}/MacTheme.swift" "${0:A:h}/ReminderParserTests.swift"
 "$out/tests"

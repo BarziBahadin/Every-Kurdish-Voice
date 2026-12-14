@@ -730,6 +730,7 @@ private struct SetupView: View {
                                 var settings = LanguageSettings()
                                 settings.choose(item)
                                 variety = item
+                                AppObjects.dictation.languageChosen()
                             }
                             language = item?.code ?? "en"
                         } label: {
@@ -1167,8 +1168,7 @@ private struct TranscriptReview<Top: View>: View {
                         .accessibilityLabel(Text("Text"))
                     if model != .kurmanji && (draft.contains("ي") || draft.contains("ك")) {
                         Button("Use Kurdish letters (ي → ی, ك → ک)") {
-                            draft = draft.replacingOccurrences(of: "ي", with: "ی")
-                                .replacingOccurrences(of: "ك", with: "ک")
+                            draft = KurdishText.letters(draft)
                         }
                     }
                 }
@@ -1240,7 +1240,7 @@ private final class DictationSession: NSObject, ObservableObject {
     private var languageSettings = LanguageSettings()
     static let limit = 29
     @Published private(set) var microphoneDenied = false
-    @Published private var isRequestingPermission = false
+    @Published private var isRequestingPermission = false { didSet { runPendingWake() } }
     private(set) var recorder: Microphone?
     private var transcriptionTask: Task<Void, Never>?
     weak var reminders: Reminders?
@@ -1360,7 +1360,7 @@ private final class DictationSession: NSObject, ObservableObject {
         }
     }
 
-    private func wake(_ command: String) async {
+    private func wake(_ command: String, heard: Date = .now) async {
 #if DEBUG
         print("EKV_WAKE command=\(command)")
 #endif
@@ -1368,24 +1368,32 @@ private final class DictationSession: NSObject, ObservableObject {
             await activity.update(.init(state: .init(heard: true), staleDate: nil))  // never the words: the phone may be locked
         }
         guard !isRecording, !isBusy else {
-            pendingWake.hold(command)
+            pendingWake.hold(command, at: heard)
             return
         }
         reset()
         resultModel = .soraniLive
         transcript = command
-        await handle(command)
+        await handle(command, wake: true)
     }
 
     private func runPendingWake() {
         guard !isRecording, !isBusy, let next = pendingWake.take() else { return }
-        Task { await wake(next) }
+        // A question asked meanwhile is newer than the held command: the command must not replace it.
+        guard calling?.waiting != true, reminders?.waiting != true else { return }
+        Task { await wake(next.command, heard: next.heard) }
     }
 
-    /// Cancels any waiting «بەڵێ» question: calling and reminders.
+    /// Cancels any waiting question: calling, reminders and «switch language?».
     func cancelQuestions() {
         reminders?.clear()
         calling?.clear()
+        languageSettings.dropSwitch()
+    }
+
+    /// Settings changed the language: forget the session's dialect count and any waiting switch question.
+    func languageChosen() {
+        languageSettings = LanguageSettings()
     }
 
     /// Says the call reply, then dials a confirmed call, so the call doesn't cut off its own reply.
@@ -1604,10 +1612,11 @@ private final class DictationSession: NSObject, ObservableObject {
 
     /// Routing order: calling, then reminders, then fixed answers; reminders and fixed answers such as
     /// prayer time skip calling (see `Routing`). Every final transcript is saved to history.
-    private func handle(_ text: String) async {
+    private func handle(_ text: String, wake: Bool = false) async {
         answer = ""
-        if let variety = languageSettings.pendingSwitch {
-            if let yes = Routing.switchAnswer(text) {
+        // A call or reminder question comes first: its «بەڵێ» must never switch the language instead.
+        if let variety = languageSettings.pendingSwitch, calling?.waiting != true, reminders?.waiting != true {
+            if let yes = CallMatcher.answer(text) {
                 languageSettings.answerSwitch(yes: yes)
                 if yes { UserDefaults.standard.set(variety.code, forKey: "interfaceLanguage") }
                 history?.record(text: text)
@@ -1619,14 +1628,15 @@ private final class DictationSession: NSObject, ObservableObject {
             languageSettings.dropSwitch()  // another request instead of yes or no
         }
         // A yes/no question gets a reply that isn't yes or no: it is dropped and the sentence routed anew.
-        let asked = calling?.waiting == true || reminders?.waiting == true
+        let callAsked = calling?.waiting == true
+        let asked = callAsked || reminders?.waiting == true
         if let calling, Routing.callingFirst(text, callWaiting: calling.waiting), await calling.receive(text) {
             reminders?.clear()
             history?.record(text: text, action: .call)
             speakThenDial()
             return
         }
-        let dropped = calling?.waiting == false ? calling?.message ?? "" : ""
+        let dropped = callAsked ? calling?.message ?? "" : ""
         calling?.message = ""
         if let reminders {
             await reminders.receive(text)
@@ -1656,13 +1666,14 @@ private final class DictationSession: NSObject, ObservableObject {
                 speak(answer)
             }
         }
-        askLanguageSwitch(text)
+        if !wake { askLanguageSwitch(text) }  // wake commands always use the Sorani live model: not a dialect signal
     }
 
     /// After two sentences in another dialect, asks once, in that dialect, whether to switch (`LanguageSettings`).
     /// Only when detection chose the model, and when Settings → "Switch to the speaker's dialect" is on.
     private func askLanguageSwitch(_ text: String) {
-        guard model == .automatic, UserDefaults.standard.object(forKey: "followSpeakerDialect") as? Bool ?? true,
+        guard model == .automatic, calling?.waiting != true, reminders?.waiting != true,
+              UserDefaults.standard.object(forKey: "followSpeakerDialect") as? Bool ?? true,
               case .ask(let variety) = languageSettings.heard(KurdishVariety.heard(recognizer: String(describing: resultModel), text: text))
         else { return }
         let question = LanguageSettings.switchQuestion(to: variety)

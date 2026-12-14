@@ -95,14 +95,30 @@ await MainActor.run { check(helper.outgoing?.phone == "0750999", "Help tile call
 // One letter normaliser for every matcher; ه plus a zero-width non-joiner is ە.
 check(KurdishText.letters("دايكه\u{200C}م كوردي") == "دایکەم کوردی", "letters: \(KurdishText.letters("دايكه\u{200C}م كوردي"))")
 
+check(KurdishText.letters("ھەولێر") == "هەولێر", "ھ is h")
 // A wake command heard while busy waits, then runs; an old one is dropped.
 var queue = PendingWake()
 let t0 = Date(timeIntervalSince1970: 0)
 queue.hold("سەعات چەندە", at: t0)
-check(queue.take(at: t0.addingTimeInterval(5)) == "سەعات چەندە", "queued wake runs")
+check(queue.take(at: t0.addingTimeInterval(5))?.command == "سەعات چەندە", "queued wake runs")
 check(queue.take(at: t0.addingTimeInterval(6)) == nil, "queued wake runs once")
 queue.hold("پەیوەندی بە دایکم بکە", at: t0)
 check(queue.take(at: t0.addingTimeInterval(31)) == nil, "stale wake dropped")
+// Held again while still busy: keeps the time it was first heard, so 30 s is a real limit.
+queue.hold("پەیوەندی بە دایکم بکە", at: t0)
+if let held = queue.take(at: t0.addingTimeInterval(20)) { queue.hold(held.command, at: held.heard) }
+check(queue.take(at: t0.addingTimeInterval(31)) == nil, "re-held wake keeps its first time")
+
+// Asked about Mum, the user names someone else: a new request, never a yes to Mum.
+let other = await MainActor.run { () -> Calling in
+    let c = Calling(); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
+}
+_ = await other.receive("پەیوەندی بە دایکم بکە")
+_ = await other.receive("پەیوەندی بە ئەحمەد بکە")
+await MainActor.run { check(other.outgoing == nil && other.lastDialled == nil, "another name is not a yes to Mum") }
+_ = await other.receive("پەیوەندی بە دایکم بکە")
+_ = await other.receive("بەڵێ پەیوەندی بکە")
+await MainActor.run { check(other.outgoing?.phone == "0750111", "«بەڵێ پەیوەندی بکە» is still a yes") }
 
 // The switch question: an answer that isn't yes or no drops it without remembering a "no".
 let languageStore = UserDefaults(suiteName: "routing-check-language")!
@@ -110,7 +126,7 @@ languageStore.removePersistentDomain(forName: "routing-check-language")
 var language = LanguageSettings(store: languageStore)
 _ = language.heard(.hawrami)
 check(language.heard(.hawrami) == .ask(.hawrami), "asks after two Hawrami sentences")
-check(Routing.switchAnswer("سەعات چەندە؟") == nil && Routing.switchAnswer("بەڵێ") == true && Routing.switchAnswer("na") == false, "switch answers")
+check(CallMatcher.answer("سەعات چەندە؟") == nil && CallMatcher.answer("بەڵێ") == true && CallMatcher.answer("na") == false, "switch answers")
 language.dropSwitch()
 check(language.pendingSwitch == nil, "dropped")
 _ = language.heard(.hawrami)

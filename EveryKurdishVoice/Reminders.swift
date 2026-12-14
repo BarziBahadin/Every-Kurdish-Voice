@@ -847,10 +847,7 @@ enum ReminderParser {
 
     /// Normalised words: Arabic letter forms mapped to Kurdish, Latin folded to plain letters (ê → e, ş → s).
     static func words(_ text: String) -> (raw: [String], keys: [String]) {
-        var text = text.lowercased()
-        for (from, to) in ["ي": "ی", "ى": "ی", "ك": "ک", "ة": "ە", "\u{200C}": "", "\u{0640}": "", "٫": ":"] {
-            text = text.replacingOccurrences(of: from, with: to)
-        }
+        var text = KurdishText.letters(text.lowercased()).replacingOccurrences(of: "٫", with: ":")
         text = text.replacing(#/(\d)[.،](\d)/#) { "\($0.1):\($0.2)" }  // «١٠.٣٠» → «١٠:٣٠»
         var raw = text.split { $0.isWhitespace || ($0.isPunctuation && $0 != ":") }.map(String.init)
         // "یەک شەممە" → "یەکشەممە"
