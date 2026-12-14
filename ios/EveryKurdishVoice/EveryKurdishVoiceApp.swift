@@ -145,26 +145,7 @@ private struct DictationView: View {
                 } else {
                     ScrollViewReader { scroll in
                         ScrollView {
-                            HomeContent(
-                                showsFamily: HomeCard.showsFamily(homeState),
-                                family: family.members.map { .init(id: $0.id, name: $0.person.name, photo: $0.photo.map(Image.init(uiImage:))) },
-                                hasHelp: calling.book.emergency != nil,
-                                canAskForFamily: family.status == .notDetermined,
-                                last: history.entries.first.map { ($0.text, $0.date) },
-                                call: { person in
-                                    guard let member = family.members.first(where: { $0.id == person.id }) else { return }
-                                    reminders.clear()
-                                    calling.confirm(member.person)
-                                },
-                                help: { reminders.clear(); calling.askForHelp() },
-                                askForFamily: { Task { await family.askAccess(book: calling.book) } },
-                                openReminders: { reminders.clear(); reminders.showingList = true },
-                                openHistory: { showHistory = true }
-                            ) {
-                                if dictation.isWakeListening && !dictation.isRecording { wakeCard }
-                                homeTop
-                                Color.clear.frame(height: 1).id("draft-end")
-                            }
+                            home
                         }
                         .task(id: dictation.preview) {
                             guard !dictation.preview.isEmpty else { return }
@@ -312,6 +293,31 @@ private struct DictationView: View {
         case nil: break
         }
         afterSettings = nil
+    }
+
+    private var home: some View {
+        let people: [HomeContent<AnyView>.Person] = family.members.map {
+            .init(id: $0.id, name: $0.person.name, photo: $0.photo.map(Image.init(uiImage:)))
+        }
+        let last: (text: String, date: Date)? = history.entries.first.map { ($0.text, $0.date) }
+        let top = AnyView(VStack(spacing: 22) {
+            if dictation.isWakeListening && !dictation.isRecording { wakeCard }
+            homeTop
+            Color.clear.frame(height: 1).id("draft-end")
+        })
+        return HomeContent(
+            showsFamily: HomeCard.showsFamily(homeState), family: people,
+            hasHelp: calling.book.emergency != nil, canAskForFamily: family.status == .notDetermined, last: last,
+            call: { person in
+                guard let member = family.members.first(where: { $0.id == person.id }) else { return }
+                reminders.clear()
+                calling.confirm(member.person)
+            },
+            help: { reminders.clear(); calling.askForHelp() },
+            askForFamily: { Task { await family.askAccess(book: calling.book) } },
+            openReminders: { reminders.clear(); reminders.showingList = true },
+            openHistory: { showHistory = true },
+            top: { top })
     }
 
     private var homeState: HomeCard.State {
