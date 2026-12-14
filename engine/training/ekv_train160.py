@@ -32,6 +32,7 @@ import shutil
 import sys
 import time
 import types
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -313,6 +314,82 @@ def cv_rows(cv_root, holdout):
     return rows
 
 
+KOSAR = "https://huggingface.co/datasets/aranemini/kosar/resolve/c868db6443d9efcccb8ca6dec264d0edb8c3babc/data/train-{:05d}-of-00261.parquet"
+
+
+def _pick(columns, names):
+    return next((c for c in names if c in columns), None)
+
+
+def kosar_rows(work, hours, holdout):
+    """KOSAR Sorani (CC BY 4.0, gated): the owner accepts its terms on Hugging Face and adds an
+    HF_TOKEN Kaggle secret. Shards are read in order and deleted until `hours` is reached."""
+    import pyarrow.parquet as pq
+    from kaggle_secrets import UserSecretsClient
+    token = UserSecretsClient().get_secret("HF_TOKEN")
+    bad = {s for h in holdout.values() for s in h["sentences"]}
+    rows, total = [], 0.0
+    for i in range(261):
+        if total >= hours * 3600:
+            break
+        dest = work / "data" / "kosar" / f"{i:05d}.parquet"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        req = urllib.request.Request(KOSAR.format(i), headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(req) as r, open(dest, "wb") as f:
+            shutil.copyfileobj(r, f, 1 << 20)
+        t = pq.read_table(dest)
+        text = _pick(t.column_names, ["sentence", "text", "transcription", "transcript", "normalized_text"])
+        spk = _pick(t.column_names, ["speaker_id", "client_id", "speaker"])
+        assert text and "audio" in t.column_names, t.column_names
+        for r in t.to_pylist():
+            if holdout_key(r[text]) in bad:
+                continue
+            try:
+                audio = to16k(r["audio"]["bytes"])
+            except Exception:
+                continue
+            rows.append({"audio": audio, "text": r[text], "speaker": str(r.get(spk, "")), "source": "kosar",
+                         "variety": "sorani"})
+            total += len(audio) / 16000
+        dest.unlink()
+        log(f"KOSAR shard {i}: {total / 3600:.1f} h so far")
+    return rows
+
+
+def zainab_rows(root, holdout):
+    """Zainab Sorani corpus (Mendeley 75vzr9vpg4 v1, CC BY 4.0), uploaded by the owner as a Kaggle
+    dataset (Mendeley blocks scripted downloads). Transcripts in zainabsorani_corpus.xlsx; audio files
+    matched by file name. Archives (.zip/.rar) are extracted with 7z if Kaggle didn't."""
+    import subprocess
+    import pandas as pd
+    xlsx = next(Path(root).rglob("zainabsorani_corpus.xlsx"), None)
+    if xlsx is None:
+        return []
+    out = Path("/kaggle/tmp/zainab") if Path("/kaggle").exists() else Path(root) / "extracted"
+    for arc in sorted(Path(root).rglob("*")):
+        if arc.suffix in (".rar", ".zip") and not (out / arc.stem).exists():
+            (out / arc.stem).mkdir(parents=True, exist_ok=True)
+            subprocess.run(["7z", "x", "-y", f"-o{out / arc.stem}", str(arc)], check=True, capture_output=True)
+    audio = {p.stem: p for base in (Path(root), out) for p in base.rglob("*") if p.suffix.lower() in (".wav", ".mp3", ".flac", ".m4a", ".ogg")}
+    sheet = pd.read_excel(xlsx, dtype=str).fillna("")
+    name_col = max(sheet.columns, key=lambda c: sum(Path(v).stem in audio for v in sheet[c]))
+    text_col = max((c for c in sheet.columns if c != name_col),
+                   key=lambda c: sum(any("\u0600" <= ch <= "\u06ff" for ch in v) for v in sheet[c]))
+    bad = {s for h in holdout.values() for s in h["sentences"]}
+    rows = []
+    for name, text in zip(sheet[name_col], sheet[text_col]):
+        p = audio.get(Path(name).stem)
+        if p is None or not text.strip() or holdout_key(text) in bad:
+            continue
+        try:
+            rows.append({"audio": to16k(p.read_bytes()), "text": text, "speaker": "", "source": "zainab",
+                         "variety": "sorani"})
+        except Exception:
+            continue
+    log(f"Zainab: {len(rows)} clips matched (name column {name_col!r}, text column {text_col!r})")
+    return rows
+
+
 def train_tokenizer(texts, prefix):
     import sentencepiece as spm
     corpus = Path(str(prefix) + ".txt")
@@ -507,7 +584,9 @@ def main():
     p.add_argument("--max-frames", type=int, default=40000, help="padded feature frames per batch (100/s)")
     p.add_argument("--delay-penalty", type=float, default=0.015, help="icefall's value for low-latency streaming")
     p.add_argument("--select", default="sorani", help="variety whose dev CER picks the best checkpoint, or 'mean'")
-    p.add_argument("--hours", type=float, default=10.0, help="stop training after this, leaving time to export")
+    p.add_argument("--kosar-hours", type=float, default=0, help="KOSAR Sorani hours to add (0 = off; needs HF_TOKEN secret)")
+    p.add_argument("--zainab-dir", default="/kaggle/input", help="searched for the owner's Zainab upload")
+    p.add_argument("--hours", type=float, default=5.0, help="stop training after this, leaving time to export")
     p.add_argument("--cv-dir", default="/kaggle/input", help="searched for Common Voice */ckb|kmr/validated.tsv")
     p.add_argument("--smoke", action="store_true", help="Mac CPU check: local files, random init, no downloads")
     p.add_argument("--icefall-dir")
@@ -546,10 +625,21 @@ def main():
         fl_train, fl_dev = fleurs_rows(ddir, "train", "train", holdout), fleurs_rows(ddir, "dev", "dev", holdout)
     train, dev, report = split_rows(rows, holdout)
     cv = [] if a.smoke else cv_rows(a.cv_dir, holdout)
-    train += fl_train + cv
+    extra = []
+    for name, load in (("Zainab", lambda: zainab_rows(a.zainab_dir, holdout)),
+                       ("KOSAR", lambda: kosar_rows(work, a.kosar_hours, holdout) if a.kosar_hours else [])):
+        if a.smoke:
+            break
+        try:  # optional data: a failure is logged, never fatal
+            extra += load()
+        except Exception as e:
+            log(f"{name} skipped: {type(e).__name__}: {e}")
+    train += fl_train + cv + extra
     dev += fl_dev[:150]
     report["fleurs_ckb"] = {"train_hours": round(sum(len(r["audio"]) for r in fl_train) / 16000 / 3600, 2)}
     report["common_voice"] = {"clips": len(cv)}
+    for s in ("zainab", "kosar"):
+        report[s] = {"train_hours": round(sum(len(r["audio"]) for r in extra if r["source"] == s) / 16000 / 3600, 2)}
     del rows
 
     # Tokenizer: kept from the first session so checkpoints stay compatible.
