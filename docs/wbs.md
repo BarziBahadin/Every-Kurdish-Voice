@@ -136,7 +136,7 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 | 3.2.5 | Fine-tuned model at 160 ms, INT8, scored on 922 clips: 12.86% CER, 40.38% WER (320 ms: 12.03% / 38.35%) | LT, QA | ✅ | — |
 | 3.2.6 | App ready: `model.json` drop-in, partial every chunk | AB | ✅ | — |
 | 3.2.6b | Non-model delay cut (warm load, 10 ms mic) | AB | ✅ | phone check |
-| 3.2.7 | iPhone bench, 160 ms: first word 439 ms (p95 1940) ❌, final 54 ms ✅, RTF 0.186 ✅, 181 MB | AB | 🟡 | first word misses 300 ms |
+| 3.2.7 | iPhone bench, 160 ms: first word 439 → 394 ms after fix (333 ms quiet-start clips) ❌; 300 needs retraining (delay penalty), final 54 ms ✅, RTF 0.186 ✅, 181 MB | AB | 🟡 | first word misses 300 ms |
 | 3.2.8 | 160 ms fine-tune on Kaggle (`ekv-sorani-160`, 2.2 h) to recover accuracy | LT | 🟡 queued | result pending |
 | 3.3.2a | More Sorani: KOSAR (about 300 h) | O → LT | 👤 | HF terms plus HF_TOKEN in Kaggle |
 | 3.3.2b | More Sorani: Zainab (29 h) | O → LT | 👤 | download and upload to Kaggle |
