@@ -31,3 +31,4 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | The emergency contact shows as a red Help tile in the family grid. | Manager decision. |
 | 2026-12-14 | No Android phone available. Android code is written but can't be run on a device yet; no emulator (project rule). | Owner. |
 | 2026-12-14 | Licence request dropped: the owner could not post on Hugging Face (new-account limit). Keep the Amin-khattab model. The entry says: "No licence was listed by the developer; used for research and demo, full credit to Amin-khattab. Everything else is Apache-2.0, CC BY or CC0." Do not claim the developer was contacted. Supersedes the licence-request row above. | Owner in side chat: "yes do that, skip this". |
+| 2026-12-14 | Keep WhatsApp calling as a Settings switch, off by default. | Owner: "ya add that". |
