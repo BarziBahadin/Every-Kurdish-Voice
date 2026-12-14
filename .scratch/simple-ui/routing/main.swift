@@ -1,5 +1,5 @@
 // Self-check for Routing and the speak-then-dial order. Run from the repo root:
-// swiftc EveryKurdishVoice/{Routing,Calling,Reminders,Assistant}.swift .scratch/simple-ui/routing/main.swift -o /tmp/routing-check && /tmp/routing-check
+// swiftc EveryKurdishVoice/{Routing,Calling,Reminders,Assistant}.swift .scratch/reminders/MacTheme.swift .scratch/simple-ui/routing/main.swift -o /tmp/routing-check && /tmp/routing-check
 import Foundation
 var failed = 0
 func check(_ ok: Bool, _ what: String) { if !ok { failed += 1; print("FAIL", what) } }
