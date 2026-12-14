@@ -73,11 +73,10 @@ final class HawramiTranscriber {
 
     func transcribe(_ buffer: AVAudioPCMBuffer, isDraft: Bool) throws -> String {
         guard buffer.frameLength > 0, let raw = buffer.floatChannelData?[0] else { throw Failure.invalidAudio }
-        // Whisper writes words for any silence, so long pauses are cut first (older speakers pause a lot).
-        let pcm = UnsafeBufferPointer(start: raw, count: Int(buffer.frameLength)).map { Int16(max(-1, min(1, $0)) * 32_767) }
-        var audio = SilenceGate.cut(pcm).map { Float($0) / 32_767 }
+        var audio = Array(UnsafeBufferPointer(start: raw, count: Int(buffer.frameLength)))
+        // Whisper invents text for audio without speech.
+        guard SilenceGate.hasSpeech(audio.map { Int16(max(-1, min(1, $0)) * 32_767) }) else { throw Failure.emptyTranscript }
         let frames = audio.count
-        guard frames > 0 else { throw Failure.emptyTranscript }
 
         // whisper.cpp 1.7.5 skips encoding at 100 mel frames or fewer.
         let inputFrames = max(frames, 16_320)
