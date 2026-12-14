@@ -24,9 +24,9 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
 | --- | --- | --- |
 | M0 | App works on the iPhone (owner 5/5 test) | ✅ |
 | M2 | Our own fast Sorani model live on the iPhone (≤ 300 ms) | 🟡 **current focus** |
-| M3 | All 4 varieties live, with a score for each | ⬜ |
+| M3 | All 4 varieties live, with a score for each | 🟡 honest scores: Sorani 12.7%, Kurmanji 22.8% (unseen), Southern 13.7%, Hawrami 18.4% |
 | M4 | Assistant final rehearsal passes | 🟡 |
-| M5 | Android on a real phone | 🔴 |
+| M5 | Android on a real phone | 🔴 code up to date with iOS (teal, F3 icon, profile); needs an Android phone |
 
 ## WBS
 

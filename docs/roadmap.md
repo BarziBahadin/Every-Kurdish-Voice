@@ -25,7 +25,7 @@ The iPhone app transcribes Kurdish offline **after you press Stop**. It works in
 - [ ] C2 Launch 160 ms training on Kaggle (free)
 - [ ] C3 Score it with the challenge sheet
 - [ ] C4 Convert to INT8, put it in the app
-- [ ] C5 iPhone test: first word ≤ 300 ms, final ≤ 800 ms
+- [ ] C5 iPhone test: first word ≤ 300 ms, final ≤ 800 ms (14 Dec: 394 ms median, final 53 ms ✅; ≤300 needs delay-penalty retraining)
 - [ ] C6 If too slow: tune the delay setting, retrain
 
 **D · All 4 varieties (M3)**

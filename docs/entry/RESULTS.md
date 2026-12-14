@@ -9,6 +9,7 @@ Numbers from 14 December 2026. Accuracy ran on the M1 Mac with the same models a
 | Sorani, live | Amin-khattab Zipformer2, **fine-tuned** on FLEURS ckb train, INT8, 320 ms | FLEURS ckb test, all 922 clips | **12.31%** (was 12.50%) |
 | Sorani, live, **160 ms** (active on the phone) | The same fine-tuned model, re-exported with 160 ms chunks, INT8 | FLEURS ckb test, all 922 clips | **12.86%** |
 | Kurmanji | Whisper Small Kurmanji, Q5_1 | FLEURS-Kobani test, 100 clips, 20 speakers | **13.2%** |
+| Kurmanji, unseen speaker | same | WOWA Muş folk tale, 207 utterances, 1 speaker (CC BY 4.0) | **22.8%** |
 | Southern Kurdish | Whisper Small ME, Q5_1 | DOLMA Laki test, 60 clips, **speakers unseen in training** | **13.7%** |
 | Hawrami | Whisper Base Hawrami | hawrami_speech test, 100 clips, 17 speakers | **18.4%** |
 
@@ -24,12 +25,12 @@ Numbers from 14 December 2026. Accuracy ran on the M1 Mac with the same models a
 
 | Measure | 320 ms model | 160 ms model | Target |
 |---|---:|---:|---|
-| First word on screen after speech starts (median) | **569 ms** ❌ | **439 ms** ❌ (p95 1940 ms) | ≤ 300 ms |
+| First word on screen after speech starts (median) | **569 ms** ❌ | **394 ms** ❌ (p95 1851 ms; 333 ms on clips with a quiet start) | ≤ 300 ms |
 | Final text after the audio ends (median) | **38 ms** ✅ | **54 ms** ✅ | ≤ 800 ms |
 | Processing speed (real-time factor) | **0.11** ✅ | **0.19** ✅ | ≤ 0.3 |
 | Peak memory | 177 MB | 181 MB | — |
 
-- **The first word is still slow.** 160 ms chunks cut the median from 569 to 439 ms, and 2 of 20 clips met 300 ms, but on some clips the model returns nothing for up to 2 s (worst 2099 ms). The partial text itself starts early (median 94 ms); the delay is the model waiting before it commits a word.
+- **The first word is still slow.** 160 ms chunks cut the median from 569 to 439 ms, and a decoder fix (14 Dec night) to 394 ms (333 ms when the clip starts quiet; CER on 922 clips 12.86 → 12.69%). The model itself needs about 300 ms (encoder right context + one chunk), so ≤300 ms needs retraining with a delay penalty. Before that fix, 2 of 20 clips met 300 ms, but on some clips the model returns nothing for up to 2 s (worst 2099 ms). The partial text itself starts early (median 94 ms); the delay is the model waiting before it commits a word.
 - In real use the app waits for **3 seconds of quiet** before finishing, because older speakers pause. That was the owner's choice.
 
 ## Features tested
@@ -45,7 +46,7 @@ Numbers from 14 December 2026. Accuracy ran on the M1 Mac with the same models a
 ## What doesn't work yet
 
 - **Live text is Sorani only.** Other varieties show text after you stop. No public streaming model exists for them, and we didn't train one.
-- **The first word is slow:** 439 ms median on the iPhone with the 160 ms model (569 ms with 320 ms), against a 300 ms target. The live microphone path hasn't been timed with a person speaking, only with played-in clips.
+- **The first word is slow:** 394 ms median (was 439) on the iPhone with the 160 ms model (569 ms with 320 ms), against a 300 ms target. The live microphone path hasn't been timed with a person speaking, only with played-in clips.
 - **The live Sorani model has no licence** from its developer (see [LICENSES.md](LICENSES.md)).
 - **Automatic dialect detection is experimental.** Badini comes out in Latin letters, because it shares the Kurmanji model.
 - **The wake word with the phone locked and the Action Button** haven't been tested on the phone.

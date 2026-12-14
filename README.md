@@ -22,12 +22,13 @@ Measured 14 December 2026. Accuracy on the M1 Mac with the app's models and deco
 | Sorani, live, 160 ms (on the phone) | Amin-khattab Zipformer2, fine-tuned, INT8 | FLEURS ckb test, 922 clips | 12.86% |
 | Sorani, live, 320 ms (backup) | same, 320 ms chunks | same, same scorer | 12.03% |
 | Kurmanji | Whisper Small Kurmanji, Q5_1 | FLEURS-Kobani test, 100 clips | 13.2% |
+| Kurmanji (unseen speaker) | same | WOWA Muş, 207 utterances | 22.8% |
 | Southern Kurdish | Whisper Small ME, Q5_1 | DOLMA Laki test, 60 clips, unseen speakers | 13.7% |
 | Hawrami | Whisper Base Hawrami | hawrami_speech test, 100 clips | 18.4% |
 
 | Live Sorani on the iPhone (160 ms model, 20 clips) | Result | Target |
 |---|---:|---|
-| First word on screen (median) | 439 ms ❌ | ≤ 300 ms |
+| First word on screen (median) | 394 ms ❌ | ≤ 300 ms |
 | Final text after speech ends (median) | 54 ms ✅ | ≤ 800 ms |
 | Real-time factor | 0.19 ✅ | ≤ 0.3 |
 | Peak memory | 181 MB | — |
