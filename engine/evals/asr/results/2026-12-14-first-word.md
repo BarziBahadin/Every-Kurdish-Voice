@@ -45,11 +45,14 @@ CER is within the +0.3 point limit (it improves by 0.17); WER rises 0.5 points. 
 | | First word, all 20: median / p95 | Quiet start (15): median / p95 | Final median | RTF median | Peak |
 |---|---|---|---|---|---|
 | Before (main, run 1) | 439 / 1940 ms | 409 / 569 ms | 54 ms | 0.186 | 181 MB |
-| After | PHONE_AFTER |
+| After, run 1 (0f1317f) | 393 / 1853 ms | **333 / 482 ms** | 53 ms | 0.190 | 180 MB |
+| After, run 2 | 395 / 1851 ms | **334 / 478 ms** | 53 ms | 0.197 | 180 MB |
+
+The two runs differ by ≤ 4 ms. On the phone, quiet-start clips gain 76 ms at the median and 90 ms at p95. The all-20 p95 still counts the 5 noisy-start clips. CER on these 20 clips goes from 11.87% to 12.38%. That is about 60 characters on a small sample; the 922-clip Mac score above (12.86 → 12.69%) is the better measure. RTF rises by 0.004–0.011, because two streams run until the first word. Logs: `2026-12-14-latency-iphone-160ms-race-run{1,2}.txt`. The phone now runs this branch's build (0f1317f, based on main cec4f28); the model files are unchanged.
 
 ## Conclusion
 
-The 300 ms median is not reachable with this model without retraining: the encoder's ~155 ms right context plus one 160 ms chunk already make ~300 ms before the model's own blanks. Today's fixes cut ~80 ms (Mac) at no CER cost. The remaining gap needs a model that emits its first token earlier (for example training with a delay penalty, which the queued Kaggle fine-tune could add) or a smaller right context.
+The 300 ms median is not reachable with this model without retraining: the encoder's ~155 ms right context plus one 160 ms chunk already make ~300 ms before the model's own blanks. Today's fixes cut ~80 ms (Mac, 922 clips) and ~75 ms (iPhone), with no CER cost on the 922 clips. The remaining gap needs a model that emits its first token earlier (for example training with a delay penalty, which the queued Kaggle fine-tune could add) or a smaller right context.
 
 ## Reproduce
 
