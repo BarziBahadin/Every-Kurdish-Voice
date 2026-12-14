@@ -1,0 +1,41 @@
+# Submit checklist (WBS 2.6–2.8)
+
+Goal: from "we have the rules" to "submitted" in about 5 minutes. The work is done before; this is the order.
+
+## Owner (you)
+
+1. Send us the submission rules: where to submit, the deadline, what they want (repo link, app build, video, form). (WBS 2.4)
+2. Check the licence line in `docs/entry/LICENSES.md` and say yes:
+   "No licence was listed by the developer; used for research and demo, full credit to Amin-khattab. Everything else is Apache-2.0, MIT, CC BY or CC0."
+3. Say yes to pushing to GitHub and to the organiser's repository (the repo is public).
+4. Submit, and save the receipt (a screenshot or email) in `docs/entry/`. (WBS 2.8)
+
+## Us (agents), once the rules are in
+
+1. Merge everything for the entry into `main`. `git status` must be clean.
+2. Prove the Entry build is clean and builds for the iPhone (one heavy job; check `uptime` first):
+   ```bash
+   zsh .scratch/entry-build/check.sh
+   ```
+   All 7 lines must say PASS: no voice, no GPL code, Speaker left out.
+3. Copy the models the phone really uses into a scratch folder (the app's Documents, about 1 GB):
+   ```bash
+   xcrun devicectl device copy from --device 00008150-000C0D9E3621401C --domain-type appDataContainer --domain-identifier com.barzy.everykurdishvoice --source Documents --destination <scratchpad>/Documents
+   ```
+   Remove `tts/` from the copy if it is there: the entry has no voices, and the script refuses it.
+4. Freeze: write the checksums, commit them and tag the commit. The tag name comes from the rules (default `entry-v1`):
+   ```bash
+   engine/tools/freeze-entry.sh entry-v1 <scratchpad>/Documents
+   ```
+   It prints the commit. It stops, and tags nothing, if a model is missing, a voice is present, the tag exists or there are uncommitted changes. Test: `zsh engine/tools/freeze-entry.test.sh`.
+5. Fill in `docs/entry/README.md` and `RESULTS.md` with anything the rules ask for.
+6. With the owner's yes (owner step 3): push `main` and the tag, then push to the organiser's repository. (WBS 2.7)
+   ```bash
+   git push origin main entry-v1
+   ```
+7. Send the owner the commit, the tag and the link to submit.
+
+## Notes
+
+- `CHECKSUMS.txt` lists 3 files bundled in the app and 8 from the app's Documents folder (live Sorani, Kurmanji, Southern, OmniASR).
+- Nothing is pushed until the owner says yes.
