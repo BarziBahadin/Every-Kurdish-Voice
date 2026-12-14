@@ -29,3 +29,4 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | sherpa-onnx swapped to the TTS-enabled build (same version 1.13.4) for spoken replies. | Owner approved the voice downloads in chat: "do the voice also", "Yes, all three". |
 | 2026-12-14 | Torch and brightness run without a «بەڵێ» confirmation: harmless and instantly reversible. Calls, messages, reminders and deletes still always confirm. | Manager decision under the owner's "decide small things yourself". |
 | 2026-12-14 | The emergency contact shows as a red Help tile in the family grid. | Manager decision. |
+| 2026-12-14 | No Android phone available. Android code is written but can't be run on a device yet; no emulator (project rule). | Owner. |
