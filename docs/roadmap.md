@@ -6,21 +6,21 @@
 
 The iPhone app transcribes Kurdish offline **after you press Stop**. It works in four varieties, and Hawrami is the strongest. Live text while speaking does **not** work yet. The reason is not the app code: no publicly released Kurdish model can stream in small steps under a licence we can use. Codex checked 88 model revisions and found none. Searching again will not change that. Live text needs **a model we train ourselves**, trained on free compute only: the owner will not spend money (D2, decided 14 Dec). The owner has entered the competition; the plan now targets all product requirements, in this order: live text, answering questions, reminders, calling, spoken replies, then everything else.
 
-## Task list (updated 14 Dec, evening) · full WBS in [wbs.md](wbs.md)
+## Task list (no target dates, per the owner) · full WBS in [wbs.md](wbs.md)
 
 **A · Fix today**
-- [ ] A1 Find and fix the Russian text bug (app builder)
+- [x] A1 Find and fix the Russian text bug (app builder)
 - [ ] A2 Owner picks a colourful design → build it → install (UI agent)
-- [ ] A3 Fetch and score Kaggle run 1, about 20:30 (team lead)
+- [ ] A3 Fetch and score Kaggle run 1 (team lead)
 
-**B · Competition entry, deadline 15 Dec 23:59**
+**B · Competition entry · 🗑️ removed by the owner (14 Dec)**
 - [ ] B1 Get the submission rules from the organisers (**owner**)
 - [ ] B2 A second person tries the app on a clean phone (**owner**)
 - [ ] B3 Freeze: tag the commit, record model checksums (Claude)
 - [ ] B4 Push to the organiser repository once there's a link (Claude)
 - [ ] B5 Submit and save the receipt (**owner**)
 
-**C · Our own fast Sorani model (to 8 Jan)**
+**C · Our own fast Sorani model (M2, current focus)**
 - [ ] C1 Mac smoke test passes
 - [ ] C2 Launch 160 ms training on Kaggle (free)
 - [ ] C3 Score it with the challenge sheet
@@ -28,7 +28,7 @@ The iPhone app transcribes Kurdish offline **after you press Stop**. It works in
 - [ ] C5 iPhone test: first word ≤ 300 ms, final ≤ 800 ms
 - [ ] C6 If too slow: tune the delay setting, retrain
 
-**D · All 4 varieties (Jan – early Feb)**
+**D · All 4 varieties (M3)**
 - [ ] D1 Add Kurmanji, Southern and Hawrami data to training
 - [ ] D2 Find more Southern audio (only about 8 h now)
 - [ ] D3 Dialect detection in the app (built; wire it in)

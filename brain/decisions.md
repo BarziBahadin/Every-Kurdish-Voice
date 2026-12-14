@@ -37,3 +37,4 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | UI design: direction A (calm and minimal, Voice Memos style). | Owner: "Design A". |
 | 2026-12-14 | Focus on the core from now on: our own fast streaming model for all 4 varieties (160 ms, Apache/CC data, Kaggle free). Extras (reminders, calling, answers, voices, Android, UI) are paused after their current work. | Owner: "Yes, focus on core". |
 | 2026-12-14 | Core-model downloads approved: items 1–7 in docs/core-model.md (desh2608 base 83 MB to the Mac; on Kaggle FLEURS ckb, FLEURS-Kobani, DOLMA Southern and Hawrami, hawrami_speech, icefall, about 5.8 GB). Common Voice skipped (its terms forbid re-hosting). Training on free Kaggle approved. | Owner: "Yes, approve". |
+| 2026-12-14 | Milestone M1 (competition entry) removed. Target dates removed from the WBS; the owner manages time. Work on M2 now, and do every step that needs only development without asking. | Owner. |
