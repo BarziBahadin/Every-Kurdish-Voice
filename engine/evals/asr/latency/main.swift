@@ -46,6 +46,17 @@ check(r.firstPartialMs == nil, "no chunk times, no first partial")
 check(p.logLine.contains("firstPartialMs=180"), p.logLine)
 check(LatencyBench.summary([p]).contains("first partial median 180 ms"), LatencyBench.summary([p]))
 
+// A clip already loud in its first 50 ms (a click or room noise) has no measurable speech start:
+// the gate fires on the noise, so its first word looks seconds late. The summary also reports the
+// clips with a quiet start, and p95.
+let noisy = LatencyBench.Result(file: "d.wav", audioSeconds: 4, speechStart: 0.01, speechEnd: 3,
+                                feedStartNs: ns(10), firstTextNs: ns(11.9), inputEndNs: ns(14), finalNs: ns(14.05),
+                                busyNs: ns(0.8), peakBytes: 1, text: "x")
+check(!noisy.onsetKnown && r.onsetKnown && slow.onsetKnown, "onset known only after a quiet start")
+let quietSummary = LatencyBench.summary([r, slow, noisy])
+check(quietSummary.contains("first word median 500 ms"), quietSummary)  // all clips, as before
+check(quietSummary.contains("quiet start 2/3: first word median 375 ms, p95 500 ms"), quietSummary)
+
 // Microphone tap: how much audio each buffer holds is the delay before the app sees new speech.
 var taps = LatencyBench.TapLog(rate: 48_000)
 for frames in [480, 480, 4_800, 480] { taps.add(frames: frames) }

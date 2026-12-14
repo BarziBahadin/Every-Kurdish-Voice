@@ -59,3 +59,32 @@ struct Partials {
         return Partial(text: text, chunk: chunks, changed: text != shown, ns: ns)
     }
 }
+
+/// Cuts the wait for the first word. A streaming model only emits at chunk ends, so speech that starts
+/// just after one waits up to a whole chunk. A second stream, fed half a chunk of silence first, ends its
+/// chunks in between; whichever stream shows words first is kept and the other is dropped. Both streams
+/// decode the same audio, so the kept text is as accurate as one stream's (Mac: 2026-12-14-first-word.md).
+/// Two streams cost twice the compute, so with no words after `limit` samples only the first stream goes on.
+struct FirstWordRace {
+    let limit: Int
+    private(set) var winner: Int?
+    private var samples = 0
+
+    init(limit: Int = 5 * 16_000) { self.limit = limit }
+
+    func offset(chunkSamples: Int) -> Int { chunkSamples / 2 }
+
+    /// Streams to feed next.
+    var active: [Int] { winner.map { [$0] } ?? [0, 1] }
+
+    /// Records a decoded chunk; true when its result should be shown.
+    mutating func chunkDone(stream: Int, text: String) -> Bool {
+        if winner == nil, !text.isEmpty { winner = stream }
+        return winner == nil || winner == stream
+    }
+
+    mutating func fed(_ count: Int) {
+        samples += count
+        if winner == nil, samples >= limit { winner = 0 }
+    }
+}

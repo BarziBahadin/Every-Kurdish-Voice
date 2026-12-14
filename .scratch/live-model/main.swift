@@ -46,4 +46,22 @@ let starts: [UInt64] = [1_000, 1_320, 1_640, 1_960]
 check(LatencyBench.firstPartial(chunkNs: starts, speechStartsNs: 1_300) == 1_320, "first chunk after speech")
 check(LatencyBench.firstPartial(chunkNs: starts, speechStartsNs: 2_000) == nil, "none after speech")
 
+// 6. First-word race: two streams, the second half a chunk later; the first with words is kept.
+var race = FirstWordRace(limit: 16_000)
+check(race.offset(chunkSamples: 2_560) == 1_280, "second stream starts half a chunk later")
+check(race.active == [0, 1], "both streams run before any words")
+check(race.chunkDone(stream: 0, text: ""), "empty chunks are still reported")
+check(race.chunkDone(stream: 1, text: "سڵاو") && race.winner == 1, "first words win")
+check(race.active == [1], "only the winner runs after that")
+check(!race.chunkDone(stream: 0, text: "سڵاو"), "the loser is not shown")
+check(race.chunkDone(stream: 1, text: "سڵاو باوک"), "the winner keeps reporting")
+var quiet = FirstWordRace(limit: 16_000)
+quiet.fed(15_999)
+check(quiet.winner == nil, "still racing before the limit")
+quiet.fed(1)
+check(quiet.winner == 0 && quiet.active == [0], "no words by the limit: the first stream alone, to save battery")
+var tie = FirstWordRace(limit: 16_000)
+_ = tie.chunkDone(stream: 0, text: "ئەمە")
+check(!tie.chunkDone(stream: 1, text: "ئەمە") && tie.winner == 0, "a win is final")
+
 print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")
