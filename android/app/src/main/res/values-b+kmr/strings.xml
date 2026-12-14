@@ -10,7 +10,7 @@
     <string name="no">Na</string>
     <string name="history">Dîrok</string>
     <string name="family">Malbat</string>
-    <string name="back">Paş</string>
+    <string name="back">Vegere</string>
     <string name="delete">Jê bibe</string>
     <string name="delete_all">Hemûyan jê bibe</string>
     <string name="history_empty">Hîn tiştek nehatiye gotin.</string>
@@ -25,4 +25,15 @@
     <string name="choose_contact">Kesekî hilbijêre</string>
     <string name="not_linked">Nehatiye diyarkirin</string>
     <string name="family_help">Her peyveke malbatê carekê bi kesekî ve girê bide.</string>
+    <string name="last_said">Gotina dawî</string>
+    <string name="speak_hint">Destê xwe lê bide û biaxive, ez dinivîsim</string>
+    <string name="reminders">Bîrxistin</string>
+    <string name="settings">Mîheng</string>
+    <string name="privacy">Tenê li ser vê telefonê</string>
+    <string name="yes_call">Erê, lê bide</string>
+    <string name="call">Lêdan</string>
+    <string name="reminders_empty">Hîn bîrxistin tune ye. Bêje «bîne bîra min…».</string>
+    <string name="family_empty">Hîn malbat nehatiye diyarkirin. Endamekî malbatê dikare carekê wan girê bide.</string>
+    <string name="family_setup">Malbatê saz bike</string>
+    <string name="language">Ziman</string>
 </resources>

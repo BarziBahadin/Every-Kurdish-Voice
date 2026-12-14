@@ -25,4 +25,15 @@
     <string name="choose_contact">کەسێک هەڵبژێرە</string>
     <string name="not_linked">دیاری نەکراوە</string>
     <string name="family_help">هەر وشەیەکی خێزان جارێک بە کەسێکەوە ببەستە. ئیتر «پەیوەندی بە کوڕەکەم بکە» هەرگیز هەڵە ناکات.</string>
+    <string name="last_said">دوایین قسە</string>
+    <string name="speak_hint">دەستی لێبدە و قسە بکە، من دەنووسم</string>
+    <string name="reminders">بیرخەرەوەکان</string>
+    <string name="settings">ڕێکخستنەکان</string>
+    <string name="privacy">تەنها لەسەر ئەم مۆبایلە</string>
+    <string name="yes_call">بەڵێ، پەیوەندی بکە</string>
+    <string name="call">پەیوەندی</string>
+    <string name="reminders_empty">هیچ بیرخستنەوەیەک نییە. بڵێ «بیرم بخەرەوە…».</string>
+    <string name="family_empty">هێشتا کەسی خێزان دیاری نەکراوە. کەسێکی خێزان دەتوانێت جارێک دیارییان بکات.</string>
+    <string name="family_setup">ڕێکخستنی خێزان</string>
+    <string name="language">زمان</string>
 </resources>

@@ -25,4 +25,15 @@
     <string name="choose_contact">Choose a contact</string>
     <string name="not_linked">Not set</string>
     <string name="family_help">Link each family word to a contact, once. Then «call my son» never guesses.</string>
+    <string name="last_said">Last said</string>
+    <string name="speak_hint">Tap and speak; I will write it down</string>
+    <string name="reminders">Reminders</string>
+    <string name="settings">Settings</string>
+    <string name="privacy">Only on this phone</string>
+    <string name="yes_call">Yes, call</string>
+    <string name="call">Call</string>
+    <string name="reminders_empty">No reminders yet. Say “remind me…”.</string>
+    <string name="family_empty">No family set up yet. A family member can link them once.</string>
+    <string name="family_setup">Set up family</string>
+    <string name="language">Language</string>
 </resources>

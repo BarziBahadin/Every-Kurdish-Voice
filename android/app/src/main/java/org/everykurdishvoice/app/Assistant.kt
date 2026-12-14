@@ -13,11 +13,21 @@ import org.everykurdishvoice.core.Router
 import org.everykurdishvoice.core.answers.Action
 import org.everykurdishvoice.core.calling.CallConversation
 import org.everykurdishvoice.core.calling.Person
+import org.everykurdishvoice.core.reminders.Reminder
 import org.everykurdishvoice.core.speech.SpokenText
 import org.everykurdishvoice.core.speech.Voice
 
 /** One exchange, shown on screen: what was heard and what the app said. */
-data class Exchange(val heard: String, val reply: String, val confirming: Boolean, val choices: List<Person>)
+data class Exchange(
+    val heard: String,
+    val reply: String,
+    val confirming: Boolean,
+    val choices: List<Person>,
+    /** The question is about a phone call: the screen shows the person and a phone on «بەڵێ». */
+    val calling: Boolean = false,
+    /** Who the call question is about, for the avatar. */
+    val callee: Person? = null,
+)
 
 /**
  * Runs a final sentence through the [Router] and carries out the result: history, the spoken reply,
@@ -65,6 +75,22 @@ class Assistant(
         return outcome
     }
 
+    /** A tap on a family member: asks «بەڵێ» first, exactly as a spoken request. */
+    suspend fun askToCall(person: Person) = lock.withLock {
+        router.reminders.clear()
+        val reply = router.calls.confirm(person).message
+        speaker.speak(reply)
+        publish("", reply)
+    }
+
+    /** The bin on a reminder: asks «بەڵێ» before removing it. */
+    suspend fun askToRemove(reminder: Reminder) = lock.withLock {
+        router.calls.clear()
+        router.reminders.propose(reminder, remove = true)
+        speaker.speak(router.reminders.message)
+        publish("", router.reminders.message)
+    }
+
     /** About once a second: drops a question nobody answered within 60 s. */
     suspend fun tick() = lock.withLock {
         val before = router.reminders.message
@@ -79,6 +105,6 @@ class Assistant(
     }
 
     private fun publish(heard: String, reply: String) {
-        _last.value = Exchange(heard, reply, router.confirming, router.calls.choices)
+        _last.value = Exchange(heard, reply, router.confirming, router.calls.choices, router.calls.confirming, router.calls.pending)
     }
 }

@@ -255,6 +255,15 @@ class CallMatcherTest {
     }
 
     @Test
+    fun `the family screen lists each linked person once, in family order`() {
+        val mum = Person("دایکم", "0750111")
+        val son = Person("ئارام", "0750222")
+        val book = FamilyBook().link(son, Role.SON).link(mum, Role.MOTHER).link(mum, Role.NEIGHBOUR)
+        assertEquals(listOf(mum, son), book.callList())
+        assertEquals(emptyList(), FamilyBook().callList())
+    }
+
+    @Test
     fun `a reply after 60 seconds is a new request, so it never dials`() {
         var now = 0L
         val calls = CallConversation(book = family, contacts = { book }, clock = { now })

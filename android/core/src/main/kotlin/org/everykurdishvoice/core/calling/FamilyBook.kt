@@ -33,6 +33,9 @@ data class FamilyBook(
         return if (person in linked) this else copy(roles = roles + (role to linked + person))
     }
 
+    /** Everyone linked, once each, in family order: the Family screen's call list. */
+    fun callList(): List<Person> = Role.entries.flatMap { roles[it].orEmpty() }.distinct()
+
     fun unlink(person: Person, role: Role): FamilyBook {
         val left = roles[role].orEmpty() - person
         return copy(roles = if (left.isEmpty()) roles - role else roles + (role to left))

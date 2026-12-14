@@ -1,5 +1,8 @@
 package org.everykurdishvoice.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,34 +11,33 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -44,117 +46,94 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.everykurdishvoice.app.R
 
-/** Daily use: one big button. Every action is at most two taps; nothing happens without «بەڵێ». */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Design A, main page: what was last said, three big rows, and the red speak button at the bottom.
+ * Daily use needs one tap (speak); every other place is one tap away. Nothing happens without «بەڵێ».
+ */
 @Composable
 fun MainScreen(
     state: UiState,
     onSpeak: () -> Unit,
     onAnswer: (String) -> Unit,
     onClear: () -> Unit,
-    onWake: (Boolean) -> Unit,
-    onHistory: () -> Unit,
     onFamily: () -> Unit,
+    onReminders: () -> Unit,
+    onHistory: () -> Unit,
+    onSettings: () -> Unit,
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge) },
-                actions = {
-                    IconButton(onClick = onHistory, modifier = Modifier.size(64.dp)) {
-                        Icon(Icons.Filled.History, stringResource(R.string.history), Modifier.size(36.dp))
-                    }
-                    IconButton(onClick = onFamily, modifier = Modifier.size(64.dp)) {
-                        Icon(Icons.Filled.Groups, stringResource(R.string.family), Modifier.size(36.dp))
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (state.modelMissing) Notice(stringResource(R.string.model_missing))
-                if (state.heard.isNotBlank()) {
-                    Text(state.heard, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.fillMaxWidth())
-                }
-                if (state.reply.isNotBlank()) Reply(state.reply, onClear)
-                if (state.confirming && !state.listening) YesNo(onAnswer)
-                if (state.choices.isNotEmpty() && !state.listening) {
-                    state.choices.forEach { person ->
-                        FilledTonalButton(onClick = { onAnswer(person.name) }, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
-                            Text(person.name, style = MaterialTheme.typography.titleLarge)
-                        }
-                    }
+    Column(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()
+            .padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
+            IconButton(onClick = onSettings, modifier = Modifier.size(64.dp)) {
+                Icon(Icons.Filled.Settings, stringResource(R.string.settings), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
+            }
+        }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (state.modelMissing) Notice(stringResource(R.string.model_missing))
+            LastSaid(state, onClear)
+            Section {
+                MenuRow(Icons.Filled.Groups, Ekv.Green, stringResource(R.string.family), divider = true, onClick = onFamily)
+                MenuRow(Icons.Filled.Notifications, Ekv.Gold, stringResource(R.string.reminders), divider = true, onClick = onReminders)
+                MenuRow(Icons.Filled.History, Ekv.Grey, stringResource(R.string.history), divider = false, onClick = onHistory)
+            }
+        }
+        SpeakButton(state.listening, onSpeak)
+        Row(Modifier.padding(top = 4.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Lock, null, tint = Ekv.Grey, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    if ((state.confirming || state.choices.isNotEmpty()) && !state.listening) ConfirmSheet(state, onAnswer, onDismiss = onClear)
+}
+
+/** The last sentence heard (live while speaking) and the app's answer. */
+@Composable
+private fun LastSaid(state: UiState, onClear: () -> Unit) {
+    Section {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.GraphicEq, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.last_said), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                if (state.reply.isNotBlank() && !state.listening) {
+                    IconButton(onClick = onClear, modifier = Modifier.size(56.dp)) { Icon(Icons.Filled.Close, stringResource(R.string.no)) }
                 }
             }
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(stringResource(R.string.wake_on), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Switch(checked = state.wakeOn, onCheckedChange = onWake)
+            Text(state.heard.ifBlank { stringResource(R.string.speak_hint) }, style = MaterialTheme.typography.headlineMedium)
+            if (state.reply.isNotBlank() && !state.confirming) {
+                Text(state.reply, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
             }
-            SpeakButton(state.listening, onSpeak)
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
 
+/** The red button in a grey ring. While listening it turns into a stop button. */
 @Composable
 private fun SpeakButton(listening: Boolean, onClick: () -> Unit) {
     val label = stringResource(if (listening) R.string.stop else R.string.speak)
-    Button(
-        onClick = onClick,
-        shape = CircleShape,
-        colors = if (listening) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error) else ButtonDefaults.buttonColors(),
-        modifier = Modifier.size(180.dp).semantics { contentDescription = label; role = Role.Button },
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(if (listening) Icons.Filled.Stop else Icons.Filled.Mic, null, Modifier.size(72.dp))
-            Text(label, style = MaterialTheme.typography.titleLarge)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(168.dp).clip(CircleShape).clickable(onClick = onClick)
+                .semantics { contentDescription = label; role = Role.Button }
+                .border(10.dp, if (listening) Ekv.Red.copy(alpha = 0.35f) else Ekv.Ring, CircleShape).padding(18.dp)
+                .background(Ekv.Red, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(if (listening) Icons.Filled.Stop else Icons.Filled.Mic, null, tint = Color.White, modifier = Modifier.size(64.dp))
         }
-    }
-}
-
-@Composable
-private fun Reply(text: String, onClear: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.fillMaxWidth()) {
-        Box {
-            Text(text, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 20.dp, end = 56.dp, top = 20.dp, bottom = 20.dp))
-            IconButton(onClick = onClear, modifier = Modifier.align(Alignment.TopEnd).size(56.dp)) {
-                Icon(Icons.Filled.Close, stringResource(R.string.no))
-            }
-        }
-    }
-}
-
-/** The spoken «بەڵێ» also works; these are for when speaking is hard. */
-@Composable
-private fun YesNo(onAnswer: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.say_yes_or_no), style = MaterialTheme.typography.bodyLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Button(onClick = { onAnswer("بەڵێ") }, modifier = Modifier.weight(1f).height(96.dp)) {
-                Text(stringResource(R.string.yes), style = MaterialTheme.typography.headlineLarge)
-            }
-            Button(
-                onClick = { onAnswer("نەخێر") },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.weight(1f).height(96.dp),
-            ) {
-                Text(stringResource(R.string.no), style = MaterialTheme.typography.headlineLarge)
-            }
-        }
+        Spacer(Modifier.height(8.dp))
+        Text(label, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
 private fun Notice(text: String) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer), modifier = Modifier.fillMaxWidth()) {
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(20.dp))
+    Section {
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(20.dp))
     }
 }

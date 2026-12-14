@@ -22,6 +22,8 @@ import kotlinx.coroutines.withContext
 import org.everykurdishvoice.app.AppContainer
 import org.everykurdishvoice.app.EkvApplication
 import org.everykurdishvoice.core.calling.Person
+import org.everykurdishvoice.core.reminders.Reminder
+import java.time.ZonedDateTime
 
 data class UiState(
     val listening: Boolean = false,
@@ -30,6 +32,9 @@ data class UiState(
     val reply: String = "",
     val confirming: Boolean = false,
     val choices: List<Person> = emptyList(),
+    /** The question is about a phone call, to [callee]. */
+    val calling: Boolean = false,
+    val callee: Person? = null,
     val modelMissing: Boolean = false,
     val wakeOn: Boolean = false,
 )
@@ -49,6 +54,8 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
             reply = if (on) "" else last.reply,
             confirming = last.confirming,
             choices = last.choices,
+            calling = last.calling,
+            callee = last.callee,
             modelMissing = missing,
             wakeOn = wake,
         )
@@ -108,6 +115,23 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
     }
 
     fun setWake(on: Boolean) = app.setWakeEnabled(on)
+
+    /** A tap on a family member's phone: asks «بەڵێ» first. */
+    fun call(person: Person) {
+        viewModelScope.launch { app.assistant.askToCall(person) }
+    }
+
+    /** A tap on a reminder's bin: asks «بەڵێ» first. */
+    fun remove(reminder: Reminder) {
+        viewModelScope.launch { app.assistant.askToRemove(reminder) }
+    }
+
+    /** Upcoming reminders with their spoken-style summary, soonest first. */
+    fun reminders(): List<Pair<Reminder, String>> {
+        val conversation = app.assistant.router.reminders
+        val now = ZonedDateTime.now()
+        return conversation.items().map { it to it.summary(conversation.dialect, now) }
+    }
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
