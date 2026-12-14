@@ -21,3 +21,5 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | No volunteer recordings; test with Kurdish voices from the internet. Consent-form work cancelled. | Owner answer to D3. |
 | 2026-12-14 | Locked-screen use is required. Wake word "Bradar". Android is required later. | Owner answers to D5, D8 and the wake-word question. |
 | 2026-12-14 | Priority order: live text, answering questions, reminders, calling, spoken replies, others. | Owner ranking. |
+
+- **2026-12-14** · No model training: no time and no compute. Use the best publicly available model as-is (owner: "if this is the best publicly available model use it and that is it"). The Sorani training plan in `.scratch/sorani-training-data/` is shelved, not deleted.

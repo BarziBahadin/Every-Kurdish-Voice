@@ -1,4 +1,5 @@
 # Sorani training data and GPU estimate (roadmap Phase 2a, decision D2)
+> **Shelved 2026-12-14:** the owner decided not to train. Kept for reference only.
 
 **14 December 2026 · Nothing downloaded, rented or signed up for.** This is the data plan for training the first Kurdish streaming model (Sorani), so live text can move forward once the owner approves the downloads and a GPU budget. Brief: [briefs/backlog/2026-12-14-sorani-training-data.md](../../briefs/backlog/2026-12-14-sorani-training-data.md). Training steps: [RECIPE.md](RECIPE.md).
 
