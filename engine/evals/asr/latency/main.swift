@@ -38,4 +38,12 @@ check(summary.contains("1/3 within targets"), summary)
 check(summary.contains("first word median 375 ms"), summary)
 check(summary.contains("final median 100 ms, worst 1000 ms"), summary)  // 50, 100, 1000
 
+// First partial: speech starts at 11 s (uptime); the first chunk after it came back at 11.18 s.
+var p = r
+p.firstPartialNs = ns(11.18)
+check(p.firstPartialMs == 180, "first partial \(String(describing: p.firstPartialMs))")
+check(r.firstPartialMs == nil, "no chunk times, no first partial")
+check(p.logLine.contains("firstPartialMs=180"), p.logLine)
+check(LatencyBench.summary([p]).contains("first partial median 180 ms"), LatencyBench.summary([p]))
+
 print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")
