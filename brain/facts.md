@@ -39,6 +39,7 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · The auto-stop pause is 1.2 s, set by `quiet >= 19_200` in `Microphone.swift` (`SpeechWindow.append`). The owner wants about 3 s (`48_000`); not yet changed.
 - **2026-12-14** · Local branch `integration` (not pushed) joins main + iOS-native UI + reminders + calling. Calling is asked first on every transcript, then reminders; a call needs a spoken or tapped «بەڵێ». Spoken replies and answers are not merged yet.
 - **2026-12-14** · `integration` has a second target, `ListeningWidget` (Live Activity + Control Center button). Action Button → «گوێ بگرە» → listens locked for «برادەر». Not yet tested on the iPhone.
+- **2026-12-14** · UI polish (branch `claude/ui-polish-d5da23`): Siri-style wave and a green ring while listening, start/stop system sounds (1113/1114) and haptics, a family photo grid on the main screen (one tap → «بەڵێ» → call), Settings → Display (light/dark/system, in-app high contrast), Kurdish flag accent colour (`AccentColor` asset, with dark and Increase Contrast variants), and a code-drawn app icon (`tools/make-app-icon.swift`). The family grid uses contacts named with family words, else contacts with photos; iOS gives apps no access to Phone favourites. Switch it to the setup roles once `claude/calling-420690`'s roles are merged.
 
 ## Measured results (development clips, not independent)
 

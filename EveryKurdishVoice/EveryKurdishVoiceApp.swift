@@ -8,6 +8,8 @@ import CryptoKit
 @main
 struct EveryKurdishVoiceApp: App {
     @AppStorage("interfaceLanguage") private var language = "ckb"
+    @AppStorage("appearance") private var appearance = Appearance.system
+    @AppStorage("highContrast") private var highContrast = false
 
     init() {
         // Set at launch, not in a view: the Action Button can start the app in the background, locked.
@@ -21,6 +23,8 @@ struct EveryKurdishVoiceApp: App {
                 // Xcode stores Kurmanji strings as ku.lproj; the app's own code for it is kmr.
                 .environment(\.locale, Locale(identifier: language == "kmr" ? "ku" : language))
                 .environment(\.layoutDirection, ["kmr", "en"].contains(language) ? .leftToRight : .rightToLeft)
+                .preferredColorScheme(appearance.scheme)
+                .highContrast(highContrast)
         }
     }
 }
@@ -72,6 +76,7 @@ private struct DictationView: View {
     @StateObject private var reminders = AppObjects.reminders
     @StateObject private var calling = AppObjects.calling
     @StateObject private var history = AppObjects.history
+    @StateObject private var family = FamilyPhotos()
     @State private var showHistory = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
@@ -135,6 +140,12 @@ private struct DictationView: View {
                                     answerReply
                                 }
                                 status
+                                if !dictation.isRecording && !dictation.isBusy && !calling.waiting && !reminders.waiting {
+                                    FamilyGrid(family: family) { person in
+                                        reminders.clear()
+                                        calling.confirm(person)
+                                    }
+                                }
                             }
                             .padding(.vertical, 24)
                             .frame(maxWidth: 600)
@@ -209,6 +220,8 @@ private struct DictationView: View {
             Text("Pause briefly, then speak naturally. This adjusts draft and pause sensitivity. Only a loudness threshold stays on this iPhone until you delete it. No audio or voiceprint is saved.")
         }
         .task(id: dictation.model) { await dictation.preloadCTC() }
+        .sensoryFeedback(trigger: dictation.isRecording) { _, recording in recording ? .start : .stop }
+        .onChange(of: dictation.isRecording) { _, recording in if !recording { Chime.stop() } }
         .onChange(of: dictation.transcript) {
             // Follow the detected dialect only when detection chose it, never a fixed model.
             guard followSpeaker, language != "en", dictation.model == .automatic, hasResult else { return }
@@ -338,7 +351,7 @@ private struct DictationView: View {
                 .accessibilityAddTraits(.isHeader)
             if reminders.voiceUnavailable {
                 Text("No matching Kurdish voice is available on this iPhone.")
-                    .foregroundStyle(.secondary)
+                    .secondaryText()
             } else if !dictation.isBusy {
                 Button {
                     dictation.speak(reminders.message)
@@ -367,7 +380,7 @@ private struct DictationView: View {
                 if dictation.previewFailed {
                     Text("Text will appear when you finish.")
                         .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .secondaryText()
                 }
                 Color.clear.frame(height: 1).id("draft-end")
             }
@@ -414,8 +427,12 @@ private struct DictationView: View {
 
     private var controls: some View {
         VStack(spacing: 10) {
-            RecordButton(recording: dictation.isRecording) {
-                if dictation.isRecording { dictation.stopRecording() } else { dictation.startRecording() }
+            RecordButton(recording: dictation.isRecording, level: { dictation.recorder?.level ?? 0 }) {
+                if dictation.isRecording {
+                    dictation.stopRecording()
+                } else {
+                    Chime.start { dictation.startRecording() }
+                }
             }
             .disabled(dictation.isBusy)
             Text(dictation.isRecording ? "Stop" : reminders.confirming || calling.confirming ? "Say yes or no" : reminders.waiting || calling.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak")
@@ -425,13 +442,13 @@ private struct DictationView: View {
             if (reminders.waiting || calling.waiting) && !dictation.isRecording && !dictation.isBusy {
                 Text(reminders.confirming || calling.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .secondaryText()
                     .multilineTextAlignment(.center)
                 Button("Discard change") { reminders.clear(); calling.clear() }
             } else if !typeSize.isAccessibilitySize && !dictation.isRecording {
                 Label("Processed on this iPhone", systemImage: "lock.fill")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .secondaryText()
             }
         }
         .padding(.horizontal)
@@ -445,6 +462,7 @@ private struct DictationView: View {
 /// The round red record button from Voice Memos: a circle that becomes a square while recording.
 private struct RecordButton: View {
     let recording: Bool
+    let level: () -> Double
     let action: () -> Void
     @ScaledMetric(relativeTo: .largeTitle) private var size = 88.0
     @Environment(\.isEnabled) private var isEnabled
@@ -453,6 +471,7 @@ private struct RecordButton: View {
         Button(action: action) {
             ZStack {
                 Circle().strokeBorder(Color(.systemGray3), lineWidth: size * 0.06)
+                if recording { ListeningRing(level: level) }
                 RoundedRectangle(cornerRadius: recording ? size * 0.1 : size * 0.4, style: .continuous)
                     .fill(isEnabled ? Color.red : Color(.systemGray4))
                     .frame(width: size * (recording ? 0.42 : 0.8), height: size * (recording ? 0.42 : 0.8))
@@ -463,7 +482,24 @@ private struct RecordButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(recording ? "Stop" : "Speak"))
-        .sensoryFeedback(.impact, trigger: recording)
+    }
+}
+
+/// A green ring around the record button that swells with the voice while listening.
+private struct ListeningRing: View {
+    let level: () -> Double
+    @State private var smoother = ListeningWave.Smoother()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30)) { _ in
+            let swell = reduceMotion ? 0 : smoother.next(level())
+            Circle()
+                .stroke(Color.kurdishGreen, lineWidth: 4)
+                .scaleEffect(1.12 + swell * 0.18)
+                .opacity(0.55 + swell * 0.45)
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -486,7 +522,7 @@ private struct HistoryList: View {
                             Image(systemName: Self.icon(entry.action))
                         }
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .secondaryText()
                     }
                     .padding(.vertical, 4)
                 }
@@ -537,6 +573,8 @@ private struct SetupView: View {
     @AppStorage("followSpeakerDialect") private var followSpeaker = true
     @AppStorage("continueRecordingInBackground") private var continueRecording = false
     @AppStorage("setupDone") private var setupDone = false
+    @AppStorage("appearance") private var appearance = Appearance.system
+    @AppStorage("highContrast") private var highContrast = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -581,6 +619,19 @@ private struct SetupView: View {
                                 .frame(minHeight: 44)
                         }
                     } header: { Text("Listening") }
+
+                    Section {
+                        Picker("Appearance", selection: $appearance) {
+                            Text("Same as iPhone").tag(Appearance.system)
+                            Text("Light").tag(Appearance.light)
+                            Text("Dark").tag(Appearance.dark)
+                        }
+                        .frame(minHeight: 44)
+                        Toggle("High contrast", isOn: $highContrast)
+                            .frame(minHeight: 44)
+                    } header: { Text("Display") } footer: {
+                        Text("Bold text and darker colours. The iPhone’s Increase Contrast and Bold Text settings also work.")
+                    }
 
                     Section {
                         Picker("Speech model", selection: $dictation.model) {
@@ -640,36 +691,23 @@ private struct SetupView: View {
 
 private struct RecordingMeter: View {
     let session: DictationSession
-    @State private var levels = Array(repeating: 0.0, count: 40)
     @State private var elapsed = 0.0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 12) {
             Text("Listening…")
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .secondaryText()
             Text(verbatim: String(format: "%d:%02d", Int(elapsed) / 60, Int(elapsed) % 60))
                 .font(.system(.largeTitle, design: .default).weight(.light).monospacedDigit())
                 .accessibilityLabel(Text("\(Int(elapsed)) seconds"))
-            if !reduceMotion {
-                HStack(spacing: 3) {
-                    ForEach(levels.indices, id: \.self) { i in
-                        Capsule().fill(Color.red).frame(width: 3, height: max(3, levels[i] * 90))
-                    }
-                }
-                .frame(height: 90)
-                .accessibilityHidden(true)
-            }
+            ListeningWave(level: { session.recorder?.level ?? 0 }, height: 140)
+                .padding(.horizontal, -16)
         }
         .task {
             while !Task.isCancelled, let recorder = session.recorder {
                 elapsed = recorder.currentTime
-                if !reduceMotion {
-                    levels.removeFirst()
-                    levels.append(recorder.level)
-                }
-                try? await Task.sleep(for: .milliseconds(100))
+                try? await Task.sleep(for: .milliseconds(250))
             }
         }
     }
