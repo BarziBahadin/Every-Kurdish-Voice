@@ -7,46 +7,67 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 
-/** Design A (calm), chosen by the owner on 14 Dec 2026: grey page, white cards, Kurdish green, red speak button. */
+/**
+ * v5 "deep teal" with one warm gold accent on the orb, as on iOS (`Palette` in ios/EveryKurdishVoice/Theme.swift):
+ * the owner chose it on 2026-12-14, then a "de-AI" pass cut gold back to the orb alone. Values are the iOS ones,
+ * measured there for WCAG AA. Teal tints, greys and red follow light/dark through [MaterialTheme.colorScheme].
+ */
 object Ekv {
-    val Green = Color(0xFF1E7B3A)
-    val Red = Color(0xFFD71920)
-    val Gold = Color(0xFFE0A100)
-    val Grey = Color(0xFF8E8E93)
-    val Ring = Color(0xFFD1D1D6)
-    /** Soft photo-like colours for family avatars, in turn. */
-    val Avatars = listOf(Color(0xFFD9A07F), Color(0xFF8FA3BC), Color(0xFFB194C9), Color(0xFFDFA2B2), Color(0xFF8CBF9C), Color(0xFFC9B27F))
+    /** Filled buttons, photo circles and the orb: one fill in both modes, so white on it stays AA (7.6:1). */
+    val BrandFill = Color(0xFF0F5E59)
+    /** The orb's gold mic and glow: the app's one accent. Nowhere else. */
+    val OrbGold = Color(0xFFE3B661)
+    val CallGreen = Color(0xFF1E7B3A)
+    val HelpFill = Color(0xFFC4281C)
 }
 
 private val Light = lightColorScheme(
-    primary = Ekv.Green, onPrimary = Color.White, secondary = Ekv.Gold, onSecondary = Color.Black,
-    error = Ekv.Red, background = Color(0xFFF2F2F7), surface = Color(0xFFF2F2F7),
-    surfaceContainer = Color.White, surfaceContainerLow = Color.White, surfaceContainerHighest = Color(0xFFE9E9EB),
+    primary = Color(0xFF0F5E59), onPrimary = Color.White,
+    error = Color(0xFFC4281C), onError = Color.White,
+    background = Color(0xFFF2F6F5), surface = Color(0xFFF2F6F5),
+    onBackground = Color(0xFF111114), onSurface = Color(0xFF111114), onSurfaceVariant = Color(0xFF52615F),
+    surfaceContainer = Color.White, surfaceContainerLow = Color.White, surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = Color(0xFFE4ECEA), outlineVariant = Color(0xFFD5DFDD),
 )
 private val Dark = darkColorScheme(
-    primary = Color(0xFF5DC07A), onPrimary = Color.Black, secondary = Ekv.Gold, error = Color(0xFFFF5A5F),
-    surfaceContainer = Color(0xFF1C1C1E), surfaceContainerLow = Color(0xFF1C1C1E),
+    // Light enough to read on the dark card; filled buttons use Ekv.BrandFill.
+    primary = Color(0xFF31A196), onPrimary = Color.White,
+    error = Color(0xFFFF6961), onError = Color.Black,
+    background = Color(0xFF061A19), surface = Color(0xFF061A19),
+    onBackground = Color.White, onSurface = Color.White, onSurfaceVariant = Color(0xFFAFC8C5),
+    surfaceContainer = Color(0xFF0C2826), surfaceContainerLow = Color(0xFF0C2826), surfaceContainerHigh = Color(0xFF0C2826),
+    surfaceContainerHighest = Color(0xFF163633), outlineVariant = Color(0xFF1F403D),
 )
 
-/** Large text everywhere: older users read without glasses. Sizes still follow the phone's font scale. */
-private val Large = Typography().run {
-    copy(
-        displaySmall = displaySmall.copy(fontSize = 40.sp, lineHeight = 52.sp, fontWeight = FontWeight.Bold),
-        headlineLarge = headlineLarge.copy(fontSize = 36.sp, lineHeight = 46.sp, fontWeight = FontWeight.SemiBold),
-        headlineMedium = headlineMedium.copy(fontSize = 30.sp, lineHeight = 44.sp),
-        titleLarge = titleLarge.copy(fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Medium),
-        titleMedium = titleMedium.copy(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
-        bodyLarge = TextStyle(fontSize = 24.sp, lineHeight = 34.sp),
-        bodyMedium = TextStyle(fontSize = 18.sp, lineHeight = 26.sp),
-        labelLarge = labelLarge.copy(fontSize = 26.sp, fontWeight = FontWeight.SemiBold),
+/**
+ * The iOS text styles (largeTitle 34 … footnote 13), scaled by the phone's font size. Arabic-script Kurdish
+ * (ە ێ ۆ ڵ ڕ) gets 0.35× extra line spacing so marks never touch or clip; Latin Kurmanji 0.18×, as on iOS.
+ */
+private fun kurdishType(arabic: Boolean): Typography {
+    fun style(size: Int, weight: FontWeight = FontWeight.Normal) =
+        TextStyle(fontSize = size.sp, lineHeight = (size * (1.2f + if (arabic) 0.35f else 0.18f)).sp, fontWeight = weight)
+    return Typography(
+        displaySmall = style(34, FontWeight.Bold),          // largeTitle
+        headlineLarge = style(28, FontWeight.SemiBold),     // title
+        headlineMedium = style(22),                         // title2
+        titleLarge = style(20),                             // title3
+        titleMedium = style(17, FontWeight.SemiBold),       // headline
+        bodyLarge = style(17),                              // body
+        bodyMedium = style(15),                             // subheadline
+        bodySmall = style(13),                              // footnote
+        labelLarge = style(17, FontWeight.SemiBold),        // buttons
     )
 }
 
 @Composable
 fun EkvTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, typography = Large, content = content)
+    // Right to left means Arabic script (Sorani, Southern, Hawrami); Kurmanji is Latin, left to right.
+    val arabic = LocalLayoutDirection.current == LayoutDirection.Rtl
+    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, typography = kurdishType(arabic), content = content)
 }

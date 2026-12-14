@@ -83,19 +83,19 @@ fun MainScreen(
             LastSaid(state, onClear)
             // Calling is two taps, as on iOS: the person, then «بەڵێ».
             if (family.isEmpty()) {
-                Section { MenuRow(Icons.Filled.Groups, Ekv.Green, stringResource(R.string.family_setup), divider = false, onClick = onFamilySetup) }
+                Section { MenuRow(Icons.Filled.Groups, MaterialTheme.colorScheme.primary, stringResource(R.string.family_setup), divider = false, onClick = onFamilySetup) }
             } else {
                 Text(stringResource(R.string.family), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 8.dp))
                 Section { family.forEachIndexed { i, person -> FamilyRow(person, divider = i < family.lastIndex) { onCall(person) } } }
             }
             Section {
-                MenuRow(Icons.Filled.Notifications, Ekv.Gold, stringResource(R.string.reminders), divider = true, onClick = onReminders)
-                MenuRow(Icons.Filled.History, Ekv.Grey, stringResource(R.string.history), divider = false, onClick = onHistory)
+                MenuRow(Icons.Filled.Notifications, MaterialTheme.colorScheme.primary, stringResource(R.string.reminders), divider = true, onClick = onReminders)
+                MenuRow(Icons.Filled.History, MaterialTheme.colorScheme.onSurfaceVariant, stringResource(R.string.history), divider = false, onClick = onHistory)
             }
         }
         SpeakButton(state.listening, onSpeak)
         Row(Modifier.padding(top = 4.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Lock, null, tint = Ekv.Grey, modifier = Modifier.size(20.dp))
+            Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodyMedium)
         }
@@ -117,7 +117,7 @@ private fun FamilyRow(person: Person, divider: Boolean, onCall: () -> Unit) {
             Avatar(person, 64.dp)
             Spacer(Modifier.width(16.dp))
             Text(person.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            Box(Modifier.size(64.dp).background(Ekv.Green, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(64.dp).background(Ekv.CallGreen, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Phone, null, tint = Color.White, modifier = Modifier.size(30.dp))
             }
         }
@@ -146,7 +146,7 @@ private fun LastSaid(state: UiState, onClear: () -> Unit) {
     }
 }
 
-/** The red button in a grey ring. While listening it turns into a stop button. */
+/** The orb, as on iOS: flat deep teal, a gold mic (the app's one accent) and a soft gold glow, stronger while listening. */
 @Composable
 private fun SpeakButton(listening: Boolean, onClick: () -> Unit) {
     val label = stringResource(if (listening) R.string.stop else R.string.speak)
@@ -154,11 +154,11 @@ private fun SpeakButton(listening: Boolean, onClick: () -> Unit) {
         Box(
             Modifier.size(168.dp).clip(CircleShape).clickable(onClick = onClick)
                 .semantics { contentDescription = label; role = Role.Button }
-                .border(10.dp, if (listening) Ekv.Red.copy(alpha = 0.35f) else Ekv.Ring, CircleShape).padding(18.dp)
-                .background(Ekv.Red, CircleShape),
+                .border(14.dp, Ekv.OrbGold.copy(alpha = if (listening) 0.45f else 0.18f), CircleShape).padding(14.dp)
+                .background(Ekv.BrandFill, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(if (listening) Icons.Filled.Stop else Icons.Filled.Mic, null, tint = Color.White, modifier = Modifier.size(64.dp))
+            Icon(if (listening) Icons.Filled.Stop else Icons.Filled.Mic, null, tint = Ekv.OrbGold, modifier = Modifier.size(64.dp))
         }
         Spacer(Modifier.height(8.dp))
         Text(label, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

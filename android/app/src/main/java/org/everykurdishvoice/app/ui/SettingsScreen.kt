@@ -61,7 +61,7 @@ fun SettingsScreen(
                     Switch(checked = wakeOn, onCheckedChange = onWake)
                 }
             }
-            Section { MenuRow(Icons.Filled.Groups, Ekv.Green, stringResource(R.string.family_setup), divider = false, onClick = onFamilySetup) }
+            Section { MenuRow(Icons.Filled.Groups, MaterialTheme.colorScheme.primary, stringResource(R.string.family_setup), divider = false, onClick = onFamilySetup) }
         }
     }
 }

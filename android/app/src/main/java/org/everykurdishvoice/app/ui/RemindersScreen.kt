@@ -43,11 +43,11 @@ fun RemindersScreen(
                 LazyColumn {
                     itemsIndexed(items) { i, (reminder, summary) ->
                         Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Notifications, null, tint = Ekv.Gold, modifier = Modifier.size(32.dp))
+                            Icon(Icons.Filled.Notifications, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
                             Spacer(Modifier.width(16.dp))
                             Text(summary, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
                             IconButton(onClick = { onRemove(reminder) }, modifier = Modifier.size(72.dp)) {
-                                Icon(Icons.Filled.Delete, stringResource(R.string.delete), tint = Ekv.Grey, modifier = Modifier.size(32.dp))
+                                Icon(Icons.Filled.Delete, stringResource(R.string.delete), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
                             }
                         }
                         if (i < items.lastIndex) HorizontalDivider(Modifier.padding(start = 68.dp))

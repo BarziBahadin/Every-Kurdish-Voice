@@ -70,7 +70,7 @@ fun MenuRow(icon: ImageVector, tint: Color, title: String, divider: Boolean, onC
             }
             Spacer(Modifier.width(20.dp))
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Ekv.Grey, modifier = Modifier.size(32.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
         }
         if (divider) HorizontalDivider(Modifier.padding(start = 96.dp))
     }
@@ -79,7 +79,7 @@ fun MenuRow(icon: ImageVector, tint: Color, title: String, divider: Boolean, onC
 /** A round "photo" with a person outline; the colour tells family members apart at a glance. */
 @Composable
 fun Avatar(person: Person?, size: Dp) {
-    val colour = Ekv.Avatars[(person?.name?.hashCode() ?: 0).mod(Ekv.Avatars.size)]
+    val colour = Ekv.BrandFill
     Box(Modifier.size(size).background(colour, CircleShape), contentAlignment = Alignment.Center) {
         Icon(Icons.Filled.Person, null, tint = Color.White.copy(alpha = 0.92f), modifier = Modifier.size(size * 0.55f))
     }
