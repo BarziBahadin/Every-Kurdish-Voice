@@ -21,3 +21,15 @@ The owner rejected round 1 ("none"). Round 2 aims for one bold silhouette with s
 - **E Two voices (off-palette):** coral and amber speech bubbles overlapping on night ink, for the person and the phone.
 
 Rebuild: `cd src && python3 gen2.py .. | xargs python3 render2.py ..`
+
+## Round 3 (2026-12-14): variations of D
+
+The owner picked D (One voice) and asked for more in that direction. `contact-sheet-3.png` shows the round 2 D and D1–D5 at full size and at 60 px.
+
+- **D1 Calm:** three slow turns and a thicker ribbon.
+- **D2 Lively:** seven quick turns and a finer ribbon, like fast speech.
+- **D3 Edge to edge:** a bigger ribbon that comes in from the left edge with a rounded turn and leaves at the right.
+- **D4 Two-tone:** a deep gold ribbon with a light gold line down its middle, like a gilded cord.
+- **D5 Night teal:** the original D, slightly larger, on a deeper teal with a soft light at the centre.
+
+Rebuild: `cd src && (echo D-one-voice; python3 gen3.py ..) | xargs python3 render3.py ..`
