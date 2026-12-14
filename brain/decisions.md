@@ -23,3 +23,4 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | Priority order: live text, answering questions, reminders, calling, spoken replies, others. | Owner ranking. |
 
 - **2026-12-14** · No model training: no time and no compute. Use the best publicly available model as-is (owner: "if this is the best publicly available model use it and that is it"). The Sorani training plan in `.scratch/sorani-training-data/` is shelved, not deleted.
+| 2026-12-14 | Fine-tune the live Sorani model on Kaggle's free GPU (no money). Owner creates the Kaggle account. | Owner: "Yes, use Kaggle". Supersedes "no training" for free compute only. |
