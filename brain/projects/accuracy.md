@@ -4,8 +4,10 @@
 
 ## Status
 
+- **2026-12-14** · No volunteer recordings (owner). Build test sets from Kurdish speech found online, preferring Creative Commons/public sources and older voices; keep them sealed and never redistribute.
+
 - **2026-12-14** · Only development clips exist, and they were used to choose models. Southern Kurdish speakers overlap with training data. Badini has 1 speaker, Bakur 2. Hawrami has no phone benchmark.
-- **2026-12-14** · Next: recruit 10 consenting speakers per variety plus fluent reviewers (roadmap Phase 1, decision D3). Keep their audio sealed until a build is frozen.
+- ~~**2026-12-14** · Next: recruit 10 consenting speakers per variety plus fluent reviewers (roadmap Phase 1, decision D3). Keep their audio sealed until a build is frozen.~~ Cancelled 2026-12-14: no volunteer recordings.
 - Score every run with [evals/asr](../../evals/asr/README.md).
 
 ## Tried, and what happened

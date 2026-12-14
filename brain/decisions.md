@@ -17,3 +17,7 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | ONNX Runtime upgraded to 1.27.0 from Microsoft's official NuGet package (not a third-party repack). | sherpa-onnx needs API 27; official source keeps licence records simple. |
 | 2026-12-14 | Set up the agent system from Greg Isenberg's guide: memory folder, briefs, skills, evals, taste, routines. | Owner request. |
 | 2026-12-14 | Drop the English streaming test model. Live text will be tested only with a Kurdish model. | Owner: "we don't need" the English voice model. Consequence: no on-phone streaming speed test until a Kurdish model is trained (D2). |
+| 2026-12-14 | No money will be spent (owner). Training must use free compute (e.g. Kaggle's free weekly GPU hours) or none. | Owner answer to D2. |
+| 2026-12-14 | No volunteer recordings; test with Kurdish voices from the internet. Consent-form work cancelled. | Owner answer to D3. |
+| 2026-12-14 | Locked-screen use is required. Wake word "Bradar". Android is required later. | Owner answers to D5, D8 and the wake-word question. |
+| 2026-12-14 | Priority order: live text, answering questions, reminders, calling, spoken replies, others. | Owner ranking. |

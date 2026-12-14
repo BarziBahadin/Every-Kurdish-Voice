@@ -11,6 +11,19 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · Interface language: Sorani by default. Switch to the speaker's detected dialect, and let the user pick or change it at first launch or later.
 - **2026-12-14** · Hard rule from the owner: the app never goes online. No network calls, no uploads, no analytics.
 - **2026-12-14** · Setup is done by a family member (son, daughter, grandchild), not the older user: installing, choosing the language, adding contacts. Setup screens can be more detailed; daily use must stay simple.
+- **2026-12-14** · Owner answers (interview Q10–21):
+  - Always repeat back and confirm before acting on a request.
+  - Wake word: "Bradar" (برادەر, "friend").
+  - Must work with the phone locked. This is a requirement, not a wish.
+  - All app output in Kurdish. Keep English interface text for now, for debugging only.
+  - Wait about 3 seconds of silence before deciding the person has finished (older speakers pause).
+  - Save a history of what people said.
+  - All four dialects, mostly Sorani.
+  - Priority: 1 live text, 2 answering questions, 3 reminders, 4 calling, 5 spoken replies, 6 everything else.
+  - Android is needed later; plan it in docs/android-plan.md.
+  - No spending at all: no paid GPUs, no subscriptions. Use free compute only.
+  - No volunteer recordings. Test with Kurdish voices found online (prefer Creative Commons or public sources).
+  - The owner works alone; no team.
 - **2026-12-14** · Today the app shows text only after Stop. No public Kurdish model streams in 160 ms steps under a usable licence (88 model revisions checked). Live text needs a model we train ourselves.
 - **2026-12-14** · Targets: first word on screen ≤ 300 ms, final text ≤ 800 ms after speech ends, processing ≤ 0.3× real time. These are competition targets, not pass/fail rules.
 

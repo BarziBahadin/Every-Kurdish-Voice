@@ -4,7 +4,7 @@
 
 ## Where we are, in one paragraph
 
-The iPhone app transcribes Kurdish offline **after you press Stop**. It works in four varieties, and Hawrami is the strongest. Live text while speaking does **not** work yet. The reason is not the app code: no publicly released Kurdish model can stream in small steps under a licence we can use. Codex checked 88 model revisions and found none. Searching again will not change that. Live text needs **a model we train ourselves**, and that needs a decision and a training budget from the owner (D2 below). Meanwhile, the competition entry is due **tomorrow at 23:59**.
+The iPhone app transcribes Kurdish offline **after you press Stop**. It works in four varieties, and Hawrami is the strongest. Live text while speaking does **not** work yet. The reason is not the app code: no publicly released Kurdish model can stream in small steps under a licence we can use. Codex checked 88 model revisions and found none. Searching again will not change that. Live text needs **a model we train ourselves**, trained on free compute only: the owner will not spend money (D2, decided 14 Dec). The owner has entered the competition; the plan now targets all product requirements, in this order: live text, answering questions, reminders, calling, spoken replies, then everything else.
 
 ## The plan at a glance
 
@@ -74,7 +74,7 @@ Phase 2 dates assume D2 is approved by 18 December. Every day of delay moves Pha
 | --- | --- | --- |
 | 2a · Data | Speaker-separated train, dev and test splits from Common Voice + FLEURS. Hours and speakers counted. | Under 30 h usable → add Kurmanji Common Voice and train both together |
 | 2b · Runtime check | The English 20M model runs on the iPhone through sherpa-onnx with the existing 10 ms audio feeder. Its timing is measured. | First text > 300 ms even with the English model → the runtime is the bottleneck: fix that before training |
-| 2c · Train | Kurdish model on rented GPU (D2) | Dev CER > 15% after the planned budget → stop and revisit the data before spending more |
+| 2c · Train | Kurdish model on free GPU hours (Kaggle or Colab free tier); no paid compute (D2) | Dev CER > 15% after the planned budget → stop and revisit the data before spending more |
 | 2d · Phone | Live Sorani words in the app, with the current CTC model kept for the final text | First word p95 > 300 ms or RTF > 0.3 → try a smaller model or INT8 tuning, then report the real numbers |
 
 **2b result, 14 Dec (English model, 320 ms export):** live words appear on the phone while the clip plays. The final text is ready about 30 ms after audio ends, and processing runs at about 0.07× real time. So the runtime isn't the bottleneck. One problem: the model skipped each clip's opening words, in both live and whole-file decoding. The English test has since been removed at the owner's request; the engine stays, ready for a Kurdish model. [Details](../.scratch/streaming-runtime/README.md)
@@ -111,14 +111,14 @@ Reminders by voice already exist in draft form ([Reminders.swift](../EveryKurdis
 
 | # | Decision | My recommendation | Needed by |
 | --- | --- | --- | --- |
-| D1 | Competition scope | Hawrami-led post-Stop demo, others marked experimental | Today, noon |
-| D2 | Approve training and a GPU budget for Phase 2 | Yes. Rent one cloud GPU for roughly 1–2 weeks. The Mac (M1, 8 GB) can't train this. I'll prepare a cost estimate once you pick a provider. | 18 Dec |
-| D3 | Approve recording volunteers, with consent | Yes, 10 per variety plus fluent reviewers | 18 Dec |
+| D1 | Competition scope | **Decided 14 Dec:** owner has entered; no longer a planning driver. | — |
+| D2 | Training budget | **Decided 14 Dec:** no spending. Train on free GPU hours (e.g. Kaggle's weekly allowance) or not at all. | — |
+| D3 | Test speakers | **Decided 14 Dec:** no volunteer recordings. Test with Kurdish speech found online (prefer Creative Commons), including older voices. | — |
 | D4 | Testing rule: physical iPhone only | Keep it for app and timing tests. Allow the Mac and the training machine to compute accuracy on files: that's the same model math and saves days. | 18 Dec |
-| D5 | Locked-screen listening | iOS doesn't let a third-party app wake up on its own name while it isn't running. Recommend: start listening in the app (or from the Action Button or Siri via App Intents), then keep listening when the screen locks. | Before Phase 4 |
+| D5 | Locked-screen listening | **Decided 14 Dec:** required, wake word "Bradar" (برادەر). iOS doesn't let a third-party app wake on its own name while it isn't running, so plan: start from the app, Action Button or Siri (App Intents), then keep listening while locked. | Before Phase 4 |
 | D6 | Spoken replies in all four varieties | Keep it as the goal, but plan it as a separate project after live dictation | Before Phase 4 |
-| D7 | Who owns submission, signing and the Apple developer account | — | Today |
-| D8 | Android | Keep it out of scope until Phase 3 is done | Later |
+| D7 | Team | **Decided 14 Dec:** the owner works alone. | — |
+| D8 | Android | **Decided 14 Dec:** required later. Plan: [android-plan.md](android-plan.md). | After Phase 3 |
 
 ## One scoreboard
 

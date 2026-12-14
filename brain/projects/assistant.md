@@ -4,6 +4,8 @@
 
 ## Status
 
+- **2026-12-14** · Owner: wake word "Bradar" (برادەر); must work with the phone locked; always confirm before acting; save history; priority answering questions > reminders > calling > spoken replies.
+
 - **2026-12-14** · Owner: after calling, the top need is reminders of every kind, set however the person says it (any time, any repeat, any wording). Today's draft only handles one-time, daily and weekly with fixed phrasing.
 
 - **2026-12-14** · Owner: replies must sound warm and use the same dialect as the speaker.
