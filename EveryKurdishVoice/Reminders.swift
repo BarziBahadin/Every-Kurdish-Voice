@@ -31,7 +31,45 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
     override init() {
         super.init()
         center.delegate = self
+#if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--test-reminders") { Task { await selfTest() } }
+#endif
     }
+
+#if DEBUG
+    /// Phone check: Kurdish sentences through the parser, then one real notification via the spoken-yes path.
+    private func selfTest() async {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Asia/Baghdad")!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 10))!
+        func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+        }
+        let cases: [(String, ReminderRequest?)] = [
+            ("بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم", .init(title: "دەرمانەکەم بخۆم", date: at(14, 17), frequency: .once)),
+            ("بیرم بخەرەوە کە سبەی سەعات ١٠ی بەیانی بچم بۆ لای دکتۆر", .init(title: "بچم بۆ لای دکتۆر", date: at(15, 10), frequency: .once)),
+            ("ڕۆژانە سەعات هەشتی بەیانی بیرم بخەرەوە دەرمان بخۆم", .init(title: "دەرمان بخۆم", date: at(15, 8), frequency: .daily)),
+            ("بیرم بخەرەوە دوای ١٠ خولەک چاکەکە بکوژێنمەوە", .init(title: "چاکەکە بکوژێنمەوە", date: now.addingTimeInterval(600), frequency: .once)),
+            ("هەموو هەینییەک سەعات دوازدە بیرم بخەرەوە بچم بۆ مزگەوت", .init(title: "بچم بۆ مزگەوت", date: at(18, 12), frequency: .weekly)),
+            ("Bîne bîra min saet 5 dermanê xwe vexwim", .init(title: "dermanê xwe vexwim", date: at(14, 17), frequency: .once)),
+            ("بینە بیرا من سەعەت پێنج دەرمانێ خۆ بخۆم", .init(title: "دەرمانێ خۆ بخۆم", date: at(14, 17), frequency: .once)),
+            ("سەعات چەندە", nil),
+        ]
+        var passed = 0
+        for (text, expected) in cases {
+            let got = ReminderParser.parse(text, now: now, calendar: calendar)
+            if got == expected { passed += 1 }
+            print("EKV_REMINDER_PARSE ok=\(got == expected) text=\(text) title=\(got?.title ?? "-") date=\(got?.date.map { "\($0)" } ?? "-") repeat=\(got?.frequency.rawValue ?? "-")")
+        }
+        print("EKV_REMINDER_PARSE_TOTAL passed=\(passed)/\(cases.count)")
+        await receive("بیرم بخەرەوە دوای یەک خولەک دەرمانەکەم بخۆم")
+        print("EKV_REMINDER_PROPOSAL confirming=\(confirming) message=\(message)")
+        await receive("بەڵێ")
+        print("EKV_REMINDER_SCHEDULE message=\(message)")
+        let pending = await center.pendingNotificationRequests()
+        print("EKV_REMINDER_PENDING count=\(pending.count) next=\(pending.compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }.min().map { "\($0)" } ?? "-")")
+    }
+#endif
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                              willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
