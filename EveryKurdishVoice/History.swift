@@ -16,13 +16,16 @@ final class History: ObservableObject {
     /// Newest first.
     @Published private(set) var entries: [HistoryEntry] = []
     private let file: URL
+    /// Oldest entries drop off past this many.
+    let limit: Int
 
     nonisolated static var defaultFile: URL {
         URL.applicationSupportDirectory.appending(path: "history.json")
     }
 
-    init(file: URL = History.defaultFile) {
+    init(file: URL = History.defaultFile, limit: Int = 500) {
         self.file = file
+        self.limit = limit
         if let data = try? Data(contentsOf: file) {
             do { entries = try JSONDecoder().decode([HistoryEntry].self, from: data) }
             catch {
@@ -37,6 +40,7 @@ final class History: ObservableObject {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         entries.insert(HistoryEntry(date: date, text: text, action: action), at: 0)
+        if entries.count > limit { entries.removeLast(entries.count - limit) }
         save()
     }
 

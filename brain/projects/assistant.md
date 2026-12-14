@@ -31,3 +31,4 @@
 - **2026-12-14** · Reminders on the iPhone (Debug, iOS 27.2.1, 2 runs, typed Kurdish): parser 8/8; sentence → proposal → «بەڵێ» → notification scheduled. Spoken input not yet tried. `.scratch/reminders/README.md`.
 - **2026-12-14** · Reminder replies now Kurdish in the speaker's dialect (Sorani, Kurmanji, Badini); quarter-to, «بەیانی» read from context, meal and prayer words kept in titles, more older-people phrasings. 67/67 Mac tests. Kurmanji and Badini wording still needs a native speaker's check.
 - **2026-12-14** · Saved history: `History.swift` (local JSON, no backup, delete one/all, `record(text:action:)`). 10/10 Mac tests. Needs pbxproj and UI hook-up by the integrator: `.scratch/history/README.md`.
+- **2026-12-14** · Voice reminder commands: list («بیرخستنەوەکانم چین»), cancel one by title stem, cancel all; always a «بەڵێ» confirmation. Sorani, Kurmanji, Badini. History capped at 500 entries. 93/93 + 13/13 Mac tests; not on the iPhone yet.

@@ -33,8 +33,14 @@ struct HistoryTests {
         let folder = file.deletingLastPathComponent().path
         check((try? FileManager.default.contentsOfDirectory(atPath: folder))?.contains { $0.contains("damaged") } == true, "damaged file kept aside")
 
+        let capped = History(file: file, limit: 3)
+        for n in 1...5 { capped.record(text: "ژمارە \(n)") }
+        check(capped.entries.map(\.text) == ["ژمارە 5", "ژمارە 4", "ژمارە 3"], "keeps the newest up to the limit")
+        check(History(file: file).entries.count == 3, "cap is saved")
+        check(History(file: file).limit == 500, "default limit 500")
+
         try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
-        print(failures == 0 ? "10/10 passed" : "\(failures) failed")
+        print(failures == 0 ? "13/13 passed" : "\(failures) failed")
         exit(failures == 0 ? 0 : 1)
     }
 }
