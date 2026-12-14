@@ -1,3 +1,4 @@
+import ActivityKit
 import AVFoundation
 import SwiftUI
 #if DEBUG
@@ -7,6 +8,12 @@ import CryptoKit
 @main
 struct EveryKurdishVoiceApp: App {
     @AppStorage("interfaceLanguage") private var language = "ckb"
+
+    init() {
+        // Set at launch, not in a view: the Action Button can start the app in the background, locked.
+        Listening.shared.start = { try await AppObjects.dictation.startWakeListening() }
+        Listening.shared.stop = { AppObjects.dictation.stopWakeListening() }
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -45,11 +52,26 @@ private enum AfterSettings {
     case sample(String)
 }
 
+/// One set of app objects, shared by the screen and by intents that run with no screen.
+@MainActor
+private enum AppObjects {
+    static let reminders = Reminders()
+    static let calling = Calling()
+    static let history = History()
+    static let dictation: DictationSession = {
+        let session = DictationSession()
+        session.reminders = reminders
+        session.calling = calling
+        session.history = history
+        return session
+    }()
+}
+
 private struct DictationView: View {
-    @StateObject private var dictation = DictationSession()
-    @StateObject private var reminders = Reminders()
-    @StateObject private var calling = Calling()
-    @StateObject private var history = History()
+    @StateObject private var dictation = AppObjects.dictation
+    @StateObject private var reminders = AppObjects.reminders
+    @StateObject private var calling = AppObjects.calling
+    @StateObject private var history = AppObjects.history
     @State private var showHistory = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
@@ -94,6 +116,17 @@ private struct DictationView: View {
                     ScrollViewReader { scroll in
                         ScrollView {
                             VStack(spacing: 24) {
+                                if dictation.isWakeListening && !dictation.isRecording {
+                                    Label {
+                                        Text(verbatim: "گوێ دەگرم · بڵێ «برادەر»")
+                                    } icon: {
+                                        Image(systemName: "ear")
+                                    }
+                                    .font(.title3.weight(.semibold))
+                                    Button("Stop listening") { dictation.stopWakeListening() }
+                                        .buttonStyle(.bordered)
+                                        .controlSize(.large)
+                                }
                                 if !calling.message.isEmpty && !dictation.isRecording {
                                     callReply
                                 } else if !reminders.message.isEmpty && !dictation.isRecording {
@@ -174,11 +207,6 @@ private struct DictationView: View {
             Button("Skip", role: .cancel) {}
         } message: {
             Text("Pause briefly, then speak naturally. This adjusts draft and pause sensitivity. Only a loudness threshold stays on this iPhone until you delete it. No audio or voiceprint is saved.")
-        }
-        .onAppear {
-            dictation.reminders = reminders
-            dictation.calling = calling
-            dictation.history = history
         }
         .task(id: dictation.model) { await dictation.preloadCTC() }
         .onChange(of: dictation.transcript) {
@@ -1012,6 +1040,9 @@ private final class DictationSession: NSObject, ObservableObject {
     /// A fixed Kurdish answer (time, date, battery) to the last request.
     @Published private(set) var answer = ""
     private let recognizer = LocalRecognizer()
+    private let wakeMicrophone = WakeMicrophone()
+    private var wakeTask: Task<Void, Never>?
+    @Published private(set) var isWakeListening = false
 
 #if DEBUG
     private var replayID: UUID?
@@ -1061,8 +1092,73 @@ private final class DictationSession: NSObject, ObservableObject {
         transcribe(sample, temporaryRecording: false)
     }
 
+    /// Listens until stopped, also when locked: an energy gate opens a live Sorani pass only while
+    /// someone speaks, and what follows «برادەر» is handled like a recording (calling, reminders, answers).
+    func startWakeListening() async throws {
+        guard !isWakeListening else { return }
+        if isRecording { stopRecording() }
+        let audioSession = AVAudioSession.sharedInstance()
+        try audioSession.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
+        try audioSession.setActive(true)
+        let blocks = try wakeMicrophone.start()
+        isWakeListening = true
+        let calibrated = threshold.map { $0 / 32_768 }  // SpeechWindow stores RMS in sample units
+        wakeTask = Task { [recognizer] in
+            var gate = WakeGate()
+            if let calibrated { gate.threshold = calibrated }
+            var segment: AsyncStream<[Int16]>.Continuation?
+            var pass: Task<String, Error>?
+            for await block in blocks {
+                let (open, ended) = gate.push(block)
+                if !open.isEmpty, segment == nil {
+                    let (stream, continuation) = AsyncStream<[Int16]>.makeStream()
+                    segment = continuation
+                    pass = Task { try await recognizer.live(stream) { _ in } }
+                }
+                for samples in open { segment?.yield(samples) }
+                guard ended, let finished = pass else { continue }
+                segment?.finish()
+                segment = nil
+                pass = nil
+                if let text = try? await finished.value,
+                   let command = WakeWord.command(in: text, final: true), !command.isEmpty {
+                    await wake(command)
+                }
+            }
+        }
+    }
+
+    func stopWakeListening() {
+        guard isWakeListening else { return }
+        wakeTask?.cancel()
+        wakeTask = nil
+        wakeMicrophone.stop()
+        isWakeListening = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        Task {
+            for activity in Activity<ListeningActivity>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+
+    private func wake(_ command: String) async {
+#if DEBUG
+        print("EKV_WAKE command=\(command)")
+#endif
+        for activity in Activity<ListeningActivity>.activities {
+            await activity.update(.init(state: .init(heard: command), staleDate: nil))
+        }
+        guard !isRecording, !isBusy else { return }
+        reset()
+        resultModel = .soraniLive
+        transcript = command
+        await handle(command)
+    }
+
     func startRecording(calibrate: Bool = false) {
         guard !isBusy, !isRecording else { return }
+        stopWakeListening()  // one microphone user at a time
         reset()
         reminders?.stopSpeaking()
         isRequestingPermission = true
@@ -1524,6 +1620,7 @@ private final class DictationSession: NSObject, ObservableObject {
     }
 
     func checkRecovery() async {
+        history = nil  // test fixtures are not things the owner said
         UIApplication.shared.isIdleTimerDisabled = true
         defer { UIApplication.shared.isIdleTimerDisabled = false }
         let files = FileManager.default

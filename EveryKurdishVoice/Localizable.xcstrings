@@ -1974,6 +1974,34 @@
         }
       }
     },
+    "Stop listening": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوێ مەگرە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guhdariyê rawestîne"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێ مەگرە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێ مەگرە"
+          }
+        }
+      }
+    },
     "Suggested from nearby words": {
       "localizations": {
         "ckb": {

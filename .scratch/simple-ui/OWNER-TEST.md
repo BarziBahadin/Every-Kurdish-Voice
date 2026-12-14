@@ -44,6 +44,19 @@ If the phone asks for permission (microphone, notifications, contacts): tap **Al
 - ✅ The app shows the time in Kurdish.
 - Tap the **clock** icon (top right). ✅ What you said is in **History**.
 
-## 5. Tell me
+## 5. Action Button (phone locked)
+
+- Open **Settings** → **Action Button**.
+- Choose **Shortcut** → **Every Kurdish Voice** → **گوێ بگرە**.
+- Lock the phone. Press the **Action Button** once.
+- ✅ «گوێ دەگرم» shows on the Lock Screen.
+- Say:
+
+  **برادەر، سەعات چەندە؟**
+
+- Unlock. Tap the **clock** icon. ✅ «سەعات چەندە» is in History.
+- To stop: tap **■** on the Lock Screen.
+
+## 6. Tell me
 
 For each step: ✅ worked or ❌ didn't. One word is enough.
