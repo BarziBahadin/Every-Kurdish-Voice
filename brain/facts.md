@@ -81,3 +81,4 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
   - Main is at 0cdb144, not pushed.
   - Next: score 160 ms → iPhone bench → fill the docs/entry 160 ms row → freeze tomorrow.
 - **2026-12-14** · 160 ms ft Sorani model on iPhone (1 run): first word median 439 ms (p95 1940), final 54 ms, RTF 0.186. It is the active model; the 320 ms backup is in Documents/streaming-320.
+- **2026-12-14** · 160 ms Sorani accuracy (Mac, 922 FLEURS ckb test, INT8, greedy, folding scorer): 12.86% CER, 40.38% WER; 320 ms on the same scorer 12.03% / 38.35%. The older 12.31% predates letter folding. Entry docs, WBS 3.2.x and root README now carry these numbers. Freeze dry run 2 with the local 160 ms copy: 12 checksums, nothing flagged; the real freeze must use the phone's Documents copy.

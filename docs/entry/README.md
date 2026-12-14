@@ -26,9 +26,9 @@ Kurmanji and Badini work too («Bîne bîra min saet 5 dermanê xwe vexwim»). E
 ## What to expect
 
 - **Offline and private:** models run on the phone's CPU and GPU. Recordings aren't uploaded or kept. The history of what was said stays on the phone and can be deleted.
-- **Speed:** on an iPhone 17 Pro Max, live Sorani text runs at 0.11× real time and the final text is ready 38 ms after the audio ends. The first word takes about 0.6 s to appear (target 0.3 s). Other varieties take about 1 s per sentence after you stop.
-- **Accuracy (character error):** Sorani 12.31%, Kurmanji 13.2%, Southern 13.7% on speakers the model never heard, Hawrami 18.4%. Good enough to read, but expect to fix some words, most in Hawrami. Details: [RESULTS.md](RESULTS.md).
-- **Sorani 160 ms:** _our own faster live model: result to be added tonight._
+- **Speed:** on an iPhone 17 Pro Max, live Sorani text (160 ms model) runs at 0.19× real time and the final text is ready 54 ms after the audio ends. The first word takes about 0.44 s to appear (median; target 0.3 s). Other varieties take about 1 s per sentence after you stop.
+- **Accuracy (character error):** Sorani 12.31% (320 ms model), Kurmanji 13.2%, Southern 13.7% on speakers the model never heard, Hawrami 18.4%. Good enough to read, but expect to fix some words, most in Hawrami. Details: [RESULTS.md](RESULTS.md).
+- **Sorani 160 ms (the live model on the phone):** the same fine-tuned model in 160 ms steps. It shows words sooner (439 ms against 569 ms) but makes a few more mistakes: 12.86% character error against 12.03% for 320 ms on the same scorer. A 160 ms fine-tune to win that back is running on Kaggle; result pending.
 - **Kurdish only:** the app never shows another language's letters, even when the speech is unclear.
 - **Easy to read:** a calm deep teal and gold design with large type and contrast checked for older eyes.
 - **Not finished:** live text is Sorani only; the wake word «برادەر» with the phone locked isn't tested on the phone yet; there are no spoken replies in this entry. Full list: [What doesn't work yet](RESULTS.md#what-doesnt-work-yet).
