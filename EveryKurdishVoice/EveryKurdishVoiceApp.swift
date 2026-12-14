@@ -1343,6 +1343,7 @@ private final class DictationSession: NSObject, ObservableObject {
         speakTask?.cancel()
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+        QuickAnswer.lastReply = text  // so «دووبارە» repeats any reply, not only answers
         let variety: Speaker.Variety = text.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .kurmanji : .sorani
         speakTask = Task {
             do {
@@ -1557,9 +1558,18 @@ private final class DictationSession: NSObject, ObservableObject {
             }
         }
         if let reply = QuickAnswer.answer(text) {
-            answer = reply
             history?.record(text: text, action: .answer)
-            speak(reply)
+            if reply.action == .stop {
+                speakTask?.cancel()
+                stopWakeListening()
+                return
+            }
+            answer = reply.text
+            speak(reply.text)
+            if let failure = reply.action?.perform() {
+                answer = failure
+                speak(failure)
+            }
         } else {
             history?.record(text: text)
         }

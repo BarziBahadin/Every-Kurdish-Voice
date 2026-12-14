@@ -89,6 +89,52 @@ Every version, even the unshrunk one, gets basic facts wrong (Nowruz, 3×4, mont
 
 Ship **fixed answers only** (0 MB) for now. A small model that is wrong 7 times in 10, also about health, is worse than no answer for older users. If the owner later wants open questions, the only candidate is the 2B Sorani model, shrunk to about 0.9 GB. It hasn't been tested (download needed).
 
+## Fixed answers, expanded · 2026-12-14 (Mac)
+
+Manager's decision: fixed answers only, no model for now. `QuickAnswer.answer(question, now:, place:, timeZone:)` in `Assistant.swift` returns a Kurdish sentence, or `nil` when the question isn't a fixed one. Sorani by default; Kurmanji (Latin script, as the Kurmanji recogniser writes it) when the question has Latin letters.
+
+| Asks | Example | Answer |
+| --- | --- | --- |
+| Time | کاتژمێر چەندە؟ · Saet çend e? | ئێستا کاتژمێر ٨:٠٥ی شەوە. · Niha saet 8:05 e. |
+| Weekday | ئەمڕۆ چ ڕۆژێکە؟ · Îro çi roj e? | ئەمڕۆ دووشەممەیە. · Îro duşem e. |
+| Date | ئەمڕۆ بەروار چەندە؟ | ئەمڕۆ دووشەممە، ١٤ کانونی یەکەم ٢٠٢٦. |
+| Hijri date | بەرواری کۆچی چەندە؟ | ئەمڕۆ بە کۆچی ٥ی ڕەجەبی ١٤٤٨ە. |
+| Kurdish date | بەرواری کوردی چەندە؟ | ئەمڕۆ ٢٣ی سەرماوەزی ٢٧٢٦ی کوردییە. |
+| Maths (+ − × ÷, words or digits) | یەک و یەک چەندە؟ · بیست و پێنج جار دوو چەندە؟ | دەکاتە ٢. · دەکاتە ٥٠. |
+| Prayer times | کاتی بانگ کەیە؟ · بانگی نیوەڕۆ کەیە؟ | کاتی بانگی ئەمڕۆ: بەیانی ٥:٣٥، نیوەڕۆ ١١:٥٩، عەسر ٢:٣٢، ئێوارە ٤:٥٠، خەوتنان ٦:١٧. |
+| Battery | پاتریم چەندی ماوە؟ | پاترییەکەت لە سەدا ٨٧ی ماوە. (iPhone only) |
+| What can you do? | چی دەتوانیت بکەیت؟ · Tu dikarî çi bikî? | دەتوانم کاتژمێر، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. |
+
+- **Prayer times:** computed offline (Muslim World League: dawn 18°, night 17°, Shafi'i afternoon, as most Kurds follow). Erbil on 18 Dec 2025 matches an independent timetable (pray.zone) within 1 minute on all five prayers. This is checked in the tests.
+- **Hijri date:** Umm al-Qura calendar. The local moon-sighting date can differ by a day.
+- **Kurdish date:** Persian solar months with Sorani names, year + 1321.
+- **Tests:** [tests/main.swift](tests/main.swift) has 37 Kurdish questions (3 must *not* get a fixed answer) plus 5 prayer-time checks. **42/42 pass** on the Mac. Run:
+  `swiftc -o /tmp/qa EveryKurdishVoice/Assistant.swift .scratch/assistant/tests/main.swift && TZ=Asia/Baghdad /tmp/qa`
+- **Not done:** Badini in Arabic script gets a Sorani answer (no speaker to check the wording). Southern Kurdish and Hawrami: Sorani answer. Nobody has listened to the wording with a Kurdish speaker yet.
+
+### Hook-up for the manager (fixed answers)
+
+1. Add `Assistant.swift` to the target. No new framework is needed: without llama the model part compiles to a stub.
+2. After the wake word, call `QuickAnswer.answer(text, place: lastLocation)` first. If it returns nil, say something like «ببورە، ئێستا ناتوانم وەڵامی ئەمە بدەمەوە.» ("Sorry, I can't answer that yet.").
+3. Location for prayer times (optional): `CLLocationManager` with "when in use" permission and an `NSLocationWhenInUseUsageDescription` in Info.plist (Kurdish text). Pass the `(latitude, longitude)` tuple. Without it, prayer times are given for Erbil and say so.
+
+## Phone commands · 2026-12-14 (Mac)
+
+Same path: `QuickAnswer.answer(text)` now returns a `Reply` (text to say, plus an optional `action`). Commands are understood in Sorani, Badini (Arabic script) and Kurmanji (Latin). The reply is in Sorani, or in Kurmanji for Latin input.
+
+| Command | Examples | Reply · action |
+| --- | --- | --- |
+| Torch on/off | چراکە هەڵکە · لایتێ ڤەمرینە · Çirayê veke | چراکە داگیرسا. · `.torch(on:)` |
+| Brighter/darker | شاشەکە ڕووناکتر بکە · روناهیێ کێم بکە · Ronahiyê zêde bike | شاشەکە ڕووناکتر کرا. · `.brightness(up:)`, ±25% |
+| Repeat that | دووبارەی بکەرەوە · چیت گوت؟ · جارەکا دی بێژە · Dubare bike | the last reply again (`QuickAnswer.lastReply`) |
+| Battery | پاتری چەندی ماوە؟ | پاترییەکەت لە سەدا ٨٧ی ماوە. (iPhone only) |
+| Stop | بوەستە · بەسە · Raweste | باشە. · `.stop` (only in short sentences, ≤ 3 words) |
+
+- `Action.perform()` (UIKit only, main thread) switches the torch and changes screen brightness. It returns a Kurdish error sentence if that fails. `.stop` is for the app: stop speaking and listening.
+- "Repeat" only triggers in short sentences (≤ 4 words), so «دووبارە بیرم بخەرەوە…» goes to reminders.
+- **Tests:** 31 command tests added to [tests/main.swift](tests/main.swift), including order-dependent "repeat" and two must-not-match sentences. **73/73 pass** on the Mac. Torch and brightness can only really be tried on the iPhone.
+- **Hook-up:** `if let reply = QuickAnswer.answer(text, place: loc) { speak(reply.text); if reply.action == .stop { stopSpeakingAndListening() } else if let error = reply.action?.perform() { speak(error) } }`. Set `QuickAnswer.lastReply` when other features speak, so "repeat" covers them too.
+
 ## Approvals needed (one list)
 
 1. Model: `qwen3.5-2b-sorani-q4_k_m.gguf`, from huggingface.co/SoftMaxRD/Qwen3.5-2B-Kurdish-Sorani, 1.29 GB.
