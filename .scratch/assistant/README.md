@@ -58,8 +58,36 @@ assistant.newConversation()                   // forget follow-up context
 | Date | Where | What | Result |
 | --- | --- | --- | --- |
 | 2026-12-14 | Mac | Type-check of `Assistant.swift` against llama.cpp b13171 headers | Passes |
-| – | Mac | Real Kurdish answers | **Waiting for owner approval to download** the model and llama.cpp |
+| 2026-12-14 | Mac | 0.8B model at 7 sizes, 10 Sorani questions | 1–4 out of 10 correct at every size. See below. |
 | – | iPhone | Load time, words per second, memory | Waiting for the manager's phone slot |
+
+## Smaller model test · 2026-12-14 (Mac)
+
+The owner said 1.3 GB, and then 0.4 GB, are too big. The manager downloaded the 0.8B Sorani model (Q8_0) and its importance matrix. I shrank it on the Mac with `llama-quantize --imatrix` (llama.cpp b13171), then asked each version the same 10 Sorani questions ([runs/questions.txt](runs/questions.txt)). Settings: temperature 0.2, top-p 0.9, seed 1, 150 tokens. Full answers are in [runs/](runs/).
+
+Score = questions answered correctly and usably (judged by me, strict). One seed each, so a difference of ±1 is noise.
+
+| Version | Size | Score /10 | What goes wrong |
+| --- | ---: | ---: | --- |
+| Q8_0 (the original, best possible) | 812 MB | 3 | Nowruz "25 February", 3×4 wrong, tea with coconut oil, repeats the question back |
+| Q4_K_M | 535 MB | 4 | Nowruz wrong, months wrong, one empty answer |
+| Q3_K_M | 472 MB | 1 | "boils at 212 °C", "a year has 4 months", "walking contains vitamin C" |
+| IQ3_XS | 448 MB | 2 | "a year has 42 months", salt in the tea |
+| IQ3_XS + 4-bit word list | 383 MB | 3 | "a week has 365 days" |
+| IQ2_M | 387 MB | 1 | Mostly nonsense (Wikipedia boilerplate, "this book is about…") |
+| IQ2_M + 3-bit word list | 322 MB | 2 | 3×4 nonsense, "in this video…" |
+
+Every version, even the unshrunk one, gets basic facts wrong (Nowruz, 3×4, months in a year). **The 0.8B model itself is too weak; shrinking only makes it worse.** About 0.3 GB is the floor anyway: the word list alone (248k words) is about 100–160 MB.
+
+**Fixed answers** (no model, 0 MB, always right): `QuickAnswer` in `Assistant.swift` answers time, date and battery in Sorani. Mac check:
+- "کاتژمێر چەندە؟" → ئێستا کاتژمێر ٨:٠٥ی شەوە.
+- "ئەمڕۆ بەروار چەندە؟" → ئەمڕۆ دووشەممە، ١٤ کانونی یەکەم ٢٠٢٦.
+- Battery works only on the iPhone (UIKit); on the Mac it falls through to the model, as designed.
+- "پایتەختی کوردستان کوێیە؟" → not a fixed question, so it goes to the model (or "I don't know").
+
+### Recommendation
+
+Ship **fixed answers only** (0 MB) for now. A small model that is wrong 7 times in 10, also about health, is worse than no answer for older users. If the owner later wants open questions, the only candidate is the 2B Sorani model, shrunk to about 0.9 GB. It hasn't been tested (download needed).
 
 ## Approvals needed (one list)
 
