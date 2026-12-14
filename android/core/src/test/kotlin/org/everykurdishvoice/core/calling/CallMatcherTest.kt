@@ -166,6 +166,8 @@ class CallMatcherTest {
         Flow(true, listOf("پەیوەندی بە کوڕەکەم بکە", "ئا"), "0750111"),
         Flow(true, listOf("یارمەتیم بدە پەیوەندی بە کوڕەکەم بکەم", "بەڵێ"), "0750111"),
         Flow(true, listOf("تەلەفۆنێ بۆ جیرانێ من بکە", "ئەرێ"), "0750444"),
+        Flow(true, listOf("یارمەتی", "نەخێر، ١١٢ مەکە"), null),            // "no" wins over 112
+        Flow(true, listOf("پەیوەندی بە ٠٧٥٠١١٢١٢٣٤ بکە", "بەڵێ"), "07501121234"), // 112 inside a number is not 112
     ).map { flow ->
         DynamicTest.dynamicTest(flow.turns.joinToString(" → ")) {
             val calls = CallConversation(

@@ -25,10 +25,12 @@ class Speaker(private val voicesDir: File, private val scope: CoroutineScope) {
     private val _speaking = MutableStateFlow(false)
     val speaking: StateFlow<Boolean> = _speaking
 
+    @Synchronized
     fun speak(text: String) {
         stop()
-        job = scope.launch(Dispatchers.Default) {
-            _speaking.value = true
+        _speaking.value = true
+        lateinit var self: Job
+        self = scope.launch(Dispatchers.Default) {
             try {
                 val voiceName = SpokenText.voiceFor(text)
                 val voice = load(voiceName) ?: return@launch
@@ -37,14 +39,18 @@ class Speaker(private val voicesDir: File, private val scope: CoroutineScope) {
                     play(voice.generate(SpokenText.normalised(sentence, voiceName), speed = 1f), voice.sampleRate)
                 }
             } finally {
-                _speaking.value = false
+                // Only the newest reply clears the flag, so a cancelled one can't hide a reply still playing.
+                synchronized(this@Speaker) { if (job === self) { _speaking.value = false; job = null } }
             }
         }
+        job = self
     }
 
+    @Synchronized
     fun stop() {
         job?.cancel()
         job = null
+        _speaking.value = false
     }
 
     @Synchronized

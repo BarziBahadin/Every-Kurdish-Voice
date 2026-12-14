@@ -16,7 +16,8 @@ import org.everykurdishvoice.core.calling.Dial
  */
 class Dialer(private val context: Context) {
     fun dial(dial: Dial) {
-        if (dial.whatsApp && openWhatsApp(dial.number)) return
+        // The user agreed to WhatsApp, not to a phone call: if it won't open, stop there.
+        if (dial.whatsApp) { openWhatsApp(dial.number); return }
         val uri = Uri.fromParts("tel", dial.number, null)
         if (context.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
             context.getSystemService(TelecomManager::class.java).placeCall(uri, Bundle())

@@ -38,7 +38,7 @@ class CallConversation(
         // "Help me call my son" is a call, not an emergency.
         val namedTarget = CallMatcher.isCall(text) && (CallMatcher.role(text) != null || CallMatcher.number(text) != null)
         if (CallMatcher.isHelp(text) && CallMatcher.answer(text) != true && !namedTarget) return offerHelp()
-        if (helpOffered && CallMatcher.says112(text)) {
+        if (helpOffered && CallMatcher.answer(text) != false && CallMatcher.says112(text)) {
             clear()
             return CallReply(true, "پەیوەندی دەکەم بە ١١٢", dial(EMERGENCY))
         }

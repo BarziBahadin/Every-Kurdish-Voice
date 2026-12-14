@@ -81,7 +81,7 @@ object CallMatcher {
     /** «١١٢», "112", «یەک یەک دوو» or «سەد و دوازدە». */
     fun says112(text: String): Boolean {
         val said = words(text).joinToString(" ")
-        return EMERGENCY_NUMBER in digits(text) ||
+        return digits(text) == EMERGENCY_NUMBER ||
             listOf("سەد و دوازدە", "سەد و دوانزە", "sed û diwanzdeh", "sed u diwanzde", "سەد و دوازدەه").any { it in said }
     }
 

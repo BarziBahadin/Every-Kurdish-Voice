@@ -74,5 +74,6 @@ Without the AAR the app still builds and runs: answers, reminders, calling and h
 - The old «ئۆڤانیا …» reminder commands and the "morning or evening?" follow-up.
 - Family photos grid on the home screen; first-launch dialect choice.
 - Prayer times use Erbil (no location: the app asks for as few permissions as possible).
-- Battery and heat test of the wake-word service; WhatsApp from the locked screen may be blocked by Android (falls back to nothing; normal calls work).
+- Battery and heat test of the wake-word service. From the locked screen Android may block opening WhatsApp or the dial pad (no call is made then); normal calls with the phone permission work.
+- **Re-sync with iOS:** the iOS code on `integration` gained 30 commits while this port was written (reminder edge cases, calling vs reminder/prayer-call clashes, prayer-time and brightness wording, «سبەی» after midnight, «بۆ ماوەی حەوت ڕۆژ», more test blocks). Port those and their tests once the iOS sessions finish.
 - Exact alarms need "Alarms & reminders" allowed in Settings on Android 12+; without it reminders may ring a few minutes late.

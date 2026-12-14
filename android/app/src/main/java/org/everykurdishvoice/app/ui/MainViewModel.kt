@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -38,6 +39,8 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
     private val live = MutableStateFlow("")
     private val modelMissing = MutableStateFlow(false)
     private var listenJob: Job? = null
+    /** Set by Clear: drop what was heard instead of acting on it. */
+    private var discard = false
 
     val state: StateFlow<UiState> = combine(listening, live, modelMissing, app.assistant.last, app.wakeEnabled) { on, text, missing, last, wake ->
         UiState(
@@ -60,6 +63,7 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
     /** One tap: listen until 3 s of quiet (or a second tap), then act on what was said. */
     fun toggleListening() {
         if (listenJob?.isActive == true) { listenJob?.cancel(); return }
+        discard = false
         listenJob = viewModelScope.launch {
             val recognizer = app.recognizer()
             modelMissing.value = recognizer == null
@@ -70,20 +74,23 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
             live.value = ""
             val stream = recognizer.open()
             try {
-                app.microphone.blocks()
-                    .takeWhile { block ->
-                        stream.accept(block)
-                        live.value = stream.text()
-                        !stream.endpoint
-                    }
-                    .collect()
+                // Decoding is heavy: keep it off the main thread.
+                withContext(Dispatchers.Default) {
+                    app.microphone.blocks()
+                        .takeWhile { block ->
+                            stream.accept(block)
+                            live.value = stream.text()
+                            !stream.endpoint
+                        }
+                        .collect()
+                }
             } finally {
-                withContext(NonCancellable) {
+                withContext(NonCancellable + Dispatchers.Default) {
                     val text = stream.finish()
                     stream.close()
                     listening.value = false
                     app.micBusy.value = false
-                    if (text.isNotBlank()) app.assistant.handle(text)
+                    if (text.isNotBlank() && !discard) app.assistant.handle(text)
                 }
             }
         }
@@ -95,6 +102,7 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
     }
 
     fun clear() {
+        discard = true
         listenJob?.cancel()
         viewModelScope.launch { app.assistant.clear() }
     }

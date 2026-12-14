@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- English: debug builds only. Release builds always show Sorani (see MainActivity.attachBaseContext). -->
+<!-- English: debug builds only. Release builds always show Sorani (see Locales.kt). -->
 <resources>
     <string name="app_name">Every Kurdish Voice</string>
     <string name="speak">Speak</string>
