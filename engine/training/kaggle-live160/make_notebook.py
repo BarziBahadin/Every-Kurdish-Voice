@@ -21,7 +21,7 @@ cells = [
     code("%%writefile ekv_finetune.py\n" + (here.parent / "ekv_finetune.py").read_text()),
     code("%%writefile ekv_train160.py\n" + (here.parent / "ekv_train160.py").read_text()),
     code("%%writefile holdout.json\n" + (here.parent / "holdout.json").read_text()),
-    code("!python ekv_train160.py --work /kaggle/working"),
+    code("!PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python ekv_train160.py --work /kaggle/working"),
 ]
 nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                                    "language_info": {"name": "python"},

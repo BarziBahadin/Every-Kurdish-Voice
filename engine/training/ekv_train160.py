@@ -581,7 +581,7 @@ def main():
     p.add_argument("--work", default="/kaggle/working")
     p.add_argument("--epochs", type=int, default=30, help="total over all sessions")
     p.add_argument("--lr", type=float, default=1.5e-3)
-    p.add_argument("--max-frames", type=int, default=40000, help="padded feature frames per batch (100/s)")
+    p.add_argument("--max-frames", type=int, default=14000, help="padded feature frames per batch (100/s); 40000 ran out of T4 memory in the loss")
     p.add_argument("--delay-penalty", type=float, default=0.015, help="icefall's value for low-latency streaming")
     p.add_argument("--select", default="sorani", help="variety whose dev CER picks the best checkpoint, or 'mean'")
     p.add_argument("--kosar-hours", type=float, default=0, help="KOSAR Sorani hours to add (0 = off; needs HF_TOKEN secret)")
