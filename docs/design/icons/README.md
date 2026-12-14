@@ -45,3 +45,15 @@ The owner found round 3 "too plain". Round 4 keeps the one gold ribbon but adds 
 - **E5 Gem:** an emerald-to-teal ground, a gold-to-amber ribbon with a glass highlight on its top edge, and a faint glass sheen over the top of the icon.
 
 Rebuild: `cd src && python3 gen4.py .. | xargs python3 render4.py ..`
+
+## Round 5 (2026-12-14): tweaks of E2, F1–F5
+
+The owner picked E2 (Layered voices). `contact-sheet-5.png` shows E2 first, then F1–F5, at full size and at 60 px.
+
+- **F1 Teal waves:** the two background waves in a lighter teal, a little more visible.
+- **F2 Muted gold waves:** both background waves in a soft, muted gold.
+- **F3 Three waves:** a third, quicker light-teal wave joins the two behind.
+- **F4 Bolder:** a thicker gold tube and the whole mark about 10% larger.
+- **F5 Rich teal:** a deeper teal background with a soft light behind the ribbon.
+
+Rebuild: `cd src && (echo E2-layered; python3 gen5.py ..) | xargs python3 render5.py ..` (gen5.py reuses gen4.py, so keep them together).
