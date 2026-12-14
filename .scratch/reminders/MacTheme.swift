@@ -1,3 +1,6 @@
-// Mac-only stand-in for Theme.swift (which needs UIKit), so the Mac self-checks can compile Reminders.swift.
+// Mac-only stand-in for what Reminders.swift uses from EveryKurdishVoiceApp.swift (iOS only).
+// Theme.swift and DesignA.swift are compiled for real; `.insetGrouped` doesn't exist on the Mac.
 import SwiftUI
-extension View { func secondaryText() -> some View { foregroundStyle(.secondary) } }
+extension View {
+    func calmList() -> some View { scrollContentBackground(.hidden).background(Color.calmBackground) }
+}
