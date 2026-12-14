@@ -2145,7 +2145,7 @@ private actor LocalRecognizer {
 
     /// Feeds live blocks through the streaming model and returns its final text.
     func live(_ blocks: AsyncStream<[Int16]>, onText: @escaping @MainActor (String) -> Void) async throws -> String {
-        let text = try await streamingDecoder().run(blocks) { await onText($0) }
+        let text = KurdishText.transcript(try await streamingDecoder().run(blocks) { await onText(KurdishText.transcript($0)) })
         guard !text.isEmpty else { throw HawramiTranscriber.Failure.emptyTranscript }
         return text
     }
@@ -2197,7 +2197,14 @@ private actor LocalRecognizer {
         return (specialized, estimate)
     }
 
+    /// Every model's text goes through `KurdishText.transcript`, so nothing non-Kurdish is shown or saved.
     private func decode(_ buffer: AVAudioPCMBuffer, model: SpeechModel, url: URL, isDraft: Bool = false) throws -> String {
+        let text = KurdishText.transcript(try decodeRaw(buffer, model: model, url: url, isDraft: isDraft))
+        guard !text.isEmpty else { throw HawramiTranscriber.Failure.emptyTranscript }
+        return text
+    }
+
+    private func decodeRaw(_ buffer: AVAudioPCMBuffer, model: SpeechModel, url: URL, isDraft: Bool) throws -> String {
         try Task.checkCancellation()
         if whisper?.url != url { whisper = nil }
         switch model {
