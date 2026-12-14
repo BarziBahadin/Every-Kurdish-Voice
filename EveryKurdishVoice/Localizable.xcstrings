@@ -458,6 +458,62 @@
     "Debug · Hawrami samples": {
       "shouldTranslate": false
     },
+    "Delete All": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سڕینەوەی هەمووی"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hemûyan jê bibe"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سڕینەوەی هەمووی"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سڕینەوەی هەمووی"
+          }
+        }
+      }
+    },
+    "Delete all history?": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هەموو مێژووەکە بسڕدرێتەوە؟"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hemû dîrok were jêbirin?"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەموو مێژووەکە بسڕدرێتەوە؟"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەموو مێژووەکە بسڕدرێتەوە؟"
+          }
+        }
+      }
+    },
     "Delete voice level": {
       "localizations": {
         "ckb": {
@@ -706,6 +762,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "هەورامی"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مێژوو"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dîrok"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مێژوو"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مێژوو"
           }
         }
       }
@@ -987,6 +1071,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "گفتوگۆی نوێ"
+          }
+        }
+      }
+    },
+    "No history yet": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هێشتا هیچ نییە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hîn tiştek tune ye"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هێشتا هیچ نییە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هێشتا هیچ نییە"
           }
         }
       }
@@ -2235,6 +2347,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "بەخێربێیت"
+          }
+        }
+      }
+    },
+    "What you say is saved here, only on this iPhone.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئەوەی دەیڵێیت لێرە پاشەکەوت دەکرێت، تەنها لەسەر ئەم ئایفۆنە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tiştê ku tu dibêjî li vir tê tomarkirin, tenê li ser vê iPhoneê."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ئەوەی دەیڵێیت لێرە پاشەکەوت دەکرێت، تەنها لەسەر ئەم ئایفۆنە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ئەوەی دەیڵێیت لێرە پاشەکەوت دەکرێت، تەنها لەسەر ئەم ئایفۆنە."
           }
         }
       }

@@ -35,6 +35,15 @@ If the phone asks for permission (microphone, notifications, contacts): tap **Al
 - Tap the green **بەڵێ** (or say it).
 - ✅ The phone starts the call. Tap **نەخێر** to stop instead.
 
-## 4. Tell me
+## 4. Ask the time
+
+- Tap the **red button**. Say:
+
+  **سەعات چەندە؟**
+
+- ✅ The app shows the time in Kurdish.
+- Tap the **clock** icon (top right). ✅ What you said is in **History**.
+
+## 5. Tell me
 
 For each step: ✅ worked or ❌ didn't. One word is enough.

@@ -49,6 +49,8 @@ private struct DictationView: View {
     @StateObject private var dictation = DictationSession()
     @StateObject private var reminders = Reminders()
     @StateObject private var calling = Calling()
+    @StateObject private var history = History()
+    @State private var showHistory = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @AppStorage("continueRecordingInBackground") private var continueRecording = false
@@ -80,6 +82,8 @@ private struct DictationView: View {
                             Section { callReply }
                         } else if !reminders.message.isEmpty {
                             Section { reminderReply }
+                        } else if !dictation.answer.isEmpty {
+                            Section { answerReply }
                         }
                     }
                     .id(dictation.transcript)
@@ -94,6 +98,8 @@ private struct DictationView: View {
                                     callReply
                                 } else if !reminders.message.isEmpty && !dictation.isRecording {
                                     reminderReply
+                                } else if !dictation.answer.isEmpty && !dictation.isRecording {
+                                    answerReply
                                 }
                                 status
                             }
@@ -118,6 +124,7 @@ private struct DictationView: View {
                                  set: { reminders.draft = $0 })) { item in
                 ReminderEditor(reminders: reminders, item: item)
             }
+            .sheet(isPresented: $showHistory) { HistoryList(history: history) }
             .sheet(isPresented: $showSettings, onDismiss: runAfterSettings) {
                 SetupView(dictation: dictation, reminders: reminders, firstLaunch: false, afterSettings: $afterSettings)
             }
@@ -145,6 +152,9 @@ private struct DictationView: View {
                         }
                     }
                     ToolbarItemGroup(placement: .primaryAction) {
+                        Button { showHistory = true } label: {
+                            Label("History", systemImage: "clock.arrow.circlepath")
+                        }
                         Button { reminders.clear(); reminders.showingList = true } label: {
                             Label("Reminders", systemImage: "bell")
                         }
@@ -168,6 +178,7 @@ private struct DictationView: View {
         .onAppear {
             dictation.reminders = reminders
             dictation.calling = calling
+            dictation.history = history
         }
         .task(id: dictation.model) { await dictation.preloadCTC() }
         .onChange(of: dictation.transcript) {
@@ -279,6 +290,15 @@ private struct DictationView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal)
+    }
+
+    private var answerReply: some View {
+        Text(verbatim: dictation.answer)
+            .font(.title2.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal)
+            .accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder private var reminderReply: some View {
@@ -415,6 +435,66 @@ private struct RecordButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text(recording ? "Stop" : "Speak"))
         .sensoryFeedback(.impact, trigger: recording)
+    }
+}
+
+/// What was said, newest first, with what the app did. Kept only on this iPhone.
+private struct HistoryList: View {
+    @ObservedObject var history: History
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmDeleteAll = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(history.entries) { entry in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(verbatim: entry.text)
+                            .font(.title3)
+                        Label {
+                            Text(entry.date, format: .dateTime.day().month().hour().minute())
+                        } icon: {
+                            Image(systemName: Self.icon(entry.action))
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 4)
+                }
+                .onDelete { offsets in
+                    for id in offsets.map({ history.entries[$0].id }) { history.delete(id) }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .overlay {
+                if history.entries.isEmpty {
+                    ContentUnavailableView("No history yet", systemImage: "clock",
+                                           description: Text("What you say is saved here, only on this iPhone."))
+                }
+            }
+            .navigationTitle("History")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+                ToolbarItem(placement: .bottomBar) {
+                    Button("Delete All", role: .destructive) { confirmDeleteAll = true }
+                        .disabled(history.entries.isEmpty)
+                        .confirmationDialog("Delete all history?", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
+                            Button("Delete All", role: .destructive) { history.deleteAll() }
+                        }
+                }
+            }
+        }
+    }
+
+    private static func icon(_ action: HistoryEntry.Action) -> String {
+        switch action {
+        case .none: return "text.quote"
+        case .reminder: return "bell"
+        case .call: return "phone"
+        case .answer: return "bubble.left"
+        }
     }
 }
 
@@ -928,6 +1008,9 @@ private final class DictationSession: NSObject, ObservableObject {
     private var transcriptionTask: Task<Void, Never>?
     weak var reminders: Reminders?
     weak var calling: Calling?
+    weak var history: History?
+    /// A fixed Kurdish answer (time, date, battery) to the last request.
+    @Published private(set) var answer = ""
     private let recognizer = LocalRecognizer()
 
 #if DEBUG
@@ -964,6 +1047,7 @@ private final class DictationSession: NSObject, ObservableObject {
         errorMessage = ""
         microphoneDenied = false
         calling?.message = ""
+        answer = ""
     }
 
     func transcribeSample(_ resource: String) {
@@ -1154,13 +1238,28 @@ private final class DictationSession: NSObject, ObservableObject {
         }
     }
 
-    /// A call request, or a reply to one, goes to calling; everything else to reminders.
+    /// Routing order: calling, then reminders, then fixed answers. Every final transcript is saved to history.
     private func handle(_ text: String) async {
+        answer = ""
         if await calling?.receive(text) == true {
             reminders?.clear()
+            history?.record(text: text, action: .call)
+            return
+        }
+        calling?.message = ""
+        if let reminders {
+            let wasWaiting = reminders.waiting
+            await reminders.receive(text)
+            if wasWaiting || reminders.waiting || !reminders.message.isEmpty || reminders.draft != nil || reminders.showingList {
+                history?.record(text: text, action: .reminder)
+                return
+            }
+        }
+        if let reply = QuickAnswer.answer(text) {
+            answer = reply
+            history?.record(text: text, action: .answer)
         } else {
-            calling?.message = ""
-            await reminders?.receive(text)
+            history?.record(text: text)
         }
     }
 
