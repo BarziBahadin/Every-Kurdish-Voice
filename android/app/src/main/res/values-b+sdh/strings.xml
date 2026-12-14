@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Southern Kurdish (sdh): wording from the iOS String Catalog (ios/EveryKurdishVoice/Localizable.xcstrings) where it exists, otherwise the Sorani text, as on iOS. Owner picks: «بوەستە», «نا». -->
+<resources>
+    <string name="app_name">هەموو دەنگێکی کوردی</string>
+    <string name="speak">قسە بکە</string>
+    <string name="stop">بوەستە</string>
+    <string name="listening">گوێ دەگرم…</string>
+    <string name="say_yes_or_no">بڵێ بەڵێ یان نەخێر</string>
+    <string name="yes">بەڵێ</string>
+    <string name="no">نا</string>
+    <string name="history">مێژوو</string>
+    <string name="family">خێزان</string>
+    <string name="back">گەڕانەوە</string>
+    <string name="delete">سڕینەوە</string>
+    <string name="delete_all">سڕینەوەی هەمووی</string>
+    <string name="history_empty">هێشتا هیچ نییە</string>
+    <string name="model_missing">مۆدێلی دەنگی کوردی لە مۆبایلەکەدا نییە. کەسێکی خێزان با دایبنێت.</string>
+    <string name="mic_needed">ڕێگە بە مایکرۆفۆن بدە بۆ ئەوەی قسە بکەیت.</string>
+    <string name="wake_on">گوێ بگرە بۆ «برادەر»</string>
+    <string name="wake_title">گوێ دەگرم بۆ «برادەر»</string>
+    <string name="wake_text">بڵێ «برادەر» و داواکارییەکەت.</string>
+    <string name="wake_channel">وشەی بانگکردن</string>
+    <string name="reminder_channel">بیرخستنەوەکان</string>
+    <string name="emergency">کەسی فریاکەوتن</string>
+    <string name="choose_contact">کەسێک هەڵبژێرە</string>
+    <string name="not_linked">دیاری نەکراوە</string>
+    <string name="family_help">هەر وشەیەکی خێزان جارێک بە کەسێکەوە ببەستە. ئیتر «پەیوەندی بە کوڕەکەم بکە» هەرگیز هەڵە ناکات.</string>
+    <string name="last_said">دوایین قسە</string>
+    <string name="speak_hint">دەست لە دوگمەکە بدە و قسە بکە</string>
+    <string name="reminders">بیرخستنەوەکان</string>
+    <string name="settings">ڕێکخستنەکان</string>
+    <string name="privacy">تەنها لەسەر ئەم مۆبایلە</string>
+    <string name="yes_call">بەڵێ، پەیوەندی بکە</string>
+    <string name="call">پەیوەندی</string>
+    <string name="reminders_empty">هیچ بیرخستنەوەیەک نییە. بڵێ «بیرم بخەرەوە…».</string>
+    <string name="family_empty">هێشتا کەسی خێزان دیاری نەکراوە. کەسێکی خێزان دەتوانێت جارێک دیارییان بکات.</string>
+    <string name="family_setup">ڕێکخستنی خێزان</string>
+    <string name="language">زمانی ڕووکار</string>
+    <string name="about_you">دەربارەی خۆت</string>
+    <string name="man">پیاو</string>
+    <string name="woman">ئافرەت</string>
+    <string name="name_optional">ناو (ئەگەر دەتەوێت)</string>
+    <string name="stays_on_phone">تەنها لەسەر ئەم مۆبایلە دەمێنێتەوە.</string>
+</resources>

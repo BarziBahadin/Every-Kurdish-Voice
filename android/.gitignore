@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+# Big binaries never go in Git (see README).
+app/libs/*.aar
+app/libs/*.so
+*.onnx
