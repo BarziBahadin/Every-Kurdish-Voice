@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English: debug builds only. Release builds always show Sorani (see MainActivity.attachBaseContext). -->
+<resources>
+    <string name="app_name">Every Kurdish Voice</string>
+    <string name="speak">Speak</string>
+    <string name="stop">Stop</string>
+    <string name="listening">Listening…</string>
+    <string name="say_yes_or_no">Say yes or no</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="history">History</string>
+    <string name="family">Family</string>
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="delete_all">Delete all</string>
+    <string name="history_empty">Nothing said yet.</string>
+    <string name="model_missing">The Kurdish speech model is missing. A family member must copy it to the phone.</string>
+    <string name="mic_needed">Allow the microphone to speak to the app.</string>
+    <string name="wake_on">Listen for «برادەر»</string>
+    <string name="wake_title">Listening for «برادەر»</string>
+    <string name="wake_text">Say «برادەر» and your request.</string>
+    <string name="wake_channel">Wake word</string>
+    <string name="reminder_channel">Reminders</string>
+    <string name="emergency">Emergency contact</string>
+    <string name="choose_contact">Choose a contact</string>
+    <string name="not_linked">Not set</string>
+    <string name="family_help">Link each family word to a contact, once. Then «call my son» never guesses.</string>
+</resources>
