@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- REVIEW: Kurmanji (Latin). Draft wording, not yet checked by a native speaker. Badini (Arabic script) still to add. -->
+<resources>
+    <string name="app_name">Hemû Dengê Kurdî</string>
+    <string name="speak">Biaxive</string>
+    <string name="stop">Raweste</string>
+    <string name="listening">Guhdarî dikim…</string>
+    <string name="say_yes_or_no">Bêje erê an na</string>
+    <string name="yes">Erê</string>
+    <string name="no">Na</string>
+    <string name="history">Dîrok</string>
+    <string name="family">Malbat</string>
+    <string name="back">Vegere</string>
+    <string name="delete">Jê bibe</string>
+    <string name="delete_all">Hemûyan jê bibe</string>
+    <string name="history_empty">Hîn tiştek nehatiye gotin.</string>
+    <string name="model_missing">Modela dengê kurdî li ser telefonê tune ye. Endamekî malbatê bila wê deyne.</string>
+    <string name="mic_needed">Destûrê bide mîkrofonê da ku biaxivî.</string>
+    <string name="wake_on">Guh bide «برادەر»</string>
+    <string name="wake_title">Guhdarî «برادەر» dikim</string>
+    <string name="wake_text">Bêje «برادەر» û daxwaza xwe.</string>
+    <string name="wake_channel">Peyva şiyarkirinê</string>
+    <string name="reminder_channel">Bîranîn</string>
+    <string name="emergency">Kesê acil</string>
+    <string name="choose_contact">Kesekî hilbijêre</string>
+    <string name="not_linked">Nehatiye diyarkirin</string>
+    <string name="family_help">Her peyveke malbatê carekê bi kesekî ve girê bide.</string>
+    <string name="last_said">Gotina dawî</string>
+    <string name="speak_hint">Destê xwe lê bide û biaxive, ez dinivîsim</string>
+    <string name="reminders">Bîrxistin</string>
+    <string name="settings">Mîheng</string>
+    <string name="privacy">Tenê li ser vê telefonê</string>
+    <string name="yes_call">Erê, lê bide</string>
+    <string name="call">Lêdan</string>
+    <string name="reminders_empty">Hîn bîrxistin tune ye. Bêje «bîne bîra min…».</string>
+    <string name="family_empty">Hîn malbat nehatiye diyarkirin. Endamekî malbatê dikare carekê wan girê bide.</string>
+    <string name="family_setup">Malbatê saz bike</string>
+    <string name="language">Ziman</string>
+</resources>

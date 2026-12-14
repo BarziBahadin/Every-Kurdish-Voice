@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A simple sound-wave mark. Replace with the iOS app icon art when exported to Android sizes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M38,44h6v20h-6zM48,34h6v40h-6zM58,40h6v28h-6zM68,48h6v12h-6z" />
+</vector>
