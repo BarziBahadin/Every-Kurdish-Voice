@@ -81,3 +81,4 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
   - Main is at 0cdb144, not pushed.
   - Next: score 160 ms → iPhone bench → fill the docs/entry 160 ms row → freeze tomorrow.
 - **2026-12-14** · 160 ms ft Sorani model on iPhone (1 run): first word median 439 ms (p95 1940), final 54 ms, RTF 0.186. It is the active model; the 320 ms backup is in Documents/streaming-320.
+- **2026-12-14** · Phone now runs main ef61f09 (teal de-AI UI), installed over the old app; 160 ms ft Sorani still active (model.json, chunkMs 160), 320 ms backup kept in Documents/streaming-320. --live-replay: 3/3 FLEURS ckb clips pass, flush 31–61 ms, RTF 0.199. Log: .scratch/live-sorani/iphone-live-replay-main-ef61f09.txt. Worktree builds need LocalAssets symlinked from the main checkout.
