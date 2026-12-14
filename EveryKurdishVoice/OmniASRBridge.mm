@@ -1,0 +1,103 @@
+#import "OmniASRBridge.h"
+
+#include <onnxruntime_cxx_api.h>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <numeric>
+#include <stdexcept>
+#include <vector>
+
+namespace {
+constexpr int64_t vocabularySize = 10288;
+
+Ort::SessionOptions sessionOptions() {
+    Ort::SessionOptions options;
+    options.SetIntraOpNumThreads(4);
+    options.DisableMemPattern();
+    options.DisableCpuMemArena();
+    // Let the persistent CPU session pack constant matrix weights once for repeated drafts.
+    return options;
+}
+
+Ort::Session &modelSession(NSURL *folder) {
+    // LocalRecognizer serializes requests. Reuse the loaded graph for subsequent recordings.
+    static Ort::Env environment(ORT_LOGGING_LEVEL_WARNING, "EveryKurdishVoice");
+    NSURL *graph = [folder URLByAppendingPathComponent:@"model.onnx"];
+    static Ort::Session session(environment, graph.fileSystemRepresentation, sessionOptions());
+    return session;
+}
+
+NSArray<NSNumber *> *decode(const Ort::Value &logits) {
+    const auto info = logits.GetTensorTypeAndShapeInfo();
+    const auto shape = info.GetShape();
+    if (info.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
+        shape.size() != 3 || shape[0] != 1 || shape[1] <= 0 || shape[2] != vocabularySize) {
+        throw std::runtime_error("Unexpected OmniASR CTC output");
+    }
+    const float *row = logits.GetTensorData<float>();
+    NSMutableArray<NSNumber *> *tokens = [NSMutableArray array];
+    int64_t previous = 0;
+    for (int64_t frame = 0; frame < shape[1]; ++frame, row += vocabularySize) {
+        const int64_t token = std::max_element(row, row + vocabularySize) - row;
+        if (!std::isfinite(row[token])) throw std::runtime_error("Invalid OmniASR scores");
+        // Collapse repeats before removing blank frames. A blank separates repeated letters.
+        if (token != 0 && token != previous) [tokens addObject:@(token)];
+        previous = token;
+    }
+    return tokens;
+}
+}  // namespace
+
+@implementation OmniASRBridge
++ (BOOL)prepareModelFolder:(NSURL *)folder error:(NSError **)error {
+    try {
+        modelSession(folder);
+        return YES;
+    } catch (const std::exception &failure) {
+        if (error) {
+            *error = [NSError errorWithDomain:@"EveryKurdishVoice.OmniASR" code:1
+                                     userInfo:@{NSLocalizedDescriptionKey: @(failure.what())}];
+        }
+        return NO;
+    }
+}
+
++ (NSArray<NSNumber *> *)transcribeSamples:(NSData *)samples modelFolder:(NSURL *)folder
+                              isCancelled:(BOOL (^)(void))isCancelled error:(NSError **)error {
+    try {
+        const NSUInteger sampleCount = samples.length / sizeof(float);
+        if (sampleCount < 400 || sampleCount > 464000 || samples.length % sizeof(float) != 0) {
+            throw std::runtime_error("Use a mono 16 kHz recording between 25 ms and 29 seconds");
+        }
+        std::vector<float> audio(sampleCount);
+        [samples getBytes:audio.data() length:samples.length];
+        const double mean = std::accumulate(audio.begin(), audio.end(), 0.0) / sampleCount;
+        double sum = 0;
+        for (float &value : audio) {
+            value -= mean;
+            sum += double(value) * value;
+        }
+        const double scale = std::sqrt(sum / sampleCount + 1e-5);
+        for (float &value : audio) value /= scale;
+
+        auto &session = modelSession(folder);
+        if (isCancelled()) return @[];
+        const auto memory = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
+        const std::array<int64_t, 2> shape{1, static_cast<int64_t>(audio.size())};
+        auto waveform = Ort::Value::CreateTensor<float>(memory, audio.data(), audio.size(),
+                                                        shape.data(), shape.size());
+        const char *inputs[] = {"audio"};
+        const char *outputs[] = {"logits"};
+        auto result = session.Run(Ort::RunOptions{nullptr}, inputs, &waveform, 1, outputs, 1);
+        return decode(result.front());
+    } catch (const std::exception &failure) {
+        if (error) {
+            *error = [NSError errorWithDomain:@"EveryKurdishVoice.OmniASR" code:1
+                                     userInfo:@{NSLocalizedDescriptionKey: @(failure.what())}];
+        }
+        return nil;
+    }
+}
+@end

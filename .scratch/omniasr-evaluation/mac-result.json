@@ -1,0 +1,16 @@
+{
+  "model": "facebook/omniASR-LLM-300M",
+  "revision": "bf1698a8f6979db673a8bb5f059d03b82d5c7376",
+  "device": "mps",
+  "dtype": "torch.bfloat16",
+  "beam_size": 1,
+  "language_prompt": null,
+  "sample_sha256": "3537bae46d47466ed72368971dd4fcd377d1ebaf3112bb8a3ff11d5ba36892e6",
+  "audio_seconds": 2.76,
+  "load_seconds": 20.946,
+  "inference_seconds": 38.268,
+  "reference": "سەعات دوانزە خەریکە تەمامیو.",
+  "prediction": "ساعات دوانزە خەریکە تەمام یەو",
+  "raw_character_edits": 4,
+  "raw_reference_characters": 28
+}

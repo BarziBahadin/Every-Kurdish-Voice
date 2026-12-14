@@ -1,0 +1,13 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+__pycache__/
+node_modules/
+# Model weights ship separately with SHA256SUMS, never in Git.
+*.bin
+*.onnx
+*.onnx.data
+*.safetensors
+*.pt

@@ -1,0 +1,55 @@
+{
+  "models": [
+    {
+      "id": "hawrami-whisper",
+      "repository": "https://huggingface.co/razhan/whisper-base-hawrami-transcription",
+      "revision": "39c8550d6e1ec29b48c0b9f7c8cdaad346f44874",
+      "sha256": {
+        "added_tokens.json": "9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1",
+        "config.json": "38e82d513fb6294f3bc48229c8517ee6e49efc2b10d119119b45adbee3ae27ba",
+        "generation_config.json": "3db4589354e6271b434900a9f7f274f942ac83982f37c1022c728a8a364bb331",
+        "merges.txt": "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6",
+        "model.safetensors": "ac3c42bca44acafec093f4ea0c1ed3bbfa7238314bfaebd1c88b270d5c2d48cf",
+        "normalizer.json": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd",
+        "preprocessor_config.json": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+        "special_tokens_map.json": "e67ae3a0aaa99abcd9f187138e12db1f65c16a14761c50ef10eef2c174a7a691",
+        "tokenizer.json": "423ed086332ccdf4c38e6a34a2fe574032fe4bff4f59fe1e4c41c08967c6de93",
+        "tokenizer_config.json": "21a4fc0483c14b87f4e0bbc177a9a357479bfa7c95aaf21ad53d71e9c5afafb9",
+        "vocab.json": "8f680bba319e01a653d2e8a5dbc17a9157179e0576e6ce74ce0c06356c6e24f9"
+      }
+    },
+    {
+      "id": "omni-300m",
+      "repository": "https://huggingface.co/facebook/omniASR-LLM-300M",
+      "revision": "bf1698a8f6979db673a8bb5f059d03b82d5c7376",
+      "sha256": {
+        "omniASR-LLM-300M.pt": "8adcc03f99c8024de99e92fa15fd1b691faf0faf3ed46ebd524c7a2642f2c1cf",
+        "omniASR_tokenizer.model": "b954cc166b0c9e0271b953fa226fa27ca706a25b7029e84579fe2c60a2b451fe"
+      }
+    }
+  ],
+  "dataset": "https://huggingface.co/datasets/razhan/DOLMA-speech",
+  "dataset_revision": "43d6ebcb40d354dc2e152355b61f8882584ae19b",
+  "split": "hawrami/test",
+  "attribution": "DOLMA-speech by Razhan Hameed and coauthors. Converted from MP3 to mono 16 kHz signed PCM16 WAV. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "fixtures": [
+    {
+      "file": "hawrami-sample.wav",
+      "sha256": "170ff1a608c7c9d1786d1444b447043383b526e5b0274f09c1457a5a76916803",
+      "row": 0,
+      "frames": 57600,
+      "reference": "ئاسایین، من وینوو کە هۆششاهەن تۆوە",
+      "local_baseline_model": "hawrami-whisper",
+      "local_baseline_prediction": "ئاسایەن من وینو کە هۆششا هەن تۆوە"
+    },
+    {
+      "file": "hawrami-comparison.wav",
+      "sha256": "3537bae46d47466ed72368971dd4fcd377d1ebaf3112bb8a3ff11d5ba36892e6",
+      "row": 968,
+      "frames": 44160,
+      "reference": "سەعات دوانزە خەریکە تەمامیو.",
+      "local_baseline_model": "omni-300m",
+      "local_baseline_prediction": "ساعات دوانزە خەریکە تەمام یەو"
+    }
+  ]
+}

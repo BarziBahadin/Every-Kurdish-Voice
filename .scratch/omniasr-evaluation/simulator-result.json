@@ -1,0 +1,11 @@
+{
+  "device": "iPhone 17 Pro Max simulator",
+  "os": "iOS 26.3.1",
+  "engine": "razhan/whisper-base-hawrami-transcription (whisper.cpp)",
+  "sample_sha256": "3537bae46d47466ed72368971dd4fcd377d1ebaf3112bb8a3ff11d5ba36892e6",
+  "sample_seconds": 2.76,
+  "reference": "سەعات دوانزە خەریکە تەمامیو.",
+  "prediction": "سەعات دوانزە خەریکە تەمامیۊ",
+  "matches_mac_whisper": true,
+  "original_sample_prediction": "ئاسایەن من وینو کە هۆششا هەن تۆوە"
+}

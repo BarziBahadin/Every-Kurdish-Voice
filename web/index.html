@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Every Kurdish Voice · Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.mjs"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-8v6"/></symbol>
+    <symbol id="library" viewBox="0 0 24 24"><path d="M4 5v14M9 5v14m5-14 6 14"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V9m8 11V4m8 16v-7"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></symbol>
+    <symbol id="import" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13-1q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 0 6 6m0-6-6 6"/></symbol>
+    <symbol id="text" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h11"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.25L12 13v1m0 3v.1"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></symbol>
+    <symbol id="loop" viewBox="0 0 24 24"><path d="M2 16C2 10 5 6 8 6s7 12 11 12c5 0 2-12-3-12S8 18 5 18q-3 0-3-2Z"/></symbol>
+  </svg>
+  <header><div class="wrap top">
+    <span class="brand"><b><svg><use href="#wave"/></svg></b>Every Kurdish Voice</span>
+    <nav>
+      <button data-page="studio" aria-current="page"><svg><use href="#wave"/></svg>Studio</button>
+      <button data-page="clips"><svg><use href="#library"/></svg>Clips</button>
+      <button data-page="benchmarks"><svg><use href="#chart"/></svg>Benchmarks</button>
+    </nav>
+    <span class="local">Local only</span>
+    <button id="helpButton" class="icon" aria-label="Help and data sources"><svg><use href="#help"/></svg></button>
+  </div></header>
+  <main class="wrap">
+    <div class="row title">
+      <h1>Dictation studio</h1>
+      <div class="actions">
+        <input id="file" type="file" accept="audio/*" hidden>
+        <button id="upload" class="button"><svg><use href="#import"/></svg>Import audio</button>
+        <button id="record" class="button primary"><svg><use href="#mic"/></svg>Record audio</button>
+      </div>
+    </div>
+    <p id="message" role="status"></p>
+    <section id="studio">
+      <div id="player" class="panel">
+        <div class="deck">
+          <div class="row">
+            <div class="clipTitle"><span class="art"><svg><use href="#wave"/></svg></span>
+              <div><h2 id="clipName">Loading audio</h2><p id="format"></p></div>
+            </div>
+            <a id="download" class="icon" title="Download WAV" aria-label="Download WAV"><svg><use href="#save"/></svg></a>
+          </div>
+          <audio id="audio"></audio>
+          <div class="timeline">
+            <canvas aria-hidden="true"></canvas>
+            <input id="seek" type="range" min="0" max="1" value="0" step="0.001" aria-label="Seek audio">
+          </div>
+          <div class="transport">
+            <button id="playButton" class="icon" aria-label="Play"><svg><use href="#play"/></svg></button>
+            <span class="time"><strong id="elapsed">0:00.00</strong> / <span id="duration"></span></span>
+            <button id="speed" aria-label="Change playback speed">1×</button>
+            <button id="sound" class="icon" aria-label="Mute"><svg><use href="#volume"/></svg></button>
+          </div>
+        </div>
+        <div class="reference"><span><svg><use href="#text"/></svg>Reference</span>
+          <p id="reference" lang="ku" dir="auto"></p>
+          <button id="edit" class="button" hidden>Edit details</button>
+        </div>
+      </div>
+      <div class="row subhead">
+        <h2>Model comparison</h2>
+        <div class="actions">
+          <select id="modelChoice" aria-label="Models to transcribe with">
+            <option value="both">Both models</option>
+            <option value="hawrami-whisper">Hawrami Whisper</option>
+            <option value="omni-300m">Meta OmniASR</option>
+          </select>
+          <button id="transcribe" class="button primary">Transcribe locally</button>
+          <button id="cancelRun" class="button" hidden>Cancel</button>
+        </div>
+      </div>
+      <div class="results">
+        <article id="hawrami-whisper" class="panel">
+          <div class="model"><span class="art"><svg><use href="#wave"/></svg></span><h3>Hawrami Whisper</h3>
+            <button class="copy icon" aria-label="Copy Whisper transcript"><svg><use href="#copy"/></svg></button></div>
+          <small role="status"></small>
+          <p lang="ku" dir="auto"></p><div class="metrics"></div>
+        </article>
+        <article id="omni-300m" class="panel">
+          <div class="model"><span class="art"><svg><use href="#loop"/></svg></span><h3>Meta OmniASR</h3>
+            <button class="copy icon" aria-label="Copy OmniASR transcript"><svg><use href="#copy"/></svg></button></div>
+          <small role="status"></small>
+          <p lang="ku" dir="auto"></p><div class="metrics"></div>
+        </article>
+      </div>
+    </section>
+    <section id="clips" hidden>
+      <p>Your recordings stay in this tab until you reload or close it. Download WAV files and export details to keep them.</p>
+      <div class="panel" id="list"></div>
+      <button class="button" id="export">Export clip details · JSON</button>
+    </section>
+    <section id="benchmarks" hidden>
+      <p>Saved sample results. Character and word error rates use normalized text. Lower is better.</p>
+      <div class="panel table"><table>
+        <thead><tr><th>Clip</th><th>Model</th><th>CER</th><th>WER</th><th>Inference</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p>Whisper ran in the iPhone simulator and OmniASR on the Mac GPU. Times exclude model loading. A dash indicates missing timing data.</p>
+    </section>
+  </main>
+  <dialog id="recorder" aria-labelledby="recordTitle">
+    <h2 id="recordTitle">Microphone recording</h2>
+    <p id="micStatus">Allow microphone access to start recording.</p>
+    <div class="actions"><button class="button" id="cancel">Cancel</button><button class="button primary" id="stop" disabled>Stop recording</button></div>
+  </dialog>
+  <dialog id="details" aria-labelledby="detailsTitle">
+    <form method="dialog">
+      <h2 id="detailsTitle">Clip details</h2>
+      <label>Variety<select id="variety">
+        <option>Unknown</option><option>Hawrami</option><option>Sorani</option><option>Kurmanji</option><option>Badini</option><option>Southern Kurdish</option><option>Mixed</option>
+      </select></label>
+      <label>Reference transcript<textarea id="transcript" rows="3" dir="auto"></textarea></label>
+      <div class="actions"><button class="button" value="cancel">Cancel</button><button class="button primary" value="save">Save details</button></div>
+    </form>
+  </dialog>
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">Using the studio</h2>
+    <p>Record or import up to 29 seconds of audio. Open Clips to switch recordings. Download new clips before closing this tab. The studio creates 16 kHz mono PCM WAV files locally.</p>
+    <p>Choose Both models and Transcribe locally to run Whisper first, then Meta OmniASR on the same recording. The times include model loading. Meta can take a minute or more. Your audio stays on this Mac and each temporary WAV is removed after processing.</p>
+    <p>For your own recording, use Edit details to enter what you said. Both results will show character and word error rates against your reference.</p>
+    <p>Benchmarks compare each prediction with its reference after Unicode NFC normalization, punctuation removal and whitespace cleanup. These two examples show individual errors, not overall model accuracy.</p>
+    <p>Samples from <a href="https://huggingface.co/datasets/razhan/DOLMA-speech" target="_blank" rel="noopener">DOLMA speech</a> by Razhan Hameed and coauthors, Hawrami test rows 968 and 0. Converted from MP3 to WAV under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+    <form method="dialog"><button class="button primary">Close</button></form>
+  </dialog>
+</body>
+</html>

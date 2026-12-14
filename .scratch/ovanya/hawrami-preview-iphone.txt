@@ -1,0 +1,16 @@
+14 December 2026 · iPhone 17 Pro Max · Debug · --preview-sample
+One paced public clip, DOLMA Hawrami 5381. Selected console lines.
+CPU Whisper. Timing marks in speech-marks.json are estimates.
+EKV_PREPARE id=hawrami-sample startNs=9539810913541 readyNs=9539921113458
+whisper_full_with_state: input is too short - 440 ms < 1000 ms. consider padding the input audio with silence
+EKV_DECODE id=hawrami-sample stage=draft startNs=9540262418541 endNs=9540270999875
+whisper_full_with_state: input is too short - 760 ms < 1000 ms. consider padding the input audio with silence
+EKV_DECODE id=hawrami-sample stage=draft startNs=9540582232833 endNs=9540591082541
+EKV_DECODE id=hawrami-sample stage=draft startNs=9541062145625 endNs=9541833414041
+EKV_REPLAY_DRAFT id=A9DA8AA2-F951-4912-AAFF-D5DEE1AA2881 stateNs=9541833475208 text=ئا سایێن من ویەرەیەنە
+EKV_DECODE id=hawrami-sample stage=draft startNs=9542022169291 endNs=9542802739708
+EKV_REPLAY_DRAFT id=A9DA8AA2-F951-4912-AAFF-D5DEE1AA2881 stateNs=9542802790291 text=ئاسایێن من وینو کە هۆش
+whisper_full_with_state: failed to encode
+EKV_DECODE id=hawrami-sample stage=draft startNs=9542982097791 endNs=9543723483375
+EKV_REPLAY_FINAL id=A9DA8AA2-F951-4912-AAFF-D5DEE1AA2881 drafts=2 stateNs=9544552073875 text=ئاسایەن من وینو کە هۆششا هەن تۆوە
+EKV_REPLAY id=A9DA8AA2-F951-4912-AAFF-D5DEE1AA2881 file=hawrami-sample.wav sha256=170ff1a608c7c9d1786d1444b447043383b526e5b0274f09c1457a5a76916803 expected=57600 outcome=end pass=true consumed=57600 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=1280 queuePeakBlocks=0 queueP95ns=52875 maxArrivalLatenessNs=1254958 originNs=9539810847875 firstArrivalNs=9539821006333 lastConsumeNs=9543411884541 error=

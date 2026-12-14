@@ -1,0 +1,15 @@
+{
+  "dataset": "razhan/DOLMA-speech",
+  "dataset_revision": "43d6ebcb40d354dc2e152355b61f8882584ae19b",
+  "config": "hawrami",
+  "split": "test",
+  "row": 968,
+  "speaker": "SPEAKER_43",
+  "audio": "../../../EveryKurdishVoice/hawrami-comparison.wav",
+  "transcript": "hawrami.txt",
+  "sha256": "3537bae46d47466ed72368971dd4fcd377d1ebaf3112bb8a3ff11d5ba36892e6",
+  "duration_seconds": 2.76,
+  "sample_rate_hz": 16000,
+  "channels": 1,
+  "encoding": "signed 16-bit PCM"
+}

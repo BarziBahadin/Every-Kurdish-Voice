@@ -1,0 +1,672 @@
+{
+  "device": "iPhone 17 Pro Max, iOS 27.2.1 (24B156)",
+  "date": "2026-12-13",
+  "app": "0.1.0 (1) Debug",
+  "model": "EmreAkgul/omniASR-CTC-300M-v2-ONNX",
+  "revision": "6c1096d65763f1d268a7ed61fe8874596f0a4eb8",
+  "runtime": "ONNX Runtime 1.24.4, FP16, CPU, greedy CTC, single session",
+  "timing": "From file transcription request through task completion. Only the first clip includes session initialization.",
+  "dataset": "Google FLEURS, Conneau et al.",
+  "dataset_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "license": "CC BY 4.0",
+  "split": "ckb_iq/dev",
+  "speaker_ids": null,
+  "summary": {
+    "raw_cer": {
+      "edits": 272,
+      "units": 2669,
+      "rate": 0.10191082802547771
+    },
+    "raw_wer": {
+      "edits": 218,
+      "units": 412,
+      "rate": 0.529126213592233
+    },
+    "normalized_cer": {
+      "edits": 223,
+      "units": 2619,
+      "rate": 0.08514700267277586
+    },
+    "normalized_wer": {
+      "edits": 194,
+      "units": 411,
+      "rate": 0.4720194647201946
+    },
+    "first_s": 2.853734791628085,
+    "median_s": 2.308387958270032,
+    "warm_median_s": 2.1442405416164547,
+    "maximum_s": 4.697806125041097,
+    "total_s": 48.70688070834149,
+    "peak_gib": 1.7675510197877884
+  },
+  "clips": [
+    {
+      "id": "1545",
+      "file": "10874470591371837692.wav",
+      "sha256": "11bd55457bae6a1ff4d7b6acfbdf7b3ea9005ed95994680143c4c3b0cf19fe18",
+      "frames": 87360,
+      "reference": "کاری یان \"وشك\" یان \"تەڕ\" ە بەپێی بڕی شلەمەنی.",
+      "prediction": "کاری یان وشک یان تەڕە بەپێی بڕیشلەمەنی",
+      "seconds": 2.853734791628085,
+      "process_peak_bytes_so_far": 1542098224,
+      "scores": {
+        "raw_cer": {
+          "edits": 8,
+          "units": 45
+        },
+        "raw_wer": {
+          "edits": 5,
+          "units": 9
+        },
+        "normalized_cer": {
+          "edits": 3,
+          "units": 40
+        },
+        "normalized_wer": {
+          "edits": 5,
+          "units": 9
+        }
+      },
+      "repeat_seconds": 1.6391276667127386,
+      "repeat_process_peak_bytes_so_far": 1541606704
+    },
+    {
+      "id": "1659",
+      "file": "10799973566869395237.wav",
+      "sha256": "8f161487d9798e0619cca53ea54e9232c7cfa2af9b6696318659a7121215ec0b",
+      "frames": 101760,
+      "reference": "زانایان دەڵێن ئەو تەقینەوەی بەهۆی پێکدادانەکە ڕوویدا زۆر گەورە بوو.",
+      "prediction": "زانایان دەڵێن اوتەقینەوەی بەهۆی پێکدادانەکە ڕویدا زۆر گەورە بوو",
+      "seconds": 1.3472491250140592,
+      "process_peak_bytes_so_far": 1626230112,
+      "scores": {
+        "raw_cer": {
+          "edits": 5,
+          "units": 67
+        },
+        "raw_wer": {
+          "edits": 4,
+          "units": 10
+        },
+        "normalized_cer": {
+          "edits": 4,
+          "units": 66
+        },
+        "normalized_wer": {
+          "edits": 3,
+          "units": 10
+        }
+      },
+      "repeat_seconds": 1.2500749167520553,
+      "repeat_process_peak_bytes_so_far": 1642155408
+    },
+    {
+      "id": "1575",
+      "file": "10759086146241334010.wav",
+      "sha256": "9f8e68160534fa02860cfc90dd70ddea0130e32a1b895bc6f460caa93b14ae1b",
+      "frames": 204480,
+      "reference": "ئیسرائیل داوای هەبوونی سوپا دەکات بە بەردەوامی لە دۆڵەکەدا بۆ ماوەی دە ساڵ کاتێك ڕێکەوتنەکە واژۆ کرا لەکاتێکدا فەلەستین ڕەزامەندە بەو هەبوونە تەنها بۆ ماوەی پێنج ساڵ.",
+      "prediction": "ئیسرائیلداوای هەبوونی سپا دەکات بە بەردەوامی لە دۆڵەکەدا بۆ ماوەی دەساڵ کاتێک ڕێکەوتنەکە واژۆکرا لە کاتێکدا فەڵەستین ڕەزامەندە بۆ و هەبوونە تەنها بۆ بماوەی پێن ساڵ",
+      "seconds": 2.559088583337143,
+      "process_peak_bytes_so_far": 1811844640,
+      "scores": {
+        "raw_cer": {
+          "edits": 12,
+          "units": 166
+        },
+        "raw_wer": {
+          "edits": 15,
+          "units": 27
+        },
+        "normalized_cer": {
+          "edits": 11,
+          "units": 165
+        },
+        "normalized_wer": {
+          "edits": 14,
+          "units": 27
+        }
+      },
+      "repeat_seconds": 2.585203166701831,
+      "repeat_process_peak_bytes_so_far": 1800523224
+    },
+    {
+      "id": "1620",
+      "file": "10718237189896345645.wav",
+      "sha256": "b744fd6e847b2ca69102d877a96d70cf919408286cc2773a63932bfc1c08c6a7",
+      "frames": 351360,
+      "reference": "ئێستا کە زۆر بەردەستە لە کۆمەڵە دورگەکەدا، خواردنی جاڤایی هەمەچەشنە هەر لە خواردنی بەهاراتکراوی سادەوە تا تامە بەناوبانگەکان کە جاڤاییەکان حەزیان لێیە وەکو عەلی بابە و بیبەری تون و شەکر (بە تایبەتی شەکری گوێز هیندیی جاڤایی) لەگەڵ چەندان بەهاراتی بۆنداردا.",
+      "prediction": "ئێستا کە زۆر بەردەستە لەکۆ مەڵە دورگەکەدا خواردنی جاڤایی یامەچەشنەهەر لە خواردنی بەهاراتکراوی سادە وە تا تامە بەناوبانگەکان کە چابیەکان هەزیان لەو وەک و عەلی بابەو بیبەری تونو شەکر بە تایبەتی شەکری جوێزهیندی و جاڤایی لەگاڵ چەندان بەهاراتی بۆنداردا",
+      "seconds": 4.697806125041097,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 26,
+          "units": 255
+        },
+        "raw_wer": {
+          "edits": 22,
+          "units": 40
+        },
+        "normalized_cer": {
+          "edits": 22,
+          "units": 251
+        },
+        "normalized_wer": {
+          "edits": 18,
+          "units": 40
+        }
+      },
+      "repeat_seconds": 4.759794916724786,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1631",
+      "file": "10708002182179586505.wav",
+      "sha256": "97f1c98dedcf6b24656fb3bd2b60fcbb49481a2136ade3576d902c3b880f840c",
+      "frames": 163200,
+      "reference": "میسریە دێرینەکانی شاهانەی نوێ سەرسام بووبوون بە مۆنۆمێنتەکانی باووباپیرانیان، کە لەو کاتەدا تەمەنی ١٠٠٠ ساڵ زیاتر بوو.",
+      "prediction": "مسڕەدێرینەکانی شاهانەی نوێسەرسام ببوون بە مۆنۆمێنتەکانی باوباپیرانیان کە لەوکاتە داتەمەنی ١زا ساڵ زیاتر بوو",
+      "seconds": 2.051983708399348,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 16,
+          "units": 118
+        },
+        "raw_wer": {
+          "edits": 11,
+          "units": 17
+        },
+        "normalized_cer": {
+          "edits": 14,
+          "units": 116
+        },
+        "normalized_wer": {
+          "edits": 10,
+          "units": 17
+        }
+      },
+      "repeat_seconds": 2.0640335415955633,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1559",
+      "file": "10687405599735398490.wav",
+      "sha256": "f3c8c566271456c117369b6871e7abf7ed26d0ac3b1b22111c26b54e0ad63132",
+      "frames": 154560,
+      "reference": "دەربڕین تا ڕادەیەک بە زمانی ئیتاڵی ئاسانە بەهۆی ئەوەی زۆربەی وشەکان بە تەواوی بەو شێوەیە دەخوێنرێنەوە وەک ئەوەی چۆن دەنووسرێن.",
+      "prediction": "دەربڕین تاڕادێک بە زمانەی تادیاسانە بۆهۆی ەوەی زۆر بەی وشەکا بەتەواوی بۆو شێوەیە دەخوێنرێنەوە وەک ئەوەی چۆن دەنووسرێن",
+      "seconds": 1.9340485833818093,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 17,
+          "units": 126
+        },
+        "raw_wer": {
+          "edits": 13,
+          "units": 20
+        },
+        "normalized_cer": {
+          "edits": 16,
+          "units": 125
+        },
+        "normalized_wer": {
+          "edits": 12,
+          "units": 20
+        }
+      },
+      "repeat_seconds": 1.960843125008978,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1563",
+      "file": "10623784092146445277.wav",
+      "sha256": "2fc57e12f5c864c59d43fb42e44561ef06309bf21fe567ad2cff389fda12f3de",
+      "frames": 192960,
+      "reference": "توێژەران پێشنیاری ئەوەیان کردووە کە هەر چەندە ئەمە کلکی دایناسۆرێکی بچووکە، بەڵام نموونەکە قەڵەوی گەورەکە نیشان دەدات نەوەک خوارەوەی بێچووەکە.",
+      "prediction": "توێژەنان پێشنیارێوەیان کردووە کە هەرچەندە ئەمە کلکی داینە سۆرێکی بچوو کە بەڵام نموونەکە قەڵەوی گەورەکە نیشان دەدات نەوەک خوارەوەی بێچوەکە",
+      "seconds": 2.472535374923609,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 12,
+          "units": 142
+        },
+        "raw_wer": {
+          "edits": 10,
+          "units": 20
+        },
+        "normalized_cer": {
+          "edits": 10,
+          "units": 140
+        },
+        "normalized_wer": {
+          "edits": 10,
+          "units": 20
+        }
+      },
+      "repeat_seconds": 2.4934692915994674,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1657",
+      "file": "10597422955130323492.wav",
+      "sha256": "3171e8404f61da881c78d4baf0ac5fe0de7656c7028a9ff7b1e682965a4faf77",
+      "frames": 108480,
+      "reference": "هەر دەستکاریەك یان داواکاریەك دەبێت لە بریکاری گەشتەکەوە بێت نەك ڕاستەوخۆ لەگەڵ ئوتێلەکە.",
+      "prediction": "هەر دەستکارییەک یان داواکارییەک دەبێت لە بریکاری گەشتەکەوەبێت نەک ڕاستەوە خۆ لەگەڵ ئو تێلەکا",
+      "seconds": 1.3585265417350456,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 11,
+          "units": 89
+        },
+        "raw_wer": {
+          "edits": 8,
+          "units": 13
+        },
+        "normalized_cer": {
+          "edits": 10,
+          "units": 88
+        },
+        "normalized_wer": {
+          "edits": 8,
+          "units": 13
+        }
+      },
+      "repeat_seconds": 1.3700032917549834,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1541",
+      "file": "10554930636051931974.wav",
+      "sha256": "061e84adbc50aeb98e15b27fba46f85f3bfc9b47452ef170dfc00126c7253c2c",
+      "frames": 210240,
+      "reference": "کۆمپانیاکانی گواستنەوەی کەلوپەل پارەی باشیان پێدەدرێت بۆ گواستنەوەی کەلوپەلەکان بەخێرایی. زۆرجار کات زۆر گرنگە بۆ گەیاندنی بەڵگەنامە بازرگانی و شمەك و پارەچەی یەدەک بۆ چاکردنەوەی خێرا.",
+      "prediction": "کۆمپانیاکانی گواستنەوەی کەلوپەل بارەیباشان پێدەردێت بۆ گواستنەوەی کەلوپەلەکان بە خێرایی زۆر جار کات زۆر گرنگە بۆ گەیاندنی بەڵگەنامە بازەرگانی و شمەک و پاچەی یەدێک بۆ چاکردنەوەی خێرا",
+      "seconds": 2.716922958381474,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 14,
+          "units": 184
+        },
+        "raw_wer": {
+          "edits": 12,
+          "units": 26
+        },
+        "normalized_cer": {
+          "edits": 12,
+          "units": 182
+        },
+        "normalized_wer": {
+          "edits": 11,
+          "units": 26
+        }
+      },
+      "repeat_seconds": 2.7393933333223686,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1511",
+      "file": "10538985341598069330.wav",
+      "sha256": "f1cd4e7e210e76a1f1b1be797e8556d860990c8dda727ccdd6fe95b5e5e59d3b",
+      "frames": 163200,
+      "reference": "لە ماوەیەکی کەم، ئەفسەرەکان بە کەرەستەی کپکردنوەی ئاژاوەگێڕی چوونە ناو گۆڕەپانەکە و بە گازی فرمێسکڕێژ دەوری بەندیەکانیان دا.",
+      "prediction": "لە ماوەیکیکەم ئەو سەرەکان بە کەرەستەی کبکردنەوەی ئاژاوە گێڕی چوونە ناو گۆڕەپانەکە و بە گازی فرمێسکرش دەوری بەندییەکانیاندا",
+      "seconds": 2.112011708319187,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 14,
+          "units": 124
+        },
+        "raw_wer": {
+          "edits": 9,
+          "units": 18
+        },
+        "normalized_cer": {
+          "edits": 12,
+          "units": 122
+        },
+        "normalized_wer": {
+          "edits": 9,
+          "units": 18
+        }
+      },
+      "repeat_seconds": 2.1020397499669343,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1532",
+      "file": "10433190303413508291.wav",
+      "sha256": "b4893978fc5c4066633285f7c79c14dc43e1a4b78a166793bd6d6a9b7fb296c6",
+      "frames": 259200,
+      "reference": "١٠٨ خۆراکی چاپان بۆگ (لە هیندۆسیدا، ٥٦ خۆراک هەیە، وەکو شیرینی و میوە و چەرەس و ژەم و هتد، کە لەلایەن خواوەندەکانیانەوە دەبەخشرێت) پێشکەشکرا بە بابە شیام.",
+      "prediction": "1٨ خۆراکی چاپانبۆک لە هیندۆسیدا 5٦ خۆراکهەیە وەک و شیرینی و میوەو چەرەس و ژەم و هەتادوایی کە لە لایان خواوەندەکانیانەوە دەبەخشرێت پێشکەشکرا بەبابەشیام",
+      "seconds": 3.4811691666254774,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 23,
+          "units": 154
+        },
+        "raw_wer": {
+          "edits": 18,
+          "units": 27
+        },
+        "normalized_cer": {
+          "edits": 18,
+          "units": 148
+        },
+        "normalized_wer": {
+          "edits": 15,
+          "units": 27
+        }
+      },
+      "repeat_seconds": 3.4842692082747817,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1610",
+      "file": "10416162119419372973.wav",
+      "sha256": "a0ab087c9c2ca0591ee776b3cd3490bf8c31b907f43a8069ba04491390b8a740",
+      "frames": 162240,
+      "reference": "ئەم جۆرە شتانە بوونەتە بنچینەی جیاواز، کە جەختکردنی لە سەر دابینکردنی چارەسەر ەبۆ کێشەکانی ژیانی ڕاستەقینە.",
+      "prediction": "ئەم جۆرەشتانە بوونەتە بنچین جیاواز کە جەختکردنی لەسەر دابینکردنی چارەسەرە بۆ کێشەکانی ژیانی ڕاستەقینە",
+      "seconds": 2.102957333321683,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 8,
+          "units": 107
+        },
+        "raw_wer": {
+          "edits": 9,
+          "units": 16
+        },
+        "normalized_cer": {
+          "edits": 6,
+          "units": 105
+        },
+        "normalized_wer": {
+          "edits": 7,
+          "units": 16
+        }
+      },
+      "repeat_seconds": 2.0997427499387413,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1622",
+      "file": "10387192942706177736.wav",
+      "sha256": "cc3d969539656b8b7de5ecc44ef9c7f16512ee2083dddcacd4d9d2dd3875ff2d",
+      "frames": 90240,
+      "reference": "جۆرج دەبلیو بۆش سەرۆکی ویلایەتە یەکگرتووەکانی ئەمریکا پێشوازی لە ڕاگەیاندنەکە کرد.",
+      "prediction": "جۆز دەبلی بۆش سەرۆکی ولایەتەیە گرتووەکانی ئەمریکا پێشوازی لە ڕاگەیاننەکە کرد",
+      "seconds": 1.1546654583653435,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 8,
+          "units": 82
+        },
+        "raw_wer": {
+          "edits": 6,
+          "units": 11
+        },
+        "normalized_cer": {
+          "edits": 7,
+          "units": 81
+        },
+        "normalized_wer": {
+          "edits": 5,
+          "units": 11
+        }
+      },
+      "repeat_seconds": 1.1584146249806508,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1583",
+      "file": "10376614085066511744.wav",
+      "sha256": "957c23d1a044cd5bc1882d0e43e9eac98e49326614b81adf6755dee938efa6fa",
+      "frames": 256320,
+      "reference": "بەو ئەنجامە گەیشت بەهۆی زۆری سەرنج و هاندانی ئەرێنی کە لەلایەن تاکە مێینە و نێرینەکان بۆی نێردرا بوو کە هانی ئەویان دەدات کە دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت بە پێویستیەکی پزیشکی هەژمار بکرێت.",
+      "prediction": "بەو ئەنجامە گەییشت بەهۆی زۆری سەرنجوو هاندانی ئەرێنی کە لە لایان تاکە مێیینەو نێرینەکان بۆی نێردرابوو کە هەنی ئەو یاندەدات دەرمانی ڕێگری کردن لە دووگیان بون دەکرێت بە پێریستەکی بزشکی هەژمار بکرێت",
+      "seconds": 3.4542812916915864,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 19,
+          "units": 201
+        },
+        "raw_wer": {
+          "edits": 17,
+          "units": 35
+        },
+        "normalized_cer": {
+          "edits": 18,
+          "units": 200
+        },
+        "normalized_wer": {
+          "edits": 16,
+          "units": 35
+        }
+      },
+      "repeat_seconds": 3.4409886667272076,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1570",
+      "file": "10345599881405405720.wav",
+      "sha256": "78e447677fec089bd55c0c9ade3485f26efa965bce41064979e9486e079240f3",
+      "frames": 117120,
+      "reference": "هەروەها هیچ دەسەڵاتێکی نەبووە بۆ لادان لە یاساکانی باجدان و گومرگی نێوان ویلایەتەکان.",
+      "prediction": "هەروەها هیستە سەڵاتێکی نەبوۆ بۆ لادان لە یاساکانی بازدان و گومرگی نێوا ویلایەتەکان",
+      "seconds": 1.5050176666118205,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 9,
+          "units": 85
+        },
+        "raw_wer": {
+          "edits": 6,
+          "units": 13
+        },
+        "normalized_cer": {
+          "edits": 8,
+          "units": 84
+        },
+        "normalized_wer": {
+          "edits": 5,
+          "units": 13
+        }
+      },
+      "repeat_seconds": 1.5046742500271648,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1635",
+      "file": "10291673238695184316.wav",
+      "sha256": "ab42bca71c644c453d47ee5dff4cd7542cdfe4feda7274611aa5b469894b7c8a",
+      "frames": 234240,
+      "reference": "دەتوانیت دەست بە ژیانێکی زۆر دۆستانەتری ژینگە بکەین، دەتوانین پەیوەندی بە بزووتنەوەی ژینگەیی بکەین، و تەنانەت دەتوانین ببین بە چالاکوان بۆ ئەوەی تا ئاستێک کێشەکانی ئایندە کەم بکەینەوە.",
+      "prediction": "دەتوانیت دەست بە ژیانێکی زۆر دۆستانەتری ژینگە بکەین دەتوانەی پەیوەندی بە بجووتنەوەی ژینگەیی بکەین و تەنانە دەتوانەین ببین بە چالاکوان بۆ ئەوەی تە ئاستک کێشەکانی ئایندەکەم بکەینەوە",
+      "seconds": 3.1486929167294875,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 11,
+          "units": 184
+        },
+        "raw_wer": {
+          "edits": 11,
+          "units": 28
+        },
+        "normalized_cer": {
+          "edits": 8,
+          "units": 181
+        },
+        "normalized_wer": {
+          "edits": 8,
+          "units": 28
+        }
+      },
+      "repeat_seconds": 3.1577535832766443,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1529",
+      "file": "10114675866033980556.wav",
+      "sha256": "9970c177cdaa12500ed871a6b556599ae51bcb7bbe453882b4d1bca84884574a",
+      "frames": 229440,
+      "reference": "پێشووتر جەیمی سیمینۆف بەڕێوەبەری جێبەجێکاری کۆمپانیای ڕینگ، باسی ئەوەی کرد کە کۆمپانیاکە ئەو کاتە دەستی پێکرد کە زەنگی دەرگاکەی لە دوکانەکەی لە ناو گەراجەکە نەبیستراوە.",
+      "prediction": "پێشوتر جەیمی سیمۆنۆف بەڕێوبەری جێگەجێکاری کۆمپانیا ڕینگ باسی ئەوەی کەرد کە کۆمپانیاکە ئەو کاتە دەستی پێکرت کە زەنجی دەرگاکەی لە دوکانەکەی لە ناوگەراجەکە نەبیستراوە",
+      "seconds": 3.062485083239153,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 11,
+          "units": 168
+        },
+        "raw_wer": {
+          "edits": 12,
+          "units": 25
+        },
+        "normalized_cer": {
+          "edits": 9,
+          "units": 166
+        },
+        "normalized_wer": {
+          "edits": 10,
+          "units": 25
+        }
+      },
+      "repeat_seconds": 3.066456916742027,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1655",
+      "file": "1006257020025016188.wav",
+      "sha256": "f87a0f666c7d64d0c102a966edad9ae4ace33b9461f6a9d6d2cf624091609c65",
+      "frames": 163200,
+      "reference": "بۆ نمونە، \"فێربوون\" و \"تێکەڵاوبوونی کۆمەڵایەتی\" پێشنیار دەکرێن بەوەی هاندەری گرنگ بن بۆ بەکارهێنانی ئینتەرنێت (جەیمس و ئەوانیتر، ١٩٩٥).",
+      "prediction": "بۆنونەفێربوون و تەکەڵاوبوونی کۆمەڵاتی پێشنار دەکرێن بەوەی هاندەریکرن بن و بۆ بەکارنانی ئینتەرنێت جەیمز و هەمانیتر 1٩٩5",
+      "seconds": 2.1442405416164547,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 28,
+          "units": 135
+        },
+        "raw_wer": {
+          "edits": 13,
+          "units": 19
+        },
+        "normalized_cer": {
+          "edits": 19,
+          "units": 126
+        },
+        "normalized_wer": {
+          "edits": 13,
+          "units": 19
+        }
+      },
+      "repeat_seconds": 2.138586458400823,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1650",
+      "file": "10049193449524811295.wav",
+      "sha256": "bdf3899976ec27eb93aacefa816a25b82c51639e954d891c0a7caece45798bfd",
+      "frames": 199680,
+      "reference": "تیمساحی ئاوی سوێر بە شێوەیەکی چالاک لە ناو زەریادا ناژین، نشینگەی سەرەکییان لە سەرچاوەی ڕووبارەکانە لە باکوری شاری ڕۆکهامپتۆن.",
+      "prediction": "تیمساحی ئاوی سوێر بەشێوەیەکی چاراک لە ناو زەریادا ناژین نیژینگەی سەرەچیان لەسەر چاوەی ڕووبارەکانە لە باکوری شاری ڕۆکهامتۆن",
+      "seconds": 2.6469440000364557,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 11,
+          "units": 126
+        },
+        "raw_wer": {
+          "edits": 9,
+          "units": 19
+        },
+        "normalized_cer": {
+          "edits": 9,
+          "units": 124
+        },
+        "normalized_wer": {
+          "edits": 8,
+          "units": 19
+        }
+      },
+      "repeat_seconds": 2.644927708315663,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    },
+    {
+      "id": "1627",
+      "file": "10037088208308542843.wav",
+      "sha256": "e4a7f8ae0a24e7d321d5ce9bd24e39402f46947a7509aedad5987d1abec69293",
+      "frames": 145920,
+      "reference": "ژەمە رۆمانیە دێرینەکان ئەو خۆراکانەی تێدا نەبوو کە لە سەدەکانی دواتردا هاتبوو بۆ ئەوروپا لە ئەمریکا و ئاسیاوە .",
+      "prediction": "ژەمە ڕۆمانەدێرینەکان ئەو خۆراکانێ تێدا نەبوو کە لەسەدەکانی دواتردا هاتبو و بۆ ئەوروپا لە ئەمریکا و ئاسیاوە",
+      "seconds": 1.902519749943167,
+      "process_peak_bytes_so_far": 1897893456,
+      "scores": {
+        "raw_cer": {
+          "edits": 9,
+          "units": 111
+        },
+        "raw_wer": {
+          "edits": 8,
+          "units": 19
+        },
+        "normalized_cer": {
+          "edits": 7,
+          "units": 109
+        },
+        "normalized_wer": {
+          "edits": 7,
+          "units": 18
+        }
+      },
+      "repeat_seconds": 1.9051873333519325,
+      "repeat_process_peak_bytes_so_far": 2029047472
+    }
+  ],
+  "repeat_summary": {
+    "raw_cer": {
+      "edits": 272,
+      "units": 2669,
+      "rate": 0.10191082802547771
+    },
+    "raw_wer": {
+      "edits": 218,
+      "units": 412,
+      "rate": 0.529126213592233
+    },
+    "normalized_cer": {
+      "edits": 223,
+      "units": 2619,
+      "rate": 0.08514700267277586
+    },
+    "normalized_wer": {
+      "edits": 194,
+      "units": 411,
+      "rate": 0.4720194647201946
+    },
+    "first_s": 1.6391276667127386,
+    "median_s": 2.1203131041838787,
+    "warm_median_s": 2.138586458400823,
+    "maximum_s": 4.759794916724786,
+    "total_s": 47.56498450017534,
+    "peak_gib": 1.889697715640068
+  }
+}

@@ -1,0 +1,17 @@
+EKV_PREPARE id=hawrami-sample startNs=10300842518000 readyNs=10300944822083
+EKV_DECODE id=hawrami-sample stage=draft samples=3840 startNs=10301293832666 endNs=10301367387208
+EKV_DECODE id=hawrami-sample stage=draft samples=6400 startNs=10301453525500 endNs=10301502221583
+EKV_DECODE id=hawrami-sample stage=draft samples=8960 startNs=10301613512250 endNs=10301666544375
+EKV_DECODE id=hawrami-sample stage=draft samples=11520 startNs=10301773521791 endNs=10301830161541
+EKV_DECODE id=hawrami-sample stage=draft samples=14080 startNs=10301933503583 endNs=10301992332125
+EKV_DECODE id=hawrami-sample stage=draft samples=16640 startNs=10302093546375 endNs=10302654326416
+EKV_DECODE id=hawrami-sample stage=draft samples=32000 startNs=10303053056875 endNs=10303629705958
+EKV_REPLAY_DRAFT id=E5021B67-D6CA-4C62-A586-6FD50B9C9349 seq=1 stateNs=10303629767250 text=ئاسایەن من وینو کە هۆش
+EKV_REPLAY_FRAME id=E5021B67-D6CA-4C62-A586-6FD50B9C9349 stage=DRAFT seq=1 estimatedNs=10303663287916
+EKV_DECODE id=hawrami-sample stage=draft samples=47360 startNs=10304013702708 endNs=10304543934500
+EKV_REPLAY_DRAIN id=E5021B67-D6CA-4C62-A586-6FD50B9C9349 waitNs=100245375
+EKV_DECODE id=hawrami-sample stage=final startNs=10304544008291 endNs=10305365913375
+EKV_REPLAY_FINAL id=E5021B67-D6CA-4C62-A586-6FD50B9C9349 drafts=1 stateNs=10305367598916 text=ئاسایەن من وینو کە هۆششا هەن تۆوە
+EKV_REPLAY_MEMORY id=E5021B67-D6CA-4C62-A586-6FD50B9C9349 peak_bytes=377735368
+EKV_REPLAY id=E5021B67-D6CA-4C62-A586-6FD50B9C9349 file=hawrami-sample.wav sha256=170ff1a608c7c9d1786d1444b447043383b526e5b0274f09c1457a5a76916803 expected=57600 outcome=end pass=true consumed=57600 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=1280 queuePeakBlocks=0 queueP95ns=44959 maxArrivalLatenessNs=6496417 originNs=10300842377333 firstArrivalNs=10300853411250 lastConsumeNs=10304443465333 error=
+EKV_REPLAY_FRAME id=E5021B67-D6CA-4C62-A586-6FD50B9C9349 stage=FINAL seq=0 estimatedNs=10305430117166

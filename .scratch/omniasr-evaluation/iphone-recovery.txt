@@ -1,0 +1,10 @@
+EKV_CANCEL seconds=0.8434382083360106
+EKV_RETRY pass text=سەعات دوانزە خەریکە تەمامیۊ seconds=1.7817747499793768
+EKV_RECOVERY_RESULT pass hawrami سەعات دوانزە خەریکە تەمامیۊ
+EKV_FREE bytes=3604480000
+EKV_HASH model.onnx SHA256 digest: efa1da092da0ecd5266ef6bf163464e0b7b1af8ed27f718ab1ea670795d30c51
+EKV_HASH model.onnx.data SHA256 digest: c01358133474008cfb70cb20ff923895660ff351e73be24c5ec5b3a53421bd8d
+EKV_HASH sorani-fixture.wav SHA256 digest: 11bd55457bae6a1ff4d7b6acfbdf7b3ea9005ed95994680143c4c3b0cf19fe18
+EKV_CANCEL seconds=0.4342483750078827
+EKV_RETRY pass text=کاری یان وشک یان تەڕە بەپێی بڕیشلەمەنی seconds=1.528232750017196
+EKV_RECOVERY_RESULT pass omniASR کاری یان ووشک یان تەڕە بەپێی بڕیش لەمەنی

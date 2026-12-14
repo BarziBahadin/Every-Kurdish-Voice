@@ -1,0 +1,218 @@
+<!doctype html>
+<!-- Design study only. Compare three layouts for the same recording and result via ?variant=A, B or C. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every Kurdish Voice · iPhone prototype</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#21183e;--purple:#5032b5;--sun:#ffd46c;--cream:#fff6da}
+body{margin:0;background:#ece9f8;color:var(--ink);font:17px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+main{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:46px;width:1440px;height:960px;margin:auto;background:linear-gradient(132deg,#f8f7ff,#ebe7fc 62%,#dbd3fa)}
+.land{position:absolute;bottom:0;left:0;z-index:-1;width:100%;color:#9278db}
+aside{width:375px;padding-bottom:69px}
+h1{font-size:91px;line-height:.98;letter-spacing:-.023em;margin:0;font-weight:740}
+h1 span{color:var(--purple)}
+aside p{font-size:24px;margin:25px 0 43px;letter-spacing:-.01em;color:#564f70}
+.icons{display:flex;gap:32px}
+figure{margin:0;text-align:center;font-weight:550;color:#554f70}
+img{display:block;width:119px;border-radius:26%;box-shadow:0 12px 22px -9px #33216f50;margin-bottom:17px}
+article{padding:10px;border-radius:65px;background:#0b0a10;box-shadow:0 0 0 2px #88858f,0 0 0 4px #312f37,0 32px 45px -18px #28175559,0 9px 15px #21183e18}
+.screen{width:390px;height:844px;border-radius:56px;overflow:hidden;position:relative;text-align:center;background:#fdfcff}
+.active{background:linear-gradient(165deg,#5938c3,#4527a6 55%,#321b80);color:white}
+.status,.row,header,footer,.action,.tag,.copy,nav{display:flex;align-items:center;justify-content:center}
+.status{height:58px;padding:0 32px 0 50px;justify-content:space-between;font-weight:650}
+.status:after{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:35px;border-radius:24px;background:black}
+.home{position:absolute;bottom:9px;width:134px;height:5px;left:128px;background:currentColor;border-radius:5px}
+header{height:68px;gap:10px;font-size:21px;letter-spacing:-.015em;font-weight:660}
+.mark{width:33px;color:var(--purple)}
+.active .mark{color:var(--cream)}
+.row{gap:7px;font-weight:500;opacity:.84;font-size:16px}
+.tag{gap:9px;font-weight:600;font-size:19px;letter-spacing:-.02em}
+.tag:before{content:"";width:10px;height:10px;background:var(--sun);border-radius:50%}
+.clock{margin-top:103px}
+.time{font-size:82px;font-variant-numeric:tabular-nums;letter-spacing:-.025em;font-weight:500;line-height:1.18;margin:5px 0}
+.limit{color:#e2d9ff;font-size:16px}
+.wave{width:324px;height:148px;display:flex;align-items:center;justify-content:space-between;margin:48px auto 0;color:var(--sun)}
+.wave i{width:3px;min-height:3px;background:currentColor;border-radius:6px}
+.controls{position:absolute;bottom:93px;width:100%;font-weight:570;letter-spacing:-.02em;font-size:18px}
+.stop{width:89px;height:89px;border:2px solid #ffdf8a;border-radius:50%;padding:6px;margin:0 auto 17px}
+.stop:before{display:block;content:"";width:100%;height:100%;border-radius:50%;background:var(--sun)}
+.stop:after{content:"";display:block;width:26px;height:26px;position:relative;top:-49px;left:23px;background:var(--ink);border-radius:6px}
+footer{gap:6px;position:absolute;bottom:43px;width:100%;font-size:14px;font-weight:500;opacity:.81}
+.sheet{text-align:left;margin:83px 29px 0}
+h2{font-size:37px;letter-spacing:-.02em;margin:0 0 23px;font-weight:710}
+.clip{display:flex;align-items:center;gap:17px;font-size:15px;font-variant-numeric:tabular-nums;color:#655c7e;border-bottom:1px solid #e3dff0;padding:0 0 25px}
+.clip .wave{height:45px;width:256px;margin:0;color:#8564d8}
+.clip .wave i{width:2px}
+blockquote{font:500 34px/1.75 "SF Arabic","Geeza Pro",Tahoma,sans-serif;margin:28px 0 32px;text-align:right}
+.copy{width:fit-content;gap:7px;color:var(--purple);font-weight:590;background:#f0ebff;padding:12px 18px;border-radius:30px;font-size:16px;margin-left:auto}
+.action{gap:10px;border-radius:30px;height:59px;width:calc(100% - 56px);margin:auto;background:var(--purple);color:white}
+[data-variant=B] .screen{background:#21183e;color:#faf5ff}
+[data-variant=B] .clock{margin:90px auto 0;width:300px;height:300px;border-radius:50%;border:1px solid #74638d;box-shadow:0 0 0 12px #ffffff08,0 0 0 32px #ffffff05;display:grid;place-content:center;position:relative}
+[data-variant=B] .clock:before{content:"";position:absolute;inset:-3px;border:6px solid transparent;border-top-color:var(--sun);clip-path:polygon(50% 0,100% 0,50% 50%);border-radius:50%}
+[data-variant=B] .time{font-size:66px}
+[data-variant=B] .active .wave{display:none}
+[data-variant=B] .action,[data-variant=B] .stop{background:var(--sun);color:var(--ink)}
+[data-variant=B] .sheet{display:flex;flex-direction:column;text-align:center;margin-top:97px}
+[data-variant=B] h2{font-size:18px;color:var(--sun);letter-spacing:0;margin:0}
+[data-variant=B] blockquote{text-align:center;font-size:38px}
+[data-variant=B] .clip{order:1;color:#d4bfff;border:0;margin:50px 0 0}
+[data-variant=B] .copy{margin:auto;background:transparent;color:#e1d2ff}
+[data-variant=B] .mark,[data-variant=B] .wave{color:#d4bfff}
+[data-variant=C] .screen{background:#fffdf6;color:var(--ink)}
+[data-variant=C] header,[data-variant=C] .row{justify-content:start;margin-left:27px}
+[data-variant=C] .mark,[data-variant=C] .copy{color:var(--purple)}
+[data-variant=C] .clock,[data-variant=C] .sheet{margin:62px 28px 0;text-align:left}
+[data-variant=C] h2,[data-variant=C] .tag{font-size:33px;letter-spacing:-.04em;justify-content:start;font-weight:700}
+[data-variant=C] .tag:before,[data-variant=C] .clip .wave{display:none}
+[data-variant=C] .clip{padding:0;border:none;font-size:17px}
+[data-variant=C] .time{font-size:54px}
+[data-variant=C] .limit{color:#625777}
+[data-variant=C] blockquote{background:repeating-linear-gradient(transparent 0 61px,#ded7cb 61px 62px);line-height:62px}
+[data-variant=C] .wave{color:var(--purple);height:112px}
+[data-variant=C] .controls{background:var(--ink);border-radius:38px 38px 0 0;bottom:0;height:186px;padding-top:30px;color:white}
+[data-variant=C] .active .controls{display:flex;justify-content:center;align-items:center;gap:15px;padding:0 0 68px}
+[data-variant=C] .stop{margin:0;width:30px;height:30px;padding:0;border:none}
+[data-variant=C] .stop:before{border-radius:6px}
+[data-variant=C] .stop:after{display:none}
+[data-variant=C] footer,[data-variant=C] .home{color:white}
+nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#17112c;color:white;border-radius:40px;box-shadow:0 5px 15px #21183e35;font-size:15px;font-weight:550}
+button{color:inherit;background:none;border:none;cursor:pointer;font-size:21px;width:48px;height:46px;border-radius:50%}
+button:hover{background:#ffffff18}
+output{width:137px;text-align:center}
+@media(max-width:800px){
+ body{height:100dvh;display:flex;flex-direction:column}
+ .viewer{overflow:auto;flex:1}
+ nav{position:static;transform:none;margin:10px auto}
+ main{flex-direction:column;width:454px;height:auto;gap:38px;padding:32px 0 120px}
+ aside{width:390px;padding:0}
+ h1{font-size:40px;line-height:1.1}
+ h1 br{display:none}
+ aside p{margin:10px 0 22px;font-size:19px}
+ img{width:74px;margin-bottom:8px}
+ figure{font-size:14px}
+}
+</style>
+<div class="viewer">
+<main>
+  <svg class="land" viewBox="0 0 1440 330" aria-hidden="true">
+    <circle cx="347" cy="146" r="40" fill="#ffd46c"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5"></g>
+  </svg>
+  <aside>
+    <h1>Every <br>Kurdish <br><span>Voice</span></h1>
+    <p>Offline dictation for iPhone</p>
+    <div class="icons">
+      <figure><img src="icon-violet.svg" alt="Cream sound waves and gold dot on violet">Violet</figure>
+      <figure><img src="icon-night.svg" alt="Lavender sound waves and gold dot on deep purple">Night</figure>
+    </div>
+  </aside>
+  <article aria-label="Recording example">
+    <div class="screen active">
+      <div class="clock">
+        <div class="tag">Recording</div>
+        <div class="time">00:03.6</div>
+        <div class="limit">29-second limit</div>
+      </div>
+      <div class="wave"></div>
+      <div class="controls"><div class="stop"></div>Stop recording</div>
+    </div>
+  </article>
+  <article aria-label="Result example">
+    <div class="screen">
+      <div class="sheet">
+        <h2>Transcript</h2>
+        <div class="clip"><div class="wave"></div>00:03.6</div>
+        <blockquote lang="hac" dir="rtl">ئاسایەن من وینو کە هۆششا هەن تۆوە</blockquote>
+        <div class="copy">
+          <svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="5" y="5" width="12" height="14" rx="2.5"/><path d="M12 3V2.5Q12 1 10 1H3Q1 1 1 3V13Q1 15 3 15"/>
+          </svg>Copy text
+        </div>
+      </div>
+      <div class="controls"><div class="action">
+        <svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="7" y="2" width="8" height="13" rx="4" fill="currentColor" stroke="none"/><path d="M3 11a8 8 0 0 0 16 0M11 19v3"/>
+        </svg>Record again
+      </div></div>
+    </div>
+  </article>
+</main>
+</div>
+<template>
+  <div class="status">9:41
+    <svg width="76" height="16" viewBox="0 0 76 16" fill="currentColor">
+      <rect x="0" y="10" width="3.5" height="5" rx="1"/><rect x="5" y="7" width="3.5" height="8" rx="1"/>
+      <rect x="10" y="4" width="3.5" height="11" rx="1"/><rect x="15" y="1" width="3.5" height="14" rx="1"/>
+      <path d="M24 5Q33 -3 42 5L40 7Q33 1 26 7ZM27.5 8.5Q33 3.5 38.5 8.5L36.5 10.5Q33 7.5 29.5 10.5ZM31 12Q33 10 35 12L33 14.5Z"/>
+      <rect x="48" y="2" width="24" height="12" rx="3.5" stroke="currentColor" opacity=".45" fill="none"/>
+      <rect x="49.5" y="3.5" width="21" height="9" rx="2.2"/><path d="M74 6q3 2 0 4Z"/>
+    </svg>
+  </div>
+  <header>
+    <svg class="mark" viewBox="15 20 95 90">
+      <path d="M22 67c11 0 16-23 26-23s11 14 21 14c10 0 17-27 29-27
+               M22 82c11 0 16-23 26-23s11 14 21 14c10 0 17-27 29-27
+               M22 97c11 0 16-23 26-23s11 14 21 14c10 0 17-27 29-27"
+            fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/>
+      <circle cx="99" cy="85" r="7" fill="#ffd46c"/>
+    </svg>
+    Every Kurdish Voice
+  </header>
+  <div class="row">Hawrami
+    <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 1.5 6 6.5 11 1.5"/></svg>
+  </div>
+</template>
+<template>
+  <footer>
+    <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="1.5" y="7" width="11" height="8" rx="2"/><path d="M4 7V4a3 3 0 0 1 6 0v3"/>
+    </svg>
+    On this iPhone
+  </footer>
+  <div class="home"></div>
+</template>
+<nav aria-label="Prototype layouts">
+  <button aria-label="Previous layout">←</button><output></output><button aria-label="Next layout">→</button>
+</nav>
+<script>
+const board = document.querySelector('main')
+const [head,foot] = document.querySelectorAll('template')
+for(const screen of document.querySelectorAll('.screen')){
+  screen.prepend(head.content.cloneNode(true))
+  screen.append(foot.content.cloneNode(true))
+}
+// 50 ms RMS bins from DOLMA-speech, Hawrami 5381. Attribution and licence in EveryKurdishVoice/SampleAttribution.txt.
+const levels = [0,0,0,0,0,4,64,100,91,47,50,56,76,64,62,79,79,75,65,52,72,51,57,60,41,62,57,60,50,60,67,63,47,13,16,23,46,29,10,10,72,94,49,23,28,26,18,65,50,52,39,20,15,60,79,64,70,49,26,11,6,12,35,86,75,55,60,32,15,9,4,1]
+for(const wave of document.querySelectorAll('.wave')){
+  wave.innerHTML = levels.map(n=>`<i style="height:${n}%"></i>`).join('')
+}
+document.querySelector('.land g').innerHTML = Array.from({length:33},(_,i)=>
+  `<path opacity="${.64-.014*i}" d="M-10 ${135+i*6} C160 ${-90+i*13} 225 ${410+i*4} 458 ${119+i*9} S788 ${283+i*3} 1010 ${135+i*8} S1320 ${230+i*11} 1460 ${54+i*7}"/>`).join('')
+const layouts = {A:'Waveform',B:'Focus',C:'Notebook'}
+const keys = Object.keys(layouts)
+const url = new URL(location.href)
+function show(key){
+  board.dataset.variant = key
+  document.querySelector('output').textContent = key+' · '+layouts[key]
+}
+function cycle(step){
+  const key = keys[(keys.indexOf(board.dataset.variant)+step+keys.length)%keys.length]
+  url.searchParams.set('variant',key)
+  show(key)
+  history.replaceState(null,'',url)
+}
+show(keys.find(key=>key===url.searchParams.get('variant')) || 'A')
+document.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>cycle(i?1:-1))
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft') cycle(-1)
+  if(e.key==='ArrowRight') cycle(1)
+})
+function fit(){
+  board.style.zoom = innerWidth<=800 ? Math.min(1,innerWidth/454) : Math.min(innerWidth/1440,(innerHeight-76)/960)
+}
+fit()
+addEventListener('resize',fit)
+</script>
+</html>

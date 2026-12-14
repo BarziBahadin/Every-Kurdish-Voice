@@ -1,0 +1,145 @@
+* { box-sizing: border-box }
+:root {
+  --ink: #211e35;
+  --muted: #69687d;
+  --violet: #6542df;
+  --line: #e5e3ed;
+  color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f7f7fb;
+}
+body, h1, h2, h3, p { margin: 0 }
+[hidden] { display: none !important }
+.wrap { width: min(1050px, 91%); margin: auto }
+button, a, select, textarea { font: inherit; color: inherit }
+button, a { cursor: pointer; touch-action: manipulation }
+button { padding: 0; background: none; border: none; font-weight: 540 }
+button:disabled { opacity: .5; cursor: default }
+button:hover, a:hover { color: var(--violet) }
+:focus-visible, .timeline:focus-within { outline: 3px solid #ac95ff; outline-offset: 3px }
+svg { width: 19px; height: 19px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+header { background: white; border-bottom: 1px solid var(--line) }
+.top, .brand, nav, button, .row, .actions, .clipTitle, .transport, .reference, .reference span, .model, .local, .metrics, .time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.top { gap: 20px; min-height: 76px }
+.brand { font-weight: 710; font-size: 18px; letter-spacing: -.55px }
+.brand b, .icon, .art { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0 }
+.brand b { color: white; background: linear-gradient(130deg, #926dff, #5633d6); box-shadow: 0 2px 5px #5531ca28 }
+.brand svg { width: 23px; height: 23px; stroke-width: 2.4 }
+nav { gap: 31px; align-self: stretch; margin-left: 5% }
+nav button { position: relative; color: var(--muted); gap: 8px; height: 100%; font-size: 14px }
+nav button[aria-current] { color: var(--violet); font-weight: 640 }
+nav button[aria-current]::after { content: ""; height: 3px; background: currentColor; position: absolute; inset: auto 0 -1px; border-radius: 4px 4px 0 0 }
+.local { margin-left: auto; color: #535267; font-size: 13px; gap: 8px }
+.local::before { content: ""; background: #20af82; width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 4px #e3f8f1 }
+.icon { color: var(--muted) }
+.icon:hover { background: #f3f0fe }
+#helpButton svg { width: 22px; height: 22px }
+main { padding: 44px 0 52px }
+h1, h2, h3 { line-height: 1.25; font-weight: 650; letter-spacing: -.04em }
+h1 { font-size: clamp(28px, 3vw, 35px) }
+h2 { font-size: 23px }
+h3 { font-size: 17px; letter-spacing: -.025em }
+.row { justify-content: space-between }
+.title { margin-bottom: 25px; flex-wrap: wrap; gap: 18px }
+.button { background: white; padding: 0 17px; border-radius: 10px; height: 43px; border: 1px solid #dcdbe7; font-weight: 600; font-size: 14px; box-shadow: 0 2px 3px #30225107; justify-content: center; gap: 8px }
+.button:hover { border-color: #b3a5e8 }
+.primary { color: white; background: var(--violet); border-color: var(--violet); box-shadow: 0 3px 6px #563acf25 }
+.primary:hover { color: white; background: #5633d4 }
+#message:not(:empty) { margin: 0 0 18px; color: #8d353f }
+.panel { border-radius: 18px; background: white; border: 1px solid var(--line); box-shadow: 0 3px 6px #24145504; overflow: hidden }
+.deck { padding: 25px 30px 23px; color: white; background: radial-gradient(ellipse at 83% 20%, #443484 0, transparent 56%), linear-gradient(120deg,#191431,#2e235d) }
+.clipTitle { gap: 14px; min-width: 0 }
+.clipTitle div { min-width: 0 }
+.clipTitle h2 { font-size: 19px; letter-spacing: -.4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.clipTitle p { font-size: 13px; color: #c6bee6; margin-top: 4px }
+.art { width: 42px; height: 42px; background: #ede9ff; color: var(--violet); border-radius: 12px }
+.art svg { width: 24px; height: 24px; stroke-width: 2.1 }
+.deck .art { width: 46px; height: 46px; background: #ffffff14; color: #c5b3ff; border: 1px solid #ffffff1f }
+.deck .icon { color: white }
+#download, #speed { background: #ffffff0e; border: 1px solid #ffffff24 }
+.deck .icon:hover, #speed:hover, #download:hover { background: #ffffff21; color: white }
+.timeline { position: relative; margin: 18px 0; height: 126px }
+canvas, #seek { width: 100%; height: 100%; display: block }
+#seek { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0 }
+.transport { gap: 16px }
+.time { font-size: 14px; color: #c1b7dd; font-variant-numeric: tabular-nums; gap: 9px }
+.time strong { color: white; font-weight: 580 }
+#playButton { width: 43px; height: 43px; background: white; border-radius: 50%; color: #2b2155 }
+#playButton:hover { background: #eadfff }
+#speed { margin-left: auto; justify-content: center; min-width: 46px; height: 30px; font-size: 13px; border-radius: 8px }
+.reference { gap: 20px; padding: 20px 30px; min-height: 79px }
+.reference span { color: var(--muted); font-size: 14px; font-weight: 550 }
+.reference svg { color: var(--violet) }
+.reference p, article p { font-size: 22px; line-height: 1.6; overflow-wrap: anywhere }
+.reference p { flex: 1; text-align: right }
+#edit { border: 0; box-shadow: none; color: var(--violet); padding: 0; height: auto }
+.subhead { margin: 31px 0 17px; gap: 12px; flex-wrap: wrap }
+article small { display: block; color: var(--muted); margin: 6px 0 0 54px; font-size: 13px }
+#modelChoice { width: auto; height: 43px; margin: 0; font-size: 14px; padding: 0 10px }
+.subhead .button { flex: none }
+.results { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+article { padding: 22px 24px 20px; min-width: 0 }
+.model { gap: 12px }
+#omni-300m .art { background: #e7f2ff; color: #176df5 }
+#omni-300m .art svg { width: 28px; height: 28px }
+.copy { margin-left: auto; color: #818094 }
+article p { padding: 21px 0 22px }
+p.empty { color: var(--muted); font-size: 14px; text-align: left; margin: auto }
+.metrics { gap: 26px; border-top: 1px solid var(--line); padding-top: 17px; font-size: 13px; color: var(--muted) }
+.metrics b { margin-left: 6px; color: var(--ink); font-size: 14px; font-weight: 640 }
+#clips p, #benchmarks p, dialog p { color: var(--muted); margin-bottom: 18px }
+#list, .table { margin-bottom: 20px }
+#list button { width: 100%; padding: 20px 24px; text-align: left; gap: 15px; overflow-wrap: anywhere }
+#list button:hover { background: #faf9ff }
+#list small { margin-left: auto; text-align: right; color: var(--muted); flex-shrink: 0 }
+#list button + button, td { border-top: 1px solid var(--line) }
+.table { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums }
+th, td { padding: 16px 20px }
+th { background: #f1eff9; font-weight: 570 }
+dialog { width: min(440px, 92%); border: 0; padding: 30px; border-radius: 20px; color: var(--ink); box-shadow: 0 20px 100px #18043933 }
+dialog::backdrop { background: #15102f85 }
+dialog h2 { margin-bottom: 20px }
+dialog label { display: block; font-size: 14px; font-weight: 550; margin-bottom: 16px }
+select, textarea { display: block; margin-top: 6px; width: 100%; padding: 10px; border: 1px solid #dcdbe7; background: white; border-radius: 9px; font-size: 16px }
+dialog .actions { justify-content: flex-end }
+#micStatus { font-variant-numeric: tabular-nums }
+@media (max-width: 860px) {
+  .top { flex-wrap: wrap; padding-top: 14px; gap: 10px }
+  nav { order: 3; width: 100%; margin: 0; height: 48px }
+  main { padding-top: 26px }
+  .results { grid-template-columns: 1fr }
+}
+@media (max-width: 600px) {
+  .brand { font-size: 16px; gap: 7px }
+  .brand b { width: 30px; height: 30px }
+  .local { font-size: 12px }
+  nav { justify-content: space-between; gap: 6px }
+  nav button { font-size: 13px; gap: 5px }
+  .title { gap: 15px; margin-bottom: 19px }
+  .title .actions { width: 100% }
+  .button { padding: 0 10px; font-size: 13px; flex: 1 }
+  .deck, article { padding: 18px }
+  .clipTitle { gap: 9px }
+  .clipTitle h2 { font-size: 17px }
+  .clipTitle p { font-size: 12px }
+  .deck .art { width: 36px; height: 36px }
+  .timeline { height: 100px; margin: 12px 0 }
+  .transport { gap: 8px }
+  .time { font-size: 12px; gap: 6px }
+  .reference { flex-wrap: wrap; padding: 16px 18px; gap: 6px }
+  .reference p { order: 3; flex-basis: 100%; font-size: 19px }
+  #edit { flex: none; margin-left: auto }
+  .subhead { margin-top: 23px }
+  .subhead .actions { width: 100%; flex-wrap: wrap }
+  #modelChoice { flex: 1; min-width: 135px; font-size: 13px }
+  .subhead h2 { font-size: 20px }
+  article small { font-size: 12px }
+  article p { font-size: 19px }
+  .metrics { gap: 15px }
+  .metrics b { display: block; margin: 0 }
+}

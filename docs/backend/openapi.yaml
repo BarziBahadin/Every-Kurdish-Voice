@@ -1,0 +1,313 @@
+openapi: 3.0.3
+info:
+  title: Every Kurdish Voice dictation API
+  version: 1.0.0
+  description: |
+    Proposed private pilot contract, 12 December 2026. Replace the reserved example host with staging.
+    One synchronous request per utterance. All inference runs on the server. Responses use UTF-8,
+    Cache-Control no-store and a server-generated X-Request-ID matching request_id in the JSON.
+    Never log credentials, WAV bodies or transcripts. Example timings are illustrative.
+servers:
+  - url: https://speech.example.invalid
+security:
+  - pilotBearer: []
+paths:
+  /v1/models:
+    get:
+      operationId: listModels
+      summary: Discover authorized routes, their availability and the current default
+      description: |
+        Return a snapshot even during warmup. default_model is the configured auto target and must
+        occur in models. A single enabled specialist limits the pilot to its disclosed coverage.
+        Never deliver weights or artifact URLs to clients. Refresh on launch and after a 503.
+      responses:
+        '200':
+          description: Enabled models for this pilot. The auto target may temporarily be unavailable.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/CacheControl'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Catalog'}
+              example:
+                request_id: c8d86c75-03ea-425e-aabb-798a7ab660ab
+                default_model: omni-300m
+                models:
+                  - id: hawrami-whisper
+                    revision: 39c8550d6e1ec29b48c0b9f7c8cdaad346f44874
+                    ready: true
+                    coverage: [hawrami]
+                  - id: omni-300m
+                    revision: bf1698a8f6979db673a8bb5f059d03b82d5c7376
+                    ready: true
+                    coverage: []
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/Busy'}
+        '500': {$ref: '#/components/responses/Failure'}
+  /v1/transcriptions:
+    post:
+      operationId: transcribe
+      summary: Return final text for one recording after Stop
+      description: |
+        Accept one file as the entire request body. Validate RIFF WAVE, signed little-endian PCM16,
+        mono, 16000 Hz, 1 to 464000 complete frames, maximum 1048576 bytes including headers.
+        Allow valid ancillary WAV chunks. Reject truncated or inconsistent lengths. No multipart,
+        base64, file paths, URL imports, or compressed payloads. Cancel queued work on disconnect.
+        A new POST is a new inference. Never automatically replay a recording after an ambiguous failure.
+      parameters:
+        - in: query
+          name: model
+          required: false
+          description: |
+            Omit for auto. Resolve auto to the configured default once at admission. Explicit aliases
+            are for authorized comparisons. Report the actual model. Never switch on a failed request.
+          schema:
+            type: string
+            default: auto
+            pattern: '^[a-z0-9][a-z0-9-]{0,47}$'
+          example: hawrami-whisper
+      requestBody:
+        required: true
+        content:
+          audio/wav:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: Final prediction or detected silence. No partial events in v1.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/CacheControl'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Result'}
+              examples:
+                speech:
+                  value:
+                    request_id: 54c9a9aa-4df2-487b-b9ba-f934e7c55931
+                    status: final
+                    text: 'ئاسایەن من وینو کە هۆششا هەن تۆوە'
+                    model: hawrami-whisper
+                    revision: 39c8550d6e1ec29b48c0b9f7c8cdaad346f44874
+                    variety: unknown
+                    script: Arab
+                    audio_ms: 3600
+                    queue_ms: 15
+                    inference_ms: 410
+                    server_ms: 442
+                silence:
+                  value:
+                    request_id: 57130dc8-98c6-4702-b5c1-b73a5588048a
+                    status: no_speech
+                    text: ''
+                    model: omni-300m
+                    revision: bf1698a8f6979db673a8bb5f059d03b82d5c7376
+                    variety: unknown
+                    script: unknown
+                    audio_ms: 1000
+                    queue_ms: 0
+                    inference_ms: 0
+                    server_ms: 4
+        '400':
+          description: invalid_audio for malformed WAV or invalid_model for unknown or invalid model query
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/CacheControl'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '413':
+          description: audio_too_large for over 1048576 bytes or more than 464000 frames
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/CacheControl'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '415':
+          description: unsupported_audio for an unsupported media type, encoding, sample rate or channel count
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/CacheControl'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '429': {$ref: '#/components/responses/Busy'}
+        '500': {$ref: '#/components/responses/Failure'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        '504':
+          description: deadline_exceeded after 30 seconds including queue and inference from body receipt
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/CacheControl'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /health/live:
+    get:
+      operationId: liveness
+      summary: Private network probe for the API process
+      security: []
+      responses:
+        '200':
+          description: API event loop responds independently of model loading
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/CacheControl'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+              example: {request_id: e6cd1872-eb27-438c-a9fc-fcc62b334b7e, status: live}
+  /health/ready:
+    get:
+      operationId: readiness
+      summary: Private network probe for the verified, warmed default model
+      security: []
+      responses:
+        '200':
+          description: Default model has passed a real warmup and its worker is healthy
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/CacheControl'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+              example: {request_id: 1f052755-9801-4dcb-acf8-47b2acb9b91a, status: ready}
+        '503': {$ref: '#/components/responses/Unavailable'}
+components:
+  securitySchemes:
+    pilotBearer:
+      type: http
+      scheme: bearer
+      description: Per-tester opaque token issued privately by the operator, expiring and revocable. TLS required.
+  headers:
+    RequestId:
+      required: true
+      schema: {type: string, format: uuid}
+    CacheControl:
+      required: true
+      schema: {type: string, enum: [no-store]}
+    RetryAfter:
+      required: true
+      description: Whole seconds before a new request may be attempted.
+      schema: {type: integer, minimum: 1}
+  responses:
+    Unauthorized:
+      description: unauthorized for missing, invalid, expired or revoked credentials
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        Cache-Control: {$ref: '#/components/headers/CacheControl'}
+        WWW-Authenticate:
+          required: true
+          schema: {type: string, enum: [Bearer]}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Forbidden:
+      description: forbidden for insufficient scope on a known route or model
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        Cache-Control: {$ref: '#/components/headers/CacheControl'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Busy:
+      description: rate_limited before inference due to caller limits or full queue
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        Cache-Control: {$ref: '#/components/headers/CacheControl'}
+        Retry-After: {$ref: '#/components/headers/RetryAfter'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Unavailable:
+      description: model_unavailable when the selected model or its worker cannot serve traffic
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        Cache-Control: {$ref: '#/components/headers/CacheControl'}
+        Retry-After: {$ref: '#/components/headers/RetryAfter'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            request_id: 9e041e0a-826a-4641-9096-961c7d845dbe
+            code: model_unavailable
+            message: The speech model is warming up.
+    Failure:
+      description: internal_error for an unexpected failure, with safe text and no stack trace
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        Cache-Control: {$ref: '#/components/headers/CacheControl'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Id:
+      type: string
+      format: uuid
+    Alias:
+      type: string
+      pattern: '^(?!auto$)[a-z0-9][a-z0-9-]{0,47}$'
+    Revision:
+      type: string
+      description: Full immutable upstream commit for this deployed checkpoint.
+      pattern: '^[0-9a-f]{40}$'
+    Variety:
+      type: string
+      enum: [sorani, kurmanji, southern_kurdish, hawrami]
+    Catalog:
+      type: object
+      required: [request_id, default_model, models]
+      properties:
+        request_id: {$ref: '#/components/schemas/Id'}
+        default_model: {$ref: '#/components/schemas/Alias'}
+        models:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [id, revision, ready, coverage]
+            properties:
+              id: {$ref: '#/components/schemas/Alias'}
+              revision: {$ref: '#/components/schemas/Revision'}
+              ready: {type: boolean}
+              coverage:
+                description: Varieties evaluated and approved for this pilot. Empty means experimental.
+                type: array
+                uniqueItems: true
+                items: {$ref: '#/components/schemas/Variety'}
+    Result:
+      type: object
+      required: [request_id, status, text, model, revision, variety, script, audio_ms, queue_ms, inference_ms, server_ms]
+      properties:
+        request_id: {$ref: '#/components/schemas/Id'}
+        status: {type: string, enum: [final, no_speech]}
+        text: {type: string, description: Nonblank for final and empty for no_speech. Preserve Kurdish and English as spoken.}
+        model: {$ref: '#/components/schemas/Alias'}
+        revision: {$ref: '#/components/schemas/Revision'}
+        variety:
+          type: string
+          enum: [sorani, kurmanji, southern_kurdish, hawrami, mixed, unknown]
+          description: Return unknown without validated evidence. Kurmanji includes Badini.
+        script: {type: string, enum: [Arab, Latn, mixed, unknown]}
+        audio_ms: {type: integer, minimum: 1, maximum: 29000, description: Decoded duration rounded up to whole milliseconds.}
+        queue_ms: {type: integer, minimum: 0}
+        inference_ms: {type: integer, minimum: 0}
+        server_ms: {type: integer, minimum: 0, description: Body received to response ready including queue and inference.}
+    Health:
+      type: object
+      required: [request_id, status]
+      properties:
+        request_id: {$ref: '#/components/schemas/Id'}
+        status: {type: string, enum: [live, ready]}
+    Error:
+      type: object
+      required: [request_id, code, message]
+      properties:
+        request_id: {$ref: '#/components/schemas/Id'}
+        code:
+          type: string
+          enum: [invalid_audio, invalid_model, unauthorized, forbidden, audio_too_large, unsupported_audio, rate_limited, internal_error, model_unavailable, deadline_exceeded]
+        message: {type: string, minLength: 1, description: Safe user-facing explanation.}

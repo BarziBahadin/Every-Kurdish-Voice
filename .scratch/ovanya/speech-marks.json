@@ -1,0 +1,83 @@
+{
+  "9f8e68160534fa02860cfc90dd70ddea0130e32a1b895bc6f460caa93b14ae1b": {
+    "id": "1575",
+    "firstWord": "ئیسرائیل",
+    "start": 17120,
+    "firstWordEnd": 24800,
+    "end": 179040,
+    "use": "development",
+    "review": "AI listening, estimated at 10 ms resolution"
+  },
+  "b744fd6e847b2ca69102d877a96d70cf919408286cc2773a63932bfc1c08c6a7": {
+    "id": "1620",
+    "firstWord": "ئێستا",
+    "start": 16960,
+    "firstWordEnd": 24480,
+    "end": 338720,
+    "use": "development",
+    "review": "AI listening, estimated at 10 ms resolution"
+  },
+  "2fc57e12f5c864c59d43fb42e44561ef06309bf21fe567ad2cff389fda12f3de": {
+    "id": "1563",
+    "firstWord": "توێژەران",
+    "start": 14240,
+    "firstWordEnd": 24000,
+    "end": 174400,
+    "use": "development",
+    "review": "AI listening, estimated at 10 ms resolution"
+  },
+  "b4893978fc5c4066633285f7c79c14dc43e1a4b78a166793bd6d6a9b7fb296c6": {
+    "id": "1532",
+    "firstWord": "سەد",
+    "start": 11040,
+    "firstWordEnd": 15840,
+    "end": 216160,
+    "use": "development",
+    "review": "AI listening, estimated at 10 ms resolution"
+  },
+  "f87a0f666c7d64d0c102a966edad9ae4ace33b9461f6a9d6d2cf624091609c65": {
+    "id": "1655",
+    "firstWord": "بۆ",
+    "start": 17280,
+    "firstWordEnd": 18880,
+    "end": 148160,
+    "use": "development",
+    "review": "AI listening, estimated at 10 ms resolution"
+  },
+  "38011b069d71ab7d7e5e39bd41c102d33926427f5356377edbaf4bb07b91571a": {
+    "id": "4101",
+    "firstWord": "ئێ",
+    "start": 14240,
+    "firstWordEnd": 16640,
+    "end": 49120,
+    "use": "mismatched",
+    "review": "AI listening, estimated at 10 ms resolution"
+  },
+  "477acd8502629e42cc13ce3cf7930afe9d49de4f2727cb6e729f56b35a57bdef": {
+    "id": "11243",
+    "firstWord": "ئێ",
+    "start": 11040,
+    "firstWordEnd": 13600,
+    "end": 50080,
+    "use": "mismatched",
+    "review": "AI listening, estimated at 10 ms resolution"
+  },
+  "170ff1a608c7c9d1786d1444b447043383b526e5b0274f09c1457a5a76916803": {
+    "id": "5381",
+    "firstWord": "ئاسایین",
+    "start": 4640,
+    "firstWordEnd": 15040,
+    "end": 55520,
+    "use": "development",
+    "review": "AI listening, estimated at 10 ms resolution"
+  },
+  "3537bae46d47466ed72368971dd4fcd377d1ebaf3112bb8a3ff11d5ba36892e6": {
+    "id": "16535",
+    "firstWord": "سەعات",
+    "start": 6560,
+    "firstWordEnd": 14400,
+    "end": 39680,
+    "use": "development",
+    "review": "AI listening, estimated at 10 ms resolution"
+  }
+}

@@ -1,0 +1,304 @@
+EKV_PREPARE id=10759086146241334010 startNs=10116509821583 readyNs=10117597799708
+EKV_DECODE id=10759086146241334010 stage=draft samples=15360 startNs=10117597892083 endNs=10117791895083
+EKV_DECODE id=10759086146241334010 stage=draft samples=30720 startNs=10118432071125 endNs=10118820838333
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=1 stateNs=10118820898750 text=israil dawayه
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=1 estimatedNs=10118862991124
+EKV_DECODE id=10759086146241334010 stage=draft samples=46080 startNs=10119391987375 endNs=10119955072583
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=2 stateNs=10119955129125 text=ئیسرائیل داوەی هەبونی سپا دەکات بە
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=2 estimatedNs=10119988094749
+EKV_DECODE id=10759086146241334010 stage=draft samples=61440 startNs=10120352050583 endNs=10121080881791
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=3 stateNs=10121080932291 text=ئیسرائیل داوەی هەبوونی سپا دەکات بە بەرداوامی لە دۆڵەکەت
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=3 estimatedNs=10121113197958
+EKV_DECODE id=10759086146241334010 stage=draft samples=76800 startNs=10121312106375 endNs=10122215127541
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=4 stateNs=10122215182666 text=ئیسرائیل داوای هەبوونی سپا دەکات بە بەردەوامی دەن دۆڵەکەدا بۆ ماوەی
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=4 estimatedNs=10122250802333
+EKV_DECODE id=10759086146241334010 stage=draft samples=92160 startNs=10122271957291 endNs=10123320179041
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=5 stateNs=10123320228458 text=ئیسرائیل داوای هەبوونی سپا دەکات بە بەردەوامی دەندۆڵەکەدا بۆ ماوەی دەساڵ کات
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=5 estimatedNs=10123350903083
+EKV_DECODE id=10759086146241334010 stage=draft samples=96000 startNs=10123322712000 endNs=10124427176041
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=6 stateNs=10124427224708 text=ئیسرائیل داوای هەبوونی سپا دەکات بە بەردەوامی دەندۆڵەکەدا بۆ ماوەی دەساڵ کات تێکرڕە
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=6 estimatedNs=10124463505166
+EKV_DECODE id=10759086146241334010 stage=draft samples=15360 startNs=10124429683041 endNs=10124619213416
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=7 stateNs=10124619261416 text=ئیسرائیل داوای هەبوونی سپا دەکات بە بەردەوامی دەندۆڵەکەدا بۆ ماوەی دەساڵ کات تێکرڕە کەوت نەکەواژۆکرا
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=7 estimatedNs=10124651022416
+EKV_DECODE id=10759086146241334010 stage=draft samples=30720 startNs=10124621630750 endNs=10124980420333
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=8 stateNs=10124980470125 text=ئیسرائیل داوای هەبوونی سپا دەکات بە بەردەوامی دەندۆڵەکەدا بۆ ماوەی دەساڵ کات تێکرڕە کەوتنەکە واژۆ کرا لە کاتێكدا
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=8 estimatedNs=10125013555999
+EKV_DECODE id=10759086146241334010 stage=draft samples=46080 startNs=10125392015958 endNs=10125949570833
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=9 stateNs=10125949617958 text=ئیسرائیل داوای هەبوونی سپا دەکات بە بەردەوامی دەندۆڵەکەدا بۆ ماوەی دەساڵ کات تێکرڕە کەوتنەکە واژۆکرا لەکاتێك دا فەڵەستین ڕەزامەن
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=9 estimatedNs=10125988645249
+EKV_DECODE id=10759086146241334010 stage=draft samples=61440 startNs=10126352001000 endNs=10127085363250
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=10 stateNs=10127085412583 text=ئیسرائیل داوای هەبوونی سپا دەکات بە بەردەوامی دەندۆڵەکەدا بۆ ماوەی دەساڵ کات تێکرڕە کەوتنەکە واژۆکرا لەکاتێك دا فەڵەستین ڕەزامەندە بو و هەو
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=10 estimatedNs=10127113748707
+EKV_DECODE id=10759086146241334010 stage=draft samples=76800 startNs=10127312012208 endNs=10128216273833
+EKV_REPLAY_DRAFT id=63DBEAA7-1728-42B8-961B-87FF069503A6 seq=11 stateNs=10128216321125 text=ئیسرائیل داوای هەبوونی سپا دەکات بە بەردەوامی دەندۆڵەکەدا بۆ ماوەی دەساڵ کات تێکرڕە کەوتنەکە واژۆکرا لەکاتێك دا فەڵەستین ڕەزامەندە بۆ و هەوبوونە تەنهابۆ پماوەی
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=DRAFT seq=11 estimatedNs=10128251352999
+EKV_DECODE id=10759086146241334010 stage=draft samples=92160 startNs=10128271966583 endNs=10129339115625
+EKV_REPLAY_DRAIN id=63DBEAA7-1728-42B8-961B-87FF069503A6 waitNs=46392417
+EKV_DECODE id=10759086146241334010 stage=final startNs=10129339180916 endNs=10131744261875
+EKV_REPLAY_FINAL id=63DBEAA7-1728-42B8-961B-87FF069503A6 drafts=11 stateNs=10131744348375 text=ئیسرائیلداوای هەبوونی سپا دەکات بە بەردەوامی لە دۆڵەکەدا بۆ ماوەی دەساڵ کاتێک ڕێکەوتنەکە واژۆکرا لە کاتێکدا فەڵەستین ڕەزامەندە بۆ و هەبوونە تەنها بۆ بماوەی پێن ساڵ
+EKV_REPLAY_MEMORY id=63DBEAA7-1728-42B8-961B-87FF069503A6 peak_bytes=1770442320
+EKV_REPLAY id=63DBEAA7-1728-42B8-961B-87FF069503A6 file=10759086146241334010.wav sha256=9f8e68160534fa02860cfc90dd70ddea0130e32a1b895bc6f460caa93b14ae1b expected=204480 outcome=end pass=true consumed=204480 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=2240 queuePeakBlocks=2 queueP95ns=43166 maxArrivalLatenessNs=24041791 originNs=10116510766875 firstArrivalNs=10116521794791 lastConsumeNs=10129291791750 error=
+EKV_REPLAY_FRAME id=63DBEAA7-1728-42B8-961B-87FF069503A6 stage=FINAL seq=0 estimatedNs=10131801320499
+EKV_PREPARE id=10718237189896345645 startNs=10132326562291 readyNs=10132327276041
+EKV_DECODE id=10718237189896345645 stage=draft samples=3840 startNs=10133619342541 endNs=10133705084833
+EKV_DECODE id=10718237189896345645 stage=draft samples=6400 startNs=10133779245125 endNs=10133873396625
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=1 stateNs=10133873449833 text=است
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=1 estimatedNs=10133914372249
+EKV_DECODE id=10718237189896345645 stage=draft samples=9600 startNs=10133979224750 endNs=10134109725083
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=2 stateNs=10134109767500 text=استاك
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=2 estimatedNs=10134147727624
+EKV_DECODE id=10718237189896345645 stage=draft samples=12160 startNs=10134139223583 endNs=10134292107666
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=3 stateNs=10134292156833 text=استاكز
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=3 estimatedNs=10134310834666
+EKV_DECODE id=10718237189896345645 stage=draft samples=15680 startNs=10134359226333 endNs=10134548603166
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=4 stateNs=10134548653208 text=استا كزرب
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=4 estimatedNs=10134589434749
+EKV_DECODE id=10718237189896345645 stage=draft samples=18400 startNs=10134550668625 endNs=10134776673166
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=5 stateNs=10134776718583 text=استا كزول برد
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=5 estimatedNs=10134814455540
+EKV_DECODE id=10718237189896345645 stage=draft samples=34880 startNs=10135559335875 endNs=10135990825291
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=6 stateNs=10135990874541 text=است كزور بردستلكم مردوج
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=6 estimatedNs=10136014566124
+EKV_DECODE id=10718237189896345645 stage=draft samples=52480 startNs=10136659343458 endNs=10137292932000
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=7 stateNs=10137292980166 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=7 estimatedNs=10137314685124
+EKV_DECODE id=10718237189896345645 stage=draft samples=16640 startNs=10137939323208 endNs=10138175350583
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=8 stateNs=10138175399250 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=8 estimatedNs=10138194306415
+EKV_DECODE id=10718237189896345645 stage=draft samples=18880 startNs=10140889339000 endNs=10141148563583
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=9 stateNs=10141148609541 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم بxaراd كلاwi
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=9 estimatedNs=10141185873708
+EKV_DECODE id=10718237189896345645 stage=draft samples=34400 startNs=10141859356666 endNs=10142287003416
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=10 stateNs=10142287051708 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم bahaaraad kiraawisaade wataata
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=10 estimatedNs=10142323478249
+EKV_DECODE id=10718237189896345645 stage=draft samples=52000 startNs=10142959339166 endNs=10143586274041
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=11 stateNs=10143586318541 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم bahaaraad kraawi saade wataatama banabangakan
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=11 estimatedNs=10143623597707
+EKV_DECODE id=10718237189896345645 stage=draft samples=17920 startNs=10145949381875 endNs=10146193976166
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=12 stateNs=10146194022958 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم bahaaraad kraawi saade wataatama banabangakan وكر عليبا
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=12 estimatedNs=10146232170124
+EKV_DECODE id=10718237189896345645 stage=draft samples=33440 startNs=10146919475625 endNs=10147331454666
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=13 stateNs=10147331499708 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم bahaaraad kraawi saade wataatama banabangakan wكو علi بابو بiبaلiتuن
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=13 estimatedNs=10147365607999
+EKV_DECODE id=10718237189896345645 stage=draft samples=21120 startNs=10149199392333 endNs=10149481557958
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=14 stateNs=10149481602666 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم bahaaraad kraawi saade wataatama banabangakan wكو علi بابو بiبaلiتuن متائبتي شكلي
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=14 estimatedNs=10149524139249
+EKV_DECODE id=10718237189896345645 stage=draft samples=17600 startNs=10151019346916 endNs=10151255329875
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=15 stateNs=10151255376291 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم bahaaraad kraawi saade wataatama banabangakan wكو علi بابو بiبaلiتuن متائبتي شكلي diojavai
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=15 estimatedNs=10151286801041
+EKV_DECODE id=10718237189896345645 stage=draft samples=16320 startNs=10152039354458 endNs=10152261407083
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=16 stateNs=10152261454708 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم bahaaraad kraawi saade wataatama banabangakan wكو علi بابو بiبaلiتuن متائبتي شكلي diojavai لقال سند
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=16 estimatedNs=10152299393874
+EKV_DECODE id=10718237189896345645 stage=draft samples=32000 startNs=10153019323291 endNs=10153417621666
+EKV_REPLAY_DRAFT id=01C34EAE-842B-42E8-8A33-8AFD957A9305 seq=17 stateNs=10153417667208 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵەدوورگەکە داخوانی زافايم bahaaraad kraawi saade wataatama banabangakan wكو علi بابو بiبaلiتuن متائبتي شكلي diojavai لەگەڵ چەندان بەهاراتی بۆندە
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=DRAFT seq=17 estimatedNs=10153449499374
+EKV_DECODE id=10718237189896345645 stage=draft samples=44160 startNs=10153779410333 endNs=10154315221583
+EKV_REPLAY_DRAIN id=01C34EAE-842B-42E8-8A33-8AFD957A9305 waitNs=24937833
+EKV_DECODE id=10718237189896345645 stage=final startNs=10154315300416 endNs=10158677645916
+EKV_REPLAY_FINAL id=01C34EAE-842B-42E8-8A33-8AFD957A9305 drafts=17 stateNs=10158677702500 text=ئێستا کە زۆر بەردەستە لەکۆ مەڵە دورگەکەدا خواردنی جاڤایی یامەچەشنەهەر لە خواردنی بەهاراتکراوی سادە وە تا تامە بەناوبانگەکان کە چابیەکان هەزیان لەو وەک و عەلی بابەو بیبەری تونو شەکر بە تایبەتی شەکری جوێزهیندی و جاڤایی لەگاڵ چەندان بەهاراتی بۆنداردا
+EKV_REPLAY_MEMORY id=01C34EAE-842B-42E8-8A33-8AFD957A9305 peak_bytes=2007387944
+EKV_REPLAY id=01C34EAE-842B-42E8-8A33-8AFD957A9305 file=10718237189896345645.wav sha256=b744fd6e847b2ca69102d877a96d70cf919408286cc2773a63932bfc1c08c6a7 expected=351360 outcome=end pass=true consumed=351360 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=640 queuePeakBlocks=0 queueP95ns=49791 maxArrivalLatenessNs=5800500 originNs=10132328094916 firstArrivalNs=10132339166750 lastConsumeNs=10154289187208 error=
+EKV_REPLAY_FRAME id=01C34EAE-842B-42E8-8A33-8AFD957A9305 stage=FINAL seq=0 estimatedNs=10158716649625
+EKV_PREPARE id=10623784092146445277 startNs=10159259426791 readyNs=10159260147583
+EKV_DECODE id=10623784092146445277 stage=draft samples=3840 startNs=10160342519125 endNs=10160426213708
+EKV_DECODE id=10623784092146445277 stage=draft samples=6400 startNs=10160502407250 endNs=10160595986083
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=1 stateNs=10160596036625 text=يج
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=1 estimatedNs=10160633491499
+EKV_DECODE id=10623784092146445277 stage=draft samples=8960 startNs=10160662409708 endNs=10160789283458
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=2 stateNs=10160789336791 text=تežنا
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=2 estimatedNs=10160825176041
+EKV_DECODE id=10623784092146445277 stage=draft samples=11520 startNs=10160822380875 endNs=10160971290333
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=3 stateNs=10160971335916 text=tije ženan
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=3 estimatedNs=10161000192249
+EKV_DECODE id=10623784092146445277 stage=draft samples=14080 startNs=10160982139208 endNs=10161158696291
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=4 stateNs=10161158738916 text=tveženam peš
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=4 estimatedNs=10161200210041
+EKV_DECODE id=10623784092146445277 stage=draft samples=16640 startNs=10161160230541 endNs=10161365703000
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=5 stateNs=10161365750791 text=tue žeناn pešne
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=5 estimatedNs=10161383560416
+EKV_DECODE id=10623784092146445277 stage=draft samples=32000 startNs=10162101605833 endNs=10162508473958
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=6 stateNs=10162508519333 text=تووێژەنان پێشنیارێوە یان کردووەکە
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=6 estimatedNs=10162550334083
+EKV_DECODE id=10623784092146445277 stage=draft samples=49760 startNs=10163212479583 endNs=10163815786958
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=7 stateNs=10163815831625 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندا ئەمە کرکی
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=7 estimatedNs=10163833785458
+EKV_DECODE id=10623784092146445277 stage=draft samples=65760 startNs=10164212574333 endNs=10164999595833
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=8 stateNs=10164999643333 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندا ئەمە کلکی داینە سۆرێکی
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=8 estimatedNs=10165038062666
+EKV_DECODE id=10623784092146445277 stage=draft samples=15360 startNs=10165172450208 endNs=10165382223333
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=9 stateNs=10165382270708 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندا ئەمە کلکی داینە سۆرێکی بتوك برام
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=9 estimatedNs=10165396429166
+EKV_DECODE id=10623784092146445277 stage=draft samples=31840 startNs=10166202254708 endNs=10166603664333
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=10 stateNs=10166603712083 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندا ئەمە کلکی داینە سۆرێکی بسوك برام من مناكاك قلاوي
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=10 estimatedNs=10166638209333
+EKV_DECODE id=10623784092146445277 stage=draft samples=47680 startNs=10167192481875 endNs=10167763022125
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=11 stateNs=10167763066708 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندا ئەمە کلکی داینە سۆرێکی بچوکە بەڵام نن موناكەك قەڵاوی گەورە کەدین شاندد
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=11 estimatedNs=10167800815958
+EKV_DECODE id=10623784092146445277 stage=draft samples=56320 startNs=10167765501750 endNs=10168419982583
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=12 stateNs=10168420027625 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندا ئەمە کلکی داینە سۆرێکی بچو کە بەڵام ن مونەکە قەڵەوی گەورەکەریشان دەدات
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=12 estimatedNs=10168450876333
+EKV_DECODE id=10623784092146445277 stage=draft samples=15360 startNs=10168692498708 endNs=10168904175291
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=13 stateNs=10168904219958 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندا ئەمە کلکی داینە سۆرێکی بچو کە بەڵام ن مونەکە قەڵەوی گەورەکەریشان دەدات 那我
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=13 estimatedNs=10168950921458
+EKV_DECODE id=10623784092146445277 stage=draft samples=30720 startNs=10169652133541 endNs=10170044995583
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=14 stateNs=10170045040291 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندا ئەمە کلکی داینە سۆرێکی بچو کە بەڵام ن مونەکە قەڵەوی گەورەکەریشان دەدات نوg خوارa وay بeeس
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=14 estimatedNs=10170076025082
+EKV_DECODE id=10623784092146445277 stage=draft samples=42720 startNs=10170402567875 endNs=10170926755458
+EKV_REPLAY_DRAFT id=9B284ADB-30F2-4EB9-A231-08C10766C53A seq=15 stateNs=10170926800583 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندا ئەمە کلکی داینە سۆرێکی بچو کە بەڵام ن مونەکە قەڵەوی گەورەکەریشان دەدات نەوەک خوارەوەی بێچوەکا
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=DRAFT seq=15 estimatedNs=10170951105916
+EKV_REPLAY_DRAIN id=9B284ADB-30F2-4EB9-A231-08C10766C53A waitNs=126667
+EKV_DECODE id=10623784092146445277 stage=final startNs=10171326594375 endNs=10173579344333
+EKV_REPLAY_FINAL id=9B284ADB-30F2-4EB9-A231-08C10766C53A drafts=15 stateNs=10173579400333 text=توێژەنان پێشنیارێوەیان کردووە کە هەرچەندە ئەمە کلکی داینە سۆرێکی بچوو کە بەڵام نموونەکە قەڵەوی گەورەکە نیشان دەدات نەوەک خوارەوەی بێچوەکە
+EKV_REPLAY_MEMORY id=9B284ADB-30F2-4EB9-A231-08C10766C53A peak_bytes=2007387944
+EKV_REPLAY id=9B284ADB-30F2-4EB9-A231-08C10766C53A file=10623784092146445277.wav sha256=2fc57e12f5c864c59d43fb42e44561ef06309bf21fe567ad2cff389fda12f3de expected=192960 outcome=end pass=true consumed=192960 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=960 queuePeakBlocks=0 queueP95ns=47916 maxArrivalLatenessNs=1809667 originNs=10159261258958 firstArrivalNs=10159272328875 lastConsumeNs=10171322327541 error=
+EKV_REPLAY_FRAME id=9B284ADB-30F2-4EB9-A231-08C10766C53A stage=FINAL seq=0 estimatedNs=10173618017415
+EKV_PREPARE id=10433190303413508291 startNs=10174161452791 readyNs=10174162096333
+EKV_DECODE id=10433190303413508291 stage=draft samples=3840 startNs=10175174324208 endNs=10175256711666
+EKV_DECODE id=10433190303413508291 stage=draft samples=6400 startNs=10175334342958 endNs=10175426765875
+EKV_DECODE id=10433190303413508291 stage=draft samples=8960 startNs=10175494334958 endNs=10175618266583
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=1 stateNs=10175618315833 text=طها
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=1 estimatedNs=10175651537791
+EKV_DECODE id=10433190303413508291 stage=draft samples=13440 startNs=10175774419083 endNs=10175956112416
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=2 stateNs=10175956161875 text=صدهاشتخ
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=2 estimatedNs=10175989067707
+EKV_DECODE id=10433190303413508291 stage=draft samples=16000 startNs=10175958068458 endNs=10176153221583
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=3 stateNs=10176153265416 text=صطهاشت خر
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=3 estimatedNs=10176189086083
+EKV_DECODE id=10433190303413508291 stage=draft samples=18560 startNs=10176155142250 endNs=10176381184708
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=4 stateNs=10176381228333 text=صطوهاشت خرات
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=4 estimatedNs=10176401606041
+EKV_DECODE id=10433190303413508291 stage=draft samples=38880 startNs=10177364494291 endNs=10177839460333
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=5 stateNs=10177839505708 text=سه خۆراکی چاپان بۆک
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=5 estimatedNs=10177876741208
+EKV_DECODE id=10433190303413508291 stage=draft samples=15360 startNs=10178324286541 endNs=10178538405666
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=6 stateNs=10178538453291 text=سه خۆراکی چاپان بۆک لهندوسيدة
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=6 estimatedNs=10178576805416
+EKV_DECODE id=10433190303413508291 stage=draft samples=30720 startNs=10179284456666 endNs=10179673827958
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=7 stateNs=10179673874875 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆرا
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=7 estimatedNs=10179701908916
+EKV_DECODE id=10433190303413508291 stage=draft samples=46080 startNs=10180244450333 endNs=10180806496416
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=8 stateNs=10180806542250 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شی
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=8 estimatedNs=10180839512916
+EKV_DECODE id=10433190303413508291 stage=draft samples=61440 startNs=10181204448708 endNs=10181945308041
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=9 stateNs=10181945352750 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شیرینیە و میوەو چەرە
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=9 estimatedNs=10181977117625
+EKV_DECODE id=10433190303413508291 stage=draft samples=64000 startNs=10181947449208 endNs=10182696825875
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=10 stateNs=10182696869083 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شیرینیە و میوەو چەرەس
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=10 estimatedNs=10182735520375
+EKV_DECODE id=10433190303413508291 stage=draft samples=16960 startNs=10182699071375 endNs=10182900075166
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=11 stateNs=10182900121958 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شیرینیە و میوەو چەرەس ت الجمو
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=11 estimatedNs=10182914925958
+EKV_DECODE id=10433190303413508291 stage=draft samples=15840 startNs=10183414450583 endNs=10183635240208
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=12 stateNs=10183635285083 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شیرینیە و میوەو چەرەس ت الجمو هتدبي
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=12 estimatedNs=10183677273708
+EKV_DECODE id=10433190303413508291 stage=draft samples=15520 startNs=10184384447791 endNs=10184595764875
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=13 stateNs=10184595808500 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شیرینیە و میوەو چەرەس ت الجمو هتدبي كللان خان
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=13 estimatedNs=10184627361041
+EKV_DECODE id=10433190303413508291 stage=draft samples=31840 startNs=10185404057666 endNs=10185806352375
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=14 stateNs=10185806397583 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شیرینیە و میوەو چەرەس ت الجمو هتدبي كللان خوا وندەكان يان و دبخش
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=14 estimatedNs=10185839971916
+EKV_DECODE id=10433190303413508291 stage=draft samples=40000 startNs=10185914322208 endNs=10186375610833
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=15 stateNs=10186375653166 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شیرینیە و میوەو چەرەس ت الجمو هتدبي کە لەلایان خواوەندەکانیان ەوە دەبەخشرێت
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=15 estimatedNs=10186394745749
+EKV_DECODE id=10433190303413508291 stage=draft samples=15360 startNs=10186874446166 endNs=10187092752875
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=16 stateNs=10187092799833 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شیرینیە و میوەو چەرەس ت الجمو هتدبي کە لەلایان خواوەندەکانیان ەوە دەبەخشرێت فاشكاشكراب
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=16 estimatedNs=10187127590957
+EKV_DECODE id=10433190303413508291 stage=draft samples=32320 startNs=10187934428583 endNs=10188334860541
+EKV_REPLAY_DRAFT id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 seq=17 stateNs=10188334903625 text=سه خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاوشەش خۆراکەیە وەکو شیرینیە و میوەو چەرەس ت الجمو هتدبي کە لەلایان خواوەندەکانیان ەوە دەبەخشرێت پێشکەش کرا بباوەشییام
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=DRAFT seq=17 estimatedNs=10188377705666
+EKV_REPLAY_DRAIN id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 waitNs=135250
+EKV_DECODE id=10433190303413508291 stage=final startNs=10190370324250 endNs=10193466601208
+EKV_REPLAY_FINAL id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 drafts=17 stateNs=10193466660083 text=1٨ خۆراکی چاپانبۆک لە هیندۆسیدا 5٦ خۆراکهەیە وەک و شیرینی و میوەو چەرەس و ژەم و هەتادوایی کە لە لایان خواوەندەکانیانەوە دەبەخشرێت پێشکەشکرا بەبابەشیام
+EKV_REPLAY_MEMORY id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 peak_bytes=2007387944
+EKV_REPLAY id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 file=10433190303413508291.wav sha256=b4893978fc5c4066633285f7c79c14dc43e1a4b78a166793bd6d6a9b7fb296c6 expected=259200 outcome=end pass=true consumed=259200 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=640 queuePeakBlocks=0 queueP95ns=47000 maxArrivalLatenessNs=2107208 originNs=10174163203250 firstArrivalNs=10174174276958 lastConsumeNs=10190364278041 error=
+EKV_REPLAY_FRAME id=91402AF8-3FEF-442B-9C7C-E8D707BB96A1 stage=FINAL seq=0 estimatedNs=10193503176125
+EKV_PREPARE id=1006257020025016188 startNs=10194040532625 readyNs=10194041185250
+EKV_DECODE id=1006257020025016188 stage=draft samples=3840 startNs=10195283182208 endNs=10195371937750
+EKV_DECODE id=1006257020025016188 stage=draft samples=6400 startNs=10195442865166 endNs=10195536395291
+EKV_DECODE id=1006257020025016188 stage=draft samples=8960 startNs=10195603037833 endNs=10195723010541
+EKV_REPLAY_DRAFT id=8C823214-88E9-4317-BF2F-83940023718B seq=1 stateNs=10195723057875 text=ن
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=DRAFT seq=1 estimatedNs=10195753382124
+EKV_DECODE id=1006257020025016188 stage=draft samples=11520 startNs=10195763025333 endNs=10195913024083
+EKV_REPLAY_DRAFT id=8C823214-88E9-4317-BF2F-83940023718B seq=2 stateNs=10195913071166 text=بونونفير
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=DRAFT seq=2 estimatedNs=10195953400583
+EKV_DECODE id=1006257020025016188 stage=draft samples=14080 startNs=10195923032541 endNs=10196099214541
+EKV_REPLAY_DRAFT id=8C823214-88E9-4317-BF2F-83940023718B seq=3 stateNs=10196099261500 text=بونون فيربن
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=DRAFT seq=3 estimatedNs=10196136750291
+EKV_DECODE id=1006257020025016188 stage=draft samples=16640 startNs=10196101276625 endNs=10196307221416
+EKV_DECODE id=1006257020025016188 stage=draft samples=32160 startNs=10197053152125 endNs=10197448712291
+EKV_REPLAY_DRAFT id=8C823214-88E9-4317-BF2F-83940023718B seq=4 stateNs=10197448757458 text=بونونا فيربون تكراون كمرات
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=DRAFT seq=4 estimatedNs=10197486874291
+EKV_DECODE id=1006257020025016188 stage=draft samples=50400 startNs=10198193146958 endNs=10198802560333
+EKV_REPLAY_DRAFT id=8C823214-88E9-4317-BF2F-83940023718B seq=5 stateNs=10198802603041 text=بۆنونەفێربون وتەکەڕابوونی کۆمڕایەتی پێشنار دەکرێن
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=DRAFT seq=5 estimatedNs=10198824497582
+EKV_DECODE id=1006257020025016188 stage=draft samples=65760 startNs=10199153156916 endNs=10199934274000
+EKV_REPLAY_DRAFT id=8C823214-88E9-4317-BF2F-83940023718B seq=6 stateNs=10199934318250 text=بۆنونەفێربوون و تەکە ڵاوبونی کۆمەڵایەتی پێشنار دەکرێن بەوەی هاندەریکرن
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=DRAFT seq=6 estimatedNs=10199953767749
+EKV_DECODE id=1006257020025016188 stage=draft samples=74560 startNs=10199937199250 endNs=10200785349833
+EKV_REPLAY_DRAFT id=8C823214-88E9-4317-BF2F-83940023718B seq=7 stateNs=10200785398041 text=بۆنونەفێربوون و تەکە ڵاوبونی کۆمەڵایەتی پێشنار دەکرێن بەوەی هاندەریکرن بنو بۆبەکە
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=DRAFT seq=7 estimatedNs=10200799678874
+EKV_DECODE id=1006257020025016188 stage=draft samples=19680 startNs=10200933025500 endNs=10201180273041
+EKV_REPLAY_DRAFT id=8C823214-88E9-4317-BF2F-83940023718B seq=8 stateNs=10201180321666 text=بۆنونەفێربوون و تەکە ڵاوبونی کۆمەڵایەتی پێشنار دەکرێن بەوەی هاندەریکرن بنو بۆبەکە arna internet
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=DRAFT seq=8 estimatedNs=10201203882791
+EKV_DECODE id=1006257020025016188 stage=draft samples=20320 startNs=10202203180875 endNs=10202474834041
+EKV_REPLAY_DRAFT id=8C823214-88E9-4317-BF2F-83940023718B seq=9 stateNs=10202474875916 text=بۆنونەفێربوون و تەکە ڵاوبونی کۆمەڵایەتی پێشنار دەکرێن بەوەی هاندەریکرن بنو بۆبەکە arna internet ي مزو ك
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=DRAFT seq=9 estimatedNs=10202504002082
+EKV_REPLAY_DRAIN id=8C823214-88E9-4317-BF2F-83940023718B waitNs=130000
+EKV_DECODE id=1006257020025016188 stage=final startNs=10204248299458 endNs=10206114749916
+EKV_REPLAY_FINAL id=8C823214-88E9-4317-BF2F-83940023718B drafts=9 stateNs=10206114806791 text=بۆنونەفێربوون و تەکەڵاوبوونی کۆمەڵاتی پێشنار دەکرێن بەوەی هاندەریکرن بن و بۆ بەکارنانی ئینتەرنێت جەیمز و هەمانیتر 1٩٩5
+EKV_REPLAY_MEMORY id=8C823214-88E9-4317-BF2F-83940023718B peak_bytes=2007387944
+EKV_REPLAY id=8C823214-88E9-4317-BF2F-83940023718B file=1006257020025016188.wav sha256=f87a0f666c7d64d0c102a966edad9ae4ace33b9461f6a9d6d2cf624091609c65 expected=163200 outcome=end pass=true consumed=163200 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=1920 queuePeakBlocks=0 queueP95ns=46584 maxArrivalLatenessNs=1245875 originNs=10194041897625 firstArrivalNs=10194052985125 lastConsumeNs=10204242974875 error=
+EKV_REPLAY_FRAME id=8C823214-88E9-4317-BF2F-83940023718B stage=FINAL seq=0 estimatedNs=10206155179499
+EKV_PREPARE id=hawrami-sample startNs=10206692013958 readyNs=10206812789541
+EKV_DECODE id=hawrami-sample stage=draft samples=3840 startNs=10207122925625 endNs=10207195382208
+EKV_REPLAY_DRAFT id=71F59613-0FFA-46A4-82EF-588C24FDA54D seq=1 stateNs=10207195434333 text=i'm sorry i'm sorry i'm sorry
+EKV_REPLAY_FRAME id=71F59613-0FFA-46A4-82EF-588C24FDA54D stage=DRAFT seq=1 estimatedNs=10207229436207
+EKV_DECODE id=hawrami-sample stage=draft samples=6400 startNs=10207282784791 endNs=10207329970208
+EKV_REPLAY_DRAFT id=71F59613-0FFA-46A4-82EF-588C24FDA54D seq=2 stateNs=10207330016041 text=ئاسە ئاسە
+EKV_REPLAY_FRAME id=71F59613-0FFA-46A4-82EF-588C24FDA54D stage=DRAFT seq=2 estimatedNs=10207354447916
+EKV_DECODE id=hawrami-sample stage=draft samples=8960 startNs=10207442796916 endNs=10207581289583
+EKV_REPLAY_DRAFT id=71F59613-0FFA-46A4-82EF-588C24FDA54D seq=3 stateNs=10207581343166 text=ئا سای ئا سای ئا سای ئا ئا سای ئا ئا سای ئا ئا سای ئ ئا ئ ئا سای
+EKV_REPLAY_FRAME id=71F59613-0FFA-46A4-82EF-588C24FDA54D stage=DRAFT seq=3 estimatedNs=10207604470499
+EKV_DECODE id=hawrami-sample stage=draft samples=11520 startNs=10207601979916 endNs=10207722587000
+EKV_REPLAY_DRAFT id=71F59613-0FFA-46A4-82EF-588C24FDA54D seq=4 stateNs=10207722631333 text=ئاسایی م ئ ئاسایی م ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ
+EKV_REPLAY_FRAME id=71F59613-0FFA-46A4-82EF-588C24FDA54D stage=DRAFT seq=4 estimatedNs=10207754484000
+EKV_DECODE id=hawrami-sample stage=draft samples=14080 startNs=10207762808416 endNs=10208130668083
+EKV_REPLAY_DRAFT id=71F59613-0FFA-46A4-82EF-588C24FDA54D seq=5 stateNs=10208130722500 text=ئاسایی من ئا ساییەن من ئا ساییەن من ئا ساییەن من ئا ئاسایەیەن من ئا ئاسایەیەن من ئا ئاسایەیەن من ئا ئاسایەیەن من ئا ئاسایەیەن من ئا ئاسایەیەن من ئا ئاسایەیەن من ئا ئاسایەیەن من ئا ئاسایەیەن من
+EKV_REPLAY_FRAME id=71F59613-0FFA-46A4-82EF-588C24FDA54D stage=DRAFT seq=5 estimatedNs=10208154520499
+EKV_DECODE id=hawrami-sample stage=draft samples=16640 startNs=10208133421458 endNs=10208641089708
+EKV_REPLAY_DRAFT id=71F59613-0FFA-46A4-82EF-588C24FDA54D seq=6 stateNs=10208641153583 text=ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ ئ �
+EKV_REPLAY_FRAME id=71F59613-0FFA-46A4-82EF-588C24FDA54D stage=DRAFT seq=6 estimatedNs=10208679568499
+EKV_DECODE id=hawrami-sample stage=draft samples=32000 startNs=10208882905333 endNs=10209417420291
+EKV_REPLAY_DRAFT id=71F59613-0FFA-46A4-82EF-588C24FDA54D seq=7 stateNs=10209417482250 text=ئاسایێ من من وینوو کە هۆش کە هۆشی ئاسایێن من وینوو کە هۆشی ئا سایێن من وینوو کە هۆشی ئا سایێن من وینوو کە هۆشی ئا سایێن من وینوو کە هۆشی ئا سایێن من وینوو کە هۆشی ئا سایێن من وینوو کە هۆشی ئا سایێن من وینوو کە هۆشی ئا سایێن من وینوو کە هۆشی ئا سایێن من وینوو کە ه
+EKV_REPLAY_FRAME id=71F59613-0FFA-46A4-82EF-588C24FDA54D stage=DRAFT seq=7 estimatedNs=10209454639999
+EKV_DECODE id=hawrami-sample stage=draft samples=47360 startNs=10209842900791 endNs=10210274457625
+EKV_REPLAY_DRAIN id=71F59613-0FFA-46A4-82EF-588C24FDA54D waitNs=1455167
+EKV_DECODE id=hawrami-sample stage=final startNs=10210274519875 endNs=10211201651416
+EKV_REPLAY_FINAL id=71F59613-0FFA-46A4-82EF-588C24FDA54D drafts=7 stateNs=10211203572791 text=ئاسایەن من وینو کە هۆششا هەن تۆوە
+EKV_REPLAY_MEMORY id=71F59613-0FFA-46A4-82EF-588C24FDA54D peak_bytes=2007387944
+EKV_REPLAY id=71F59613-0FFA-46A4-82EF-588C24FDA54D file=hawrami-sample.wav sha256=170ff1a608c7c9d1786d1444b447043383b526e5b0274f09c1457a5a76916803 expected=57600 outcome=end pass=true consumed=57600 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=1280 queuePeakBlocks=0 queueP95ns=43167 maxArrivalLatenessNs=1243333 originNs=10206671663208 firstArrivalNs=10206682447708 lastConsumeNs=10210272784041 error=
+EKV_PREPARE id=hawrami-comparison startNs=10211748870500 readyNs=10211812239041
+EKV_DECODE id=hawrami-comparison stage=draft samples=3840 startNs=10212299245041 endNs=10212373158125
+EKV_REPLAY_DRAFT id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 seq=1 stateNs=10212373209166 text=سەڎ سەڎ
+EKV_REPLAY_FRAME id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 stage=DRAFT seq=1 estimatedNs=10212404911583
+EKV_DECODE id=hawrami-comparison stage=draft samples=6400 startNs=10212459327750 endNs=10212507564166
+EKV_REPLAY_DRAFT id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 seq=2 stateNs=10212507612583 text=ساڕ ساڕ
+EKV_REPLAY_FRAME id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 stage=DRAFT seq=2 estimatedNs=10212542424041
+EKV_DECODE id=hawrami-comparison stage=draft samples=8960 startNs=10212619152083 endNs=10213083915833
+EKV_REPLAY_DRAFT id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 seq=3 stateNs=10213083968750 text=سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد سەعاد
+EKV_REPLAY_FRAME id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 stage=DRAFT seq=3 estimatedNs=10213104975333
+EKV_DECODE id=hawrami-comparison stage=draft samples=14080 startNs=10213086694708 endNs=10213594872458
+EKV_REPLAY_DRAFT id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 seq=4 stateNs=10213594925291 text=سەعات وەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن سەعات دوەن س
+EKV_REPLAY_FRAME id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 stage=DRAFT seq=4 estimatedNs=10213630023291
+EKV_DECODE id=hawrami-comparison stage=draft samples=16640 startNs=10213598035125 endNs=10214119946125
+EKV_REPLAY_DRAFT id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 seq=5 stateNs=10214119996666 text=س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س س
+EKV_REPLAY_FRAME id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 stage=DRAFT seq=5 estimatedNs=10214138403624
+EKV_DECODE id=hawrami-comparison stage=draft samples=32000 startNs=10214120207958 endNs=10214489607833
+EKV_REPLAY_DRAIN id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 waitNs=344417
+EKV_DECODE id=hawrami-comparison stage=final startNs=10214489669625 endNs=10215444468875
+EKV_REPLAY_FINAL id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 drafts=5 stateNs=10215446183000 text=سەعات دوانزە خەریکە تەمامیۊ
+EKV_REPLAY_MEMORY id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 peak_bytes=2007387944
+EKV_REPLAY id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 file=hawrami-comparison.wav sha256=3537bae46d47466ed72368971dd4fcd377d1ebaf3112bb8a3ff11d5ba36892e6 expected=44160 outcome=end pass=true consumed=44160 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=640 queuePeakBlocks=0 queueP95ns=41458 maxArrivalLatenessNs=1276916 originNs=10211728013375 firstArrivalNs=10211739128583 lastConsumeNs=10214489125083 error=
+EKV_REPLAY_FRAME id=17DC3841-2798-44CA-8B2B-1275FEB2C2A4 stage=FINAL seq=0 estimatedNs=10215480193166
+EKV_REVIEWED_REPLAY pass=true draftsEnabled=true

@@ -1,0 +1,121 @@
+{
+  "clips": 10,
+  "dataset_speaker_ids": 4,
+  "raw_cer": {
+    "edits": 31,
+    "reference_units": 403,
+    "rate": 0.0769
+  },
+  "normalized_cer": {
+    "edits": 25,
+    "reference_units": 397,
+    "rate": 0.063
+  },
+  "normalized_wer": {
+    "edits": 26,
+    "reference_units": 69,
+    "rate": 0.3768
+  },
+  "results": [
+    {
+      "name": "hawrami-0",
+      "row": 0,
+      "speaker": "SPEAKER_55",
+      "reference": "ئاسایین، من وینوو کە هۆششاهەن تۆوە",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/0/audio/audio.mp3",
+      "wav_sha256": "170ff1a608c7c9d1786d1444b447043383b526e5b0274f09c1457a5a76916803",
+      "prediction": "ئاسایێن من وینو کە هۆششا هەن تۆوە",
+      "host_seconds_including_load": 3.237
+    },
+    {
+      "name": "hawrami-136",
+      "row": 136,
+      "speaker": "SPEAKER_55",
+      "reference": "تا تەئکیدش کەرۆوە کە هیشتای وەشەش گەرەکەنە.",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/136/audio/audio.mp3",
+      "wav_sha256": "a0bc00617174141a479ad4f455569b6837b61da1a94f09573e3de3286098ba9f",
+      "prediction": "تا تەئەکی دش کەرۆوە کە هیشتای وەشەش گەرەکەنا",
+      "host_seconds_including_load": 2.178
+    },
+    {
+      "name": "hawrami-137",
+      "row": 137,
+      "speaker": "SPEAKER_55",
+      "reference": "چێوێو مەو پەنە تا بووسی تا هەست بە هیچ ناڕەحەتیێ نەکەری.",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/137/audio/audio.mp3",
+      "wav_sha256": "2cb217b0af530773411f6700de509e1d21be635a8b3832da110545b51168c668",
+      "prediction": "چێوێو مەو پەنە تابوسی تا هەست بە هیچ نارەحەتیێ نەکەری",
+      "host_seconds_including_load": 0.863
+    },
+    {
+      "name": "hawrami-138",
+      "row": 138,
+      "speaker": "SPEAKER_55",
+      "reference": "حەتمەن عانوو نیشتەیرە هەواپەیماکەی کەوە بیەناوە",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/138/audio/audio.mp3",
+      "wav_sha256": "9ced73948f9d2707a2b2cbb14cfb7a7ba1669635e9ed5c3a9db9ab417a43b245",
+      "prediction": "حەتمەن عانوو نیشتەیرەەو هەواپەی ماکەی کەوە بیەناوە",
+      "host_seconds_including_load": 3.031
+    },
+    {
+      "name": "hawrami-139",
+      "row": 139,
+      "speaker": "SPEAKER_62",
+      "reference": "بزانۆ ئاڐ زانانش یا نا",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/139/audio/audio.mp3",
+      "wav_sha256": "5f72ec3f7a383451aeacf56f325f1ceb2ae8cb524417bf21dc3b83c4b24f2131",
+      "prediction": "بزانۆ ئاڎ زاناژیانا",
+      "host_seconds_including_load": 0.751
+    },
+    {
+      "name": "hawrami-323",
+      "row": 323,
+      "speaker": "SPEAKER_18",
+      "reference": "ئەننە گەورە نەبێنا تا بە دیایە تەرسنووش",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/323/audio/audio.mp3",
+      "wav_sha256": "3c817d31fa5c8ffc88b6837b8c909edd008d293dc482e7c2ffd9c27d9ea1feaf",
+      "prediction": "ئەننە گەورە نەبێنە تا بە دیایە تەرسنوش",
+      "host_seconds_including_load": 0.813
+    },
+    {
+      "name": "hawrami-324",
+      "row": 324,
+      "speaker": "SPEAKER_18",
+      "reference": "ئینە ماناش ئانێنە کە هەرمانەکێما تەمامیا.",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/324/audio/audio.mp3",
+      "wav_sha256": "b85bb054a711af356eac1c432b166a6be536c851ac2cb914208b913a2477e01d",
+      "prediction": "ئینە ماناش ئانێنە کە هەرمانەکێما تەمامیا",
+      "host_seconds_including_load": 0.795
+    },
+    {
+      "name": "hawrami-325",
+      "row": 325,
+      "speaker": "SPEAKER_18",
+      "reference": "سێوەر و کەسیە کە هەرگیز نەڐیەبێش",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/325/audio/audio.mp3",
+      "wav_sha256": "f067c83c2f4b13282f8d3632b6d918ff74b20070f35a1f3c7a6a8cc15e2c680a",
+      "prediction": "سێوەر و کەسیەکە هەرگیز نەڎیەبێش",
+      "host_seconds_including_load": 0.825
+    },
+    {
+      "name": "hawrami-641",
+      "row": 641,
+      "speaker": "SPEAKER_62",
+      "reference": "هەرچن پەی دەس پەنە کەردەی واتەبێشا پاڐی، وەلێ ئاڐ لوابێ وتەبێ",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/641/audio/audio.mp3",
+      "wav_sha256": "825b9c433f467d2d68c7bbb0b8189ed3f4a7c217f112ec35951e3b9d0dda2471",
+      "prediction": "هەرچن پەی دەس پەنە کەردەی واتەبێشا پاڎی وەلێئاڎ لوابێ وتەبێ",
+      "host_seconds_including_load": 0.921
+    },
+    {
+      "name": "hawrami-968",
+      "row": 968,
+      "speaker": "SPEAKER_43",
+      "reference": "سەعات دوانزە خەریکە تەمامیو.",
+      "audio_path": "/cached-assets/razhan/DOLMA-speech/--/43d6ebcb40d354dc2e152355b61f8882584ae19b/--/hawrami/test/968/audio/audio.mp3",
+      "wav_sha256": "3537bae46d47466ed72368971dd4fcd377d1ebaf3112bb8a3ff11d5ba36892e6",
+      "prediction": "سەعات دوانزە خەریکە تەمامیۊ",
+      "host_seconds_including_load": 0.789
+    }
+  ]
+}

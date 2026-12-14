@@ -1,0 +1,686 @@
+{
+  "model": "facebook/omniASR-LLM-300M",
+  "revision": "bf1698a8f6979db673a8bb5f059d03b82d5c7376",
+  "device": "Mac MPS",
+  "dtype": "BF16",
+  "beam_size": 1,
+  "language_prompt": null,
+  "load_policy": "fresh process per clip",
+  "dataset": "Google FLEURS, Conneau et al.",
+  "dataset_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "split": "ckb_iq/dev",
+  "license": "CC BY 4.0",
+  "speaker_ids": null,
+  "clips": [
+    {
+      "id": "1627",
+      "file": "10037088208308542843.wav",
+      "gender": "MALE",
+      "reference": "ژەمە رۆمانیە دێرینەکان ئەو خۆراکانەی تێدا نەبوو کە لە سەدەکانی دواتردا هاتبوو بۆ ئەوروپا لە ئەمریکا و ئاسیاوە .",
+      "frames": 145920,
+      "sha256": "e4a7f8ae0a24e7d321d5ce9bd24e39402f46947a7509aedad5987d1abec69293",
+      "source_sha256": "13318e31876829685d902db16798e4f0f16d10507914418aca57aa56d6406de0",
+      "load_seconds": 18.881,
+      "inference_seconds": 22.05,
+      "prediction": "ژەمە ڕۆمانیە دێرینەکان ئەو خۆراکانی تێدا نەبوو کە لە سەدەکانی داواتردا هاتبوو بۆ ئەوروپا لە ئەمریکا و ئاسیاوە",
+      "scores": {
+        "raw_cer": {
+          "edits": 5,
+          "units": 111
+        },
+        "raw_wer": {
+          "edits": 4,
+          "units": 19
+        },
+        "normalized_cer": {
+          "edits": 3,
+          "units": 109
+        },
+        "normalized_wer": {
+          "edits": 3,
+          "units": 18
+        }
+      },
+      "status": "final",
+      "wall_seconds": 49.473057916999096
+    },
+    {
+      "id": "1650",
+      "file": "10049193449524811295.wav",
+      "gender": "MALE",
+      "reference": "تیمساحی ئاوی سوێر بە شێوەیەکی چالاک لە ناو زەریادا ناژین، نشینگەی سەرەکییان لە سەرچاوەی ڕووبارەکانە لە باکوری شاری ڕۆکهامپتۆن.",
+      "frames": 199680,
+      "sha256": "bdf3899976ec27eb93aacefa816a25b82c51639e954d891c0a7caece45798bfd",
+      "source_sha256": "276a50e66be179a15e7178c47b9364b55bf538fb2c75b315f2da3b8872e7e47a",
+      "load_seconds": 18.7,
+      "inference_seconds": 20.687,
+      "prediction": "تیم ساحی ئاویسوێر بە شێوەیەکی چاراک لە ناو زەریادا ناژین نیشینگەی سەرەکیان لەسەر چاوەی ڕووبارەکانە لە باکووری شاری ڕۆک هام تۆن",
+      "scores": {
+        "raw_cer": {
+          "edits": 12,
+          "units": 126
+        },
+        "raw_wer": {
+          "edits": 13,
+          "units": 19
+        },
+        "normalized_cer": {
+          "edits": 10,
+          "units": 124
+        },
+        "normalized_wer": {
+          "edits": 12,
+          "units": 19
+        }
+      },
+      "status": "final",
+      "wall_seconds": 48.78546958300103
+    },
+    {
+      "id": "1655",
+      "file": "1006257020025016188.wav",
+      "gender": "MALE",
+      "reference": "بۆ نمونە، \"فێربوون\" و \"تێکەڵاوبوونی کۆمەڵایەتی\" پێشنیار دەکرێن بەوەی هاندەری گرنگ بن بۆ بەکارهێنانی ئینتەرنێت (جەیمس و ئەوانیتر، ١٩٩٥).",
+      "frames": 163200,
+      "sha256": "f87a0f666c7d64d0c102a966edad9ae4ace33b9461f6a9d6d2cf624091609c65",
+      "source_sha256": "987ad50c3199a8aeceb13b38ccaadf04965e312fda764ccd5e132f99c83e0d75",
+      "load_seconds": 14.927,
+      "inference_seconds": 18.345,
+      "prediction": "بۆ نوونەفێربوون و تەکەڵاوبوونی کۆمەڵاتی پێشنار دەکرێن بەوەی هاندەریکردن بن بۆ بەکارهێنانی ئینتەرنێت چەیمز و ئەوانی تر پێنج",
+      "scores": {
+        "raw_cer": {
+          "edits": 26,
+          "units": 135
+        },
+        "raw_wer": {
+          "edits": 11,
+          "units": 19
+        },
+        "normalized_cer": {
+          "edits": 17,
+          "units": 126
+        },
+        "normalized_wer": {
+          "edits": 11,
+          "units": 19
+        }
+      },
+      "status": "final",
+      "wall_seconds": 41.67529270799969
+    },
+    {
+      "id": "1529",
+      "file": "10114675866033980556.wav",
+      "gender": "MALE",
+      "reference": "پێشووتر جەیمی سیمینۆف بەڕێوەبەری جێبەجێکاری کۆمپانیای ڕینگ، باسی ئەوەی کرد کە کۆمپانیاکە ئەو کاتە دەستی پێکرد کە زەنگی دەرگاکەی لە دوکانەکەی لە ناو گەراجەکە نەبیستراوە.",
+      "frames": 229440,
+      "sha256": "9970c177cdaa12500ed871a6b556599ae51bcb7bbe453882b4d1bca84884574a",
+      "source_sha256": "71be7357403ff6a096b32ca64dc88fec278e8e0fcd0612325349adbf13a30478",
+      "load_seconds": 17.694,
+      "inference_seconds": 27.419,
+      "prediction": "پێشووتر جەیمی سیمۆنۆڤ بەڕێوەبەری جێگەجێکاری کۆمپانیای ڕینگ باسی ئەوەی کرد کە کۆمپانیاکە ئەو کاتە دەستی پێکرد کە زەنجی دەرگاکەی لە دوکانەکەی لە ناو گەراجەکە نەبیستراوە",
+      "scores": {
+        "raw_cer": {
+          "edits": 6,
+          "units": 168
+        },
+        "raw_wer": {
+          "edits": 5,
+          "units": 25
+        },
+        "normalized_cer": {
+          "edits": 4,
+          "units": 166
+        },
+        "normalized_wer": {
+          "edits": 3,
+          "units": 25
+        }
+      },
+      "status": "final",
+      "wall_seconds": 53.350634583999636
+    },
+    {
+      "id": "1635",
+      "file": "10291673238695184316.wav",
+      "gender": "MALE",
+      "reference": "دەتوانیت دەست بە ژیانێکی زۆر دۆستانەتری ژینگە بکەین، دەتوانین پەیوەندی بە بزووتنەوەی ژینگەیی بکەین، و تەنانەت دەتوانین ببین بە چالاکوان بۆ ئەوەی تا ئاستێک کێشەکانی ئایندە کەم بکەینەوە.",
+      "frames": 234240,
+      "sha256": "ab42bca71c644c453d47ee5dff4cd7542cdfe4feda7274611aa5b469894b7c8a",
+      "source_sha256": "168c908eb92f425a29c63aa2329a35d937c3e6a6971ff993d8d0d1d4f5952bca",
+      "load_seconds": 14.374,
+      "inference_seconds": 29.111,
+      "prediction": "دەتوانیت دەست بە ژیانێکی زۆر دۆستانەتری ژینگە بکەین دەتوانیت پەیوەندی بە بزووتنەوەی ژینگەیی بکەین و چەنانەت دەتوانیت ببین بە چالاکوان بۆ ئەوەی تا ئاستێک کێشەکانی ئایندەکەم بکەینەوە",
+      "scores": {
+        "raw_cer": {
+          "edits": 7,
+          "units": 184
+        },
+        "raw_wer": {
+          "edits": 8,
+          "units": 28
+        },
+        "normalized_cer": {
+          "edits": 4,
+          "units": 181
+        },
+        "normalized_wer": {
+          "edits": 5,
+          "units": 28
+        }
+      },
+      "status": "final",
+      "wall_seconds": 50.685628249999354
+    },
+    {
+      "id": "1570",
+      "file": "10345599881405405720.wav",
+      "gender": "MALE",
+      "reference": "هەروەها هیچ دەسەڵاتێکی نەبووە بۆ لادان لە یاساکانی باجدان و گومرگی نێوان ویلایەتەکان.",
+      "frames": 117120,
+      "sha256": "78e447677fec089bd55c0c9ade3485f26efa965bce41064979e9486e079240f3",
+      "source_sha256": "62a33f46febae4a2002cecb9dd68680b750953b6b6cb5a2bf4e009f8d52e3700",
+      "load_seconds": 14.963,
+      "inference_seconds": 52.126,
+      "prediction": "هەروەها هیچ دەسەڵاتێکی نەبووە بۆ لادان لە یاساکانی باجدان و گومرگی نێوان ویلایەتەکان",
+      "scores": {
+        "raw_cer": {
+          "edits": 1,
+          "units": 85
+        },
+        "raw_wer": {
+          "edits": 1,
+          "units": 13
+        },
+        "normalized_cer": {
+          "edits": 0,
+          "units": 84
+        },
+        "normalized_wer": {
+          "edits": 0,
+          "units": 13
+        }
+      },
+      "status": "final",
+      "wall_seconds": 76.52943508299904
+    },
+    {
+      "id": "1583",
+      "file": "10376614085066511744.wav",
+      "gender": "MALE",
+      "reference": "بەو ئەنجامە گەیشت بەهۆی زۆری سەرنج و هاندانی ئەرێنی کە لەلایەن تاکە مێینە و نێرینەکان بۆی نێردرا بوو کە هانی ئەویان دەدات کە دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت بە پێویستیەکی پزیشکی هەژمار بکرێت.",
+      "frames": 256320,
+      "sha256": "957c23d1a044cd5bc1882d0e43e9eac98e49326614b81adf6755dee938efa6fa",
+      "source_sha256": "50658ce6366345ce563f2376a1f045d816a202bb05051a4535fdbe1bde00153a",
+      "load_seconds": 20.685,
+      "inference_seconds": 75.625,
+      "prediction": "بەو ئەنجامە گەیشت بەهۆی زۆری سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرینەکان بۆی نێردرا بوو کە هانی ئەویان دەدات دەرمانی ڕێگریکردن لە توگیان بوون دەکرێت بە پێویستیەکی بچکی هەژمار بکرێت",
+      "scores": {
+        "raw_cer": {
+          "edits": 12,
+          "units": 201
+        },
+        "raw_wer": {
+          "edits": 8,
+          "units": 35
+        },
+        "normalized_cer": {
+          "edits": 11,
+          "units": 200
+        },
+        "normalized_wer": {
+          "edits": 7,
+          "units": 35
+        }
+      },
+      "status": "final",
+      "wall_seconds": 107.59639241699915
+    },
+    {
+      "id": "1622",
+      "file": "10387192942706177736.wav",
+      "gender": "MALE",
+      "reference": "جۆرج دەبلیو بۆش سەرۆکی ویلایەتە یەکگرتووەکانی ئەمریکا پێشوازی لە ڕاگەیاندنەکە کرد.",
+      "frames": 90240,
+      "sha256": "cc3d969539656b8b7de5ecc44ef9c7f16512ee2083dddcacd4d9d2dd3875ff2d",
+      "source_sha256": "496d8446657b8b933f040fb1dc615d97494fe6b098b1190be5f8c9885c9c3247",
+      "load_seconds": 18.301,
+      "inference_seconds": 16.629,
+      "prediction": "جۆز دەبلی بۆشت سەرۆکی ویلایەتە یەکگرتوەکانی ئەمریکا پێشوازی لە ڕاگەیاندنەکە کرد",
+      "scores": {
+        "raw_cer": {
+          "edits": 6,
+          "units": 82
+        },
+        "raw_wer": {
+          "edits": 5,
+          "units": 11
+        },
+        "normalized_cer": {
+          "edits": 5,
+          "units": 81
+        },
+        "normalized_wer": {
+          "edits": 4,
+          "units": 11
+        }
+      },
+      "status": "final",
+      "wall_seconds": 43.40643716699924
+    },
+    {
+      "id": "1610",
+      "file": "10416162119419372973.wav",
+      "gender": "MALE",
+      "reference": "ئەم جۆرە شتانە بوونەتە بنچینەی جیاواز، کە جەختکردنی لە سەر دابینکردنی چارەسەر ەبۆ کێشەکانی ژیانی ڕاستەقینە.",
+      "frames": 162240,
+      "sha256": "a0ab087c9c2ca0591ee776b3cd3490bf8c31b907f43a8069ba04491390b8a740",
+      "source_sha256": "3c6a781c334b78d267ecb160326030caf0e18b7d260e039e0a44c454bf3def5b",
+      "load_seconds": 16.633,
+      "inference_seconds": 19.454,
+      "prediction": "ئەم جۆرە شتانە بوونە تەبنجینەی جیاواز کە جەختکردنی لەسەر دابینکردنی چارەسەرە بۆ ئەو کێشەکانی ژیانی ڕاستەقینە",
+      "scores": {
+        "raw_cer": {
+          "edits": 12,
+          "units": 107
+        },
+        "raw_wer": {
+          "edits": 9,
+          "units": 16
+        },
+        "normalized_cer": {
+          "edits": 10,
+          "units": 105
+        },
+        "normalized_wer": {
+          "edits": 7,
+          "units": 16
+        }
+      },
+      "status": "final",
+      "wall_seconds": 43.903591667
+    },
+    {
+      "id": "1532",
+      "file": "10433190303413508291.wav",
+      "gender": "MALE",
+      "reference": "١٠٨ خۆراکی چاپان بۆگ (لە هیندۆسیدا، ٥٦ خۆراک هەیە، وەکو شیرینی و میوە و چەرەس و ژەم و هتد، کە لەلایەن خواوەندەکانیانەوە دەبەخشرێت) پێشکەشکرا بە بابە شیام.",
+      "frames": 259200,
+      "sha256": "b4893978fc5c4066633285f7c79c14dc43e1a4b78a166793bd6d6a9b7fb296c6",
+      "source_sha256": "869b9f7554adf906e08a7a72d8d6424079e51286efb6d9a634cf72904b19c1d9",
+      "load_seconds": 15.495,
+      "inference_seconds": 28.326,
+      "prediction": "سەد و هەشت خۆراکی چاپان بۆک لە هیندۆسیدا پەنجاو شەش خۆراکەیە وەکو شیرینی و میوە و چەلەس و ژەم و هەتا دوایی کە لەلایەن خواوەندەکانیانەوە دەبەخشرێت پێشکەشکرا بە بابەشیام",
+      "scores": {
+        "raw_cer": {
+          "edits": 36,
+          "units": 154
+        },
+        "raw_wer": {
+          "edits": 15,
+          "units": 27
+        },
+        "normalized_cer": {
+          "edits": 32,
+          "units": 148
+        },
+        "normalized_wer": {
+          "edits": 12,
+          "units": 27
+        }
+      },
+      "status": "final",
+      "wall_seconds": 52.17805245800082
+    },
+    {
+      "id": "1511",
+      "file": "10538985341598069330.wav",
+      "gender": "MALE",
+      "reference": "لە ماوەیەکی کەم، ئەفسەرەکان بە کەرەستەی کپکردنوەی ئاژاوەگێڕی چوونە ناو گۆڕەپانەکە و بە گازی فرمێسکڕێژ دەوری بەندیەکانیان دا.",
+      "frames": 163200,
+      "sha256": "f1cd4e7e210e76a1f1b1be797e8556d860990c8dda727ccdd6fe95b5e5e59d3b",
+      "source_sha256": "15991e9d740759e99e75d61b4dfe95d5794325dcc273d66529cf18da7b989669",
+      "load_seconds": 16.403,
+      "inference_seconds": 20.609,
+      "prediction": "لە ماوەیەکی کەم ئەفسەرەکان بە کەرەستەی کە بکردنەوەی ئاژاوە گێڕی چونە ناو گۆڕەپانەکە و بە گازی فرمێسکرێژ دەوری بەندیەکانیاندا",
+      "scores": {
+        "raw_cer": {
+          "edits": 10,
+          "units": 124
+        },
+        "raw_wer": {
+          "edits": 9,
+          "units": 18
+        },
+        "normalized_cer": {
+          "edits": 8,
+          "units": 122
+        },
+        "normalized_wer": {
+          "edits": 8,
+          "units": 18
+        }
+      },
+      "status": "final",
+      "wall_seconds": 45.131091959001424
+    },
+    {
+      "id": "1541",
+      "file": "10554930636051931974.wav",
+      "gender": "MALE",
+      "reference": "کۆمپانیاکانی گواستنەوەی کەلوپەل پارەی باشیان پێدەدرێت بۆ گواستنەوەی کەلوپەلەکان بەخێرایی. زۆرجار کات زۆر گرنگە بۆ گەیاندنی بەڵگەنامە بازرگانی و شمەك و پارەچەی یەدەک بۆ چاکردنەوەی خێرا.",
+      "frames": 210240,
+      "sha256": "061e84adbc50aeb98e15b27fba46f85f3bfc9b47452ef170dfc00126c7253c2c",
+      "source_sha256": "fa43a9c55065f7c0f1179c4e8f48223a29dc6e9069ac09d86387985a94df6f0f",
+      "load_seconds": 15.306,
+      "inference_seconds": 31.401,
+      "prediction": "کۆمپانیاکانی گواستنەوەی کەلوپەل بارەی باشیان پێدەدرێت بۆ گواستنەوەی کەلوپەلەکان بە خێرایی زۆرجار کات زۆر گرنگە بۆ گەیاندنی بەڵگەنامە بازرگانی و شمەک و پایەوچەی یەدێک بۆچاککردنەوەی خێرا",
+      "scores": {
+        "raw_cer": {
+          "edits": 10,
+          "units": 184
+        },
+        "raw_wer": {
+          "edits": 9,
+          "units": 26
+        },
+        "normalized_cer": {
+          "edits": 8,
+          "units": 182
+        },
+        "normalized_wer": {
+          "edits": 8,
+          "units": 26
+        }
+      },
+      "status": "final",
+      "wall_seconds": 54.37097454200011
+    },
+    {
+      "id": "1657",
+      "file": "10597422955130323492.wav",
+      "gender": "MALE",
+      "reference": "هەر دەستکاریەك یان داواکاریەك دەبێت لە بریکاری گەشتەکەوە بێت نەك ڕاستەوخۆ لەگەڵ ئوتێلەکە.",
+      "frames": 108480,
+      "sha256": "3171e8404f61da881c78d4baf0ac5fe0de7656c7028a9ff7b1e682965a4faf77",
+      "source_sha256": "816a9483822dc8821cffbd1f398674469eca8f77717fa1f8f437afad631089ca",
+      "load_seconds": 16.56,
+      "inference_seconds": 18.487,
+      "prediction": "هەر دەستکاریەک یان داواکاریەک دەبێت لە بریکاری گەشتەکەوە بێت نەك ڕاستەوخۆ لەگەڵ ئوتێلەکە",
+      "scores": {
+        "raw_cer": {
+          "edits": 3,
+          "units": 89
+        },
+        "raw_wer": {
+          "edits": 3,
+          "units": 13
+        },
+        "normalized_cer": {
+          "edits": 2,
+          "units": 88
+        },
+        "normalized_wer": {
+          "edits": 2,
+          "units": 13
+        }
+      },
+      "status": "final",
+      "wall_seconds": 43.65711495799951
+    },
+    {
+      "id": "1563",
+      "file": "10623784092146445277.wav",
+      "gender": "MALE",
+      "reference": "توێژەران پێشنیاری ئەوەیان کردووە کە هەر چەندە ئەمە کلکی دایناسۆرێکی بچووکە، بەڵام نموونەکە قەڵەوی گەورەکە نیشان دەدات نەوەک خوارەوەی بێچووەکە.",
+      "frames": 192960,
+      "sha256": "2fc57e12f5c864c59d43fb42e44561ef06309bf21fe567ad2cff389fda12f3de",
+      "source_sha256": "ce0434d467e25bfa34c20ee0685a007739e1f3a7c03a45e764a9cd0b166150cf",
+      "load_seconds": 16.741,
+      "inference_seconds": 23.737,
+      "prediction": "توێژانان پێشنیاریەوە ناکردووە کە هەرچەندە ئەمە کرد کە ی داینە سۆرێکی بچووکە بەڵام نمونەکە قەڵەوی گەورەکە نیشان دەدات نەوەک خوارەوەی بێچووەکە",
+      "scores": {
+        "raw_cer": {
+          "edits": 18,
+          "units": 142
+        },
+        "raw_wer": {
+          "edits": 14,
+          "units": 20
+        },
+        "normalized_cer": {
+          "edits": 16,
+          "units": 140
+        },
+        "normalized_wer": {
+          "edits": 12,
+          "units": 20
+        }
+      },
+      "status": "final",
+      "wall_seconds": 48.33201983300023
+    },
+    {
+      "id": "1559",
+      "file": "10687405599735398490.wav",
+      "gender": "MALE",
+      "reference": "دەربڕین تا ڕادەیەک بە زمانی ئیتاڵی ئاسانە بەهۆی ئەوەی زۆربەی وشەکان بە تەواوی بەو شێوەیە دەخوێنرێنەوە وەک ئەوەی چۆن دەنووسرێن.",
+      "frames": 154560,
+      "sha256": "f3c8c566271456c117369b6871e7abf7ed26d0ac3b1b22111c26b54e0ad63132",
+      "source_sha256": "0601a3f9164c973beb953f5ce5d01784c7dc6a8daba32dedee61c2b7ae34bc87",
+      "load_seconds": 18.765,
+      "inference_seconds": 21.357,
+      "prediction": "دەربڕین تا ڕادەیەک بە زمانەی تادیاسانە بەهۆی ئەوەی زۆربەی وشەکان بەتەواوی بەو شێوەیە دەخوێنرێنەوە وەك ئەوەی چۆن دەنوسرێن",
+      "scores": {
+        "raw_cer": {
+          "edits": 10,
+          "units": 126
+        },
+        "raw_wer": {
+          "edits": 7,
+          "units": 20
+        },
+        "normalized_cer": {
+          "edits": 9,
+          "units": 125
+        },
+        "normalized_wer": {
+          "edits": 7,
+          "units": 20
+        }
+      },
+      "status": "final",
+      "wall_seconds": 48.67960475000109
+    },
+    {
+      "id": "1631",
+      "file": "10708002182179586505.wav",
+      "gender": "MALE",
+      "reference": "میسریە دێرینەکانی شاهانەی نوێ سەرسام بووبوون بە مۆنۆمێنتەکانی باووباپیرانیان، کە لەو کاتەدا تەمەنی ١٠٠٠ ساڵ زیاتر بوو.",
+      "frames": 163200,
+      "sha256": "97f1c98dedcf6b24656fb3bd2b60fcbb49481a2136ade3576d902c3b880f840c",
+      "source_sha256": "da6f4a32f33e35bbf64d0d75afcc29d35d37f41955d3cd333fc2ccfd4506b487",
+      "load_seconds": 18.45,
+      "inference_seconds": 20.028,
+      "prediction": "میسرە دێرینەکانی شاهانەی نوێ سەرسان ببوون بە مۆنۆمینتەکانی بابوو باپیرانیان کە لەو کاتەدا تەمەنی ١٠٠٠ ساڵ زیاتر بوو",
+      "scores": {
+        "raw_cer": {
+          "edits": 9,
+          "units": 118
+        },
+        "raw_wer": {
+          "edits": 7,
+          "units": 17
+        },
+        "normalized_cer": {
+          "edits": 7,
+          "units": 116
+        },
+        "normalized_wer": {
+          "edits": 6,
+          "units": 17
+        }
+      },
+      "status": "final",
+      "wall_seconds": 47.695924542000284
+    },
+    {
+      "id": "1620",
+      "file": "10718237189896345645.wav",
+      "gender": "MALE",
+      "reference": "ئێستا کە زۆر بەردەستە لە کۆمەڵە دورگەکەدا، خواردنی جاڤایی هەمەچەشنە هەر لە خواردنی بەهاراتکراوی سادەوە تا تامە بەناوبانگەکان کە جاڤاییەکان حەزیان لێیە وەکو عەلی بابە و بیبەری تون و شەکر (بە تایبەتی شەکری گوێز هیندیی جاڤایی) لەگەڵ چەندان بەهاراتی بۆنداردا.",
+      "frames": 351360,
+      "sha256": "b744fd6e847b2ca69102d877a96d70cf919408286cc2773a63932bfc1c08c6a7",
+      "source_sha256": "32332ade906000c4e285c9c265f47c0a102f1fe87eb2d46a18320be63f848ff6",
+      "load_seconds": 17.641,
+      "inference_seconds": 45.939,
+      "prediction": "ئێستا کە زۆر بەردەستە لە کۆمەڵە دورگەکەدا خواردنی جاڤایی یان مەچەشنە هەر لە خواردنی بەهاراتکراوی سادە و تاتامە بەناوبانگەکان کە چاڤیەکان حەزیان لە یەو وەکو عەلی بابەوە بیبەری تونی و شەکر بەتایبەتی شەکری جوێ زوویندی و جاڤایی لەگەڵ چەندان بەهاراتی بۆنداردا",
+      "scores": {
+        "raw_cer": {
+          "edits": 27,
+          "units": 255
+        },
+        "raw_wer": {
+          "edits": 19,
+          "units": 40
+        },
+        "normalized_cer": {
+          "edits": 23,
+          "units": 251
+        },
+        "normalized_wer": {
+          "edits": 16,
+          "units": 40
+        }
+      },
+      "status": "final",
+      "wall_seconds": 74.31671349999851
+    },
+    {
+      "id": "1575",
+      "file": "10759086146241334010.wav",
+      "gender": "MALE",
+      "reference": "ئیسرائیل داوای هەبوونی سوپا دەکات بە بەردەوامی لە دۆڵەکەدا بۆ ماوەی دە ساڵ کاتێك ڕێکەوتنەکە واژۆ کرا لەکاتێکدا فەلەستین ڕەزامەندە بەو هەبوونە تەنها بۆ ماوەی پێنج ساڵ.",
+      "frames": 204480,
+      "sha256": "9f8e68160534fa02860cfc90dd70ddea0130e32a1b895bc6f460caa93b14ae1b",
+      "source_sha256": "b443da3d69d1233d904017e1bf23e7df84a10cb850aad45e1cef080459b297ef",
+      "load_seconds": 17.588,
+      "inference_seconds": 26.692,
+      "prediction": "ئیسرائیل داوای هەبوونی سوپا دەکات بە بەردەوامی لە دۆڵەکەدا بۆ ماوەی دەساڵ کاتێك ڕێکەوتنەکە واژۆکرا لە کاتێکدا فەلسی ڕەزامەندا بوو هەبوونە تەنها بۆ پێنساڵ",
+      "scores": {
+        "raw_cer": {
+          "edits": 17,
+          "units": 166
+        },
+        "raw_wer": {
+          "edits": 11,
+          "units": 27
+        },
+        "normalized_cer": {
+          "edits": 16,
+          "units": 165
+        },
+        "normalized_wer": {
+          "edits": 11,
+          "units": 27
+        }
+      },
+      "status": "final",
+      "wall_seconds": 53.14057470800071
+    },
+    {
+      "id": "1659",
+      "file": "10799973566869395237.wav",
+      "gender": "MALE",
+      "reference": "زانایان دەڵێن ئەو تەقینەوەی بەهۆی پێکدادانەکە ڕوویدا زۆر گەورە بوو.",
+      "frames": 101760,
+      "sha256": "8f161487d9798e0619cca53ea54e9232c7cfa2af9b6696318659a7121215ec0b",
+      "source_sha256": "0bc79ebd25ea900ce9b253244f3d7a1a87d8614036c4d0433e5acb947c3c5318",
+      "load_seconds": 16.218,
+      "inference_seconds": 13.633,
+      "prediction": "زانایان دەڵێن ئەو تەقینەوەی بەهۆی پێکدادانەکە ڕوویدا زۆر گەورە بوو",
+      "scores": {
+        "raw_cer": {
+          "edits": 1,
+          "units": 67
+        },
+        "raw_wer": {
+          "edits": 1,
+          "units": 10
+        },
+        "normalized_cer": {
+          "edits": 0,
+          "units": 66
+        },
+        "normalized_wer": {
+          "edits": 0,
+          "units": 10
+        }
+      },
+      "status": "final",
+      "wall_seconds": 37.57578787499915
+    },
+    {
+      "id": "1545",
+      "file": "10874470591371837692.wav",
+      "gender": "MALE",
+      "reference": "کاری یان \"وشك\" یان \"تەڕ\" ە بەپێی بڕی شلەمەنی.",
+      "frames": 87360,
+      "sha256": "11bd55457bae6a1ff4d7b6acfbdf7b3ea9005ed95994680143c4c3b0cf19fe18",
+      "source_sha256": "adf30c1f6bd73888b5d783a431275d6e4bbfeef41c0dbf244d96c4b895b68ac7",
+      "load_seconds": 16.399,
+      "inference_seconds": 8.26,
+      "prediction": "کاری یان وشک یان تەڕە بەپێی بڕی شلەمەنی",
+      "scores": {
+        "raw_cer": {
+          "edits": 7,
+          "units": 45
+        },
+        "raw_wer": {
+          "edits": 4,
+          "units": 9
+        },
+        "normalized_cer": {
+          "edits": 2,
+          "units": 40
+        },
+        "normalized_wer": {
+          "edits": 3,
+          "units": 9
+        }
+      },
+      "status": "final",
+      "wall_seconds": 31.884935041000062
+    }
+  ],
+  "elapsed_seconds": 1052.5518412500005,
+  "totals": {
+    "attempted": 20,
+    "successful": 20,
+    "scored": 20,
+    "audio_seconds": 224.7,
+    "inference_seconds": 539.9150000000001,
+    "failed": 0,
+    "rtf": 2.4028259902091684,
+    "raw_cer": {
+      "edits": 235,
+      "units": 2669,
+      "rate": 0.08804795803671787
+    },
+    "raw_wer": {
+      "edits": 163,
+      "units": 412,
+      "rate": 0.39563106796116504
+    },
+    "normalized_cer": {
+      "edits": 187,
+      "units": 2619,
+      "rate": 0.07140129820542192
+    },
+    "normalized_wer": {
+      "edits": 137,
+      "units": 411,
+      "rate": 0.3333333333333333
+    }
+  }
+}

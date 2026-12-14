@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-13",
+  "device": "iPhone 17 Pro Max",
+  "os": "iOS 27.2.1 (24B156)",
+  "app": "Every Kurdish Voice 0.1.0 (1) Debug",
+  "airplane_mode_wifi_off": "confirmed by owner",
+  "model": "facebook/omniASR-LLM-300M",
+  "export": "EmreAkgul/omniASR-LLM-300M-ONNX",
+  "export_revision": "ba1a7987bc2d9a29e4bd7003d3cee6d83ea12474",
+  "runtime": "ONNX Runtime 1.24.4, FP16 weights, CPU, greedy, no language prompt",
+  "clip": "FLEURS ckb_iq dev 1545",
+  "sample_sha256": "11bd55457bae6a1ff4d7b6acfbdf7b3ea9005ed95994680143c4c3b0cf19fe18",
+  "audio_seconds": 5.46,
+  "prediction": "کاری یان وشک یان تەڕە بەپێی بڕی شلەمەنی",
+  "fixture_start_to_task_completion_seconds": 39.9925650000805,
+  "peak_process_footprint_bytes": 3336476712,
+  "post_copy_available_bytes_at_recovery_check": 4423680000
+}

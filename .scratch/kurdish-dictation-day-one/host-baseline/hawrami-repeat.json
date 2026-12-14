@@ -1,0 +1,12 @@
+{
+  "reference": "ئاسایین، من وینوو کە هۆششاهەن تۆوە",
+  "prediction": "ئاسایەن من وینو کە هۆششا هەن تۆوە",
+  "literal_match": false,
+  "audio_seconds": 3.6,
+  "processing_seconds_excluding_load": 13.881,
+  "processing_rtf": 3.856,
+  "device": "cpu",
+  "threads": 2,
+  "torch": "2.8.0",
+  "transformers": "4.57.3"
+}

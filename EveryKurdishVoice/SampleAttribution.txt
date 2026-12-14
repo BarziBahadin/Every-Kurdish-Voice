@@ -1,0 +1,56 @@
+Speech sample: DOLMA-speech by Razhan Hameed and coauthors.
+Hawrami test row 0, sample ID 5381. Converted to a mono 16 kHz WAV.
+Comparison clip: Hawrami test row 968, revision 43d6ebcb40d354dc2e152355b61f8882584ae19b. Converted to a mono 16 kHz WAV.
+Source: https://huggingface.co/datasets/razhan/DOLMA-speech
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Model: razhan/whisper-base-hawrami-transcription.
+Revision: 39c8550d6e1ec29b48c0b9f7c8cdaad346f44874.
+Converted from the original safetensors checkpoint to GGML FP16.
+Source: https://huggingface.co/razhan/whisper-base-hawrami-transcription
+License listed by the model publisher: Apache-2.0
+https://www.apache.org/licenses/LICENSE-2.0
+
+Runtime: whisper.cpp v1.7.5, MIT. See whisper-LICENSE.txt.
+
+Kurmanji model: samil24/whisper-small-kurmanji-v10.
+Revision: 01ca81023ffb9b2d9133a00129c76fa4f5c4e409.
+Converted from safetensors to GGML FP16 and quantized to Q5_1.
+Source: https://huggingface.co/samil24/whisper-small-kurmanji-v10
+License listed by the model publisher: Apache-2.0
+https://www.apache.org/licenses/LICENSE-2.0
+
+Kurmanji development recordings: FLEURS-Kobani by Daban Q. Jaff and Mohammad Mohammadamini.
+Revision: 72303a2912c7baf988d09f4c9c32945c8c4b1e94. Converted to mono 16 kHz PCM16 WAV.
+Source: https://huggingface.co/datasets/aranemini/northern-kurdish-fleurs
+The paper reports CC BY 4.0. Terms for this exact release remain unconfirmed.
+ https://creativecommons.org/licenses/by/4.0/
+
+Southern Kurdish model: razhan/whisper-small-me.
+Revision: 29f66d85243f5ca2a52ba17b1045dcf5a24112c8. Converted to GGML Q5_1 with whisper.cpp 1.7.5.
+Source: https://huggingface.co/razhan/whisper-small-me
+License listed by the model publisher: Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+Regional development recordings: DOLMA-speech, Southern Kurdish test split, revision 43d6ebcb40d354dc2e152355b61f8882584ae19b (CC BY 4.0, credited above).
+Kurmanji: Mozilla Common Voice contributors, Badinî, Mêrdîn and Qersî labels. Converted to mono 16 kHz PCM16.
+Source: https://huggingface.co/datasets/computeram/commonvoice-kmr
+Original Latin references: https://huggingface.co/datasets/SECT19N/Preprocessed-CVS-24-KMR
+
+Meta OmniASR CTC 300M v2, independent FP16 ONNX conversion by EmreAkgul.
+The bundled character table was generated from the export’s matching tokenizer.model.
+Revision: 6c1096d65763f1d268a7ed61fe8874596f0a4eb8.
+Source: https://huggingface.co/EmreAkgul/omniASR-CTC-300M-v2-ONNX
+License: Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+Runtime: Microsoft ONNX Runtime 1.24.4, MIT. See onnxruntime-LICENSE.txt.
+
+Spelling.json: repeated words and adjacent word pairs extracted from distinct training transcripts,
+with Arabic kaf and yeh normalized. No evaluation transcripts are included.
+Sorani: Google FLEURS, Conneau et al., ckb_iq.
+https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd
+Hawrami and Southern Kurdish: DOLMA-speech, Razhan Hameed and coauthors.
+https://huggingface.co/datasets/razhan/DOLMA-speech/tree/43d6ebcb40d354dc2e152355b61f8882584ae19b
+Both sources list Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Kurmanji: original starter vocabulary.

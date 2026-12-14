@@ -1,0 +1,17 @@
+13 December 2026 · iPhone 17 Pro Max · Every Kurdish Voice 0.1.0 (1) Debug
+App source SHA-256 e1040e99d70aa90980310ddf463ab1482b757faf9cadbf5a766a4af6c81f2df8
+OmniASRTranscriber.swift SHA-256 eb2d2b8233e315d5e91264a66eecbd9e6a89da3845881f57b00895e3bbf4d30d
+
+--check-missing-model
+EKV_CLEAN_MISSING pass=true message=Copy the complete FP16 model.onnx and model.onnx.data files to the app’s OmniASR-CTC folder in Files.
+EKV_MISSING_MODEL_RECOVERY pass=true recovered=true text=سەعات دوانزە خەریکە تەمامیۊ
+
+--transcribe-sorani-fixture
+EKV_SAMPLE_RESULT: کاری یان وشک یان تەڕە بەپێی بڕیشلەمەنی
+EKV_DEVICE_METRICS file=sorani-fixture.wav seconds=2.4890660000000935 peak_bytes=1551977848
+
+The Hawrami result matched the saved comparison text. The Sorani result matched
+the prediction for clip 1545 in ../omniasr-evaluation/iphone-ctc.json.
+The app then launched without Debug arguments. These checks use public files,
+an isolated empty directory for the first error and the installed files on retry.
+Independent clean installation remains pending.
