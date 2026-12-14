@@ -1,0 +1,38 @@
+[
+ {
+  "version": "clean",
+  "cer": 0.13708086785009863,
+  "wer": 0.43995859213250516,
+  "seconds": 138
+ },
+ {
+  "version": "street noise 10 dB",
+  "cer": 0.17011834319526628,
+  "wer": 0.4937888198757764,
+  "seconds": 151
+ },
+ {
+  "version": "street noise 5 dB",
+  "cer": 0.24178172255095332,
+  "wer": 0.5703933747412008,
+  "seconds": 134
+ },
+ {
+  "version": "phone line (8 kHz)",
+  "cer": 0.2084155161078238,
+  "wer": 0.5289855072463768,
+  "seconds": 140
+ },
+ {
+  "version": "phone line + noise 10 dB",
+  "cer": 0.31328073635765946,
+  "wer": 0.6428571428571429,
+  "seconds": 156
+ },
+ {
+  "version": "phone line + noise 5 dB",
+  "cer": 0.4418145956607495,
+  "wer": 0.7308488612836439,
+  "seconds": 189
+ }
+]
