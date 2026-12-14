@@ -70,6 +70,17 @@ Not reminders (parser returns nil): «سەعات چەندە», «ئەمڕۆ کە
 
 Every reply is Kurdish, in the dialect of the last sentence: Latin letters → Kurmanji, Arabic script with Badini words (ڤ, بیرا، سەعەت…) → Badini, else Sorani. A one-word answer such as «بەڵێ» keeps the dialect. Times are said the way people say them: «سبەی سەعات ٥ی ئێوارە», «هەموو ڕۆژێک سەعات ٨ی بەیانی», with Kurdish digits. Confirmation: «بیرت دەخەمەوە: «دەرمانەکەم بخۆم»، ئەمڕۆ سەعات ٥ی ئێوارە. ڕاستە؟ بڵێ بەڵێ.» Yes words: بەڵێ، ئا، باشە، erê، ئەرێ.
 
+## Voice commands about saved reminders
+
+`ReminderCommand` (rules) runs before the new-reminder parser in `receive`.
+
+- List: «بیرخستنەوەکانم چین», «بیرخستنەوەکانم بخوێنەوە», «چ بیرخستنەوەیەکم هەیە», «Bîranînên min çi ne», «بیرئینانێن من چنە». Reply: «ئەمانە بیرخستنەوەکانتن:» and a numbered list with Kurdish times, ready to be read aloud.
+- Cancel one: «بیرخستنەوەی دەرمانەکە هەڵبوەشێنەوە», «… بسڕەوە», «… لابە», «Bîranîna dermên betal bike», «بیرئینانا دەرمانی ژێ ببە». Matches by word stem («دەرمانەکە» finds «دەرمانەکەم بخۆم»). One match → «بەڵێ» confirmation; several → "which number?"; none → «بیرخستنەوەیەکی وام نەدۆزییەوە.»
+- Cancel all: «هەموو بیرخستنەوەکان بسڕەوە», «بیرخستنەوەکانم بسڕەوە», «Hemû bîranînan jê bibe», «هەمی بیرئینانان ژێ ببە». Asks «هەموو بیرخستنەوەکانت بسڕمەوە؟ ٣ دانەن. بڵێ بەڵێ.» first.
+- Every cancel needs a reminder word (بیرخستنەوە / bîranîn / بیرئینان), so «ئەم نووسینە بسڕەوە» is ignored.
+
+Tests: 20 command sentences and 6 title lookups in the same test file; 93/93 pass on the Mac. The cancel and list flow that touches the notification center isn't covered by Mac tests (it needs the phone).
+
 ## Rules worth knowing
 
 - A request needs a trigger phrase: بیرم بخەرەوە / بێنەوە / بهێنەرەوە, یادم بخەرەوە, ئاگادارم بکەرەوە, بیرخستنەوە; Kurmanji bîne bîra min, bîra min bîne; Badini بینە بیرا من.

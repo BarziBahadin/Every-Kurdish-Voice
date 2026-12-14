@@ -85,12 +85,16 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
         case choose([Reminder], remove: Bool)
         case edit(Reminder)
         case confirm(Reminder, remove: Bool)
+        case cancelAll([Reminder])
     }
     private var followUp: FollowUp?
+    private static let yes: Set = ["yes", "بەڵێ", "بەڵی", "erê", "ere", "ئەرێ", "ئا", "a", "باشە", "belê", "bele"]
     var waiting: Bool { followUp != nil }
     var confirming: Bool {
-        if case .confirm = followUp { return true }
-        return false
+        switch followUp {
+        case .confirm, .cancelAll: return true
+        default: return false
+        }
     }
 
     private let morning = ["am", "morning", "بەیانی", "sibehê", "سپێدێ"]
@@ -331,7 +335,7 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
                 proposeTime(item, hour: hour, minute: minute, period: first, day: day)
                 return
             case let .choose(matches, remove):
-                guard words.count == 1, let index = number(first), (1...matches.count).contains(index) else { return }
+                guard words.count == 1, let index = ReminderParser.number(first), (1...matches.count).contains(index) else { return }
                 select(matches[index - 1], remove: remove)
                 return
             case let .edit(item):
@@ -345,13 +349,43 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
                 schedule(words, editing: item)
                 return
             case let .confirm(item, cancel):
-                guard words.count <= 2, ["yes", "بەڵێ", "بەڵی", "erê", "ere", "ئەرێ", "ئا", "a", "باشە", "belê", "bele"].contains(first) else { return }
+                guard words.count <= 2, Self.yes.contains(first) else { return }
                 message = ""
                 await commit(item, cancel: cancel)
+                return
+            case let .cancelAll(all):
+                guard words.count <= 2, Self.yes.contains(first) else { return }
+                center.removePendingNotificationRequests(withIdentifiers: all.map(\.id.uuidString))
+                message = Phrase.cancelledAll.text(dialect)
+                await refresh()
                 return
             }
         }
         message = ""
+        if let command = ReminderCommand.parse(text) {
+            await refresh()
+            guard !Task.isCancelled else { return }
+            switch command {
+            case .list:
+                message = items.isEmpty ? Phrase.noReminders.text(dialect)
+                    : ([Phrase.yourReminders.text(dialect)] + items.enumerated().map {
+                        KurdishTime.digits("\($0.offset + 1)", dialect) + ". " + $0.element.summary(dialect)
+                    }).joined(separator: "\n")
+            case .cancelAll:
+                if items.isEmpty { message = Phrase.noReminders.text(dialect); return }
+                ask(.cancelAll(items), Phrase.confirmCancelAll.text(dialect)
+                    .replacingOccurrences(of: "%@", with: KurdishTime.digits("\(items.count)", dialect)))
+            case let .cancel(query):
+                let matches = ReminderCommand.matches(query, in: items)
+                if matches.isEmpty { message = Phrase.noMatch.text(dialect) }
+                else if matches.count == 1 { propose(matches[0], remove: true) }
+                else {
+                    let choices = matches.enumerated().map { "\(KurdishTime.digits(String($0.offset + 1), dialect)). \($0.element.summary(dialect))" }
+                    ask(.choose(matches, remove: true), Phrase.whichNumber.text(dialect) + "\n" + choices.joined(separator: "\n"))
+                }
+            }
+            return
+        }
         if let request = ReminderParser.parse(text) {
             var item = Reminder(title: request.title, frequency: request.frequency)
             guard let date = request.date else { draft = item; return }
@@ -501,6 +535,7 @@ enum Phrase {
     case confirmSave, confirmUpdate, confirmCancel, scheduled, cancelled, nothingChanged, expired
     case allowNotifications, futureTime, pastTime, timeUnclear, morningOrEvening, noMatch, whichNumber
     case editHelp, noMore, failed, notificationTitle
+    case yourReminders, noReminders, confirmCancelAll, cancelledAll
 
     func text(_ dialect: Dialect) -> String {
         let (sorani, kurmanji, badini): (String, String, String) = switch self {
@@ -532,6 +567,12 @@ enum Phrase {
         case .noMore: ("بیرخستنەوەی ترت نییە.", "Bîranînek din tune.", "چ بیرئینانێن دی نینن.")
         case .failed: ("ببورە، نەمتوانی دایبنێم. دووبارە هەوڵ بدەرەوە.", "Bibore, min nikarî ew deyne. Dîsa biceribîne.", "ببورە، من نەشیا دانم. دیسا هەوڵ بدە.")
         case .notificationTitle: ("بیرخستنەوە", "Bîranîn", "بیرئینان")
+        case .yourReminders: ("ئەمانە بیرخستنەوەکانتن:", "Ev bîranînên te ne:", "ئەڤە بیرئینانێن تەنە:")
+        case .noReminders: ("هیچ بیرخستنەوەیەکت نییە.", "Tu bîranînên te tune ne.", "چ بیرئینانێن تە نینن.")
+        case .confirmCancelAll: ("هەموو بیرخستنەوەکانت بسڕمەوە؟ %@ دانەن. بڵێ بەڵێ.",
+                                 "Hemû bîranînên te jê bibim? %@ hene. Bêje erê.",
+                                 "هەمی بیرئینانێن تە ژێ ببەم؟ %@ دانەنە. بێژە ئەرێ.")
+        case .cancelledAll: ("باشە، هەموو بیرخستنەوەکان سڕانەوە.", "Baş e, hemû bîranîn hatin jêbirin.", "باشە، هەمی بیرئینان هاتنە ژێبرن.")
         }
         switch dialect {
         case .sorani: return sorani
@@ -606,6 +647,65 @@ enum KurdishTime {
 
 private extension Dialect {
     var index: Int { self == .sorani ? 0 : self == .kurmanji ? 1 : 2 }
+}
+
+// MARK: - Voice commands about saved reminders
+
+/// "What are my reminders?", "cancel the medicine reminder", "cancel all reminders".
+enum ReminderCommand: Equatable {
+    case list, cancelAll, cancel(String)
+
+    private static let nouns = ["بیرخستنەوە", "biranin", "بیرئینان", "ئاگادارکردنەوە"]
+    private static let questions: Set = ["چین", "چییە", "چیە", "چی", "چ", "کامانەن", "کامەن", "بخوێنەوە", "بڵێ", "پیشان",
+                                         "پیشانم", "هەیە", "هەن", "ci", "kijan", "bixwine", "bibeje", "hene", "چنە", "چنن", "بخوینە", "بێژە", "هەنە"]
+    private static let cancelWords: Set = ["هەڵبوەشێنەوە", "هەڵیبوەشێنەوە", "هەڵیانبوەشێنەوە", "بسڕەوە", "بیسڕەوە", "بیانسڕەوە", "لابە",
+                                           "لایبە", "لایانبە", "هەڵوەشاندنەوە", "ڕەتکەرەوە", "betal", "rake", "jebibe", "ڕاکە", "بەتال", "ژێببە"]
+    private static let cancelPhrases: [[String]] = [["بەتاڵ", "بکەرەوە"], ["بەتاڵی", "بکەرەوە"], ["je", "bibe"], ["ژێ", "ببە"]]
+    private static let all: Set = ["هەموو", "هەمووی", "هەموویان", "گشت", "گشتی", "تەواوی", "hemu", "gis", "هەمی", "هەمییان"]
+    private static let filler: Set = ["ی", "بۆ", "کە", "من", "min", "ya", "yen", "یا", "یێ", "ئەو", "ew", "وێ", "تکایە", "bike", "بکە", "بکەرەوە", "bibe", "ببە", "ئۆڤانیا", "برادەر", "ovanya", "bradar"]
+
+    static func parse(_ text: String) -> ReminderCommand? {
+        let (raw, w) = ReminderParser.words(text)
+        guard let noun = w.firstIndex(where: { word in nouns.contains { word.hasPrefix($0) } }) else { return nil }
+        var used: Set = [noun]
+        var cancel = false
+        for i in w.indices where cancelWords.contains(w[i]) { cancel = true; used.insert(i) }
+        for phrase in cancelPhrases {
+            for i in w.indices.dropLast(phrase.count - 1) where Array(w[i..<i + phrase.count]) == phrase {
+                cancel = true
+                used.formUnion(i..<i + phrase.count)
+            }
+        }
+        let plural = ["کان", "کانم", "کانت", "یەکم", "nen", "nan", "ێن"].contains { w[noun].hasSuffix($0) }
+        if !cancel {
+            // "what are my reminders": the plural noun or a question word, and no time (a time means a new reminder)
+            let asks = w.contains(where: questions.contains)
+            return (plural || asks) && ReminderParser.parse("بیرخستنەوە " + text)?.date == nil ? .list : nil
+        }
+        if w.contains(where: all.contains) { return .cancelAll }
+        let query = w.indices.filter { !used.contains($0) && !filler.contains(w[$0]) }.map { raw[$0] }
+        return query.isEmpty && plural ? .cancelAll : .cancel(query.joined(separator: " "))
+    }
+
+    /// Reminders whose title shares a word stem with the spoken words: «دەرمانەکە» finds «دەرمانەکەم بخۆم».
+    static func matches(_ query: String, in items: [Reminder]) -> [Reminder] {
+        let wanted = Set(ReminderParser.words(query).keys.map(stem).filter { $0.count >= 3 })
+        guard !wanted.isEmpty else { return items.count == 1 ? items : [] }
+        return items.filter { item in
+            ReminderParser.words(item.title).keys.map(stem).contains { word in
+                wanted.contains { word == $0 || (word.count >= 3 && $0.hasPrefix(word)) || word.hasPrefix($0) }
+            }
+        }
+    }
+
+    private static func stem(_ word: String) -> String {
+        let endings = ["ەکانم", "ەکانی", "ەکان", "ەکەم", "ەکەی", "ەکەت", "ەکە", "یەکە", "ێکی", "ێک", "ەی", "ی", "م", "ێ", "ان", "an", "a", "e"]
+        var word = word
+        while let ending = endings.first(where: { word.hasSuffix($0) && word.count - $0.count >= 3 }) {
+            word.removeLast(ending.count)
+        }
+        return word
+    }
 }
 
 // MARK: - Kurdish reminder sentences
