@@ -50,11 +50,11 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
   - 3.2.2 Downloads approved (no Common Voice): ✅ O
   - 3.2.3 Mac smoke test: ✅ LT
   - 3.2.4 ~~Train the 20M desh2608 160 ms model on Kaggle (`ekv-live160`)~~: 🗑️ cancelled by the owner (14 Dec); a better approach is being chosen
-  - 3.2.5 Convert to INT8 ONNX: ⬜ LT
+  - 3.2.5 Convert to INT8 ONNX: ✅ LT, the fine-tuned Sorani model re-exported at 160 ms: 12.86% CER, 40.38% WER on 922 FLEURS clips (320 ms, same scorer: 12.03% / 38.35%)
   - 3.2.6 Put it in the app: ✅ AB, `model.json` drop-in plus a partial every chunk (the model itself still to come)
   - 3.2.6b Non-model delay cut: ✅ AB, model warm at launch, 10 ms mic buffer (iPhone check pending). The late first word comes from the model itself (up to 2 s of empty output)
-  - 3.2.7 iPhone speed test: ≤ 300 / ≤ 800 ms, RTF ≤ 0.3: ⬜ AB
-  - 3.2.8 Tune the delay setting and retrain if too slow: ⬜ LT
+  - 3.2.7 iPhone speed test: 🟡 AB, run 1 (14 Dec): first word 439 ms median (p95 1940) ❌, final 54 ms ✅, RTF 0.186 ✅, 181 MB
+  - 3.2.8 Tune the delay setting and retrain if too slow: 🟡 LT, 2.2 h fine-tune at 160 ms on Kaggle (`ekv-sorani-160`) queued to recover accuracy; result pending
 - 3.3 All 4 varieties
   - 3.3.1 Add Kurmanji, Southern and Hawrami data: ⬜ LT
   - 3.3.2 Extra datasets: 👤 **O**. KOSAR (about 300 h, owner: HF terms plus HF_TOKEN in Kaggle), Zainab (29 h, owner: download and upload), #12 email the authors. The notebook is ready, with both off
@@ -130,17 +130,17 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 | 3.2.2 | Downloads 1–7 approved | O | ✅ | — |
 | 3.2.3 | Mac smoke test (train → ONNX → INT8) | LT | ✅ | — |
 | 3.2.4 | Side experiment: 20M 160 ms Zipformer (`ekv-live160` v2), left running | LT | 🟡 result about 21:45 | not on the critical path |
-| 3.2.5 | Convert to INT8 ONNX, score with the challenge sheet | LT, QA | ⬜ | 3.2.4 |
+| 3.2.5 | Fine-tuned model at 160 ms, INT8, scored on 922 clips: 12.86% CER, 40.38% WER (320 ms: 12.03% / 38.35%) | LT, QA | ✅ | — |
 | 3.2.6 | App ready: `model.json` drop-in, partial every chunk | AB | ✅ | — |
 | 3.2.6b | Non-model delay cut (warm load, 10 ms mic) | AB | ✅ | phone check |
-| 3.2.7 | iPhone bench: ≤ 300 / ≤ 800 ms, RTF ≤ 0.3 | AB | ⬜ | 3.2.5 |
-| 3.2.8 | Tune the delay penalty, retrain if too slow | LT | ⬜ | 3.2.7 |
+| 3.2.7 | iPhone bench, 160 ms: first word 439 ms (p95 1940) ❌, final 54 ms ✅, RTF 0.186 ✅, 181 MB | AB | 🟡 | first word misses 300 ms |
+| 3.2.8 | 160 ms fine-tune on Kaggle (`ekv-sorani-160`, 2.2 h) to recover accuracy | LT | 🟡 queued | result pending |
 | 3.3.2a | More Sorani: KOSAR (about 300 h) | O → LT | 👤 | HF terms plus HF_TOKEN in Kaggle |
 | 3.3.2b | More Sorani: Zainab (29 h) | O → LT | 👤 | download and upload to Kaggle |
 | 3.4.1 | Challenge score sheet | QA | ✅ | — |
 
 **Fallback if CER is too high:** switch the base to the 66M Zipformer2 (docs/research/streaming-base-models.md).
-**Critical path:** choose the new approach → train → 3.2.5 → 3.2.7 → **M2**
+**Critical path:** 3.2.8 `ekv-sorani-160` result → score → 3.2.7 iPhone re-bench → **M2** (first word still misses 300 ms)
 
 ---
 
