@@ -28,6 +28,8 @@ All scores are the publisher's own, on its own 200-question Sorani set ([sorani_
 
 ## Code
 
+> **2026-12-14 update:** the llama.cpp `Assistant` class below was removed after the owner chose "no model for now". It is in git history (commit `805a276`). `Assistant.swift` now holds only `QuickAnswer`.
+
 [`EveryKurdishVoice/Assistant.swift`](../../EveryKurdishVoice/Assistant.swift)
 
 ```swift
@@ -133,7 +135,30 @@ Same path: `QuickAnswer.answer(text)` now returns a `Reply` (text to say, plus a
 - `Action.perform()` (UIKit only, main thread) switches the torch and changes screen brightness. It returns a Kurdish error sentence if that fails. `.stop` is for the app: stop speaking and listening.
 - "Repeat" only triggers in short sentences (≤ 4 words), so «دووبارە بیرم بخەرەوە…» goes to reminders.
 - **Tests:** 31 command tests added to [tests/main.swift](tests/main.swift), including order-dependent "repeat" and two must-not-match sentences. **73/73 pass** on the Mac. Torch and brightness can only really be tried on the iPhone.
-- **Hook-up:** `if let reply = QuickAnswer.answer(text, place: loc) { speak(reply.text); if reply.action == .stop { stopSpeakingAndListening() } else if let error = reply.action?.perform() { speak(error) } }`. Set `QuickAnswer.lastReply` when other features speak, so "repeat" covers them too.
+- **Hook-up:** `if let reply = QuickAnswer.answer(text, place: loc) { speak(reply.text); if reply.action == .stop { stopSpeakingAndListening() } else if let error = reply.action?.perform(kurmanji: isKurmanji) { speak(error) } }`. Set `QuickAnswer.lastReply` when other features speak, so "repeat" covers them too.
+
+## Code review and tricky cases · 2026-12-14
+
+I ran two skills: `code-review` (Standards and Spec reviewers in parallel, on `main...claude/answers-12dde7`), then `tdd` (failing tests first, then fixes).
+
+Fixed, each with a test that failed first:
+- «چی بەسەر هات؟» ("what happened?") was treated as **stop**: «بەسە» matched inside «بەسەر». Stop words now match whole words only.
+- «ڕووناکی شاشەکە کەمێک زیاتر بکە» ("a bit brighter") made the screen **darker**. Now "brighter" is checked first, and «کەم» must be a whole word.
+- «بانگی دایکم بکە» / "Bangî diya min bike" ("call my mum") gave **prayer times**. Now «بانگ» only means prayer when the question asks when, or names a prayer.
+- «ئێستا مانگی چەندە؟» gave the Hijri date; «کاتژمێر بە کوردی چەندە؟» gave the Kurdish calendar. Both now give the right answer.
+- Polite "repeat" («تکایە دووبارەی بکەرەوە», "Ji kerema xwe dubare bike") didn't work. Now matched by phrase, not by sentence length.
+- Maths with the Kurdish decimal mark («٢٫٥ جار ٤») failed. Now works.
+- Kurmanji time said "8:05" at 20:05. Now 24-hour ("20:05").
+- "What can you do?" now lists the phone commands too.
+- Torch and brightness errors are now in Kurmanji for Kurmanji speakers. `setTorch(on:camera:)` and `nextBrightness(from:up:)` can be tested on the Mac: no camera gives the error sentence; brightness stays between 5% and 100%.
+- Cleanup: the unused llama class was removed, division by zero is a non-finite number instead of `""`, there is one digit converter, and the hard-to-read lines were split.
+
+Still open (needs the owner or the iPhone):
+- **Confirm before acting:** a project rule says "always confirm before acting". Torch and brightness act at once, without asking. They're easy to undo, so asking first may annoy users; the owner should decide.
+- Badini *questions* (not commands) still get Sorani answers.
+- Torch, brightness and battery are untried on the real iPhone. `Assistant.swift` is not in the Xcode project yet, so only `swiftc -typecheck` for iOS has been run.
+
+Tests: **98/98 pass** (37 questions, 31 commands, 19 tricky cases, 2 torch, 4 brightness, 5 prayer-time checks).
 
 ## Approvals needed (one list)
 
