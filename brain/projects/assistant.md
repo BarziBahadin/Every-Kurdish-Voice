@@ -15,6 +15,7 @@
 - **2026-12-14** · Reminders are drafted in `EveryKurdishVoice/Reminders.swift` but untested. They work only after Stop, triggered by "Every Kurdish Voice", "Ovanya" or "ئۆڤانیا" at the start of a transcript.
 - **2026-12-14** · No answer model or Kurdish voice has been chosen. Meta MMS voices are non-commercial, so they're excluded.
 - **2026-12-14** · Locked-screen listening and the wake phrase need a scope decision (D5): iOS doesn't let a third-party app wake on its own name while it isn't running.
+- **2026-12-14** · Calling by voice drafted in `EveryKurdishVoice/Calling.swift` (branch `claude/calling-420690`): Sorani, Kurmanji and Badini family words (mum, dad, son, daughter, sister, brother, grandchild, neighbour) and contact names; Kurdish confirm, then `tel:`. 24 Kurdish text cases pass on the Mac; not yet wired into the app or run on the phone. Hawrami/Southern forms unverified. Examples and hook-up: `.scratch/calling/README.md`.
 - Waits on reliable live text. See [roadmap Phase 4](../../docs/roadmap.md#phase-4--assistant-february-onward).
 
 ## Tried, and what happened
