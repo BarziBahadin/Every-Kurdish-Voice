@@ -1,0 +1,3122 @@
+{
+ ".scratch/omniasr-evaluation/local/sorani-dev/10037088208308542843.wav": {
+  "kurmanji": {
+   "text": ".Ji me romanê dêrînekan, ew xwe re kanêtîyêda nebû ku li sedekanî duatir da hatibû bo Ewropa, li Emerîka û Asya.",
+   "tokens": 53,
+   "mean_logp": -0.0369,
+   "seconds": 27.21
+  },
+  "southern": {
+   "text": "ژەمەڕۆمانێ دێرینەکان ئەو خۆرە کانێ تێدانە بوو کڕسەدەکانێ دووتردە هاتە بوو بەو ئەروو پا لە ئمریکاو ئاسیا",
+   "tokens": 103,
+   "mean_logp": -0.1759,
+   "seconds": 22.48
+  },
+  "hawrami": {
+   "text": "ژەمە ڕۆمانە دەرینەکان ئەو خۊرا کانەتېنانە بو کەرەسەدەکانی دۆتر دا هاتەبو پە ئەوروپا لە ئەمریکاو ئاسیا",
+   "tokens": 104,
+   "mean_logp": -0.2318,
+   "seconds": 4.97
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10049193449524811295.wav": {
+  "kurmanji": {
+   "text": ".Tîm sax î avî sûr beşê yekî çalakirina û zerîyada najîn nîjîngêyî seretîyan li ser çavî rûbarekana leba Kurdî şerî “rok hem” ton",
+   "tokens": 65,
+   "mean_logp": -0.2084,
+   "seconds": 22.82
+  },
+  "southern": {
+   "text": "تیم ساحی ئاوی سوەر بەشەیە کی چاڵاگە ناو زەریادە ناژین نیژینگەی سەرە چیان لە سەرچاوی ڕوو بارەکانا لە باکووری شاری ڕۆڕک هام تۆن",
+   "tokens": 118,
+   "mean_logp": -0.1818,
+   "seconds": 14.6
+  },
+  "hawrami": {
+   "text": "تم ساحی ئاۋی سوېۋەشەیەکی چاراگە دەناو زەریادە ناژین نیشنگەی سەرەچیان لەسەرچاۋی ڕۊبارەکانا نەباکووریشارۍ ڕۊک هام دۆن",
+   "tokens": 117,
+   "mean_logp": -0.2535,
+   "seconds": 4.61
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/1006257020025016188.wav": {
+  "kurmanji": {
+   "text": ".Bal û nefêrbûn û tekela bonaîko malatî pêşneya derdekirin bi wê handerîkirin bûnoka bi karînanîyê tirnet çeyî Mizoayî tir zeya Mesûhok naltûpênc.",
+   "tokens": 77,
+   "mean_logp": -0.3262,
+   "seconds": 18.51
+  },
+  "southern": {
+   "text": "بۆنمەو نەفێر بوون و تە کڵا بوونی کۆمەڕی بێشنەیەر دەکرێیەن بەوەی هەندەری کرنگ بنوو بەکارنەنیەی تر نەت چەی مزوو ئەڕی تر زەمووسوک نووڕو پێنج",
+   "tokens": 137,
+   "mean_logp": -0.3226,
+   "seconds": 91.57
+  },
+  "hawrami": {
+   "text": "بۆن و نەفێر بونو تەکەڵا وەنی کۆمەڵاتی بێشنە نەکرێم بەوەی هاندەری کرن گنو بۆ بە کارنانیێ تەرنەت جەی مزوۆ ئایتەر زایەنە سوڕ پێنچ",
+   "tokens": 128,
+   "mean_logp": -0.3465,
+   "seconds": 23.68
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10114675866033980556.wav": {
+  "kurmanji": {
+   "text": ", pêşûtir Cêymy Sîmonov bi roberî cêgizekarî kompaniya Rîng besî ewê kerkê kompaniyaka ew kate destî pêkerkezin jî dirgakî li dukanekêyir nav ser gerazekine bistra.",
+   "tokens": 76,
+   "mean_logp": -0.2627,
+   "seconds": 65.84
+  },
+  "southern": {
+   "text": "پەیشوترد زەیمی سیمۆنەوف بڕۊە بەرد جێگەزەکاری کومپانیا ڕێنگ بەسی ئەوێ کەرد کە کە کام ئەو کاتە دەسی پێکەرد ک زنج درگاکەیل دووکانەکەیلی نازار گرازەکە نەبیسترا",
+   "tokens": 152,
+   "mean_logp": -0.2223,
+   "seconds": 81.05
+  },
+  "hawrami": {
+   "text": "پێشوتر زەیمی سیمەنۆف بەرەو بەرز جێگەزەکاری کۆمپانیە ڕێنگ باسی ئەوێ کەرد کە کۆمپانیاکا ئەو کاتە دەستی پێکەت کە زەنجی دەرگاکەی لە دوکانەکەیر ناوزە کەرازە کە نەبسترا",
+   "tokens": 166,
+   "mean_logp": -0.2082,
+   "seconds": 10.89
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10291673238695184316.wav": {
+  "kurmanji": {
+   "text": ",detwanî,dest bi jiyanê çî zûr dostanetirî jî nge bikîn,detwanî pêwendî bi bizûtna wê jî ngehî bikîn û tenanedetwanên bibîn bi talakwan bû ewêd te esêk kêşikanî eyînde kam bikîna",
+   "tokens": 86,
+   "mean_logp": -0.1998,
+   "seconds": 25.77
+  },
+  "southern": {
+   "text": "دە توانید دەس بە ژیانێ چی زۆر دوستانەتری ژینگە بکەێن دە توانیین پێ وەندی بزووت نەوەی ژینگەیی بکەێن و تەنانە دە توانیم ببین بەتا لاکوان بوو ئەوەی تا ئەستێگ کەیشەکانی ئایندە کەم بکەێنەوە",
+   "tokens": 174,
+   "mean_logp": -0.2064,
+   "seconds": 52.15
+  },
+  "hawrami": {
+   "text": "دە توانیت دەت بە ژیانە چی زۆر دۆستانەتری ژینگە بکەین ژەتوانەی پێ وەندی بە بزوتنە ویژینگەی بکەین و تەرانە دەتوانەیم بە بین بە تالاکوان پو ئەوەویتە ئاستێک کە شەکانی ئایندە کەم بکەینە",
+   "tokens": 171,
+   "mean_logp": -0.2422,
+   "seconds": 9.78
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10345599881405405720.wav": {
+  "kurmanji": {
+   "text": ", her wiha hîst e salatê kî nebûbolê den re esaka îbazdan û gumirgînê we nwîlihatek e.",
+   "tokens": 43,
+   "mean_logp": -0.2199,
+   "seconds": 21.44
+  },
+  "southern": {
+   "text": "هەر وە هایشتە سەڵاتێکی نەگوە بۆلە دەن ڤە ئاساکانی بازدان و گومرگینێوە ۋیلە تەکان",
+   "tokens": 81,
+   "mean_logp": -0.2056,
+   "seconds": 39.85
+  },
+  "hawrami": {
+   "text": "هەر وەهایستە سەڵاتەکی نەبوە بۆ لا دان ڕێاسا کانی بازدانو گومرگینێوه ۋیراتەکان",
+   "tokens": 70,
+   "mean_logp": -0.3138,
+   "seconds": 10.42
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10376614085066511744.wav": {
+  "kurmanji": {
+   "text": ", bi hin zemengêşt bi hûz zorî serinc û hindanî erênî keleleyan taqî meyîn û nêrînekan bûnêrdirabû ku henî ewîyan de daddermanî regerî kirinle du giyanbûnda kret bi pêwîsekî bizişkî hişmer bikirt",
+   "tokens": 96,
+   "mean_logp": -0.2176,
+   "seconds": 33.81
+  },
+  "southern": {
+   "text": "بەو ئنزامەگشت بە هۆژ زۆری سەرنزوو هەندانی ئەرێنی کەرە لەیان تا ک مەینەو نێرنەکان بوو نێردرابوو ک هەنی ئەۊەندە دادرمانی ئڕەگرێ کردن لە دوو گیان بووندە کرد بوو پێۋیسە کی بژشکی هەژمەر بکرد",
+   "tokens": 177,
+   "mean_logp": -0.1973,
+   "seconds": 43.69
+  },
+  "hawrami": {
+   "text": "بەو ئەنزامەگەیشت بە هۆچ زۆری سەرنجو هاندانی ئەرەنی کەرەلەیان تا کە مەینەونەر نەکان بۆینیر درابۆ کە هەنی ئەویانداد دەرمانی ئەرەگرەگردن لە دوگیان بوندەکەت بە پەیەیسەکی بزیچکی هەشمار بکەت",
+   "tokens": 182,
+   "mean_logp": -0.2384,
+   "seconds": 13.26
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10387192942706177736.wav": {
+  "kurmanji": {
+   "text": ", coz W. Barş serokî li Hêgirtokanî em lêke pêşwazî de ragê enneke kir",
+   "tokens": 35,
+   "mean_logp": -0.3814,
+   "seconds": 22.46
+  },
+  "southern": {
+   "text": "جواز دەبلی بار سەر و کۊلەتێ گرد تا کانیەملێ کە پێشۋازی لە ڕەگەیە نەکە کرد",
+   "tokens": 72,
+   "mean_logp": -0.1983,
+   "seconds": 52.86
+  },
+  "hawrami": {
+   "text": "جۋەز دەبلی بۆش سەرەکۊلەتەی گۊتۆکانیام لېکە پېشۋا زیدە ڕاگەیان نەکەکەرد",
+   "tokens": 81,
+   "mean_logp": -0.2997,
+   "seconds": 10.81
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10416162119419372973.wav": {
+  "kurmanji": {
+   "text": ", em cûreştana bûne terbînsînî cîyawest, kez ê xitkirinî li ser dabînkirinî tarîsera bo kesşekanî jiyan rastixîne",
+   "tokens": 58,
+   "mean_logp": -0.1944,
+   "seconds": 23.48
+  },
+  "southern": {
+   "text": "ئم زۊرەشتانا بوونە تەر بنسینەی زیاواز کە زە خد کردنیر سەر دابین کردنی چارە سەرا بۆکشەکانی ژەن ڕاسدەقینە",
+   "tokens": 91,
+   "mean_logp": -0.2513,
+   "seconds": 50.84
+  },
+  "hawrami": {
+   "text": "ئەم جۆرەشتانا بوونە تەبنچینە جیاواز کە جە خەتکەبنیرە سەر دابین کە نیچارە سەرە بۆ کەشەکانی ژێنە ژانە",
+   "tokens": 100,
+   "mean_logp": -0.2503,
+   "seconds": 5.52
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10433190303413508291.wav": {
+  "kurmanji": {
+   "text": ",",
+   "tokens": 1,
+   "mean_logp": -0.3144,
+   "seconds": 13.19
+  },
+  "southern": {
+   "text": "سەد و هەشت خۆراکی چاپان بۆگ لە هین دۆسی دا پەنجاوشە شخۆراکەیە وەک و شیرینی و میبەو چەرەسو ژەم و هەتادوایی کە لە لان خوواندەکانیانە و دبەخشرێد پێشکەش کرە بە بابەشیام",
+   "tokens": 150,
+   "mean_logp": -0.1904,
+   "seconds": 21.32
+  },
+  "hawrami": {
+   "text": "سەڎو هەشت قۊراکی چا پانبۊک لەهیندۆسیدا پەنجاوشش خۊراکەی وەکو شیرینیو میبۊچەرەسو ژەم هەتادوای کەلەلا خواڼەکانیانە و دبەخشرێت پێشکەش کرا بەباوە شیا",
+   "tokens": 142,
+   "mean_logp": -0.2509,
+   "seconds": 4.92
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10538985341598069330.wav": {
+  "kurmanji": {
+   "text": ", lê mayîn diken, ew seregam beka rastîêkî bikirinoyî, ajava giyarî çûne nav gorepanek û bigazî fermîye sikrej dewrî bendîyekanîyanda",
+   "tokens": 64,
+   "mean_logp": -0.2675,
+   "seconds": 11.52
+  },
+  "southern": {
+   "text": "لە ماوەیی کی کەم ئەفسەرەکەم بەکەرەستەی ک بکرنەوی ئەژاوە گەیاری چۆنە ناو گۆڕە پانەکە و بەگازی فرمە سکرەش دەوری بەندیەکانیەن دا",
+   "tokens": 128,
+   "mean_logp": -0.1808,
+   "seconds": 15.91
+  },
+  "hawrami": {
+   "text": "لەماوەی کەیام ئەفسەرەکام بەکارەستەی کە بکرنۆی ئاژاوە گێری چونەناوگۆ ڕەپانەکەو بەگاسی فرمێسکرەش دەوری بەندیەکانیەندا",
+   "tokens": 118,
+   "mean_logp": -0.2104,
+   "seconds": 5.42
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10554930636051931974.wav": {
+  "kurmanji": {
+   "text": ", ku paniyakanî guhdastinê kilûpel barêbaş em pêde dêd bû guhdastinê kilûpelêkan bi xêrayî, zor zar kes zor girîng e bo gandinî bilgirina me bazirgenî û şimek û pasê yê dek bo saxxirinên xêra.",
+   "tokens": 88,
+   "mean_logp": -0.268,
+   "seconds": 15.53
+  },
+  "southern": {
+   "text": "کومپانیاکانی گۆسنەی کلوپل بارەی بەشەم پێدرد بوگۆسنەی کلوپلکان بخێرایی زۆرزار کەرزوو گرنگە بەو گەندنی بەڵگە نامە وازرگانی و شمە کووپایەتە یە دەک بۆتا کنەو خەرا",
+   "tokens": 147,
+   "mean_logp": -0.2333,
+   "seconds": 18.05
+  },
+  "hawrami": {
+   "text": "کۊپانیەکانی گۊاسنە کە لۊپەل بارېباشەن پېدەرەت بۊ گۊاسنە کە ڕۊپەلەکان بە خېرای ژۊرزار کات زۊ گرنگە بۊ گاندنې بەڵگە نامە ۋازرگانې و شمە کۊپاۋەتەی یەدەک بۊچا کەنۊ خېرا",
+   "tokens": 171,
+   "mean_logp": -0.2538,
+   "seconds": 6.02
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10597422955130323492.wav": {
+  "kurmanji": {
+   "text": ", her dizkarîyekî, endavaqariyekê wêd li brîkarî gişteke û bêd nekrasta xwe li kil û têleka",
+   "tokens": 47,
+   "mean_logp": -0.2326,
+   "seconds": 11.8
+  },
+  "southern": {
+   "text": "هەر دسکاریە گ یەن داقاریەک دەۊەت لە بریکاری گشتەکە بەوە بێد نەکراستا خۆلەکەڵ ئوتەیلەکە",
+   "tokens": 89,
+   "mean_logp": -0.2457,
+   "seconds": 13.68
+  },
+  "hawrami": {
+   "text": "هەردس کاریە گیاندا ئاقاریێ کتېۋەکلە بیکاریگەشتەکەۋە بېتنە کراستۆ خۊنەکەڵوتېنەکا",
+   "tokens": 86,
+   "mean_logp": -0.2851,
+   "seconds": 5.33
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10623784092146445277.wav": {
+  "kurmanji": {
+   "text": ".Tuyê jera pêşniyarê weha kirtweka herçenda ema kilkî dayîna sorêkî biçûk e balan nimûneke qelewî gewreke nîşan dida newekî xwe arawayî bêç weka.",
+   "tokens": 72,
+   "mean_logp": -0.1991,
+   "seconds": 15.42
+  },
+  "southern": {
+   "text": "تۊە ژەنان پێشنیارەوە کردوەکە هەر چندە ئمە کلکێ داینە سۆرێ ک بچووکە بەڵام نموونەکە قەڵەوی گەورەکە نیشان دە د نەوەک خوارەوەی بێچوەکا",
+   "tokens": 137,
+   "mean_logp": -0.1761,
+   "seconds": 19.98
+  },
+  "hawrami": {
+   "text": "تووێ ژەنام پێش نیارێوە کرووەکا هەرسەن دا ئەما کلکی دای نەسۆرێکی بچوو کە بەڵامنم ونەکە قەڵەوی گەورەکەدیشان دادات نەوەک خواعەوەی بێچ وەکا",
+   "tokens": 137,
+   "mean_logp": -0.2617,
+   "seconds": 5.74
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10687405599735398490.wav": {
+  "kurmanji": {
+   "text": ", derbirîn taradîyêk bi zimanî tadiyasana booya wê zorbî û şeka metivayî bo şîwê dexwînirên we wega wê çi wan denivsirên",
+   "tokens": 59,
+   "mean_logp": -0.2495,
+   "seconds": 14.52
+  },
+  "southern": {
+   "text": "دەر بڕین تاڕادێگ بزمان ئەڵی یاسانیە بەۊەوی زوور بەی و شەکا بەتەقایی بەوشەوە د خوەنرێ نەوە وتەگەوە چۆندەنم سرەم",
+   "tokens": 114,
+   "mean_logp": -0.6963,
+   "seconds": 44.91
+  },
+  "hawrami": {
+   "text": "دەر بەڕین تا ڕادێک بە زمانەی تاڎیا سانە بە هێوەی زەر بەی و شەکا مەتەوایی بۆشەوێ دەخەنرێنەوا بە گەوەی چۆن دەنم سرێن",
+   "tokens": 118,
+   "mean_logp": -0.1912,
+   "seconds": 4.51
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10708002182179586505.wav": {
+  "kurmanji": {
+   "text": ", misir redûyerîne kanî şahanên Nûyê sersan bibûn, ba mornomên tekanî ba û bapîranîyan, kelew ka te datamenî hiza sal zetir bû.",
+   "tokens": 58,
+   "mean_logp": -0.2544,
+   "seconds": 10.07
+  },
+  "southern": {
+   "text": "مسرە دەرینەکانی شاهانەینۊە سەرسام بوون با ئەمۆنمەنتەکانی با و با پیرانیان کە لەو کاتە دات تەمەنی هەزا ساڵز جاتر بوو",
+   "tokens": 102,
+   "mean_logp": -0.181,
+   "seconds": 11.07
+  },
+  "hawrami": {
+   "text": "مسرە دێرینەکانی شا هانەینوێ سەرسام بۋۊن بامۊنەمەن تەکانی باو واپیرانیان کەلە و کاتە داتەم مەنی هەزا ساڵزیاتر بۊ",
+   "tokens": 102,
+   "mean_logp": -0.2164,
+   "seconds": 3.8
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10718237189896345645.wav": {
+  "kurmanji": {
+   "text": ", ez da kesûr berdestê li ku mala dûrgekada xwarinî çavayî ya me ceşine hela xwarinî biharatkire wî sa deweta tama binav bangekan keçepîyeke hin hez yan lê û ku alî babo biberîtûnî şekir bi terbetî şekirî jûyê zûyîndî û çavayî legalçin den biharatî bandar de",
+   "tokens": 113,
+   "mean_logp": -0.2084,
+   "seconds": 14.67
+  },
+  "southern": {
+   "text": "ئس تا ک زور بدسەلەک و مەڵەدورگەکەتا خوارینی زا ڤایی یە مەچشنە هلە خوارینی بەهاراد کراوی سادە وتا تا یا وەنا launcherکان کە چاپێکان هەزیانلێ وەۊک و عەلی بابۆ و بی بەر‌ی تونێ شەکرب ڤە تەرuti شکرێ جوێزووی ئین دیوور جا ڤایی ە ژە گەڵچەندە بەهاراتی بۆندار دام",
+   "tokens": 218,
+   "mean_logp": -0.8455,
+   "seconds": 70.15
+  },
+  "hawrami": {
+   "text": "ئێستنا کە زۆر بەردەستەلە کۆ مۆڵەد Paty و گەرد تا خواوڼێ زاۋاشای یە مەتەشن攕 هەر لەخوارڼی بەهاراد کرایوە ساڎە و تاتانەبەنایۆ بانگە کان کەت ەپیەکام نەز یەالە وfectو عەڵی بابۆ بی بەاری و تۆونو شەکەر بە تەریبە تۆزە کریشەکرجویی زۆینگێو جاментە",
+   "tokens": 219,
+   "mean_logp": -1.2146,
+   "seconds": 25.71
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10759086146241334010.wav": {
+  "kurmanji": {
+   "text": ", Îsraêl dawê hebûnî spadekar bi berdewamîd dilikada bo me wê du sal, ketêk re kudineke bajokirê, li ketekî derfaristiyên re zemend e bû hebûnêtin hebûb mayeyr pênc sal.",
+   "tokens": 78,
+   "mean_logp": -0.2592,
+   "seconds": 13.91
+  },
+  "southern": {
+   "text": "ئیسرایەیل داوەی هەبوونێ سووپادەکەر بە بەردەمێل دۆڵکەدە بوو مەوەوەی دەساڵ کاتەیکەرە کەوتنەکە واشەو کرە لە کاتەیەگ دا فەڵا سیەنە زەمەندە بوو هەبوونە تن هەبە پمای پن سەڵ",
+   "tokens": 173,
+   "mean_logp": -0.2755,
+   "seconds": 13.3
+  },
+  "hawrami": {
+   "text": "ئیسرا ئی داوەی هەبونی سوپادە کات بە بەردامیل دۆڵەکەدە بۆماوەی دەساڵ کاتێ کەرە کەوتنەکە واژۆکرا لەکاتەی دا فەڕەسیەڵە زامەندە بوو هەبونەتەن هەبە پمۆەی پێنساڵ",
+   "tokens": 161,
+   "mean_logp": -0.2754,
+   "seconds": 4.61
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10799973566869395237.wav": {
+  "kurmanji": {
+   "text": ",Zahna endanê newdeqîne wê bi wî pêk dadane ker wî de zor gewre bû.",
+   "tokens": 31,
+   "mean_logp": -0.259,
+   "seconds": 9.02
+  },
+  "southern": {
+   "text": "زانە ئەندەڵە نەوتەقینەوەی بووی بیگدادانەکەڕوی دە زۆرگەورە بوو",
+   "tokens": 65,
+   "mean_logp": -0.0778,
+   "seconds": 12.53
+  },
+  "hawrami": {
+   "text": "زانە ئان دڵانە وتەخینە وېبۊی بېکدادانە کەر ویدا زۊردەورەبۊ",
+   "tokens": 58,
+   "mean_logp": -0.355,
+   "seconds": 3.34
+  }
+ },
+ ".scratch/omniasr-evaluation/local/sorani-dev/10874470591371837692.wav": {
+  "kurmanji": {
+   "text": ".Karî yên bûşek yên tir e bi pey birî şlemenî.",
+   "tokens": 24,
+   "mean_logp": -0.3061,
+   "seconds": 8.46
+  },
+  "southern": {
+   "text": "کاری یان ووشک یان تەڕە بپەی بڕی شلەمەنی",
+   "tokens": 36,
+   "mean_logp": -0.1159,
+   "seconds": 9.49
+  },
+  "hawrami": {
+   "text": "کاری یان وشک یان تەڕە پەی بڕیش لەمەنی",
+   "tokens": 35,
+   "mean_logp": -0.1136,
+   "seconds": 3.27
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0000.wav": {
+  "kurmanji": {
+   "text": ".Wî got wî zengeleke, deryayî ya wêfiyê ava kir.",
+   "tokens": 25,
+   "mean_logp": -0.1429,
+   "seconds": 12.19
+  },
+  "southern": {
+   "text": "وێ گۆت وی زەنگەڵەکە دەریاییە وایفیەی ئەوەکرد",
+   "tokens": 51,
+   "mean_logp": -0.2736,
+   "seconds": 11.15
+  },
+  "hawrami": {
+   "text": "ویکو توی زەنگەلەکە دەریاییۆ وەیفیێ ئەبۆکەر",
+   "tokens": 48,
+   "mean_logp": -0.2337,
+   "seconds": 3.59
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0001.wav": {
+  "kurmanji": {
+   "text": ".Avahiyê pirça an nîşan dide ku ne ji bû firê ji bo birêvirbirina germeyan nîşandana dihatê bikuranî Lêkoler dibêjin ku dikel ku qem çavê dînozara gîyên cihê jî Nû mine a pirça çûka mezin e ne pirça têjîke ye",
+   "tokens": 95,
+   "mean_logp": -0.1153,
+   "seconds": 14.69
+  },
+  "southern": {
+   "text": "ئاواهیە پرچان نیشان دە ک و نەژ بوو فرەی ژێ بوورێ ڤرە برنا گرمەیان نیشان دان و دە هات بکۆرانی لێکۆلەرد بێژن کۆ دگەڵکۆ قم چا ۋەێ دینەوزارا گێینج هەیەژی نۆمنە ئاپرچە چووکەمەزنە نەپرچە دێژکەیە",
+   "tokens": 187,
+   "mean_logp": -0.2436,
+   "seconds": 40.26
+  },
+  "hawrami": {
+   "text": "ئاۋەهیە پرچا نیشان دەکو نەج بوو فرەی جب برېۋەرۋەرنۆ گەرمەیەن نیشان دەنە دەهاتە بکەراننە ڕێکۊلار دبێژنکۊ دگەلکۊ قەم چەۋە دینەوزارە دێن جه هەیشی نۊمنە ئا پرچە چوکەمەزنە نە پرچە تێژکەیە",
+   "tokens": 198,
+   "mean_logp": -0.0596,
+   "seconds": 8.67
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0002.wav": {
+  "kurmanji": {
+   "text": "Dema vegotin hat xwestin lê rûgot meke gava rûniştina dadgehî de gelek diaxive. Min xwe kar dikir a rast çuştê wî digot min nedibihîst.",
+   "tokens": 59,
+   "mean_logp": -0.0752,
+   "seconds": 15.43
+  },
+  "southern": {
+   "text": "دە ماۋە گۆتن هادخاستن لێر گۆت مەکە گا وارۆنشتن ئادگە هیدە گەلەک دە ئاخەۋە من خوە کاردێ کر ئا ڕاس چشتێوی د گۆت من نەد بەیست",
+   "tokens": 114,
+   "mean_logp": -0.2193,
+   "seconds": 16.81
+  },
+  "hawrami": {
+   "text": "دە مەوەگۆتن هاڎخاستن لێرگۆت مەکێ گە بەرونەشتنەا دادگەهیده گەلەک دە ئاخەبە ملخا کاردکەر ئا ڕاست جشتەیوی دەگۆت م نەد بهیست",
+   "tokens": 123,
+   "mean_logp": -0.2686,
+   "seconds": 4.82
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0003.wav": {
+  "kurmanji": {
+   "text": ".Şiyariyê dide ku tu kes nikare dabîn bike ku her çir yeke tevgerê dê şerê mezehbî bêtirbûna tundîyê yan meyleke berbi kaosê va rawestîne.",
+   "tokens": 63,
+   "mean_logp": -0.0796,
+   "seconds": 12.67
+  },
+  "southern": {
+   "text": "تیاریە ددەک و تو کەس نگار دابین بکەک و هەرچر یە ک تەفگەر د شەر مزهەبی بێتر بونا توندی یان مەیلەکە بەر ب کائو سێ ڤاراوستینە",
+   "tokens": 106,
+   "mean_logp": -0.226,
+   "seconds": 14.55
+  },
+  "hawrami": {
+   "text": "تیاریێ دەدەکۆ توکەس نگۆرە دەعبینگ بەکێ کۆ هەرچێریێ کە تەفگەرێ دێ شەرێ مەزهەبی بێتر بۆنۆ چونجیێ یان مەیلەکە بەر بە کە ئۆسێ ۋاڕا وەستینا",
+   "tokens": 144,
+   "mean_logp": -0.2106,
+   "seconds": 5.07
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0004.wav": {
+  "kurmanji": {
+   "text": ".Rovên Îzabata bilindtirîns û kûra nîngê bi dest xist biriya di tenê çelûye kogan de heft carî bezî û yanzde car çar û di car şeş lê xist.",
+   "tokens": 63,
+   "mean_logp": -0.0788,
+   "seconds": 12.81
+  },
+  "southern": {
+   "text": "پڕەوەین ئیزەباتا بلندرین سوکۆرا نینگێ بە دەست خست بریاد تەنێ چەلویای گەوگاندە هەفت جاری بەزی و یانس دە جار چار و د جار شەشلێ خست",
+   "tokens": 107,
+   "mean_logp": -0.2624,
+   "seconds": 13.21
+  },
+  "hawrami": {
+   "text": "ڕۊۋېن ئېزە ۋەڤەۋ بەلەنتری سوکوورا وینگېبېتەس خەس بېرېیادېتەنۍ چەلویە گۊکاندە هەف جۆری بێزی و یانستە جۆر چۆرە و دەجۆرشەش لێخەست",
+   "tokens": 138,
+   "mean_logp": -0.256,
+   "seconds": 4.74
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0006.wav": {
+  "kurmanji": {
+   "text": ".Gardon Condarê berdevekê poşî Sozê Koriya ye bakur wek gaveke girîng ji bû giştina mavesta paqijkirina navgirîava Koreyê ji çakên nûkler bi awayekî dirovbar binav kir.",
+   "tokens": 72,
+   "mean_logp": -0.1482,
+   "seconds": 9.84
+  },
+  "southern": {
+   "text": "گەردن جان دارێ بەردە ڤەک ک پووشی سۆزێ کۆریایە باکر وەک گاڤەکە گرنگیژ بوو گەیشتن ئاما ڤەستا پاقشت کردنانەو گریادا کۆرەی ژە چاکین نووکلەر بە ئاوایەکی دروف بار بناف کرد",
+   "tokens": 152,
+   "mean_logp": -0.2507,
+   "seconds": 11.77
+  },
+  "hawrami": {
+   "text": "گۆرڎن جۆن جاوەی بەردەۋەکە پوشی سۊزەی کۊریایە باوکەر وەک گەوەکە گرینجە بوو گیشتنە مەوەستە پاقەشکەر نانەفگریاڎە کۊرەی جچ چا کین نوکلەر بۆئاوەیەکی درۊۆ بۆر بنۆفکەر",
+   "tokens": 169,
+   "mean_logp": -0.2987,
+   "seconds": 5.5
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0008.wav": {
+  "kurmanji": {
+   "text": "Zana dibêjin teqîna ji ber li hevketinê mezin e.",
+   "tokens": 21,
+   "mean_logp": -0.0432,
+   "seconds": 9.87
+  },
+  "southern": {
+   "text": "زاناد بێژن تەقینا ژە بەر لە هەفکەتنێ مەزنە",
+   "tokens": 46,
+   "mean_logp": -0.1002,
+   "seconds": 10.06
+  },
+  "hawrami": {
+   "text": "زانا دبێژن تەقینە ژبەر لەهەفکەتنێ مەزەنە",
+   "tokens": 48,
+   "mean_logp": -0.0188,
+   "seconds": 3.95
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0009.wav": {
+  "kurmanji": {
+   "text": ".Hê jî tu xwe jî nebin xuyakirin ku a qasî bêçen mezin û dê dinya çawa bikeve binê bandora we?",
+   "tokens": 44,
+   "mean_logp": -0.1281,
+   "seconds": 7.85
+  },
+  "southern": {
+   "text": "هێژی تۏ کوشینە بن خوێیاکرن کا قازێ بچەن مەزن ئەودەی دنیا چا بکەۋە بنەێ پاندۆراوەی",
+   "tokens": 75,
+   "mean_logp": -0.3156,
+   "seconds": 10.22
+  },
+  "hawrami": {
+   "text": "هێ ژی توکویشینە بە نخویەکەرەن کا قەزێ بێ چەن مەزن و دێ دنیا چا بە کێۋە بنێ بەندۆرەوەی",
+   "tokens": 87,
+   "mean_logp": -0.2609,
+   "seconds": 4.2
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0012.wav": {
+  "kurmanji": {
+   "text": ", bila wî ya Hezarî Great Dîyat by Swêjskîng a talûtêr bû de Dêyvd Klêçir eherên Strayêl di Dehezarî de çêkiribû û di pirtûka rekorên dinyayê Gwaynê sê de cih girtibû",
+   "tokens": 85,
+   "mean_logp": -0.209,
+   "seconds": 11.52
+  },
+  "southern": {
+   "text": "ئەن ئاویا حەزاری گرەیت دییت بایی سویچسکینگ ئا تاڵووچێر بوودە دەیێفت کڵەیچر ئەهرنستراهیل دە ۋەزاری دا چێگرە بوو ئەو دپرتووکا ڕەکۆرێ دنیا یە گواینێ سە دە جهگرتە بوو",
+   "tokens": 156,
+   "mean_logp": -0.2607,
+   "seconds": 19.24
+  },
+  "hawrami": {
+   "text": "وەنەو یا حەزاوو گەیچ دێت بایی سوویچ سکینگ ئا تەڵوچێر بودە بەییفت کلێچ هەرەنستراهیل دە دە حەزاری دا چێگەرە بوو و دوپرتوکا ڕەکورێندنیایە گواینێسێ دە جە هگرتەبوو",
+   "tokens": 153,
+   "mean_logp": -0.3246,
+   "seconds": 4.29
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0014.wav": {
+  "kurmanji": {
+   "text": ".Lê gurê daxuniyan, talakirim bije berdewam bûyî jê berhêc, polîs de kolanên bişkekê, da tunebûn.",
+   "tokens": 49,
+   "mean_logp": -0.1639,
+   "seconds": 9.41
+  },
+  "southern": {
+   "text": "ل گۆر داخۆنیان تاڵکرم بشە ڤەردەوان بووژە بەر هیچ پۆلیس دە کۆڵانین بیشکەکێ دە تۆنە بین",
+   "tokens": 85,
+   "mean_logp": -0.1869,
+   "seconds": 10.44
+  },
+  "hawrami": {
+   "text": "لێگورێ دەخنییان تاڵەکەرەم بە شەبە عەرداوم بوێش جە بەر هێچ پۆلیست دەکۆلانێن بیشکەکێ دەت تۆنەبێن",
+   "tokens": 101,
+   "mean_logp": -0.2687,
+   "seconds": 3.94
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0017.wav": {
+  "kurmanji": {
+   "text": ".Naxweş, ji bo nîjgeya ku hin bûyerên vîrûsa Ebola'yê lê qewimî bû.",
+   "tokens": 38,
+   "mean_logp": -0.1569,
+   "seconds": 8.07
+  },
+  "southern": {
+   "text": "نەخوەش جوونیش جە یەک و هن بوویەرین ڤیرووسا ئەبەو لایە لێ قەویمی بو",
+   "tokens": 63,
+   "mean_logp": -0.1972,
+   "seconds": 8.57
+  },
+  "hawrami": {
+   "text": "نەخێش جە وونیج جە یاکو هەن و یەرێن ویروسا ئەبۆلایە لێقەویمی بۆ",
+   "tokens": 62,
+   "mean_logp": -0.2246,
+   "seconds": 2.79
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0022.wav": {
+  "kurmanji": {
+   "text": "Lê nêzîkî avahiyên hikûmetê, di nav dûr, sedan da dê bombeyên din jî bitenkin.",
+   "tokens": 38,
+   "mean_logp": -0.1541,
+   "seconds": 8.37
+  },
+  "southern": {
+   "text": "ئلە نەیزیک ئەڵەوحێن حکومەتە دناف دوو سەردان دا دەێ بومبەیین دن جیێ بتنکەڵە",
+   "tokens": 73,
+   "mean_logp": -0.2705,
+   "seconds": 9.71
+  },
+  "hawrami": {
+   "text": "ئلە نەزیکی ئەڵەوەیەن حکومەتەی دەناق دۊ ساڎۆ دا دێبۊم بەیندەن ژی بتەنکەنە",
+   "tokens": 82,
+   "mean_logp": -0.294,
+   "seconds": 3.35
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0024.wav": {
+  "kurmanji": {
+   "text": ",Em nizanin heya wey heya we jê heya na lê piraniya kelûpelên Emerîkayê navîn bê baş têne bî welatî",
+   "tokens": 45,
+   "mean_logp": -0.1188,
+   "seconds": 8.97
+  },
+  "southern": {
+   "text": "ئەم نزاننەن ئەیا هوای هەیا وەژێ هەیا نا لە پرانیا کە لوپەلێ ئەمەریکایە ناوین باچ دەنە بی وەڵەتی",
+   "tokens": 91,
+   "mean_logp": -0.1903,
+   "seconds": 9.69
+  },
+  "hawrami": {
+   "text": "حم نوزاننەن هایا ئای هەیە وەژێ هەیانا لێپرانیا کە لو پەلێن عەمەریکای نەوەش دەینە بی وەڵەتی",
+   "tokens": 87,
+   "mean_logp": -0.312,
+   "seconds": 3.1
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0032.wav": {
+  "kurmanji": {
+   "text": ".Nifûsa rastan qet negirtiye hên jî wek berê lê anînên kevin divê.",
+   "tokens": 32,
+   "mean_logp": -0.1168,
+   "seconds": 7.39
+  },
+  "southern": {
+   "text": "نفووسەر ئەسەن قەت نەگردیە هێنجی وەک بەرێ لێ ئانینێن گەۋن دەبێن",
+   "tokens": 68,
+   "mean_logp": -0.1615,
+   "seconds": 9.18
+  },
+  "hawrami": {
+   "text": "نفوو سا ڕاسان قەت نەگۆرتیە هینجی وەک بەرە لێعانینیەن گەرەن دەبێ",
+   "tokens": 63,
+   "mean_logp": -0.2048,
+   "seconds": 3.08
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0045.wav": {
+  "kurmanji": {
+   "text": ".Bû nîmûn e hînbûn û civakîbûn ji bû bikaranîna internê te wek pal piştên girîng tên diyarkirin. Cêyms Êld hezar nesûdî nûdipênc.",
+   "tokens": 70,
+   "mean_logp": -0.1542,
+   "seconds": 9.53
+  },
+  "southern": {
+   "text": "بۆ نیمۆنە هین بوون و جەۋاکی بوون ژە بوو بکارانینا انترنیتە وەک پاڵپشتەین گرینگ تەیەن دیار کرد ژیمس ئەیلد حەزا نەحسۊد نۆد بینج",
+   "tokens": 114,
+   "mean_logp": -0.2487,
+   "seconds": 10.45
+  },
+  "hawrami": {
+   "text": "بۊ نیمونە هین بۊن جۊۋاکی بۊن ژېبۊ بۊ کۆرانینۆ ئەنتەرنی تە وەک پۆل پېشتەین گېرینگتەیەن دیارکەرە جېېمز ئێلت حەزۆ نەسوژەنۊ دووەینج",
+   "tokens": 136,
+   "mean_logp": -0.267,
+   "seconds": 3.61
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0051.wav": {
+  "kurmanji": {
+   "text": ", divê çûn û hatine bi rawestanda her kes bi awayekê, bi pergaleke transportên li ser binge hem erebeyên şexsî, avabûyî ve girêdayî ye.",
+   "tokens": 53,
+   "mean_logp": -0.093,
+   "seconds": 9.4
+  },
+  "southern": {
+   "text": "دەمەی چۊن ئوواتتن بە ڕاوەستاندە هەر کەس بە ئاوەیەگە بە پەرگاڵەکە درانسپورت هەن لسەر بینگە هم ئەرەبەی شەخسی ئاوەبوویی ڤە گرێ داوییە",
+   "tokens": 140,
+   "mean_logp": -0.2289,
+   "seconds": 11.81
+  },
+  "hawrami": {
+   "text": "دەبێ چون ئوهۆتەنە بە ڕاوەستان دا هەر کەس بە ئاوایکێ بە پەرگۆلەکە ترەنسپۆرت هێن لسەر بەنگە هەم ئارەبەین شەخسی ئاوە بوی وە گردەویە",
+   "tokens": 136,
+   "mean_logp": -0.2027,
+   "seconds": 3.74
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0053.wav": {
+  "kurmanji": {
+   "text": ".Amazemde hema demê de çemîherîfirehê dinyayê ye û carcaran şeş mîlîfirehîya wê.",
+   "tokens": 42,
+   "mean_logp": -0.1775,
+   "seconds": 7.46
+  },
+  "southern": {
+   "text": "ئامازمدە هامان دە مێدە چەمێ هەری فرە ئێ دنیایە ئە ئەو جار جان شەش میلی فرە هیاوەێ",
+   "tokens": 76,
+   "mean_logp": -0.1463,
+   "seconds": 8.43
+  },
+  "hawrami": {
+   "text": "ئامۆزم دە هامۆ دەمێد چەمی هەری فرە ئێدنیایە ئو جۆر جەڎۆن شاش میلی فرە یاوێو",
+   "tokens": 75,
+   "mean_logp": -0.2599,
+   "seconds": 2.88
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0068.wav": {
+  "kurmanji": {
+   "text": ".Divê guherîn an jî pirs pêşî bi rîya bîroya rêwîtiyê werin tirin û ne rasterast, bi rîya hotelan bê kurin.",
+   "tokens": 53,
+   "mean_logp": -0.0924,
+   "seconds": 7.51
+  },
+  "southern": {
+   "text": "دەێگ و هەرین ئانژی پرس پێ شی بڕیا بۊرۆیا ڕێویتیێ وەرنگ درن و نە ڕاستا ڕاست بڕیا هۆتە لان بەێ ک وەرن",
+   "tokens": 96,
+   "mean_logp": -0.2049,
+   "seconds": 10.61
+  },
+  "hawrami": {
+   "text": "دۋێ گۊهەرین ئاڼی جی پەرس پێشی بېڕیا بۊرۊیا ڕېۋیتیێ وەرەن تەرەن و نە ڕەستەرەس بېڕیە هۊتەلەن بێ کۊارەن",
+   "tokens": 115,
+   "mean_logp": -0.2704,
+   "seconds": 4.78
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0091.wav": {
+  "kurmanji": {
+   "text": ".Av di ser bendêra, di başeka bi firahiya sed fîtî fireh red herikir.",
+   "tokens": 27,
+   "mean_logp": -0.1497,
+   "seconds": 8.76
+  },
+  "southern": {
+   "text": "ئاڤ د سەر بەندێرا د باشەکا ب فراهیا سەتفیتی فرە هەراند هەرکەن",
+   "tokens": 55,
+   "mean_logp": -0.1835,
+   "seconds": 9.59
+  },
+  "hawrami": {
+   "text": "ئۆف دێ سەر بەندێرۆ دێ بۆشەکە بێ فڕاهیەو سەچ پیتی فەرە هەران دهارەک کەنە",
+   "tokens": 75,
+   "mean_logp": -0.2648,
+   "seconds": 3.72
+  }
+ },
+ ".scratch/offline-whisper/local/kurmanji/kurmanji-dev/0125.wav": {
+  "kurmanji": {
+   "text": ".Li dewletên yekbûyî yên Emerîkayê bi qasî çarsid hezarbûyîyerên şêklosrozên piraçarî me sediyar in ku ev yek li bianifişên ciwan û temenên navîn nexweşîyê herî zêde ya norolojîk e.",
+   "tokens": 89,
+   "mean_logp": -0.1358,
+   "seconds": 11.33
+  },
+  "southern": {
+   "text": "ل دەولەتن یەک بووییین ئەمریکەیم بە قاسی چارسد هەزار بوویەرین شیکل و ڕۆزین پرایجاری مەسە دیارن و ئەڤ یەک لە با نفشن جوان و تەمەن ناوین نەخوەشی هەر زیدە یا نورەڵوجی کە",
+   "tokens": 146,
+   "mean_logp": -0.2101,
+   "seconds": 11.49
+  },
+  "hawrami": {
+   "text": "لە دەولەتنیەک بوییی یەن ئاوەمریکیای بە قاسی چارست حەزاوەر بوییەرن شیکلوڕۆزەن پرانجاری مەسادیارن و ئەوەویەک لبان نەفیشن جوان و تەمەن ناوین نەخەشی هەر زیەدە یا نۆرۆلۆجیکه",
+   "tokens": 159,
+   "mean_logp": -0.3235,
+   "seconds": 4.22
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1000.wav": {
+  "kurmanji": {
+   "text": ".We rojê yê layîk hem.",
+   "tokens": 12,
+   "mean_logp": -0.1944,
+   "seconds": 7.25
+  },
+  "southern": {
+   "text": "وە ڕووژی یەی لای کەم",
+   "tokens": 22,
+   "mean_logp": -0.1201,
+   "seconds": 7.85
+  },
+  "hawrami": {
+   "text": "وەڕووژییی لایکام",
+   "tokens": 17,
+   "mean_logp": -0.4256,
+   "seconds": 2.23
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1001.wav": {
+  "kurmanji": {
+   "text": ", êw ne tenya ê wezî taza qebûl kir",
+   "tokens": 17,
+   "mean_logp": -0.2467,
+   "seconds": 6.33
+  },
+  "southern": {
+   "text": "ئەۊ نەتەنیا ئەۊ وەز تازە قەبوول کرد",
+   "tokens": 36,
+   "mean_logp": -0.0824,
+   "seconds": 7.23
+  },
+  "hawrami": {
+   "text": "ئېۋ نەتەن یا ئې وەز تازەقە بولکۊرد",
+   "tokens": 37,
+   "mean_logp": -0.2183,
+   "seconds": 2.42
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1002.wav": {
+  "kurmanji": {
+   "text": ".Metma nem, diris ew resî me.",
+   "tokens": 13,
+   "mean_logp": -0.3361,
+   "seconds": 7.84
+  },
+  "southern": {
+   "text": "متمانم درس ئەورەسیمە",
+   "tokens": 20,
+   "mean_logp": -0.0955,
+   "seconds": 10.51
+  },
+  "hawrami": {
+   "text": "مەتمانەم درەس ئەورەسیمە",
+   "tokens": 26,
+   "mean_logp": -0.1662,
+   "seconds": 3.05
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1003.wav": {
+  "kurmanji": {
+   "text": ".Ew lêwa karê niye kediya.",
+   "tokens": 14,
+   "mean_logp": -0.2356,
+   "seconds": 8.77
+  },
+  "southern": {
+   "text": "ئەۊ لێوا کارێ نیەکەردیا",
+   "tokens": 23,
+   "mean_logp": -0.0547,
+   "seconds": 8.86
+  },
+  "hawrami": {
+   "text": "ئەو لێوە کارێ نیەکەریا",
+   "tokens": 23,
+   "mean_logp": -0.1954,
+   "seconds": 3.32
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1004.wav": {
+  "kurmanji": {
+   "text": ", li jêr ey dîwa xanebke bir fire yeka û gurdûn û eyş fire germa bû.",
+   "tokens": 33,
+   "mean_logp": -0.2745,
+   "seconds": 9.28
+  },
+  "southern": {
+   "text": "دە ژەر ئەی دیوەخانە کە بڕ فرە یەکەو گردوون وایش فرە گەرمەو بوو",
+   "tokens": 64,
+   "mean_logp": -0.1267,
+   "seconds": 12.64
+  },
+  "hawrami": {
+   "text": "دەجەرەی دیوەخانە کە بە ڕفرە یەکەو گەردون وایش فرە گەرمەو بوو",
+   "tokens": 65,
+   "mean_logp": -0.1689,
+   "seconds": 3.59
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1005.wav": {
+  "kurmanji": {
+   "text": ".Karame pîrostarîn li dinyas, yanî dalegim.",
+   "tokens": 21,
+   "mean_logp": -0.2907,
+   "seconds": 10.35
+  },
+  "southern": {
+   "text": "ک ئەڕا م پێرەوستەرەین لە دنیاس یانێ داڵەگم",
+   "tokens": 42,
+   "mean_logp": -0.098,
+   "seconds": 8.95
+  },
+  "hawrami": {
+   "text": "کە ڕامە پێرۊستەرەین لە دنیاس یانۍ داڵەگەم",
+   "tokens": 44,
+   "mean_logp": -0.2056,
+   "seconds": 2.92
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1006.wav": {
+  "kurmanji": {
+   "text": ".Êmineva ez ji yeftir ciga bûyî min, vasa pişt al pişt yekbîm in.",
+   "tokens": 33,
+   "mean_logp": -0.1398,
+   "seconds": 8.23
+  },
+  "southern": {
+   "text": "ئەیمە نەڤایەش یەفتر جگا بووییمن ڤاسا پشت ئەڵ پشت یەک بیمن",
+   "tokens": 57,
+   "mean_logp": -0.1237,
+   "seconds": 8.99
+  },
+  "hawrami": {
+   "text": "ئێمە نەۋاەش یەیفتر جگا بوی من ۋاسا پشت ئاڵ پەشت یەک بی من",
+   "tokens": 54,
+   "mean_logp": -0.221,
+   "seconds": 2.89
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1007.wav": {
+  "kurmanji": {
+   "text": ".Ew şew çê ye xwar?",
+   "tokens": 11,
+   "mean_logp": -0.2263,
+   "seconds": 8.0
+  },
+  "southern": {
+   "text": "ئەوشەو چێیەخوار",
+   "tokens": 18,
+   "mean_logp": -0.1641,
+   "seconds": 8.72
+  },
+  "hawrami": {
+   "text": "ئەوشەو چێ خوار",
+   "tokens": 14,
+   "mean_logp": -0.2451,
+   "seconds": 3.23
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1008.wav": {
+  "kurmanji": {
+   "text": ".Min çi ji difirêkile î gihîçala û hûrem niyetiyê.",
+   "tokens": 26,
+   "mean_logp": -0.2327,
+   "seconds": 11.28
+  },
+  "southern": {
+   "text": "م چشت فرەیەگ لە ئی گیچەڵە وە هۊرم نیەتیەێ",
+   "tokens": 46,
+   "mean_logp": -0.0879,
+   "seconds": 10.42
+  },
+  "hawrami": {
+   "text": "مەچشت فرەی گلە ئی گیچەڵە وەهویرم نیەتیی",
+   "tokens": 43,
+   "mean_logp": -0.2096,
+   "seconds": 4.24
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1009.wav": {
+  "kurmanji": {
+   "text": ".Erayê bi jê wî jiyan tu wê biçî de deriya.",
+   "tokens": 22,
+   "mean_logp": -0.1298,
+   "seconds": 11.67
+  },
+  "southern": {
+   "text": "ئەڕای بژەوی ژیان توای بچیدە دەریا",
+   "tokens": 34,
+   "mean_logp": -0.1156,
+   "seconds": 9.41
+  },
+  "hawrami": {
+   "text": "ئەڕای بېژېۋی ژیان توەی بچیدە دەریۆ",
+   "tokens": 39,
+   "mean_logp": -0.1618,
+   "seconds": 3.55
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1010.wav": {
+  "kurmanji": {
+   "text": ".Her kesê ku we balaya îşê xerîke narast û xwe îme bo kutê.",
+   "tokens": 28,
+   "mean_logp": -0.161,
+   "seconds": 9.77
+  },
+  "southern": {
+   "text": "هەر کەسێ گ وە باڵایا ئۊشێ خەریکە ناڕاستەو خەو ئیمە بکۆتەی",
+   "tokens": 62,
+   "mean_logp": -0.1253,
+   "seconds": 10.48
+  },
+  "hawrami": {
+   "text": "حار کەسێ کە وە باڵایا ئوشێ خەریکە ناڕاستەو خۆ ئیمە بەکۆتێ",
+   "tokens": 60,
+   "mean_logp": -0.1366,
+   "seconds": 3.79
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1011.wav": {
+  "kurmanji": {
+   "text": ".Êve er zonyariyê dêrin ve me beşin, ke me ve evê beşim.",
+   "tokens": 26,
+   "mean_logp": -0.1195,
+   "seconds": 9.88
+  },
+  "southern": {
+   "text": "ئێ ڤە ئەر زۆنیاریەیەیەرن ڤە مە بەشن کە م ڤە ئەڤی بەشم",
+   "tokens": 66,
+   "mean_logp": -0.0843,
+   "seconds": 13.21
+  },
+  "hawrami": {
+   "text": "ئێوە ئەر ئازوەنیاریە دێرەن ویمە بەشن کە prowadووait فەرە Paula",
+   "tokens": 55,
+   "mean_logp": -1.5235,
+   "seconds": 7.73
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1012.wav": {
+  "kurmanji": {
+   "text": ".Xwesim ve tune hişdar bim, ku vê tune bû.",
+   "tokens": 19,
+   "mean_logp": -0.195,
+   "seconds": 10.49
+  },
+  "southern": {
+   "text": "خوەسم ڤەتۆن هشتار بم ک ڤێرتۆن بوو",
+   "tokens": 33,
+   "mean_logp": -0.1039,
+   "seconds": 10.65
+  },
+  "hawrami": {
+   "text": "خوەسم ۋاتۊن هیش داڎەم کە ۋېرتۊن بۊ",
+   "tokens": 38,
+   "mean_logp": -0.1941,
+   "seconds": 3.25
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1013.wav": {
+  "kurmanji": {
+   "text": ".Ki piyagê ku li wre karkidiya kef ne lê.",
+   "tokens": 21,
+   "mean_logp": -0.2325,
+   "seconds": 9.24
+  },
+  "southern": {
+   "text": "ک پیاگێگ گ لەورە کارکردیا کەفتنە لێ",
+   "tokens": 31,
+   "mean_logp": -0.0885,
+   "seconds": 9.5
+  },
+  "hawrami": {
+   "text": "کە پیاگۍ گە لەورە کارکردیا کەفنەلۍ",
+   "tokens": 34,
+   "mean_logp": -0.1801,
+   "seconds": 3.05
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1014.wav": {
+  "kurmanji": {
+   "text": ".Min welî dane re şamtiyan.",
+   "tokens": 11,
+   "mean_logp": -0.3769,
+   "seconds": 8.17
+  },
+  "southern": {
+   "text": "م وەل دانا ئڕا شام تیەم",
+   "tokens": 21,
+   "mean_logp": -0.0596,
+   "seconds": 8.76
+  },
+  "hawrami": {
+   "text": "موەلە دانا ئەڕۆشام تیەم",
+   "tokens": 25,
+   "mean_logp": -0.2351,
+   "seconds": 3.13
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1015.wav": {
+  "kurmanji": {
+   "text": ".Wê tu wê ji bêmanî û qîqey xenesin.",
+   "tokens": 21,
+   "mean_logp": -0.2173,
+   "seconds": 9.34
+  },
+  "southern": {
+   "text": "و تو وێژ بەێمانی و قیقەی خەنسن",
+   "tokens": 30,
+   "mean_logp": -0.1555,
+   "seconds": 11.86
+  },
+  "hawrami": {
+   "text": "و تو وێجە بێمانیۆ قێقێ خەنەسەن",
+   "tokens": 33,
+   "mean_logp": -0.222,
+   "seconds": 3.3
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1016.wav": {
+  "kurmanji": {
+   "text": ".Sereta Weyê dest girteyî, imca we du dest.",
+   "tokens": 18,
+   "mean_logp": -0.2007,
+   "seconds": 7.86
+  },
+  "southern": {
+   "text": "سەرەتا وە یەێ دەس گرتەێ ئمجا وە دو دەس",
+   "tokens": 41,
+   "mean_logp": -0.0661,
+   "seconds": 8.43
+  },
+  "hawrami": {
+   "text": "سەرەتا وەیێدەس گردەی ئمجاوە دودەس",
+   "tokens": 37,
+   "mean_logp": -0.1632,
+   "seconds": 2.72
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1017.wav": {
+  "kurmanji": {
+   "text": ".Neçwedîniyayê tu qiyanê du were bigire.",
+   "tokens": 19,
+   "mean_logp": -0.4505,
+   "seconds": 7.72
+  },
+  "southern": {
+   "text": "نەتۊەنس نوای تووقیان دووارە بگرێ",
+   "tokens": 29,
+   "mean_logp": -0.1055,
+   "seconds": 8.29
+  },
+  "hawrami": {
+   "text": "نە چەنەس نوای تووقیانە دوارە بگرێ",
+   "tokens": 31,
+   "mean_logp": -0.1944,
+   "seconds": 2.78
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1018.wav": {
+  "kurmanji": {
+   "text": ",mi eşse mirim.",
+   "tokens": 7,
+   "mean_logp": -0.5509,
+   "seconds": 7.82
+  },
+  "southern": {
+   "text": "م ئەژسە مرم",
+   "tokens": 14,
+   "mean_logp": -0.0903,
+   "seconds": 7.54
+  },
+  "hawrami": {
+   "text": "مە ئەشسە مرم",
+   "tokens": 14,
+   "mean_logp": -0.2565,
+   "seconds": 2.57
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/1019.wav": {
+  "kurmanji": {
+   "text": ".Ê reste kurdî xwarîn nîye.",
+   "tokens": 16,
+   "mean_logp": -0.3637,
+   "seconds": 7.75
+  },
+  "southern": {
+   "text": "ئێ ڕەی ک ناێستە چەڵ داریmen و شەر و کردای بادانی BOBت ئەژ داس ڤا پر مینەنی م دادرە م دادر",
+   "tokens": 72,
+   "mean_logp": -2.6174,
+   "seconds": 31.77
+  },
+  "hawrami": {
+   "text": "ئێ ڕێستا کۆردیە خوانەنییا",
+   "tokens": 26,
+   "mean_logp": -0.2652,
+   "seconds": 2.99
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2000.wav": {
+  "kurmanji": {
+   "text": ".Roja herî sar a heta niha min his kiriye îro ye.",
+   "tokens": 20,
+   "mean_logp": -0.0813,
+   "seconds": 8.95
+  },
+  "southern": {
+   "text": "ڕەوژە هەری سارە هەتەن ئهامن هسکریە ئیلۆیەن",
+   "tokens": 46,
+   "mean_logp": -0.2265,
+   "seconds": 10.35
+  },
+  "hawrami": {
+   "text": "ڕۆژە هەری سارا هەتا نەهەمەن هەس کریە ئیرۆیا",
+   "tokens": 47,
+   "mean_logp": -0.2977,
+   "seconds": 3.78
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2001.wav": {
+  "kurmanji": {
+   "text": ".Mifteya cenetê li cem min e.",
+   "tokens": 14,
+   "mean_logp": -0.1124,
+   "seconds": 8.24
+  },
+  "southern": {
+   "text": "مفتە ئەجە نەتەیل جاممنە",
+   "tokens": 26,
+   "mean_logp": -0.2384,
+   "seconds": 8.26
+  },
+  "hawrami": {
+   "text": "مەتتێعجە نەتێل جامنە",
+   "tokens": 23,
+   "mean_logp": -0.3168,
+   "seconds": 2.7
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2002.wav": {
+  "kurmanji": {
+   "text": ".Tom di van demên dawîn de vêya gelekî dike.",
+   "tokens": 18,
+   "mean_logp": -0.0886,
+   "seconds": 7.84
+  },
+  "southern": {
+   "text": "تۆم دە وان دا من داوین دە ۋە یا گەلێ گ دکە",
+   "tokens": 38,
+   "mean_logp": -0.2217,
+   "seconds": 8.31
+  },
+  "hawrami": {
+   "text": "تۆم دەوان دا من داوین دە ۋێ یاگەلە گېڎەکە",
+   "tokens": 43,
+   "mean_logp": -0.3107,
+   "seconds": 2.97
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2003.wav": {
+  "kurmanji": {
+   "text": ".Ez fêrî Yewnanî dibim.",
+   "tokens": 14,
+   "mean_logp": -0.1297,
+   "seconds": 8.06
+  },
+  "southern": {
+   "text": "ئەس هێرێ یەو نانێ د بم",
+   "tokens": 22,
+   "mean_logp": -0.2752,
+   "seconds": 7.8
+  },
+  "hawrami": {
+   "text": "ئەس خەیری یایو نانی دەبەن",
+   "tokens": 24,
+   "mean_logp": -0.3398,
+   "seconds": 3.04
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2004.wav": {
+  "kurmanji": {
+   "text": ".Nan di firinê de tê pijandin.",
+   "tokens": 14,
+   "mean_logp": -0.1278,
+   "seconds": 8.46
+  },
+  "southern": {
+   "text": "نان دە فرنێ دە تێ بژاندم",
+   "tokens": 22,
+   "mean_logp": -0.1991,
+   "seconds": 9.18
+  },
+  "hawrami": {
+   "text": "ماندە فرنێدە تێبژاندەم",
+   "tokens": 24,
+   "mean_logp": -0.332,
+   "seconds": 3.72
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2005.wav": {
+  "kurmanji": {
+   "text": ".Ez koreyî fêr dibim.",
+   "tokens": 13,
+   "mean_logp": -0.098,
+   "seconds": 9.71
+  },
+  "southern": {
+   "text": "ئەس کەورەیی فەیردەبەم",
+   "tokens": 25,
+   "mean_logp": -0.2544,
+   "seconds": 9.82
+  },
+  "hawrami": {
+   "text": "ئەزکۆرەیی فێردەبەن",
+   "tokens": 23,
+   "mean_logp": -0.142,
+   "seconds": 3.45
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2006.wav": {
+  "kurmanji": {
+   "text": ".Ev xanî ji yên din gelekî mezintir e.",
+   "tokens": 18,
+   "mean_logp": -0.0802,
+   "seconds": 9.21
+  },
+  "southern": {
+   "text": "ئەو خوانی ژییندن گەلە ک مەزدرە",
+   "tokens": 31,
+   "mean_logp": -0.2005,
+   "seconds": 10.05
+  },
+  "hawrami": {
+   "text": "هەن خانیش یەیەن دن گەلەکێ مەزونپرە",
+   "tokens": 36,
+   "mean_logp": -0.2122,
+   "seconds": 4.53
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2007.wav": {
+  "kurmanji": {
+   "text": ".Ka em herin ser erdê xwe.",
+   "tokens": 13,
+   "mean_logp": -0.1719,
+   "seconds": 10.1
+  },
+  "southern": {
+   "text": "کا ئەن هەرن سەر ئەردەی خوە",
+   "tokens": 30,
+   "mean_logp": -0.0738,
+   "seconds": 9.7
+  },
+  "hawrami": {
+   "text": "کە عەن هەرن سارا دێخە",
+   "tokens": 21,
+   "mean_logp": -0.233,
+   "seconds": 3.2
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2008.wav": {
+  "kurmanji": {
+   "text": ", ku ziman tunebe û ji hev fehm neke",
+   "tokens": 15,
+   "mean_logp": -0.1189,
+   "seconds": 8.58
+  },
+  "southern": {
+   "text": "کو زمانتۆنە بە و ژە هە فەهم نەگەن",
+   "tokens": 35,
+   "mean_logp": -0.1529,
+   "seconds": 10.24
+  },
+  "hawrami": {
+   "text": "کو زمانتەنە بە و جە هەف فەحم نەگە",
+   "tokens": 32,
+   "mean_logp": -0.1452,
+   "seconds": 3.6
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2009.wav": {
+  "kurmanji": {
+   "text": ".Şertên te çi ne?",
+   "tokens": 9,
+   "mean_logp": -0.1819,
+   "seconds": 9.59
+  },
+  "southern": {
+   "text": "شارتەن تا چنە",
+   "tokens": 12,
+   "mean_logp": -0.1465,
+   "seconds": 10.68
+  },
+  "hawrami": {
+   "text": "شارتەن تا چنە",
+   "tokens": 12,
+   "mean_logp": -0.2036,
+   "seconds": 3.24
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2010.wav": {
+  "kurmanji": {
+   "text": ".Ji pîter di sîstema weya rojê de gerestêrka herî mezin e.",
+   "tokens": 27,
+   "mean_logp": -0.1574,
+   "seconds": 9.13
+  },
+  "southern": {
+   "text": "ژپێ تەر د سیستەمە وە یا ڕۆژەێ دە گەرستەیر کار هەرێ مازنە",
+   "tokens": 60,
+   "mean_logp": -0.1127,
+   "seconds": 15.07
+  },
+  "hawrami": {
+   "text": "ژپیتا دسیستەمە وەیا ڕوژ۰ید ئا گێرەستێر کە حەرێمازەنە",
+   "tokens": 59,
+   "mean_logp": -0.5111,
+   "seconds": 6.93
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2011.wav": {
+  "kurmanji": {
+   "text": ".Tom xwestibû were mala me.",
+   "tokens": 10,
+   "mean_logp": -0.1866,
+   "seconds": 8.17
+  },
+  "southern": {
+   "text": "تا م خواستێ بوو وەرەماڵامە",
+   "tokens": 24,
+   "mean_logp": -0.1558,
+   "seconds": 10.86
+  },
+  "hawrami": {
+   "text": "تۆم خەستیبە و وەرەمەڵاما",
+   "tokens": 27,
+   "mean_logp": -0.3003,
+   "seconds": 4.25
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/2012.wav": {
+  "kurmanji": {
+   "text": ".Fîlma wî ya nû mere pir bêhn teng dike.",
+   "tokens": 19,
+   "mean_logp": -0.0907,
+   "seconds": 9.72
+  },
+  "southern": {
+   "text": "فیلماویانوو مەرەپرد بەهنتەنگ دیکە",
+   "tokens": 32,
+   "mean_logp": -0.2796,
+   "seconds": 10.56
+  },
+  "hawrami": {
+   "text": "فیڼما ویانوو مارەپەر بە هەنتایگڎیکا",
+   "tokens": 34,
+   "mean_logp": -0.3806,
+   "seconds": 3.76
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3000.wav": {
+  "kurmanji": {
+   "text": ".Çendek parçe ji şala xwe kusandin.",
+   "tokens": 16,
+   "mean_logp": -0.2568,
+   "seconds": 9.97
+  },
+  "southern": {
+   "text": "چەندەک پارچەی ژیشاڵاخەو قوساندن",
+   "tokens": 31,
+   "mean_logp": -0.2353,
+   "seconds": 12.86
+  },
+  "hawrami": {
+   "text": "چەندەک پارچە شەڵاکۆ قوساندن",
+   "tokens": 27,
+   "mean_logp": -0.3488,
+   "seconds": 4.04
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3001.wav": {
+  "kurmanji": {
+   "text": ".Ew ê berde.",
+   "tokens": 7,
+   "mean_logp": -0.3708,
+   "seconds": 10.92
+  },
+  "southern": {
+   "text": "ئەوەی بەردە",
+   "tokens": 14,
+   "mean_logp": -0.0438,
+   "seconds": 11.49
+  },
+  "hawrami": {
+   "text": "ئەوی بەردە",
+   "tokens": 12,
+   "mean_logp": -0.0958,
+   "seconds": 3.87
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3002.wav": {
+  "kurmanji": {
+   "text": ".Wan berhev nekir.",
+   "tokens": 10,
+   "mean_logp": -0.1567,
+   "seconds": 12.92
+  },
+  "southern": {
+   "text": "وان بەرهەف نەکر",
+   "tokens": 16,
+   "mean_logp": -0.0984,
+   "seconds": 19.41
+  },
+  "hawrami": {
+   "text": "وان بەر هەەۋنەکر",
+   "tokens": 19,
+   "mean_logp": -0.3331,
+   "seconds": 3.62
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3003.wav": {
+  "kurmanji": {
+   "text": ".Stranên koma Berxwedan, mirov mest dikin.",
+   "tokens": 17,
+   "mean_logp": -0.1091,
+   "seconds": 10.13
+  },
+  "southern": {
+   "text": "سترانین کۆمە بەرخۆدان مرۆف مەزدگن",
+   "tokens": 33,
+   "mean_logp": -0.2013,
+   "seconds": 11.14
+  },
+  "hawrami": {
+   "text": "سترانەن کۆمە بەرخەدان مروف مەست کن",
+   "tokens": 31,
+   "mean_logp": -0.2891,
+   "seconds": 4.35
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3004.wav": {
+  "kurmanji": {
+   "text": ".Temaşekirina heyva tije pir xweş tê ji bo min.",
+   "tokens": 21,
+   "mean_logp": -0.1067,
+   "seconds": 11.31
+  },
+  "southern": {
+   "text": "تەماشەکرنەو هەێ ڤاتەژە پرخوەشتەیش بۆمۊن",
+   "tokens": 48,
+   "mean_logp": -0.3037,
+   "seconds": 11.87
+  },
+  "hawrami": {
+   "text": "تەمەشەکەرنە هێڎەتشێ پر خۆشتێش بۆم",
+   "tokens": 41,
+   "mean_logp": -0.2829,
+   "seconds": 3.91
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3005.wav": {
+  "kurmanji": {
+   "text": ".Ew ê li ber xwe bikeve.",
+   "tokens": 11,
+   "mean_logp": -0.1805,
+   "seconds": 9.48
+  },
+  "southern": {
+   "text": "ئەوەی لۊبەر خوە بکە ۋە",
+   "tokens": 28,
+   "mean_logp": -0.2016,
+   "seconds": 10.48
+  },
+  "hawrami": {
+   "text": "ئەوی دو بەر قۆمکەرە",
+   "tokens": 21,
+   "mean_logp": -0.3223,
+   "seconds": 3.39
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3006.wav": {
+  "kurmanji": {
+   "text": ".Wî behs nekir.",
+   "tokens": 9,
+   "mean_logp": -0.2581,
+   "seconds": 11.01
+  },
+  "southern": {
+   "text": "هوی بەحسنە گر",
+   "tokens": 14,
+   "mean_logp": -0.1937,
+   "seconds": 9.35
+  },
+  "hawrami": {
+   "text": "وی باس نەکر",
+   "tokens": 10,
+   "mean_logp": -0.3873,
+   "seconds": 2.77
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3007.wav": {
+  "kurmanji": {
+   "text": ".Ev otobûs diçe navenda bajêr.",
+   "tokens": 15,
+   "mean_logp": -0.1524,
+   "seconds": 8.94
+  },
+  "southern": {
+   "text": "ئەۊ وەتۆبۊز دچە ناۋندە باجێر",
+   "tokens": 31,
+   "mean_logp": -0.2686,
+   "seconds": 9.29
+  },
+  "hawrami": {
+   "text": "ئەیە بۆتۆبەش دچە ناۋەنە باژېرە",
+   "tokens": 39,
+   "mean_logp": -0.3824,
+   "seconds": 4.27
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3008.wav": {
+  "kurmanji": {
+   "text": ".Randevû nedida ti kesî.",
+   "tokens": 11,
+   "mean_logp": -0.2366,
+   "seconds": 9.16
+  },
+  "southern": {
+   "text": "ڕاندەۋەو نەدەد کەسی",
+   "tokens": 23,
+   "mean_logp": -0.1903,
+   "seconds": 11.6
+  },
+  "hawrami": {
+   "text": "ڕاندەو نەدەدەت کەسی",
+   "tokens": 23,
+   "mean_logp": -0.2292,
+   "seconds": 4.28
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3009.wav": {
+  "kurmanji": {
+   "text": ".Em berhev nakin.",
+   "tokens": 8,
+   "mean_logp": -0.2555,
+   "seconds": 15.43
+  },
+  "southern": {
+   "text": "ئەم بەرهەت ناکن",
+   "tokens": 17,
+   "mean_logp": -0.2045,
+   "seconds": 9.56
+  },
+  "hawrami": {
+   "text": "ئەم بەر هەف ناکڵن",
+   "tokens": 19,
+   "mean_logp": -0.4216,
+   "seconds": 2.73
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3010.wav": {
+  "kurmanji": {
+   "text": ".Ew bi dest dixe.",
+   "tokens": 8,
+   "mean_logp": -0.2149,
+   "seconds": 7.53
+  },
+  "southern": {
+   "text": "ئەو بدەستخەی",
+   "tokens": 13,
+   "mean_logp": -0.4141,
+   "seconds": 7.74
+  },
+  "hawrami": {
+   "text": "ئەو بتەست تخەی",
+   "tokens": 14,
+   "mean_logp": -0.2207,
+   "seconds": 3.18
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3011.wav": {
+  "kurmanji": {
+   "text": ".Divê ez li Tomî bigerim?",
+   "tokens": 12,
+   "mean_logp": -0.1402,
+   "seconds": 7.8
+  },
+  "southern": {
+   "text": "دە ۋی نەزل تەومی بگەرم",
+   "tokens": 24,
+   "mean_logp": -0.2929,
+   "seconds": 7.47
+  },
+  "hawrami": {
+   "text": "دەبۍ دەزلەتۆمی بېکەرەن",
+   "tokens": 29,
+   "mean_logp": -0.2834,
+   "seconds": 2.53
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3012.wav": {
+  "kurmanji": {
+   "text": ".Dexilûdanên me kengî digihîjin temamkirinê?",
+   "tokens": 22,
+   "mean_logp": -0.0746,
+   "seconds": 7.12
+  },
+  "southern": {
+   "text": "دە خۆلەیدان نمە کەنگێ دگەێژ تەمەنکرمێ",
+   "tokens": 44,
+   "mean_logp": -0.2867,
+   "seconds": 8.41
+  },
+  "hawrami": {
+   "text": "دە خولێدانەن مەکەیمیە دەگێژن تەمەنگرنی",
+   "tokens": 44,
+   "mean_logp": -0.0697,
+   "seconds": 3.39
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3013.wav": {
+  "kurmanji": {
+   "text": ".Tu dikarî derkeve derveyê hewşê.",
+   "tokens": 16,
+   "mean_logp": -0.11,
+   "seconds": 7.52
+  },
+  "southern": {
+   "text": "دو دکارێ دەر کە ڤە دەرۋەی هەو شی",
+   "tokens": 35,
+   "mean_logp": -0.2788,
+   "seconds": 14.54
+  },
+  "hawrami": {
+   "text": "ڕە دکۆری دەر کەۋە دەرۋەی ھەوشیی",
+   "tokens": 38,
+   "mean_logp": -0.5717,
+   "seconds": 10.07
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3014.wav": {
+  "kurmanji": {
+   "text": "Dibe ku êvarî baran bibare.",
+   "tokens": 11,
+   "mean_logp": -0.0002,
+   "seconds": 7.54
+  },
+  "southern": {
+   "text": "د بەک و ئێۋاری بارەم بەبارەی",
+   "tokens": 27,
+   "mean_logp": -0.1912,
+   "seconds": 7.14
+  },
+  "hawrami": {
+   "text": "دبەکۊ ئېۋاری بارەم بە بارە",
+   "tokens": 28,
+   "mean_logp": -0.1919,
+   "seconds": 2.74
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3015.wav": {
+  "kurmanji": {
+   "text": "Ez ji Efrîna rengîn im.",
+   "tokens": 13,
+   "mean_logp": -0.0002,
+   "seconds": 7.41
+  },
+  "southern": {
+   "text": "ئەز ژێ ئەفرینەو ڕەنگینم",
+   "tokens": 29,
+   "mean_logp": -0.1747,
+   "seconds": 7.2
+  },
+  "hawrami": {
+   "text": "ئەز ژێفرینۆ ڕەنگینم",
+   "tokens": 23,
+   "mean_logp": -0.1641,
+   "seconds": 2.62
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3016.wav": {
+  "kurmanji": {
+   "text": ".Dibe jîngih çêtir ba heger makînine nehata çêkirin.",
+   "tokens": 24,
+   "mean_logp": -0.1651,
+   "seconds": 6.71
+  },
+  "southern": {
+   "text": "د بەی ژینگێ چێتر با هە گەر ماکەنە نەها تا چەی کرن",
+   "tokens": 46,
+   "mean_logp": -0.1779,
+   "seconds": 7.49
+  },
+  "hawrami": {
+   "text": "دبێ ژینگە چێتەر با هەگێر ماکەنە ناڎە چێکەرن",
+   "tokens": 50,
+   "mean_logp": -0.2045,
+   "seconds": 2.97
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3017.wav": {
+  "kurmanji": {
+   "text": ".Li gund kesî ku xocetî bikirina pir hindik bûn",
+   "tokens": 21,
+   "mean_logp": -0.0705,
+   "seconds": 7.75
+  },
+  "southern": {
+   "text": "لەگۆند کەسێگ خۆجەتێ بکرنا پرهەندگ بوون",
+   "tokens": 38,
+   "mean_logp": -0.1676,
+   "seconds": 7.8
+  },
+  "hawrami": {
+   "text": "لەگۆنت کێسکە خۆجێتی بە کەرەنا پەر هەندک بون",
+   "tokens": 44,
+   "mean_logp": -0.1693,
+   "seconds": 2.72
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3018.wav": {
+  "kurmanji": {
+   "text": ".Ez farisî fêr dibim.",
+   "tokens": 12,
+   "mean_logp": -0.139,
+   "seconds": 8.01
+  },
+  "southern": {
+   "text": "ئەز فارسی فێرد بم",
+   "tokens": 15,
+   "mean_logp": -0.2124,
+   "seconds": 7.79
+  },
+  "hawrami": {
+   "text": "ئەز فاڕەسی فێرد بڼن",
+   "tokens": 22,
+   "mean_logp": -0.4778,
+   "seconds": 2.28
+  }
+ },
+ ".scratch/offline-whisper/local/regions/fixtures/3019.wav": {
+  "kurmanji": {
+   "text": ".Hevalê min bûye doktor.",
+   "tokens": 11,
+   "mean_logp": -0.2,
+   "seconds": 6.37
+  },
+  "southern": {
+   "text": "هەۋەڵیم بویە دۆکتۆر",
+   "tokens": 25,
+   "mean_logp": -0.4296,
+   "seconds": 9.14
+  },
+  "hawrami": {
+   "text": "هەۋەڵېمەم بۊیە دۆکتۊر",
+   "tokens": 30,
+   "mean_logp": -0.2045,
+   "seconds": 3.4
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1020.wav": {
+  "kurmanji": {
+   "text": ".Xweşkeke, dîka we sebero, we dilinde şewegê serekî xwe yî nûştûd",
+   "tokens": 34,
+   "mean_logp": -0.1728,
+   "seconds": 9.08
+  },
+  "southern": {
+   "text": "خوەیشگەگەی دی ک وە سەبرەو وە دڵدنە شەوەگەی سەرەکی خوەی نۊشتۊد",
+   "tokens": 68,
+   "mean_logp": -0.0862,
+   "seconds": 8.55
+  },
+  "hawrami": {
+   "text": "خوێشکەگەی دی کە وەسەبرەو وەدڵەنە شەوەگەی سەرەکی خوەی نیشتووت",
+   "tokens": 69,
+   "mean_logp": -0.0478,
+   "seconds": 2.8
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1021.wav": {
+  "kurmanji": {
+   "text": ".Navzek dira tino bûne xenek lebinê dil ew.",
+   "tokens": 20,
+   "mean_logp": -0.2623,
+   "seconds": 4.76
+  },
+  "southern": {
+   "text": "ناوزک دراتن و بوونە خەنەگ لە بن دڵەو",
+   "tokens": 32,
+   "mean_logp": -0.1051,
+   "seconds": 4.89
+  },
+  "hawrami": {
+   "text": "ناوزەک دراتنۊ بونە خەنەک لەبنە دڵەو",
+   "tokens": 37,
+   "mean_logp": -0.1577,
+   "seconds": 2.12
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1022.wav": {
+  "kurmanji": {
+   "text": ".Penç hezar pizû re serê diyar kir.",
+   "tokens": 16,
+   "mean_logp": -0.2772,
+   "seconds": 5.14
+  },
+  "southern": {
+   "text": "پەن چەزار پزوو ئڕا سەرێ دیار کرد",
+   "tokens": 30,
+   "mean_logp": -0.0964,
+   "seconds": 5.28
+  },
+  "hawrami": {
+   "text": "پەنچە زار پەزو ڕا سەرد یار کەرد",
+   "tokens": 31,
+   "mean_logp": -0.3176,
+   "seconds": 1.83
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1023.wav": {
+  "kurmanji": {
+   "text": ".Ez xolko xwê wedilet ne... lelê wedill me ger.",
+   "tokens": 23,
+   "mean_logp": -0.3364,
+   "seconds": 5.34
+  },
+  "southern": {
+   "text": "ئە خۆڵکۆخووی وە دڵدنەی وە لێ وە دڵن مەگر",
+   "tokens": 45,
+   "mean_logp": -0.1942,
+   "seconds": 6.09
+  },
+  "hawrami": {
+   "text": "ئەخۆلکۆوو وەدەلەت نەیو لەلێوە دەڵمەگەر",
+   "tokens": 49,
+   "mean_logp": -0.2267,
+   "seconds": 2.1
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1024.wav": {
+  "kurmanji": {
+   "text": ".Lefen temam jiyan im firiye têrî.",
+   "tokens": 17,
+   "mean_logp": -0.3037,
+   "seconds": 4.88
+  },
+  "southern": {
+   "text": "لە فەن تەمام ژیانم فرێە دێرۊ",
+   "tokens": 31,
+   "mean_logp": -0.0979,
+   "seconds": 6.35
+  },
+  "hawrami": {
+   "text": "لەفەن تەمۆم ژیەڎنم فرێ دێرێ",
+   "tokens": 35,
+   "mean_logp": -0.2464,
+   "seconds": 3.1
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1025.wav": {
+  "kurmanji": {
+   "text": ".Seçenî lê re dûro bi kefîyoteniyan bîlî.",
+   "tokens": 24,
+   "mean_logp": -0.2424,
+   "seconds": 9.04
+  },
+  "southern": {
+   "text": "سە تۊەنی لەیرە دۊرەو بکەفی و تەنیام بیلی",
+   "tokens": 42,
+   "mean_logp": -0.0871,
+   "seconds": 7.91
+  },
+  "hawrami": {
+   "text": "سە چێنی لێرە دوورۆ بە کەفیۆ تەنیام بیلی",
+   "tokens": 40,
+   "mean_logp": -0.1462,
+   "seconds": 3.71
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1026.wav": {
+  "kurmanji": {
+   "text": ".Ew lewe radêrardin û wênî kuregêk helk wergirt.",
+   "tokens": 26,
+   "mean_logp": -0.2179,
+   "seconds": 9.95
+  },
+  "southern": {
+   "text": "ئەۊ لەوە ئڕا دراردن وەینێ کوڕەگەی کەڵک وەرگرت",
+   "tokens": 48,
+   "mean_logp": -0.1324,
+   "seconds": 8.56
+  },
+  "hawrami": {
+   "text": "ئێو لەوە ئڕا دەرۆڐەنە وێنەی کوڕەگەی کهەڎ کۆرگەرد",
+   "tokens": 60,
+   "mean_logp": -0.2766,
+   "seconds": 3.62
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1027.wav": {
+  "kurmanji": {
+   "text": ".Êrge tif firet her mînî de ew.",
+   "tokens": 17,
+   "mean_logp": -0.3402,
+   "seconds": 7.86
+  },
+  "southern": {
+   "text": "ئێرنگە ت فرەتر مینی دە ئەۊ",
+   "tokens": 28,
+   "mean_logp": -0.0687,
+   "seconds": 7.41
+  },
+  "hawrami": {
+   "text": "ئێرنگەت فەرەتێر مینیدەئەو",
+   "tokens": 30,
+   "mean_logp": -0.199,
+   "seconds": 3.26
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1028.wav": {
+  "kurmanji": {
+   "text": ".Ez qirabetela Cihûyêl kêm bikerin.",
+   "tokens": 19,
+   "mean_logp": -0.3318,
+   "seconds": 7.46
+  },
+  "southern": {
+   "text": "ئەژ قرابەت ئڵاجەویەل کەم بکەرن",
+   "tokens": 34,
+   "mean_logp": -0.0662,
+   "seconds": 9.0
+  },
+  "hawrami": {
+   "text": "ئەش قەراپەت ئەڵاو جەویەل کەم کەرن",
+   "tokens": 38,
+   "mean_logp": -0.1674,
+   "seconds": 3.15
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1029.wav": {
+  "kurmanji": {
+   "text": ".Du kes Leyla û du kes li Ley Troy û li dereşkeftê li dar beyît.",
+   "tokens": 26,
+   "mean_logp": -0.294,
+   "seconds": 8.26
+  },
+  "southern": {
+   "text": "دوو کەس لەیلا و دوو کەس لە لای ترە و لە دەر شکەفتێ لە دار بەید",
+   "tokens": 56,
+   "mean_logp": -0.0785,
+   "seconds": 11.27
+  },
+  "hawrami": {
+   "text": "دوکەس لوی لاو دوکەسللاش لەی ترە و لەدەرەش کەفتؽ لەدار بؽت",
+   "tokens": 54,
+   "mean_logp": -0.5804,
+   "seconds": 7.39
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1030.wav": {
+  "kurmanji": {
+   "text": ".Ji nûçetegê xwe spardî dê ew.",
+   "tokens": 17,
+   "mean_logp": -0.2217,
+   "seconds": 9.4
+  },
+  "southern": {
+   "text": "ژن و چۊەتەگەی خوەێ سپاردۊدە ئەۊ",
+   "tokens": 38,
+   "mean_logp": -0.0969,
+   "seconds": 8.61
+  },
+  "hawrami": {
+   "text": "ژەنو چەتەگێ خوێ سەپەردیو دەئێو",
+   "tokens": 37,
+   "mean_logp": -0.2385,
+   "seconds": 3.29
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1031.wav": {
+  "kurmanji": {
+   "text": ".Her kesiyê îjdeha, bayez li newayê êjdeha rê bû min",
+   "tokens": 24,
+   "mean_logp": -0.2574,
+   "seconds": 8.1
+  },
+  "southern": {
+   "text": "هەر کەس یەێ ئژدەها بایەس لە نوای ئەژدەها ڕێ بیمن",
+   "tokens": 52,
+   "mean_logp": -0.0842,
+   "seconds": 9.2
+  },
+  "hawrami": {
+   "text": "هار کەس یێش دەها بایەس لەنوایەش دەها ڕێبیو من",
+   "tokens": 42,
+   "mean_logp": -0.2413,
+   "seconds": 3.51
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1032.wav": {
+  "kurmanji": {
+   "text": ", we ten nizbê welîya wed.",
+   "tokens": 12,
+   "mean_logp": -0.3049,
+   "seconds": 7.24
+  },
+  "southern": {
+   "text": "وە تەن نزمەێ وە لیاوەت",
+   "tokens": 24,
+   "mean_logp": -0.1579,
+   "seconds": 7.5
+  },
+  "hawrami": {
+   "text": "وەتەن نزمێ وەلیاوەت",
+   "tokens": 21,
+   "mean_logp": -0.0765,
+   "seconds": 3.09
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1033.wav": {
+  "kurmanji": {
+   "text": ".Hame gerdid dike vezê taybetî pêşiyetî ye.",
+   "tokens": 21,
+   "mean_logp": -0.2281,
+   "seconds": 8.13
+  },
+  "southern": {
+   "text": "هامە گەردد ک ڤەز تایبەتی پێشیەتیە",
+   "tokens": 37,
+   "mean_logp": -0.0881,
+   "seconds": 8.8
+  },
+  "hawrami": {
+   "text": "هۆمە گەردت کە ۋەزې تایبەتی پېژیەتیە",
+   "tokens": 43,
+   "mean_logp": -0.1801,
+   "seconds": 3.01
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1034.wav": {
+  "kurmanji": {
+   "text": ".Li yekî merdimbaye du sêdaşt û rêwmedamê gihê vexweş olsî ew anî aşt.",
+   "tokens": 40,
+   "mean_logp": -0.2655,
+   "seconds": 7.74
+  },
+  "southern": {
+   "text": "لە یە گ مەردم بایە دووسێ داشتوون تووڕەی ما دامێ گ ئەو هە خوەش ئەڕوڕۊ ئەوان نەیاشت",
+   "tokens": 77,
+   "mean_logp": -0.1006,
+   "seconds": 11.54
+  },
+  "hawrami": {
+   "text": "لە یەگە مەردم بایە دووسی داشتون توو ڕەیو مەدا مێگە ئێو هەخوەشەوروی ئەوان نیاشت",
+   "tokens": 77,
+   "mean_logp": -0.225,
+   "seconds": 3.0
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1035.wav": {
+  "kurmanji": {
+   "text": ".Baxşîyî ke êc û fikrê kirdim.",
+   "tokens": 18,
+   "mean_logp": -0.261,
+   "seconds": 8.82
+  },
+  "southern": {
+   "text": "بەخشی ک ئێ جوور فکرێ کردم",
+   "tokens": 22,
+   "mean_logp": -0.1214,
+   "seconds": 5.89
+  },
+  "hawrami": {
+   "text": "بەخشیی کە ئێج ورفەکرێ کەردەم",
+   "tokens": 32,
+   "mean_logp": -0.2217,
+   "seconds": 3.01
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1036.wav": {
+  "kurmanji": {
+   "text": ".Xweşal im, ku ew serwext hatew cî.",
+   "tokens": 17,
+   "mean_logp": -0.2498,
+   "seconds": 7.88
+  },
+  "southern": {
+   "text": "خوەشاڵم ک ئەو سەر وەخت هاتەو چی",
+   "tokens": 31,
+   "mean_logp": -0.0375,
+   "seconds": 8.95
+  },
+  "hawrami": {
+   "text": "خوەشاڵم کە ئەو سەروەخت هاتەو چۍ",
+   "tokens": 33,
+   "mean_logp": -0.1789,
+   "seconds": 2.61
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1037.wav": {
+  "kurmanji": {
+   "text": "Mîn ya li kilikê navînegim dirêjtir bû.",
+   "tokens": 19,
+   "mean_logp": -0.2062,
+   "seconds": 8.29
+  },
+  "southern": {
+   "text": "مینیا لە کڵگ ناوینەگەم دریژتر بوو",
+   "tokens": 30,
+   "mean_logp": -0.1245,
+   "seconds": 7.6
+  },
+  "hawrami": {
+   "text": "منیا لە کڵەگ ناوینەگەم دریشتر بوو",
+   "tokens": 31,
+   "mean_logp": -0.1812,
+   "seconds": 3.24
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1038.wav": {
+  "kurmanji": {
+   "text": ", jiyan giştî şayî û xweşî bû,",
+   "tokens": 20,
+   "mean_logp": -0.1028,
+   "seconds": 8.01
+  },
+  "southern": {
+   "text": "ژیان گشتی شایی و خوەشی بۊ",
+   "tokens": 22,
+   "mean_logp": -0.0597,
+   "seconds": 11.05
+  },
+  "hawrami": {
+   "text": "ژیان گېشتیشایی و خەشیبن",
+   "tokens": 23,
+   "mean_logp": -0.2295,
+   "seconds": 2.9
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1039.wav": {
+  "kurmanji": {
+   "text": ".Diştê bêrehmî û kutayê li li birînê de zûranî xwe hezkirt.",
+   "tokens": 33,
+   "mean_logp": -0.1518,
+   "seconds": 10.36
+  },
+  "southern": {
+   "text": "دیشتێ بێ ڕەحمی و کوتایل وە بڕین دە زۊرانی خوەی حس کرد",
+   "tokens": 48,
+   "mean_logp": -0.1457,
+   "seconds": 9.91
+  },
+  "hawrami": {
+   "text": "گیشتێ بێ ڕەخمیۆ کوتایل لە بە ڕینە دە زورانیو خەیخەس کەرد",
+   "tokens": 58,
+   "mean_logp": -0.2399,
+   "seconds": 3.6
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1040.wav": {
+  "kurmanji": {
+   "text": ".Eger baugum cerê hawirdû.",
+   "tokens": 12,
+   "mean_logp": -0.431,
+   "seconds": 9.28
+  },
+  "southern": {
+   "text": "ئەگەر باوگم جڕێ هاوردۊ",
+   "tokens": 24,
+   "mean_logp": -0.0743,
+   "seconds": 13.34
+  },
+  "hawrami": {
+   "text": "ئەگەر باوگم جڕێ هاوردوو",
+   "tokens": 25,
+   "mean_logp": -0.2024,
+   "seconds": 3.43
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1041.wav": {
+  "kurmanji": {
+   "text": ".Em êdivarimke to ya zûnistîn.",
+   "tokens": 17,
+   "mean_logp": -0.2957,
+   "seconds": 12.15
+  },
+  "southern": {
+   "text": "ئمێدۋارم ک تۏ یە ئەزۆنستۊین",
+   "tokens": 29,
+   "mean_logp": -0.2464,
+   "seconds": 16.7
+  },
+  "hawrami": {
+   "text": "ئمیچ ۋۆرم کە تۊ یا زۊنەستوین",
+   "tokens": 29,
+   "mean_logp": -0.2307,
+   "seconds": 9.11
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1042.wav": {
+  "kurmanji": {
+   "text": ".Kitile diyeke û girtin we li binemalê min a dûr girî.",
+   "tokens": 25,
+   "mean_logp": -0.2326,
+   "seconds": 17.23
+  },
+  "southern": {
+   "text": "ک ت لە یەکەو گرتن وەل بنەماڵەی منا دۊر گری",
+   "tokens": 37,
+   "mean_logp": -0.1205,
+   "seconds": 10.5
+  },
+  "hawrami": {
+   "text": "کەتلە یەکەو گەردەن وەلە بە نەمەڵەی منا دوور گری",
+   "tokens": 49,
+   "mean_logp": -0.2446,
+   "seconds": 4.2
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1043.wav": {
+  "kurmanji": {
+   "text": ".Her çend we gişt hazê û kîşayê.",
+   "tokens": 18,
+   "mean_logp": -0.1451,
+   "seconds": 18.61
+  },
+  "southern": {
+   "text": "هەرچەن وە گشت هازێو کیشایەی",
+   "tokens": 27,
+   "mean_logp": -0.1442,
+   "seconds": 18.63
+  },
+  "hawrami": {
+   "text": "هەرچان وە گېشت حاڎېۋ کېشایە",
+   "tokens": 31,
+   "mean_logp": -0.2465,
+   "seconds": 7.9
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1044.wav": {
+  "kurmanji": {
+   "text": ".Nenû risime ku lage.",
+   "tokens": 10,
+   "mean_logp": -0.3159,
+   "seconds": 21.41
+  },
+  "southern": {
+   "text": "نەنووڕسمە کووڵاگە",
+   "tokens": 20,
+   "mean_logp": -0.0793,
+   "seconds": 13.08
+  },
+  "hawrami": {
+   "text": "نەنو ڕسمە کوڵاگە",
+   "tokens": 19,
+   "mean_logp": -0.1697,
+   "seconds": 5.32
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1045.wav": {
+  "kurmanji": {
+   "text": ".Niyêlem hilê ve binî bayê.",
+   "tokens": 13,
+   "mean_logp": -0.2539,
+   "seconds": 26.96
+  },
+  "southern": {
+   "text": "نیەیلم هە لێوا بنی بای",
+   "tokens": 18,
+   "mean_logp": -0.0844,
+   "seconds": 16.31
+  },
+  "hawrami": {
+   "text": "نیێلەم هەلێوە بنی بای",
+   "tokens": 22,
+   "mean_logp": -0.1794,
+   "seconds": 4.39
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1046.wav": {
+  "kurmanji": {
+   "text": ".Mi dilniyam, ku ba ye û enazê dilengegê xwe em çermigû.",
+   "tokens": 27,
+   "mean_logp": -0.2931,
+   "seconds": 12.69
+  },
+  "southern": {
+   "text": "م دڵنیام ک بایە وە ئەنازەی دڵنگەگەی خوەم چەرم گووم",
+   "tokens": 50,
+   "mean_logp": -0.0861,
+   "seconds": 12.9
+  },
+  "hawrami": {
+   "text": "مەدڵنیام کە بایەوە ئەنازەی دڵنگەگەی خوام چەر مگووم",
+   "tokens": 51,
+   "mean_logp": -0.2196,
+   "seconds": 6.2
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1047.wav": {
+  "kurmanji": {
+   "text": ".Carê têr çi mûlayê jî ne ezîzegem?",
+   "tokens": 21,
+   "mean_logp": -0.3101,
+   "seconds": 16.12
+  },
+  "southern": {
+   "text": "جارێ تر چمەو لای ژینە ئەزیزەگەم",
+   "tokens": 33,
+   "mean_logp": -0.1154,
+   "seconds": 10.34
+  },
+  "hawrami": {
+   "text": "جارېتەر چەمەو لای ژېنە ئەزیزەگام",
+   "tokens": 37,
+   "mean_logp": -0.1563,
+   "seconds": 4.8
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1048.wav": {
+  "kurmanji": {
+   "text": ".Lîlî vedibizûn her çêdu pêş bê.",
+   "tokens": 20,
+   "mean_logp": -0.1362,
+   "seconds": 16.77
+  },
+  "southern": {
+   "text": "لێلی ڤەت بزۆن هەر چێ دوو پێش بێ",
+   "tokens": 34,
+   "mean_logp": -0.1412,
+   "seconds": 10.91
+  },
+  "hawrami": {
+   "text": "لېلی ۋەت بزۊن ھەر چېۍ دۊ پېش بۍ",
+   "tokens": 37,
+   "mean_logp": -0.1462,
+   "seconds": 4.15
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1049.wav": {
+  "kurmanji": {
+   "text": ".Çavîlke da me duya wegar de kenar av.",
+   "tokens": 17,
+   "mean_logp": -0.29,
+   "seconds": 11.92
+  },
+  "southern": {
+   "text": "چاویلکە دامە دۊا وە گارد کنار ئاو",
+   "tokens": 30,
+   "mean_logp": -0.1565,
+   "seconds": 21.35
+  },
+  "hawrami": {
+   "text": "چاویلکە دامە دیا وەگاردە کناراو",
+   "tokens": 27,
+   "mean_logp": -0.1999,
+   "seconds": 5.83
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1050.wav": {
+  "kurmanji": {
+   "text": ".Pêvtir lewe me, di rogê bûşe me xwe mûna wê binem şerav.",
+   "tokens": 31,
+   "mean_logp": -0.2695,
+   "seconds": 28.53
+  },
+  "southern": {
+   "text": "پیر تر لە وەمە دروو بۊشمە خوەم و ناوێ بنەم شەرف",
+   "tokens": 44,
+   "mean_logp": -0.1512,
+   "seconds": 13.63
+  },
+  "hawrami": {
+   "text": "پیفتر لەوەمە درڵ بووشە مەقوام و ناوێبەنەم شەرەف",
+   "tokens": 50,
+   "mean_logp": -0.2057,
+   "seconds": 6.06
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1051.wav": {
+  "kurmanji": {
+   "text": ".Çi were ew der we çeke, ta perdegê bi kîşêd ew la.",
+   "tokens": 23,
+   "mean_logp": -0.2535,
+   "seconds": 9.67
+  },
+  "southern": {
+   "text": "چێ وەرەو دەروەچەگە تا پەردەگە بکیشێدەو لا",
+   "tokens": 46,
+   "mean_logp": -0.1018,
+   "seconds": 15.45
+  },
+  "hawrami": {
+   "text": "چو وەرەو داروە چەگە تا پاردەگە بێ کیشێدەو لا",
+   "tokens": 42,
+   "mean_logp": -0.1489,
+   "seconds": 2.98
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1052.wav": {
+  "kurmanji": {
+   "text": ".Hetşî bî sal pêşim nav her ew mêresê li hûrd bû.",
+   "tokens": 26,
+   "mean_logp": -0.3136,
+   "seconds": 9.69
+  },
+  "southern": {
+   "text": "هە چۊ بێ ساڵ پێشم ناو هەر ئەو مەڕەسێ لە هۊرد بوو",
+   "tokens": 52,
+   "mean_logp": -0.0627,
+   "seconds": 9.96
+  },
+  "hawrami": {
+   "text": "هەچی بی ساڵ پێشم ناو هەر ئۆمەڕەسێ لە هیرد بوو",
+   "tokens": 47,
+   "mean_logp": -0.1548,
+   "seconds": 2.55
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1053.wav": {
+  "kurmanji": {
+   "text": ".Turist û hesawî hat şû yê gilend mayeşîr û qulkiriye li nav xeya wan.",
+   "tokens": 36,
+   "mean_logp": -0.2578,
+   "seconds": 6.69
+  },
+  "southern": {
+   "text": "درس و حساوی هەت چۊ یەێ گڵم مایە شیر وڵ کریای لە ناو خیاوان",
+   "tokens": 48,
+   "mean_logp": -0.1289,
+   "seconds": 13.31
+  },
+  "hawrami": {
+   "text": "تروسوو هەساوی هەچو یەی بلەم مایەشیر و وڵکەریای لناو خیاوان",
+   "tokens": 50,
+   "mean_logp": -0.2388,
+   "seconds": 6.11
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1054.wav": {
+  "kurmanji": {
+   "text": ".Şû xwestirê gibitjenî fikir we pêpêkeyî lê rojigara we sextî çenî bûnî do.",
+   "tokens": 39,
+   "mean_logp": -0.1735,
+   "seconds": 10.24
+  },
+  "southern": {
+   "text": "شۊ خاسترێ گ بتۊەنی فکر وە پێ بکەی لێ ڕووژگارە وە سەختی تۊەنی بۊنی دەو",
+   "tokens": 70,
+   "mean_logp": -0.0503,
+   "seconds": 15.01
+  },
+  "hawrami": {
+   "text": "شوو خاستەرێگە بەتچۆنی فکروە پەی بەکەی لێ ڕوژگارە وەسەختی چۆنی بۆنی دۆ",
+   "tokens": 75,
+   "mean_logp": -0.1978,
+   "seconds": 5.23
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1055.wav": {
+  "kurmanji": {
+   "text": ".Ê rastekordiyê xwarî nîya.",
+   "tokens": 16,
+   "mean_logp": -0.263,
+   "seconds": 8.59
+  },
+  "southern": {
+   "text": "ئەمنت کەی نەن ناۋەر ک قسسەنم فروم دایی ڤیرمەیەیرە م م نگرین و فمینا بودرە وازک ئاشترە ڤائن بو وینینە پورا کرماۊش بەگن بوو",
+   "tokens": 105,
+   "mean_logp": -2.5932,
+   "seconds": 42.85
+  },
+  "hawrami": {
+   "text": "ئێ ڕەستە کۆردیە خواڕی نیا",
+   "tokens": 26,
+   "mean_logp": -0.1522,
+   "seconds": 5.41
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1056.wav": {
+  "kurmanji": {
+   "text": ".Her we naka we harûha ji bûye.",
+   "tokens": 14,
+   "mean_logp": -0.2206,
+   "seconds": 14.49
+  },
+  "southern": {
+   "text": "هەر وە ناکاوە هاروهاش بێیە",
+   "tokens": 26,
+   "mean_logp": -0.1158,
+   "seconds": 10.11
+  },
+  "hawrami": {
+   "text": "هەروە ناکاوە هەرو هاش بیە",
+   "tokens": 24,
+   "mean_logp": -0.2531,
+   "seconds": 3.73
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1057.wav": {
+  "kurmanji": {
+   "text": ".Irayeke ewta êrenga qet nêwese xwe wanê çiştî ku ere xwe sibixweyî.",
+   "tokens": 36,
+   "mean_logp": -0.1782,
+   "seconds": 7.57
+  },
+  "southern": {
+   "text": "ئڕا یە گ ئەو تا ئێرنگە قەد نەوەسە خاوان چشتێ گ ئڕای خوسە بخوەێ",
+   "tokens": 65,
+   "mean_logp": -0.1127,
+   "seconds": 9.69
+  },
+  "hawrami": {
+   "text": "ئەرایەکە ئەوتا ئێرەنگە قەت نێۋەسە خاوەنە چشتی کە ئەرەی خوسە بخوەی",
+   "tokens": 75,
+   "mean_logp": -0.1408,
+   "seconds": 3.4
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1058.wav": {
+  "kurmanji": {
+   "text": ".Nîşt imonal keştî bû çi.",
+   "tokens": 16,
+   "mean_logp": -0.2508,
+   "seconds": 8.58
+  },
+  "southern": {
+   "text": "نیشتمەو ناو کەشتی بۊچگ",
+   "tokens": 22,
+   "mean_logp": -0.0645,
+   "seconds": 8.53
+  },
+  "hawrami": {
+   "text": "نیشتمەوناو کەشتی بیوچەب",
+   "tokens": 24,
+   "mean_logp": -0.3255,
+   "seconds": 3.38
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1059.wav": {
+  "kurmanji": {
+   "text": ".We pê wed, ku xwê nesxeke birdira û le dewayê xwe ne û le nivayê xwe dewayeke saziyan.",
+   "tokens": 44,
+   "mean_logp": -0.1716,
+   "seconds": 8.98
+  },
+  "southern": {
+   "text": "وە پێ وەت کی خوەێ نسخەگە بردەو و لە دەوایخانەو و لە نوای خوەێ دەوایگە سازیە",
+   "tokens": 72,
+   "mean_logp": -0.2461,
+   "seconds": 24.06
+  },
+  "hawrami": {
+   "text": "وەپێوات کە خوێ نەسخەگە بردگە و لە دەوای خانەو لەنوای خوێ دەوایەگە سازیە",
+   "tokens": 70,
+   "mean_logp": -0.1581,
+   "seconds": 5.09
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1060.wav": {
+  "kurmanji": {
+   "text": ".Ew miro me bes tim yê ser di temam şadûm.",
+   "tokens": 19,
+   "mean_logp": -0.3034,
+   "seconds": 8.67
+  },
+  "southern": {
+   "text": "ئمڕوو مەبەستم یەسە گ تەمام شادووم",
+   "tokens": 31,
+   "mean_logp": -0.0737,
+   "seconds": 8.24
+  },
+  "hawrami": {
+   "text": "دەمڕو مەبەستم یەسە گتەمام شادوم",
+   "tokens": 31,
+   "mean_logp": -0.2182,
+   "seconds": 4.51
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1061.wav": {
+  "kurmanji": {
+   "text": ".Otaqe bala werowetaqe çawervaniyê tebeqê xwar werow hesar.",
+   "tokens": 29,
+   "mean_logp": -0.2022,
+   "seconds": 6.45
+  },
+  "southern": {
+   "text": "وە وتاق باڵە وەرەو وتاق چاوەڕوانی و تەبقەی خوار وەرەو هەسار",
+   "tokens": 57,
+   "mean_logp": -0.0684,
+   "seconds": 7.92
+  },
+  "hawrami": {
+   "text": "وەوتاق بەڵە وەرەو تاقە چاوەروانیو تەبەقەی خوار وەرەو هەسار",
+   "tokens": 59,
+   "mean_logp": -0.1582,
+   "seconds": 3.0
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1062.wav": {
+  "kurmanji": {
+   "text": ".Ev ehêz be.",
+   "tokens": 8,
+   "mean_logp": -0.2689,
+   "seconds": 7.36
+  },
+  "southern": {
+   "text": "ئەڤە هێز بە",
+   "tokens": 15,
+   "mean_logp": -0.0982,
+   "seconds": 7.17
+  },
+  "hawrami": {
+   "text": "ئەۋە هیز بە",
+   "tokens": 13,
+   "mean_logp": -0.2041,
+   "seconds": 2.75
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1063.wav": {
+  "kurmanji": {
+   "text": ".Welê ew e meravekêird, lebane ew e dî lewelê çawî kaft.",
+   "tokens": 27,
+   "mean_logp": -0.226,
+   "seconds": 7.46
+  },
+  "southern": {
+   "text": "وەلە ئەویا مرافە کرد لە بان ئەوە دی لەوەر چاوی کەفت",
+   "tokens": 50,
+   "mean_logp": -0.103,
+   "seconds": 8.4
+  },
+  "hawrami": {
+   "text": "وەلە ئەیۆ مەرافە کەرڎ لەبانە ئەوە دیلە وەرچاوەی کافت",
+   "tokens": 58,
+   "mean_logp": -0.154,
+   "seconds": 3.73
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1064.wav": {
+  "kurmanji": {
+   "text": ", xwem ya dixwem dan.",
+   "tokens": 11,
+   "mean_logp": -0.2097,
+   "seconds": 7.05
+  },
+  "southern": {
+   "text": "خوەم یاد خوەم دام",
+   "tokens": 14,
+   "mean_logp": -0.0454,
+   "seconds": 7.87
+  },
+  "hawrami": {
+   "text": "خوام یات خوام داڼ",
+   "tokens": 13,
+   "mean_logp": -0.421,
+   "seconds": 1.84
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1065.wav": {
+  "kurmanji": {
+   "text": ", hemanek şazadê pîr qisebanî birî.",
+   "tokens": 18,
+   "mean_logp": -0.1188,
+   "seconds": 7.07
+  },
+  "southern": {
+   "text": "ئەمانێگ شازادەی پیر قسەگانی بڕی",
+   "tokens": 29,
+   "mean_logp": -0.0567,
+   "seconds": 8.58
+  },
+  "hawrami": {
+   "text": "ئەمانەیچ شازادەی پیر قسەگانی بڕی",
+   "tokens": 30,
+   "mean_logp": -0.199,
+   "seconds": 3.85
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1066.wav": {
+  "kurmanji": {
+   "text": ".Helê dilim bû, tawanê bavkin bisênim.",
+   "tokens": 19,
+   "mean_logp": -0.2995,
+   "seconds": 9.56
+  },
+  "southern": {
+   "text": "هە لە دڵم بۊد تاوان باوگم بسێنم",
+   "tokens": 30,
+   "mean_logp": -0.0891,
+   "seconds": 9.22
+  },
+  "hawrami": {
+   "text": "هەلە دڵەم بیو تا وانە باوگم بسینەم",
+   "tokens": 32,
+   "mean_logp": -0.1702,
+   "seconds": 4.62
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1067.wav": {
+  "kurmanji": {
+   "text": ".Xwed erar herir rûyûda we lênaka wê amade bike.",
+   "tokens": 21,
+   "mean_logp": -0.3219,
+   "seconds": 12.48
+  },
+  "southern": {
+   "text": "خوەد ئڕا هە ڕۊداو لەناکاوێ ئامادە بکە",
+   "tokens": 41,
+   "mean_logp": -0.1488,
+   "seconds": 13.81
+  },
+  "hawrami": {
+   "text": "خوات ئەرا حار ڕووویداوە لەناکاوەی ئا مادەبەکا",
+   "tokens": 44,
+   "mean_logp": -0.2804,
+   "seconds": 4.45
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1068.wav": {
+  "kurmanji": {
+   "text": ".Lût keştîgehê heçû qewî firm girtûd.",
+   "tokens": 22,
+   "mean_logp": -0.1565,
+   "seconds": 10.91
+  },
+  "southern": {
+   "text": "لۊد کەشتیەگەێ هە چۊ قووی فرم گرتۊد",
+   "tokens": 36,
+   "mean_logp": -0.0663,
+   "seconds": 15.61
+  },
+  "hawrami": {
+   "text": "لووت کەشتیەگەی هەچو قۊی فەرم گردووت",
+   "tokens": 34,
+   "mean_logp": -0.2647,
+   "seconds": 5.77
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1069.wav": {
+  "kurmanji": {
+   "text": ", xal nigeranê pir lejanê bin,",
+   "tokens": 13,
+   "mean_logp": -0.2869,
+   "seconds": 9.45
+  },
+  "southern": {
+   "text": "خاڵ نگەرانێ پڕڵەژانێ بین",
+   "tokens": 27,
+   "mean_logp": -0.1242,
+   "seconds": 11.88
+  },
+  "hawrami": {
+   "text": "خاڎ نەگەرانۍ پەڵەژانۍ بن",
+   "tokens": 28,
+   "mean_logp": -0.2161,
+   "seconds": 4.46
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1070.wav": {
+  "kurmanji": {
+   "text": ".Li ew ane Resîhê çarixê bîrdiye.",
+   "tokens": 21,
+   "mean_logp": -0.315,
+   "seconds": 8.37
+  },
+  "southern": {
+   "text": "لە ئەو ئانە ڕەسیەو چۆڕرخێ بردەیە",
+   "tokens": 41,
+   "mean_logp": -0.1477,
+   "seconds": 9.99
+  },
+  "hawrami": {
+   "text": "لە ئەو ئاڼە ڕەسیۆ چۆڕخۍ بردێ",
+   "tokens": 38,
+   "mean_logp": -0.1967,
+   "seconds": 2.21
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1071.wav": {
+  "kurmanji": {
+   "text": ".Ser im leqan im û elgerdiyama û lelê dûr ew keftim.",
+   "tokens": 26,
+   "mean_logp": -0.165,
+   "seconds": 6.97
+  },
+  "southern": {
+   "text": "سەرم لە قانم و ئەڵگەرد یامەو و لە لێ دۊرەو کەفتم",
+   "tokens": 48,
+   "mean_logp": -0.0763,
+   "seconds": 11.54
+  },
+  "hawrami": {
+   "text": "سەرم لەقانم و ئاڵ گەرد یامە و لەلێ دوورەو کەفتم",
+   "tokens": 44,
+   "mean_logp": -0.123,
+   "seconds": 4.82
+  }
+ },
+ ".scratch/offline-whisper/local/regions/more/1072.wav": {
+  "kurmanji": {
+   "text": ",Her sê ew ne teniya guman taş, keta radeyik dilniya bû",
+   "tokens": 22,
+   "mean_logp": -0.2099,
+   "seconds": 8.98
+  },
+  "southern": {
+   "text": "هەرسەێ ئەۊ نە تەنیا گومان داشت ک تا ڕادەی دڵنیا بۊ",
+   "tokens": 48,
+   "mean_logp": -0.0632,
+   "seconds": 11.95
+  },
+  "hawrami": {
+   "text": "هەرسێ ئێو نەتەنیا گومانداش کە تا ڕادەی دڵنیا بێ",
+   "tokens": 46,
+   "mean_logp": -0.1127,
+   "seconds": 3.74
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-0.wav": {
+  "kurmanji": {
+   "text": "Asayên min wîn û ku host şahin to we.",
+   "tokens": 17,
+   "mean_logp": -0.112,
+   "seconds": 8.3
+  },
+  "southern": {
+   "text": "ئاسایین من وینوو ک هۆش شاهەن تەوە",
+   "tokens": 27,
+   "mean_logp": -0.1173,
+   "seconds": 7.55
+  },
+  "hawrami": {
+   "text": "ئاسایێن من وینو کە هۆششا هەن تۆوە",
+   "tokens": 30,
+   "mean_logp": -0.1161,
+   "seconds": 2.49
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-136.wav": {
+  "kurmanji": {
+   "text": ".Tatekî diş kiro we ku hîşteyî weşeş gerekine.",
+   "tokens": 24,
+   "mean_logp": -0.2146,
+   "seconds": 6.69
+  },
+  "southern": {
+   "text": "تا تەکیدش کەرۆوە ک هیشتای وەشەش گەرەکەنە",
+   "tokens": 45,
+   "mean_logp": -0.0396,
+   "seconds": 5.31
+  },
+  "hawrami": {
+   "text": "تا تەعکی دش کڕۆوە کە هیشتای وەشەش گەرەکەنا",
+   "tokens": 44,
+   "mean_logp": -0.3362,
+   "seconds": 3.69
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-137.wav": {
+  "kurmanji": {
+   "text": ".Çê we û me û pene, tabûsî ta hest bihîç narihetî ye, nekirî.",
+   "tokens": 34,
+   "mean_logp": -0.0976,
+   "seconds": 7.33
+  },
+  "southern": {
+   "text": "چێوەو مەو پەنە تا بووسی تا هەست بە هیچ ناراحەتیە نەکەری",
+   "tokens": 51,
+   "mean_logp": -0.0777,
+   "seconds": 10.2
+  },
+  "hawrami": {
+   "text": "چێوێو مەو پەنە تابوسی تا هەست بە هیچ نارەحەتیێ نەکەری",
+   "tokens": 51,
+   "mean_logp": -0.0665,
+   "seconds": 2.52
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-138.wav": {
+  "kurmanji": {
+   "text": ".Hetiman anû nîjteyre hewepeymakê kewe bi henawa.",
+   "tokens": 24,
+   "mean_logp": -0.2627,
+   "seconds": 13.96
+  },
+  "southern": {
+   "text": "حەتمان ئان و نیشتەیرە هەوا پەیەماکەی کەوە بیەناوە",
+   "tokens": 49,
+   "mean_logp": -0.2833,
+   "seconds": 19.81
+  },
+  "hawrami": {
+   "text": "ھەتمەنعانوو نیشتێرە هەوا پەیماکەی کەوە بیەناوە",
+   "tokens": 47,
+   "mean_logp": -0.3504,
+   "seconds": 4.35
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-139.wav": {
+  "kurmanji": {
+   "text": ".Bizano al zana jiyana.",
+   "tokens": 11,
+   "mean_logp": -0.2583,
+   "seconds": 4.29
+  },
+  "southern": {
+   "text": "بزانەو ئاڵ زانا ژیانا",
+   "tokens": 20,
+   "mean_logp": -0.0519,
+   "seconds": 7.44
+  },
+  "hawrami": {
+   "text": "بزانۆ ئاڎ زاناژیانا",
+   "tokens": 18,
+   "mean_logp": -0.125,
+   "seconds": 1.95
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-323.wav": {
+  "kurmanji": {
+   "text": ".Ende gewre nebêna, te bi dêya ye ters nûş.",
+   "tokens": 22,
+   "mean_logp": -0.2414,
+   "seconds": 10.02
+  },
+  "southern": {
+   "text": "ئەننە گەورە نەبێنا تا بە دیایە تەرسنووش",
+   "tokens": 40,
+   "mean_logp": -0.0388,
+   "seconds": 5.97
+  },
+  "hawrami": {
+   "text": "ئەننە گەورە نەبێنە تا بەدیایە تەرسنوش",
+   "tokens": 40,
+   "mean_logp": -0.1027,
+   "seconds": 3.06
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-324.wav": {
+  "kurmanji": {
+   "text": ".Îne manaşt anîne, ke hermanekê ma temamîya",
+   "tokens": 20,
+   "mean_logp": -0.2056,
+   "seconds": 5.58
+  },
+  "southern": {
+   "text": "ئینە ماناش ئانێنە ک هەرمانەکەیما تەمامیا",
+   "tokens": 36,
+   "mean_logp": -0.0694,
+   "seconds": 9.61
+  },
+  "hawrami": {
+   "text": "ئینە ماناش ئانێنە کە هەرمانەکێما تەمامیا",
+   "tokens": 37,
+   "mean_logp": -0.0557,
+   "seconds": 15.15
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-325.wav": {
+  "kurmanji": {
+   "text": ".Sêwer û kesiyek ke hergîz nediye bihiş.",
+   "tokens": 20,
+   "mean_logp": -0.273,
+   "seconds": 20.18
+  },
+  "southern": {
+   "text": "سێوەر و کەسیەکە هەرگیز نەڎیە بێش",
+   "tokens": 38,
+   "mean_logp": -0.1241,
+   "seconds": 11.95
+  },
+  "hawrami": {
+   "text": "سێوەر و کەسیەکە هەرگیز نەڎیەبێش",
+   "tokens": 37,
+   "mean_logp": -0.065,
+   "seconds": 3.71
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-641.wav": {
+  "kurmanji": {
+   "text": ".Her çin pey dest penekkerdeyî we te bê şaparî, welê al, li wabê û te bê.",
+   "tokens": 36,
+   "mean_logp": -0.1316,
+   "seconds": 9.09
+  },
+  "southern": {
+   "text": "هەرچن پەی دەس پەنە کەردەی واتەبێشا پاڎی وەلێ ئاڎ لوا بێ وتەبێ",
+   "tokens": 64,
+   "mean_logp": -0.0889,
+   "seconds": 12.1
+  },
+  "hawrami": {
+   "text": "هەرچن پەی دەس پەنە کەردەی واتەبێشا پاڎی وەلێئاڎ لوابێ وتەبێ",
+   "tokens": 64,
+   "mean_logp": -0.0607,
+   "seconds": 3.21
+  }
+ },
+ ".scratch/kurdish-dictation-day-two/downloads/dev/hawrami-968.wav": {
+  "kurmanji": {
+   "text": ".Saet du anzek xerîke temamîyo.",
+   "tokens": 15,
+   "mean_logp": -0.2604,
+   "seconds": 8.61
+  },
+  "southern": {
+   "text": "سەعات دوانزە خەریکە تەمامیەو",
+   "tokens": 28,
+   "mean_logp": -0.082,
+   "seconds": 5.4
+  },
+  "hawrami": {
+   "text": "سەعات دوانزە خەریکە تەمامیۊ",
+   "tokens": 27,
+   "mean_logp": -0.1066,
+   "seconds": 2.55
+  }
+ }
+}

@@ -40,6 +40,8 @@ final class HawramiTranscriber {
 
     private let model: Model
     private let context: OpaquePointer
+    /// Mean token log-probability of the last `transcribe`, for `DialectDetector`.
+    private(set) var confidence: Double?
 
     init(model: Model) throws {
         self.model = model
@@ -124,6 +126,15 @@ final class HawramiTranscriber {
         }
         let transcript = segments.joined().trimmingCharacters(in: .whitespacesAndNewlines)
         guard !transcript.isEmpty else { throw Failure.emptyTranscript }
+        // Mean log-probability of the text tokens (special tokens sit at and above end-of-text).
+        let eot = whisper_token_eot(context)
+        var logProbs: [Double] = []
+        for segment in 0..<whisper_full_n_segments(context) {
+            for token in 0..<whisper_full_n_tokens(context, segment) where whisper_full_get_token_id(context, segment, token) < eot {
+                logProbs.append(log(max(Double(whisper_full_get_token_p(context, segment, token)), 1e-9)))
+            }
+        }
+        confidence = logProbs.isEmpty ? nil : logProbs.reduce(0, +) / Double(logProbs.count)
         if isDraft {
             // Never publish a forced cutoff. Keep the last draft until a complete decode.
             let count = whisper_full_n_tokens(context, 0)
