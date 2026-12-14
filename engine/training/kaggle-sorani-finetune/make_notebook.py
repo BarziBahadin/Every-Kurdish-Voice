@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 here = Path(__file__).parent
-script = (here / "ekv_finetune.py").read_text()
+script = (here.parent / "ekv_finetune.py").read_text()
 
 
 def code(src):
