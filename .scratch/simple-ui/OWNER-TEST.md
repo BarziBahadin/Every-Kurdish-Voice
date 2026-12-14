@@ -1,62 +1,39 @@
 # Try the app
 
-Before you start: unlock the phone. Open **Every Kurdish Voice**.
-If the phone asks for permission (microphone, notifications, contacts): tap **Allow**.
+The app is open. If the phone asks for permission (microphone, notifications, contacts): tap **Allow**.
 
-## 1. Live text
+## 1. Set up family
 
-- Tap the **gear** (top right).
-- Under the dialect, pick **سۆرانی · دەقی ڕاستەوخۆ**. Tap **تەواو**.
-- Tap the **red button**. Say:
+- Tap the **gear** → **خێزان و کەسی فریاکەوتن**.
+- Tap **دایک** → pick your mum from Contacts.
+- Tap **کەسی فریاکەوتن** → pick someone.
+- Tap **تەواو**.
+- ✅ The main screen shows a photo with **دایک** under it.
 
-  **ئەمڕۆ هەوا زۆر خۆشە**
+## 2. Call by photo
 
-- ✅ Words appear **while** you talk.
-- ✅ It stops by itself after **3 seconds** of quiet.
+- Tap the **دایک** photo.
+- ✅ The app asks: «پەیوەندی بە … بکەم؟»
+- Tap **نەخێر**. (Or **بەڵێ** to really call.)
 
-## 2. Reminder
+## 3. Call by voice
 
-- Tap the **red button**. Say:
+- Tap the **red button**. Say: **پەیوەندی بە دایکمەوە بکە**
+- ✅ Same question. Tap **نەخێر**.
 
-  **بیرم بخەرەوە دوای یەک خولەک دەرمانەکەم بخۆم**
+## 4. Reminder
 
-- ✅ The app asks you to confirm.
-- Tap the red button. Say **بەڵێ**.
+- Tap the **red button**. Say: **بیرم بخەرەوە دوای یەک خولەک دەرمانەکەم بخۆم**
+- Say **بەڵێ**.
 - ✅ After 1 minute, a reminder shows up.
 
-## 3. Call a family member
+## 5. Time and torch
 
-- First, in Contacts, save someone as **دایکم** (or **Mum**).
-- Tap the **red button**. Say:
-
-  **پەیوەندی بە دایکمەوە بکە**
-
-- ✅ The app asks: «پەیوەندی بە … بکەم؟»
-- Tap the green **بەڵێ** (or say it).
-- ✅ The phone starts the call. Tap **نەخێر** to stop instead.
-
-## 4. Ask the time
-
-- Tap the **red button**. Say:
-
-  **سەعات چەندە؟**
-
-- ✅ The app shows the time in Kurdish.
-- Tap the **clock** icon (top right). ✅ What you said is in **History**.
-
-## 5. Action Button (phone locked)
-
-- Open **Settings** → **Action Button**.
-- Choose **Shortcut** → **Every Kurdish Voice** → **گوێ بگرە**.
-- Lock the phone. Press the **Action Button** once.
-- ✅ «گوێ دەگرم» shows on the Lock Screen.
-- Say:
-
-  **برادەر، سەعات چەندە؟**
-
-- Unlock. Tap the **clock** icon. ✅ «سەعات چەندە» is in History.
-- To stop: tap **■** on the Lock Screen.
+- Tap the **red button**. Say: **سەعات چەندە؟**
+- ✅ The app says the time out loud, clearly.
+- Tap the **red button**. Say: **لایتەکە هەڵکە**
+- ✅ The torch turns on.
 
 ## 6. Tell me
 
-For each step: ✅ worked or ❌ didn't. One word is enough.
+For each step: ✅ or ❌. One word is enough.

@@ -29,6 +29,34 @@
         }
       }
     },
+    "Allow Contacts in Settings": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لە ڕێکخستنەکان ڕێگە بە ناوەکان بدە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Di Mîhengan de destûrê bide Kesan"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لە ڕێکخستنەکان ڕێگە بە ناوەکان بدە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لە ڕێکخستنەکان ڕێگە بە ناوەکان بدە"
+          }
+        }
+      }
+    },
     "Allow microphone access in Settings to record. You can still transcribe the sample.": {
       "localizations": {
         "ckb": {
@@ -58,6 +86,62 @@
       },
       "extractionState": "manual"
     },
+    "Appearance": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕووکار"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Xuyang"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕووکار"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕووکار"
+          }
+        }
+      }
+    },
+    "Asks before calling": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پێش پەیوەندیکردن دەپرسێت"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Berî lêdanê dipirse"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پێش پەیوەندیکردن دەپرسێت"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پێش پەیوەندیکردن دەپرسێت"
+          }
+        }
+      }
+    },
     "Automatic detection is experimental. Choose one dialect if the speaker always uses it.": {
       "localizations": {
         "ckb": {
@@ -82,6 +166,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "دۆزینەوەی خۆکار هێشتا تاقیکارییە. ئەگەر قسەکەر هەمیشە بە یەک شێوەزار قسە دەکات، ئەو شێوەزارە هەڵبژێرە."
+          }
+        }
+      }
+    },
+    "Bold text and darker colours. The iPhone’s Increase Contrast and Bold Text settings also work.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نووسینی ئەستوور و ڕەنگی تۆختر. ڕێکخستنەکانی کۆنتراست و نووسینی ئەستووری ئایفۆنیش کار دەکەن."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nivîsa stûr û rengên tarîtir. Mîhengên kontrast û nivîsa stûr ên iPhone jî dixebitin."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نووسینی ئەستوور و ڕەنگی تۆختر. ڕێکخستنەکانی کۆنتراست و نووسینی ئەستووری ئایفۆنیش کار دەکەن."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نووسینی ئەستوور و ڕەنگی تۆختر. ڕێکخستنەکانی کۆنتراست و نووسینی ئەستووری ئایفۆنیش کار دەکەن."
           }
         }
       }
@@ -225,6 +337,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "پشکنینی مایکرۆفۆن…"
+          }
+        }
+      }
+    },
+    "Choose a contact": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کەسێک هەڵبژێرە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kesekî hilbijêre"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کەسێک هەڵبژێرە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کەسێک هەڵبژێرە"
           }
         }
       }
@@ -455,6 +595,34 @@
       },
       "extractionState": "manual"
     },
+    "Dark": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاریک"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tarî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تاریک"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تاریک"
+          }
+        }
+      }
+    },
     "Debug · Hawrami samples": {
       "shouldTranslate": false
     },
@@ -626,6 +794,34 @@
         }
       }
     },
+    "Display": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیشاندان"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nîşandan"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پیشاندان"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پیشاندان"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "ckb": {
@@ -710,6 +906,34 @@
         }
       }
     },
+    "Emergency contact": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کەسی فریاکەوتن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kesê acîl"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کەسی فریاکەوتن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کەسی فریاکەوتن"
+          }
+        }
+      }
+    },
     "Every Kurdish Voice": {
       "localizations": {
         "ckb": {
@@ -738,6 +962,62 @@
         }
       }
     },
+    "Family": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خێزان"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Malbat"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خێزان"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خێزان"
+          }
+        }
+      }
+    },
+    "Family and emergency contact": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خێزان و کەسی فریاکەوتن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Malbat û kesê acîl"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خێزان و کەسی فریاکەوتن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خێزان و کەسی فریاکەوتن"
+          }
+        }
+      }
+    },
     "Hawrami": {
       "localizations": {
         "ckb": {
@@ -762,6 +1042,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "هەورامی"
+          }
+        }
+      }
+    },
+    "High contrast": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کۆنتراستی بەرز"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kontrasta bilind"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کۆنتراستی بەرز"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کۆنتراستی بەرز"
           }
         }
       }
@@ -987,6 +1295,62 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "کرمانجی"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕووناک"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ronî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕووناک"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕووناک"
+          }
+        }
+      }
+    },
+    "Link each family word to a contact, so «call my son» never guesses.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هەر وشەیەکی خێزان بە کەسێکەوە ببەستە، بۆ ئەوەی «پەیوەندی بە کوڕەکەم بکە» هەڵە نەکات."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Her peyveke malbatê bi kesekî ve girê bide, da ku «li kurê min bigere» xelet neke."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەر وشەیەکی خێزان بە کەسێکەوە ببەستە، بۆ ئەوەی «پەیوەندی بە کوڕەکەم بکە» هەڵە نەکات."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەر وشەیەکی خێزان بە کەسێکەوە ببەستە، بۆ ئەوەی «پەیوەندی بە کوڕەکەم بکە» هەڵە نەکات."
           }
         }
       }
@@ -1413,6 +1777,34 @@
         }
       }
     },
+    "Remove": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لابردن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rake"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لابردن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لابردن"
+          }
+        }
+      }
+    },
     "Repeated word": {
       "localizations": {
         "ckb": {
@@ -1466,6 +1858,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "%1$@ بگۆڕە بە %2$@"
+          }
+        }
+      }
+    },
+    "Same as iPhone": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وەک ئایفۆن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wek iPhone"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەک ئایفۆن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەک ئایفۆن"
           }
         }
       }
@@ -1610,6 +2030,34 @@
         }
       }
     },
+    "Saying «یارمەتی» asks once, then calls this person. With no one chosen, it calls 112.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کە بڵێیت «یارمەتی»، جارێک دەپرسێت و پاشان پەیوەندی بەم کەسە دەکات. ئەگەر کەس هەڵنەبژێردرابێت، پەیوەندی بە ١١٢ دەکات."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dema tu bêjî «alîkarî», carekê dipirse û paşê li vî kesî digere. Heke kes nehatibe hilbijartin, li 112 digere."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کە بڵێیت «یارمەتی»، جارێک دەپرسێت و پاشان پەیوەندی بەم کەسە دەکات. ئەگەر کەس هەڵنەبژێردرابێت، پەیوەندی بە ١١٢ دەکات."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کە بڵێیت «یارمەتی»، جارێک دەپرسێت و پاشان پەیوەندی بەم کەسە دەکات. ئەگەر کەس هەڵنەبژێردرابێت، پەیوەندی بە ١١٢ دەکات."
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "ckb": {
@@ -1662,6 +2110,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ناردن"
+          }
+        }
+      }
+    },
+    "Show family photos": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وێنەی خێزان پیشان بدە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wêneyên malbatê nîşan bide"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وێنەی خێزان پیشان بدە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وێنەی خێزان پیشان بدە"
           }
         }
       }
@@ -2055,6 +2531,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "بگۆڕێت بۆ شێوەزاری قسەکەر"
+          }
+        }
+      }
+    },
+    "Tap a family word, then choose the contact. Swipe left to remove.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەست لە وشەیەکی خێزان بدە، پاشان کەسەکە هەڵبژێرە. بۆ لابردن بەرەو چەپ ڕابکێشە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Peyveke malbatê bitikîne, paşê kesî hilbijêre. Ji bo rakirinê ber bi çepê ve bikişîne."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەست لە وشەیەکی خێزان بدە، پاشان کەسەکە هەڵبژێرە. بۆ لابردن بەرەو چەپ ڕابکێشە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەست لە وشەیەکی خێزان بدە، پاشان کەسەکە هەڵبژێرە. بۆ لابردن بەرەو چەپ ڕابکێشە."
           }
         }
       }
@@ -2459,286 +2963,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "دواتر دەتوانیت لە ڕێکخستنەکان بیگۆڕیت."
-          }
-        }
-      }
-    },
-    "Family": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "خێزان"
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Malbat"
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "خێزان"
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "خێزان"
-          }
-        }
-      }
-    },
-    "Show family photos": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "وێنەی خێزان پیشان بدە"
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Wêneyên malbatê nîşan bide"
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "وێنەی خێزان پیشان بدە"
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "وێنەی خێزان پیشان بدە"
-          }
-        }
-      }
-    },
-    "Asks before calling": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "پێش پەیوەندیکردن دەپرسێت"
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Berî lêdanê dipirse"
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "پێش پەیوەندیکردن دەپرسێت"
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "پێش پەیوەندیکردن دەپرسێت"
-          }
-        }
-      }
-    },
-    "Appearance": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ڕووکار"
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Xuyang"
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "ڕووکار"
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "ڕووکار"
-          }
-        }
-      }
-    },
-    "Same as iPhone": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "وەک ئایفۆن"
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Wek iPhone"
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "وەک ئایفۆن"
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "وەک ئایفۆن"
-          }
-        }
-      }
-    },
-    "Light": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ڕووناک"
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Ronî"
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "ڕووناک"
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "ڕووناک"
-          }
-        }
-      }
-    },
-    "Dark": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تاریک"
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Tarî"
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "تاریک"
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "تاریک"
-          }
-        }
-      }
-    },
-    "High contrast": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "کۆنتراستی بەرز"
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Kontrasta bilind"
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "کۆنتراستی بەرز"
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "کۆنتراستی بەرز"
-          }
-        }
-      }
-    },
-    "Display": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "پیشاندان"
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Nîşandan"
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "پیشاندان"
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "پیشاندان"
-          }
-        }
-      }
-    },
-    "Bold text and darker colours. The iPhone’s Increase Contrast and Bold Text settings also work.": {
-      "localizations": {
-        "ckb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نووسینی ئەستوور و ڕەنگی تۆختر. ڕێکخستنەکانی کۆنتراست و نووسینی ئەستووری ئایفۆنیش کار دەکەن."
-          }
-        },
-        "kmr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Nivîsa stûr û rengên tarîtir. Mîhengên kontrast û nivîsa stûr ên iPhone jî dixebitin."
-          }
-        },
-        "sdh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "نووسینی ئەستوور و ڕەنگی تۆختر. ڕێکخستنەکانی کۆنتراست و نووسینی ئەستووری ئایفۆنیش کار دەکەن."
-          }
-        },
-        "hac": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "نووسینی ئەستوور و ڕەنگی تۆختر. ڕێکخستنەکانی کۆنتراست و نووسینی ئەستووری ئایفۆنیش کار دەکەن."
           }
         }
       }

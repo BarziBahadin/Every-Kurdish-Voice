@@ -78,6 +78,7 @@ private struct DictationView: View {
     @StateObject private var history = AppObjects.history
     @StateObject private var family = FamilyPhotos()
     @State private var showHistory = false
+    @State private var showFamily = false  // Debug screenshots only
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @AppStorage("continueRecordingInBackground") private var continueRecording = false
@@ -169,6 +170,7 @@ private struct DictationView: View {
                 ReminderEditor(reminders: reminders, item: item)
             }
             .sheet(isPresented: $showHistory) { HistoryList(history: history) }
+            .sheet(isPresented: $showFamily) { NavigationStack { FamilySetupView(calling: calling) } }
             .sheet(isPresented: $showSettings, onDismiss: runAfterSettings) {
                 SetupView(dictation: dictation, reminders: reminders, firstLaunch: false, afterSettings: $afterSettings)
             }
@@ -278,6 +280,8 @@ private struct DictationView: View {
             if arguments.contains("--route-test") { Task { await dictation.checkRouting() } }
             if arguments.contains("--speak-test") { Task { await Speaker.phoneTest() } }
             if arguments.contains("--show-history") { showHistory = true }
+            if arguments.contains("--show-settings") { showSettings = true }
+            if arguments.contains("--show-family") { showFamily = true }
             if arguments.contains("--check-interface-strings") {
                 for code in ["ckb", "ku", "sdh", "hac", "en"] {
                     let speak = String(localized: LocalizedStringResource("Speak", locale: Locale(identifier: code)))
