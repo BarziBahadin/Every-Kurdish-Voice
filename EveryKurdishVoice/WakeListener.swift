@@ -30,8 +30,15 @@ final class WakeMicrophone {
             guard error == nil, out.frameLength > 0, let samples = out.int16ChannelData?[0] else { return }
             continuation.yield(Array(UnsafeBufferPointer(start: samples, count: Int(out.frameLength))))
         }
-        engine.prepare()
-        try engine.start()
+        do {
+            engine.prepare()
+            try engine.start()
+        } catch {
+            // A tap left behind makes the next start install a second one, which crashes.
+            input.removeTap(onBus: 0)
+            continuation.finish()
+            throw error
+        }
         self.continuation = continuation
         observer = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification,
                                                           object: nil, queue: .main) { [weak self] note in

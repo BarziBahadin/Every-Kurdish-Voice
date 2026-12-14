@@ -44,7 +44,7 @@ swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calli
 
 ## Family roles (set up once by the family)
 
-During setup the family member links each family word to a contact, so "call my son" never guesses. `FamilyBook` is stored on the phone only (UserDefaults key `familyBook`).
+During setup the family member links each family word to a contact, so "call my son" never guesses. `FamilyBook` is stored on the phone only, in `Application Support/family.json`: file-protected and excluded from backup, like History. Since 2026-12-14 it no longer lives in UserDefaults, which goes into backups; an old UserDefaults copy is moved over once.
 
 - Roles: `Role.allCases` (mother, father, son, daughter, sister, brother, grandchild, neighbour, grandfather, grandmother, uncle, maternalUncle, aunt, wife, husband). `role.title` is the Sorani label for the screen.
 - API for the setup screen: `await calling.contacts()` lists contacts to pick from. Then `calling.book.link(person, as: .son)`, `calling.book.unlink(person, from: .son)` and `calling.book.emergency = person`, followed by `calling.book.save()`.
@@ -78,7 +78,17 @@ During setup the family member links each family word to a contact, so "call my 
 - Contact names saved in Latin letters ("Azad") don't match a name spoken in Arabic script. Family labels in English do (Mum, Dad…).
 - Uses the contact's first phone number. A linked role stores the number at setup: if it changes in Contacts, link again.
 - 112 is the number the manager asked for. Check whether Kurdistan Region numbers (police 104, ambulance 122) should be offered too; the matcher would need only a new number.
+- WhatsApp: if WhatsApp won't open, the app says «واتساپ نەکرایەوە، پەیوەندی نەکرا.» and places no phone call (the user agreed to WhatsApp, not a call).
 - WhatsApp: numbers starting with 0 are taken as Iraqi (+964). Other countries need the + saved in Contacts.
 - Numbers only digit by digit, not "حەوت سەد و پەنجا".
 - Hawrami and Southern Kurdish forms are a few guesses (دالگ, باوە); need checking by a speaker.
 - iOS never lets an app place a call without its own prompt, so the user confirms twice. Locked-screen calling isn't possible from `tel:`.
+
+## Review fixes (2026-12-14, `.scratch/reviews/2026-12-14-integration.md`)
+
+Tests written first; all 144 checks pass.
+
+- «نەخێر، ١١٢ مەکە» no longer calls 112. "No" always wins, and 112 must be the whole number said.
+- A WhatsApp link that won't open no longer turns into a phone call.
+- «بانگ» counts only with a person or number, so «بانگی ئێوارە» (call to prayer) isn't a call. Reminder sentences («بیرم بخەرەوە …», «bîne bîra min …») are never taken by Calling. «یارمەتی دایکم بدەم» ("help mum") is no emergency, but «فریای دایکم کەون» is.
+- FamilyBook is stored in a backup-excluded file, not UserDefaults.

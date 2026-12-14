@@ -26,14 +26,40 @@ struct FamilyBook: Codable, Equatable {
     /// Called after one «بەڵێ» when the user asks for help (یارمەتی، فریام کەون، hawar …).
     var emergency: Person?
 
-    static let key = "familyBook"
-
-    static func load(from defaults: UserDefaults = .standard) -> FamilyBook {
-        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(FamilyBook.self, from: $0) } ?? FamilyBook()
+    /// A file, not UserDefaults: names and numbers of family stay out of backups (like History).
+    nonisolated static var defaultFile: URL {
+        URL.applicationSupportDirectory.appending(path: "family.json")
     }
 
-    func save(to defaults: UserDefaults = .standard) {
-        defaults.set(try? JSONEncoder().encode(self), forKey: Self.key)
+    static func load(from file: URL = defaultFile) -> FamilyBook {
+        if let data = try? Data(contentsOf: file), let book = try? JSONDecoder().decode(FamilyBook.self, from: data) {
+            return book
+        }
+        // Builds before 2026-12-14 kept the book in UserDefaults: move it to the file once.
+        let old = UserDefaults.standard
+        guard file == defaultFile, let data = old.data(forKey: "familyBook"),
+              let book = try? JSONDecoder().decode(FamilyBook.self, from: data) else { return FamilyBook() }
+        book.save(to: file)
+        old.removeObject(forKey: "familyBook")
+        return book
+    }
+
+    func save(to file: URL = defaultFile) {
+        do {
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            #if os(iOS)
+            // Readable after the first unlock, so calling works with the phone locked.
+            try JSONEncoder().encode(self).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            #else
+            try JSONEncoder().encode(self).write(to: file, options: .atomic)
+            #endif
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            var url = file
+            try url.setResourceValues(values)
+        } catch {
+            print("Family book save failed: \(error)")
+        }
     }
 
     /// Two sons are fine: both are linked, and the user is asked "کامیان؟".
@@ -78,14 +104,29 @@ enum CallMatcher {
                             "arîkarî", "hawar", "hewar", "imdat", "ئیمدات"]
     static let emergencyNumber = "112"
 
+    /// Words that mean "help" in general; «یارمەتی دایکم بدەم» ("help mum") is not an emergency.
+    static let generalHelpWords = ["یارمەتی", "هاریکاری", "ئالیکاری", "alîkarî", "alikari", "arîkarî"]
+
+    /// A reminder sentence belongs to Reminders, even if it mentions phoning or helping someone.
+    static let reminderWords = ["بیرم بخەرەوە", "بیرم بێنەرەوە", "بیرم بهێنەرەوە", "ئاگادارم بکەرەوە", "bîne bîra", "bîra min", "بینە بیرا"]
+
+    static func isReminder(_ text: String) -> Bool {
+        let said = words(text).joined(separator: " ")
+        return reminderWords.contains { said.contains(normalize($0)) }
+    }
+
     static func isHelp(_ text: String) -> Bool {
-        words(text).contains { w in helpWords.contains { w.hasPrefix(normalize($0)) } }
+        guard !isReminder(text) else { return false }
+        let help = words(text).filter { w in helpWords.contains { w.hasPrefix(normalize($0)) } }
+        guard !help.isEmpty else { return false }
+        let strong = help.contains { w in !generalHelpWords.contains { w.hasPrefix(normalize($0)) } }
+        return strong || role(in: text) == nil
     }
 
     /// «١١٢», "112", «یەک یەک دوو» or «سەد و دوازدە» / "sed û diwanzdeh".
     static func says112(_ text: String) -> Bool {
         let said = words(text).joined(separator: " ")
-        return digits(in: text).contains(emergencyNumber)
+        return digits(in: text) == emergencyNumber
             || ["سەد و دوازدە", "سەد و دوانزە", "sed û diwanzdeh", "sed u diwanzde", "سەد و دوازدەه"].contains { said.contains($0) }
     }
 
@@ -120,7 +161,13 @@ enum CallMatcher {
     }
 
     static func isCall(_ text: String) -> Bool {
-        words(text).contains { w in callWords.contains { w.hasPrefix(normalize($0)) } }
+        guard !isReminder(text) else { return false }
+        let said = words(text).filter { w in callWords.contains { w.hasPrefix(normalize($0)) } }
+        // «بانگ» is also the call to prayer («بانگی ئێوارە»): it counts only with a person or number.
+        if !said.isEmpty, said.allSatisfy({ $0.hasPrefix("بانگ") }) {
+            return role(in: text) != nil || number(in: text) != nil
+        }
+        return !said.isEmpty
     }
 
     /// The relation spoken in `text`, as its list of forms.
@@ -203,6 +250,14 @@ final class Calling: ObservableObject {
     var book = FamilyBook.load()
     /// Last number handed to the phone, for history and the Mac self-check.
     private(set) var lastDialled: String?
+    /// Opens a tel: or WhatsApp link and reports whether it opened. The Mac self-check replaces it.
+    var opener: (URL, @escaping @MainActor (Bool) -> Void) -> Void = { url, done in
+        #if canImport(UIKit)
+        UIApplication.shared.open(url) { opened in Task { @MainActor in done(opened) } }
+        #else
+        Task { @MainActor in done(true) }
+        #endif
+    }
     private var helpOffered = false
     private var deadline = ContinuousClock.now
     var waiting: Bool { pending != nil || !choices.isEmpty }
@@ -227,7 +282,7 @@ final class Calling: ObservableObject {
             offerHelp()
             return true
         }
-        if helpOffered, CallMatcher.says112(text) {
+        if helpOffered, CallMatcher.answer(text) != false, CallMatcher.says112(text) {
             clear()
             message = "پەیوەندی دەکەم بە ١١٢"
             dial(Person(name: "١١٢", phone: CallMatcher.emergencyNumber))
@@ -328,17 +383,17 @@ final class Calling: ObservableObject {
 
     private func dial(_ person: Person) {
         let digits = String(person.phone.compactMap { $0 == "+" ? "+" : $0.wholeNumberValue.map { Character(String($0)) } })
-        lastDialled = digits
-        #if canImport(UIKit)
-        let phone = URL(string: "tel:\(digits)")
         // WhatsApp has no public "start a call" link: open the chat, where the call button is one tap.
         // shortcut: a number starting with 0 is taken as Iraqi (+964); other countries need the + in Contacts.
         let international = digits.hasPrefix("+") ? String(digits.dropFirst()) : digits.hasPrefix("0") ? "964" + digits.dropFirst() : digits
         if viaWhatsApp, let chat = URL(string: "whatsapp://send?phone=\(international)") {
-            UIApplication.shared.open(chat) { opened in if !opened, let phone { UIApplication.shared.open(phone) } }
-        } else if let phone {
-            UIApplication.shared.open(phone)
+            // The user agreed to WhatsApp, not to a phone call: if it won't open, say so and stop.
+            opener(chat) { [weak self] opened in
+                if !opened { self?.message = "واتساپ نەکرایەوە، پەیوەندی نەکرا." }
+            }
+        } else if let phone = URL(string: "tel:\(digits)") {
+            lastDialled = digits
+            opener(phone) { _ in }
         }
-        #endif
     }
 }

@@ -25,3 +25,4 @@
 | Date | Tried | Result |
 | --- | --- | --- |
 | 2026-12-13 | Reminder commands after Stop, with follow-up recordings that expire after 60 s | Built; not tested on the phone. |
+- **2026-12-14** · Review fixes on calling (branch `claude/calling-420690`): «نەخێر» always beats 112; failed WhatsApp never falls back to a call; «بانگ» and reminder sentences are not calls; FamilyBook moved from UserDefaults to a backup-excluded file; wake mic removes its tap when start fails.
