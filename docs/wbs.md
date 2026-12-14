@@ -65,6 +65,7 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
   - 3.4.1 Challenge score sheet: ✅ QA. CER: Sorani 10.7, Kurmanji 13.2, Southern 13.7 (unseen speakers), Hawrami 18.4 (weakest). First word ❌ 569 ms median on the iPhone
   - 3.4.2 Speed bench on Mac and iPhone: ✅ AB
   - 3.4.3 Older-voice test (37% vs 18%): ✅ QA
+  - 3.4.4 Unseen-speaker sets: 🟡 QA. Southern 13.7%; Kurmanji 22.8% (1 WOWA Muş narrator, spontaneous, Mac), so Kurmanji may be the weakest on honest data
 
 ### 4.0 iPhone app
 - 4.1 Core screens, right-to-left, Kurdish wording: ✅
@@ -158,7 +159,7 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 | 3.3.4 | Dialect detection in the app | DS | ✅ | phone check |
 | 3.3.5 | Hawrami error analysis (24.8 → 18.4%) | DS | ✅ | — |
 | 3.3.6 | Hawrami training to cut the real error (about 18%) | LT | ⬜ | 3.3.1 |
-| 3.4.4 | Honest test sets for every variety (unseen speakers) | QA | 🟡 | Southern ✅; Kurmanji ⬜ |
+| 3.4.4 | Honest test sets for every variety (unseen speakers) | QA | 🟡 | Southern ✅ 13.7%; Kurmanji ✅ 22.8% CER on 1 unseen WOWA Muş speaker (vs 13.2% challenge), [results](../engine/evals/asr/results/2026-12-14-kurmanji-unseen.md); Sorani, Hawrami ⬜ |
 | 3.4.5 | Fold ك and invisible marks in score.py for all varieties | QA | ✅ | — |
 
 **Critical path:** M2 → 3.3.1 → 3.3.6 → 3.4.4 → **M3**
