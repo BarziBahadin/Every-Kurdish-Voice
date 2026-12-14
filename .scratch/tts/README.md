@@ -51,10 +51,10 @@ Options:
 
 ## Hook-up the manager needs to do
 
-- Add `Speaker.swift` to the app target in `project.pbxproj`.
+- Add `Speaker.swift` **and `SpokenText.swift`** to the app target in `project.pbxproj`.
 - Replace `LocalAssets/sherpa-onnx.xcframework` with the TTS build (after approval).
 - Copy `LocalAssets/tts/sorani` and `LocalAssets/tts/kurmanji` from this worktree to the app's `Documents/tts/` on the phone (Files app or Xcode's Devices window). The folders are ready to copy.
-- Sorani clean-up: Latin `? , ;` become `؟ ، ؛` (the voice knows only Arabic marks). Digits are dropped for now; numbers need words before speaking.
+- Sorani clean-up: Latin `? , ;` become `؟ ، ؛` (the voice knows only Arabic marks). Numbers, times, dates and phone numbers are turned into words first (`SpokenText.swift`, see below).
 - Locked screen: add `audio` to `UIBackgroundModes` in `Info.plist`.
 - Use: `let speaker = try Speaker(.sorani)` once (loading takes time), then `try await speaker.speak(answer)`. Cancel the task to stop. `speaker.save(text, to:)` writes a WAV for tests.
 - If the microphone is running, `Speaker` keeps its play-and-record session; otherwise it sets `.playback` with `.spokenAudio`.
@@ -122,3 +122,29 @@ On the phone, "nine and a half" was partly misheard. On the Mac (`try_times.py`)
 | Pauses, spoken slower (speed 0.87) | 8.3% | 5.3% |
 
 Changed: commas around the time, in both Sorani and Kurmanji, and the default speed is now 0.9. "Nine" alone (نۆ) is still the hardest word; part of that is probably the recogniser. Kurmanji can't be tested on the Mac (no espeak), so it got the same commas by analogy.
+
+## Numbers, times, dates and phone numbers · 14 December 2026
+
+The voices can't read digits, so `SpokenText.spoken(_:_:)` writes them out before speaking. It is pure text, built test-first (`tdd` skill), and the tests run on the Mac:
+
+```bash
+.scratch/tts/tests/run.sh
+```
+
+What it does (Sorani / Kurmanji; Latin, Arabic ٠–٩ and Persian ۰–۹ digits all work):
+
+| Written | Spoken (Sorani) | Spoken (Kurmanji) |
+| --- | --- | --- |
+| `2026` | دوو هەزار و بیست و شەش | du hezar û bîst û şeş |
+| `٩:٣٠` / `9:30` | نۆ و نیو | neh û nîv |
+| `17:45` | پێنج و چل و پێنج خولەک، ئێوارە | pênc û çil û pênc deqîqe, êvarê |
+| `07501234567` | سفر حەوت پێنج سفر، یەک دوو سێ، چوار پێنج شەش حەوت | sifir heft pênc sifir, yek du sê, … |
+| `14/12/2026`, `2026-12-14` | چواردە، مانگی دوازدە، دوو هەزار و بیست و شەش | çardeh, meha diwanzdeh, du hezar û bîst û şeş |
+
+Rules:
+- A written 9:30 has no part of the day, because it could be morning or evening. 24-hour times (13:00 and later, or 0:xx) add one.
+- Phone numbers are numbers that start with 0 or +, at least 7 digits. They are read digit by digit, in the written groups or 4-3-4 for Iraqi mobiles.
+- Any number over 9 digits is read digit by digit.
+- Kurmanji 12 is now "diwanzdeh" (standard) instead of "dozdeh".
+
+Not handled yet: decimals, percentages, money and ordinals ("the 3rd"). Kurdish month names aren't used ("month 12"), so the wording is the same in every region.
