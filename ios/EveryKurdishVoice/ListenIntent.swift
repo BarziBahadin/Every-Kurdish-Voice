@@ -75,15 +75,3 @@ struct StopListeningIntent: AudioRecordingIntent {
         return .result()
     }
 }
-
-/// Shows the actions in Shortcuts and the Action Button picker with no setup. Siri has no Kurdish,
-/// so the spoken phrases are only a requirement of the API; the Action Button needs none.
-@available(iOS 18.0, *)
-struct ListeningShortcuts: AppShortcutsProvider {
-    static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: StartListeningIntent(), phrases: ["Start listening in \(.applicationName)"],
-                    shortTitle: "گوێ بگرە", systemImageName: "ear")
-        AppShortcut(intent: StopListeningIntent(), phrases: ["Stop listening in \(.applicationName)"],
-                    shortTitle: "گوێ مەگرە", systemImageName: "ear.trianglebadge.exclamationmark")
-    }
-}

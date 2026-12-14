@@ -15,6 +15,8 @@ struct EveryKurdishVoiceApp: App {
         // Set at launch, not in a view: the Action Button can start the app in the background, locked.
         Listening.shared.start = { try await AppObjects.dictation.startWakeListening() }
         Listening.shared.stop = { AppObjects.dictation.stopWakeListening() }
+        // Re-index «گوێ بگرە» for Shortcuts and the Action Button after every install.
+        if #available(iOS 18.0, *) { ListeningShortcuts.updateAppShortcutParameters() }
         // Phones set up before the five-variety picker: keep the interface language they already chose.
         var settings = LanguageSettings()
         if settings.needsFirstChoice, let code = UserDefaults.standard.string(forKey: "interfaceLanguage"),
@@ -574,6 +576,39 @@ private struct HistoryList: View {
 }
 
 /// Set up by a family member: who «دایک», «کوڕ»… means, and who «یارمەتی» calls. Kept only on this iPhone.
+/// iOS has no public link to Settings → Action Button, so this shows the shortest path: the app's
+/// control (iOS 18 ControlWidget), picked straight from "Controls". No Shortcuts app step.
+private struct ActionButtonGuide: View {
+    private let steps: [(icon: String, text: LocalizedStringKey)] = [
+        ("gear", "Open the Settings app, then Action Button."),
+        ("hand.draw", "Swipe to Controls."),
+        ("magnifyingglass", "Tap Choose a Control, search Every Kurdish Voice, then choose «گوێ بگرە»."),
+        ("ear", "Press the Action Button. «گوێ دەگرم» shows on the Lock Screen. Say «برادەر» and your request."),
+    ]
+
+    var body: some View {
+        List {
+            ForEach(Array(steps.enumerated()), id: \.offset) { number, step in
+                HStack(alignment: .top, spacing: 16) {
+                    Image(systemName: step.icon)
+                        .font(.title2)
+                        .foregroundStyle(.tint)
+                        .frame(width: 36)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: KurdishTime.digits("\(number + 1)", .sorani))
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                        Text(step.text).font(.title3)
+                    }
+                }
+                .padding(.vertical, 8)
+            }
+        }
+        .navigationTitle("Action Button")
+    }
+}
+
 private struct FamilySetupView: View {
     @ObservedObject var calling: Calling
     @State private var book = FamilyBook()
@@ -591,6 +626,17 @@ private struct FamilySetupView: View {
 
     var body: some View {
         List {
+            Section {
+                NavigationLink {
+                    ActionButtonGuide()
+                } label: {
+                    Label("Set up the Action Button", systemImage: "button.horizontal.top.press")
+                        .font(.title3.weight(.semibold))
+                        .frame(minHeight: 56)
+                }
+            } footer: {
+                Text("One press on the side button, even when the phone is locked, and the app listens for «برادەر».")
+            }
             Section {
                 Button { picking = .emergency } label: {
                     row(Text("Emergency contact"), names: book.emergency.map { [$0.name] } ?? [], icon: "sos")
