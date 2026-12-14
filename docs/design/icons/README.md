@@ -33,3 +33,15 @@ The owner picked D (One voice) and asked for more in that direction. `contact-sh
 - **D5 Night teal:** the original D, slightly larger, on a deeper teal with a soft light at the centre.
 
 Rebuild: `cd src && (echo D-one-voice; python3 gen3.py ..) | xargs python3 render3.py ..`
+
+## Round 4 (2026-12-14): richer ribbon, E1–E5
+
+The owner found round 3 "too plain". Round 4 keeps the one gold ribbon but adds craft. `contact-sheet-4.png` shows E1–E5 at full size and at 60 px. The look comes from SVG lighting and blur filters, so the PNG (rendered in Chrome) is the reference and other SVG viewers may differ.
+
+- **E1 Gilded:** a solid gold tube, lit from the top left, casting a soft shadow on the teal.
+- **E2 Layered voices:** the gilded ribbon in front of two faint waves of other voices.
+- **E3 Warm glow:** on deep night teal the ribbon gives off a soft amber glow, with a bright core.
+- **E4 Kilim ground:** the gilded ribbon on teal with a fine kilim diamond lattice at very low contrast.
+- **E5 Gem:** an emerald-to-teal ground, a gold-to-amber ribbon with a glass highlight on its top edge, and a faint glass sheen over the top of the icon.
+
+Rebuild: `cd src && python3 gen4.py .. | xargs python3 render4.py ..`
