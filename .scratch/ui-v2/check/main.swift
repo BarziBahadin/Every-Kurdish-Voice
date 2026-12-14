@@ -1,6 +1,7 @@
 // Checks for Design A's logic. Run from the repo root:
 // swiftc ios/EveryKurdishVoice/DesignA.swift ios/EveryKurdishVoice/Theme.swift .scratch/ui-v2/check/main.swift -o /tmp/ui-v2-check && /tmp/ui-v2-check
 import Foundation
+import SwiftUI
 
 var failures = 0
 func check(_ name: String, _ ok: Bool) { if !ok { failures += 1 }; print(ok ? "ok   \(name)" : "FAIL \(name)") }
@@ -47,6 +48,32 @@ s.callConfirming = true
 check("family hidden during a question", !HomeCard.showsFamily(s))
 s = HomeCard.State(); s.recording = true
 check("family hidden while listening", !HomeCard.showsFamily(s))
+
+// Live text: the newest word is still forming (drawn in gold); the words before it are settled.
+check("live text: last word is forming", LiveWords.split("سبەی بیرم بخەرەوە") == ("سبەی بیرم ", "بخەرەوە"))
+check("live text: one word is all forming", LiveWords.split("سبەی") == ("", "سبەی"))
+check("live text: a trailing space settles the word", LiveWords.split("سبەی بیرم ") == ("سبەی بیرم ", ""))
+check("live text: empty", LiveWords.split("") == ("", ""))
+check("live text: Kurmanji too", LiveWords.split("Sibê saet deh") == ("Sibê saet ", "deh"))
+
+// Family photos: no tile alone on a row, and photos never wider than their column.
+check("family: Help and four family fit one row at default text", HomeContent<EmptyView>.columns(5, size: .large) == 5)
+check("family: four to a row otherwise", HomeContent<EmptyView>.columns(3, size: .large) == 4 && HomeContent<EmptyView>.columns(8, size: .large) == 4)
+check("family: five drops to four from xLarge", HomeContent<EmptyView>.columns(5, size: .xLarge) == 4)
+check("family: three to a row at xxLarge and xxxLarge", HomeContent<EmptyView>.columns(5, size: .xxLarge) == 3 && HomeContent<EmptyView>.columns(4, size: .xxxLarge) == 3)
+check("family: two to a row at the accessibility sizes", HomeContent<EmptyView>.columns(5, size: .accessibility1) == 2)
+
+// v5 teal: WCAG contrast, measured. Known values from the WCAG formula: white on black 21:1, #767676 on white 4.54:1.
+check("contrast of white on black is 21", abs(Palette.contrast(0xFFFFFF, 0x000000) - 21) < 0.01)
+check("contrast of #767676 on white is 4.54", abs(Palette.contrast(0x767676, 0xFFFFFF) - 4.54) < 0.01)
+check("contrast is the same both ways", Palette.contrast(0x2E2A85, 0xFFFFFF) == Palette.contrast(0xFFFFFF, 0x2E2A85))
+check("every colour pair is listed", Palette.pairs.count >= 36)
+check("blend: 0% is the background, 100% the colour", Palette.blend(0x000000, over: 0xFFFFFF, 0) == 0xFFFFFF && Palette.blend(0x000000, over: 0xFFFFFF, 1) == 0x000000)
+check("blend: half black on white is mid grey", Palette.blend(0x000000, over: 0xFFFFFF, 0.5) == 0x808080)
+for pair in Palette.pairs {
+    let ratio = Palette.contrast(pair.fg, pair.bg)
+    check(String(format: "AA %@: %.2f ≥ %.1f", pair.name, ratio, pair.min), ratio >= pair.min)
+}
 
 print(failures == 0 ? "all pass" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)

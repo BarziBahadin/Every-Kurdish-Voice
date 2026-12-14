@@ -492,14 +492,14 @@ struct ReminderList: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            CalmList {
                 if !reminders.message.isEmpty { Text(reminders.message) }
                 Section("Upcoming") {
                     if reminders.items.isEmpty { Text("No reminders scheduled").secondaryText() }
                     ForEach(reminders.items) { item in
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(alignment: .top, spacing: 14) {
-                                CalmIcon(systemName: "bell.fill", tint: .kurdishGold)
+                                CalmIcon(systemName: "bell.fill", tint: .gold)
                                 Text(item.summary).kurdish(.title3)
                             }
                             HStack {
@@ -544,7 +544,7 @@ struct ReminderEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            CalmForm {
                 TextField("Reminder title", text: $item.title)
                 Picker("Repeat", selection: $item.frequency) {
                     ForEach(Reminder.Frequency.allCases, id: \.self) { frequency in
@@ -559,6 +559,7 @@ struct ReminderEditor: View {
                 }
                 .disabled(item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || item.trigger.nextTriggerDate() == nil)
             }
+            .calmList()
             .navigationTitle("Reminder")
             .toolbar { Button("Back") { dismiss() } }
         }
