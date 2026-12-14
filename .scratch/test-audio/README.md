@@ -1,6 +1,6 @@
 # Public Kurdish test audio (Batch A)
 
-Downloaded 14 Dec 2026 from public pages, no accounts. Source list: `.scratch/test-audio/README.md` in the reminders worktree, "Top 10", items #1–7 and #10. Every file matched the size and checksum (MD5 or SHA-256) given by its host's API. Each folder has a `SHA256SUMS`. This folder is git-ignored; keep the files (owner, 14 Dec 2026).
+Downloaded 14 Dec 2026 from public pages, no accounts. Source list: [sources.md](sources.md), "Top 10", items #1–7 and #10. Every file matched the size and checksum (MD5 or SHA-256) given by its host's API. Each folder has a `SHA256SUMS`. This folder is git-ignored; keep the files (owner, 14 Dec 2026).
 
 Total: 35 files, 4.27 GB downloaded; 4.7 GB on disk including the extracted FLEURS audio.
 
