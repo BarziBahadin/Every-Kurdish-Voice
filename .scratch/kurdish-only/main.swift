@@ -31,4 +31,24 @@ check(InterfaceLanguage.preferredLanguages("ckb") == ["ckb", "en"], "ckb fallbac
 check(InterfaceLanguage.preferredLanguages("kmr") == ["ku", "en"], "kmr fallback")
 check(InterfaceLanguage.preferredLanguages("en") == ["en"], "en alone")
 
+// Every transcript (Live Sorani, Whisper, OmniASR) goes through KurdishText.transcript before it is shown or saved.
+func expectTranscript(_ heard: String, _ want: String, line: Int = #line) {
+    let got = KurdishText.transcript(heard)
+    check(got == want, "line \(line): «\(heard)» → «\(got)», want «\(want)»")
+}
+expectTranscript("سڵاو، چۆنی؟", "سڵاو، چۆنی؟")                       // Sorani unchanged
+expectTranscript("Rojbaş, tu çawa yî?", "Rojbaş, tu çawa yî?")       // Kurmanji unchanged
+expectTranscript("سەعات ٩:٣٠ و 10 خولەک.", "سەعات ٩:٣٠ و 10 خولەک.") // digits and punctuation
+expectTranscript("پێنج پیاو", "پێنج پیاو")                           // پ is a Kurdish letter
+expectTranscript("كوردي", "کوردی")                                   // Arabic ك and ي become ک and ی
+expectTranscript("ھەولێر", "هەولێر")                                 // ھ becomes ه
+expectTranscript("۱۲۳", "١٢٣")                                       // Persian digits become Kurdish digits
+expectTranscript("سڵاو срачепа", "سڵاو")                             // Cyrillic dropped
+expectTranscript("срачепа", "")                                      // nothing left: caller treats as no speech
+expectTranscript("دایکم 😀 هات", "دایکم هات")                          // emoji dropped, no double space
+expectTranscript("ئەمە 窝 ⁇ باشە", "ئەمە باشە")                       // Han and OmniASR's unknown mark dropped
+expectTranscript("café niño", "caf nio")                             // é, ñ are not Kurmanji letters
+// English uses only letters Kurmanji also has, so the letters alone can't tell them apart: kept.
+expectTranscript("hello world", "hello world")
+
 print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")
