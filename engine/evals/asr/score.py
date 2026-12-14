@@ -19,9 +19,14 @@ def distance(a, b):
     return row[-1]
 
 
+# Same letter, different code point: Arabic kaf/yeh/alef maksura are written Kurdish ک/ی.
+LETTERS = str.maketrans({"ك": "ک", "ي": "ی", "ى": "ی"})
+
+
 def normalize(text):
-    text = unicodedata.normalize("NFC", text)
-    return " ".join("".join(c for c in text if not unicodedata.category(c).startswith("P")).split())
+    text = unicodedata.normalize("NFC", text).translate(LETTERS)
+    # Drop punctuation (P*) and invisible format marks (Cf: LRM, RLM, ZWNJ, ZWJ, BOM).
+    return " ".join("".join(c for c in text if unicodedata.category(c)[0] != "P" and unicodedata.category(c) != "Cf").split())
 
 
 def score(pairs):
