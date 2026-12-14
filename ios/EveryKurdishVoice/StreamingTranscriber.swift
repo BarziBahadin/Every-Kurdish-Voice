@@ -2,8 +2,7 @@ import AVFoundation
 import SherpaOnnxC
 
 /// A streaming transducer (sherpa-onnx) that turns audio into text while it arrives.
-/// Not wired into the UI yet: it waits for an eligible Kurdish streaming model.
-/// The model goes in Documents/streaming as encoder.onnx, decoder.onnx, joiner.onnx and tokens.txt.
+/// Model-agnostic: the files and chunk size come from `LiveModel` (Documents/streaming/model.json).
 final class StreamingTranscriber {
     enum Failure: LocalizedError {
         case missingModel, modelLoad
@@ -17,7 +16,6 @@ final class StreamingTranscriber {
     }
 
     static let folder = URL.documentsDirectory.appendingPathComponent("streaming", isDirectory: true)
-    private static let files = ["encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"]
     // Trailing silence lets the encoder emit the last word once input ends.
     private static let tail = [Float](repeating: 0, count: 8_000)
 
@@ -26,9 +24,12 @@ final class StreamingTranscriber {
     private(set) var lastBusyNs: UInt64 = 0
 
     /// `threads`: 2 in the app; the latency bench uses 1 to stand in for a mid-range phone.
-    init(threads: Int32 = 2) throws {
-        let paths = Self.files.map { Self.folder.appendingPathComponent($0).path }
-        guard paths.allSatisfy(FileManager.default.fileExists) else { throw Failure.missingModel }
+    let model: LiveModel
+
+    init(threads: Int32 = 2, folder: URL = StreamingTranscriber.folder) throws {
+        model = try LiveModel.load(from: folder)
+        guard model.missingFiles(in: folder).isEmpty else { throw Failure.missingModel }
+        let paths = model.paths(in: folder).map(\.path)
         var config = SherpaOnnxOnlineRecognizerConfig()
         config.feat_config = SherpaOnnxFeatureConfig(sample_rate: 16_000, feature_dim: 80)
         let created: OpaquePointer? = paths[0].withCString { encoder in
@@ -57,23 +58,22 @@ final class StreamingTranscriber {
 
     deinit { SherpaOnnxDestroyOnlineRecognizer(recognizer) }
 
-    /// Feeds blocks as they arrive, reports each changed hypothesis and returns the final text.
-    func run(_ blocks: AsyncStream<[Int16]>, onText: (String) async -> Void) async throws -> String {
+    /// Feeds blocks as they arrive, sends a `Partial` after every decoded chunk and returns the final text.
+    func run(_ blocks: AsyncStream<[Int16]>, onPartial: (Partial) async -> Void) async throws -> String {
         let stream = SherpaOnnxCreateOnlineStream(recognizer)
         defer { SherpaOnnxDestroyOnlineStream(stream) }
-        var shown = ""
+        var partials = Partials()
         var busy: UInt64 = 0, samples = 0
         for await block in blocks {
             try Task.checkCancellation()
             let start = DispatchTime.now().uptimeNanoseconds
-            accept(block.map { Float($0) / 32_768 }, stream)
-            let text = result(stream)
+            var updates: [Partial] = []
+            accept(block.map { Float($0) / 32_768 }, stream) {
+                updates.append(partials.chunkDone(text: result(stream), at: DispatchTime.now().uptimeNanoseconds))
+            }
             busy += DispatchTime.now().uptimeNanoseconds - start
             samples += block.count
-            if text != shown {
-                shown = text
-                await onText(text)
-            }
+            for update in updates { await onPartial(update) }
         }
         try Task.checkCancellation()
         let start = DispatchTime.now().uptimeNanoseconds
@@ -97,10 +97,12 @@ final class StreamingTranscriber {
         return text
     }
 
-    private func accept(_ samples: [Float], _ stream: OpaquePointer?) {
+    /// `chunkDone` runs after each decoded chunk.
+    private func accept(_ samples: [Float], _ stream: OpaquePointer?, chunkDone: () -> Void = {}) {
         SherpaOnnxOnlineStreamAcceptWaveform(stream, 16_000, samples, Int32(samples.count))
         while SherpaOnnxIsOnlineStreamReady(recognizer, stream) == 1 {
             SherpaOnnxDecodeOnlineStream(recognizer, stream)
+            chunkDone()
         }
     }
 

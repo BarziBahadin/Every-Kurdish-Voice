@@ -17,7 +17,7 @@ enum LatencyBenchRunner {
         Task.detached(priority: .userInitiated) { await run(threads: threads) }
     }
 
-    private final class FirstText: @unchecked Sendable { var ns: UInt64? }
+    private final class Times: @unchecked Sendable { var firstText: UInt64?; var chunks: [UInt64] = [] }
 
     static func run(threads: Int32) async {
         await MainActor.run { UIApplication.shared.isIdleTimerDisabled = true }
@@ -31,9 +31,10 @@ enum LatencyBenchRunner {
                 let samples = try pcm16(file)
                 guard let bounds = LatencyBench.speechBounds(samples) else { print("EKV_LATENCY file=\(file.lastPathComponent) no speech"); continue }
                 let (blocks, input) = AsyncStream<[Int16]>.makeStream()
-                let first = FirstText()
-                let job = Task { try await transcriber.run(blocks) { text in
-                    if first.ns == nil, !text.isEmpty { first.ns = DispatchTime.now().uptimeNanoseconds }
+                let times = Times()
+                let job = Task { try await transcriber.run(blocks) { partial in
+                    times.chunks.append(partial.ns)
+                    if times.firstText == nil, !partial.text.isEmpty { times.firstText = partial.ns }
                 } }
                 let start = DispatchTime.now().uptimeNanoseconds
                 for offset in stride(from: 0, to: samples.count, by: 160) {  // 10 ms blocks, like the microphone path
@@ -48,11 +49,13 @@ enum LatencyBenchRunner {
                 let text = try await job.value
                 let result = LatencyBench.Result(
                     file: file.lastPathComponent, audioSeconds: Double(samples.count) / 16_000,
-                    speechStart: bounds.start, speechEnd: bounds.end, feedStartNs: start, firstTextNs: first.ns,
+                    speechStart: bounds.start, speechEnd: bounds.end, feedStartNs: start, firstTextNs: times.firstText,
                     inputEndNs: inputEnd, finalNs: DispatchTime.now().uptimeNanoseconds,
-                    busyNs: transcriber.lastBusyNs, peakBytes: peakBytes(), text: text)
+                    busyNs: transcriber.lastBusyNs, peakBytes: peakBytes(), text: text,
+                    firstPartialNs: LatencyBench.firstPartial(chunkNs: times.chunks,
+                                                              speechStartsNs: start + UInt64(bounds.start * 1e9)))
                 results.append(result)
-                print("EKV_LATENCY threads=\(threads) \(result.logLine)")
+                print("EKV_LATENCY model=\(transcriber.model.name) chunkMs=\(transcriber.model.chunkMs) threads=\(threads) \(result.logLine)")
             }
             print("EKV_LATENCY_SUMMARY threads=\(threads) \(LatencyBench.summary(results))")
         } catch {

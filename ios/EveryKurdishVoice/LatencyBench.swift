@@ -28,11 +28,18 @@ enum LatencyBench {
         let file: String, audioSeconds: Double, speechStart: Double, speechEnd: Double
         let feedStartNs: UInt64, firstTextNs: UInt64?, inputEndNs: UInt64, finalNs: UInt64, busyNs: UInt64
         let peakBytes: Int64, text: String
+        /// The first chunk result after speech started (`firstPartial`); nil when chunk times were not recorded.
+        var firstPartialNs: UInt64? = nil
+
+        var firstPartialMs: Int? { firstPartialNs.map(msAfterSpeech) }
+        private func msAfterSpeech(_ ns: UInt64) -> Int {
+            Int((Int64(ns) - Int64(feedStartNs) - Int64(speechStart * 1e9)) / 1_000_000)
+        }
 
         /// From the moment speech starts in the fed audio to the first words on screen. Can be negative
         /// only if the model shows text before the gate hears speech; reported as is.
         var firstWordMs: Int? {
-            firstTextNs.map { (Int64($0) - Int64(feedStartNs) - Int64(speechStart * 1e9)) / 1_000_000 }.map(Int.init)
+            firstTextNs.map(msAfterSpeech)
         }
         /// From the last fed sample to the final text: the finalisation the user waits for after the pause.
         var finalMs: Int { Int((Int64(finalNs) - Int64(inputEndNs)) / 1_000_000) }
@@ -42,8 +49,14 @@ enum LatencyBench {
             return first <= firstWordTargetMs && finalMs <= finalTargetMs && rtf <= rtfTarget
         }
         var logLine: String {
-            "file=\(file) firstWordMs=\(firstWordMs.map(String.init) ?? "none") finalMs=\(finalMs) rtf=\(String(format: "%.3f", rtf)) peakMB=\(peakBytes / 1_048_576) pass=\(passes) text=\(text)"
+            "file=\(file) firstPartialMs=\(firstPartialMs.map(String.init) ?? "none") firstWordMs=\(firstWordMs.map(String.init) ?? "none") finalMs=\(finalMs) rtf=\(String(format: "%.3f", rtf)) peakMB=\(peakBytes / 1_048_576) pass=\(passes) text=\(text)"
         }
+    }
+
+    /// The first chunk result at or after speech starts in the fed audio: the model's own floor for showing
+    /// anything, whatever its words. nil when no chunk was decoded after speech started.
+    static func firstPartial(chunkNs: [UInt64], speechStartsNs: UInt64) -> UInt64? {
+        chunkNs.first { $0 >= speechStartsNs }
     }
 
     static func summary(_ results: [Result]) -> String {
@@ -54,8 +67,10 @@ enum LatencyBench {
             return sorted.count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
         }
         let firsts = results.compactMap(\.firstWordMs), finals = results.map(\.finalMs)
+        let partials = results.compactMap(\.firstPartialMs)
         let rtfs = results.map(\.rtf)
         return "\(results.filter(\.passes).count)/\(results.count) within targets; "
+            + (partials.isEmpty ? "" : "first partial median \(median(partials)) ms, worst \(partials.max()!) ms; ")
             + "first word median \(median(firsts)) ms, worst \(firsts.max() ?? 0) ms, \(results.count - firsts.count) with no words; "
             + "final median \(median(finals)) ms, worst \(finals.max() ?? 0) ms; "
             + "RTF median \(String(format: "%.3f", rtfs.sorted()[rtfs.count / 2])), worst \(String(format: "%.3f", rtfs.max() ?? 0)); "

@@ -2145,7 +2145,9 @@ private actor LocalRecognizer {
 
     /// Feeds live blocks through the streaming model and returns its final text.
     func live(_ blocks: AsyncStream<[Int16]>, onText: @escaping @MainActor (String) -> Void) async throws -> String {
-        let text = KurdishText.transcript(try await streamingDecoder().run(blocks) { await onText(KurdishText.transcript($0)) })
+        let text = KurdishText.transcript(try await streamingDecoder().run(blocks) { partial in
+            if partial.changed { await onText(KurdishText.transcript(partial.text)) }
+        })
         guard !text.isEmpty else { throw HawramiTranscriber.Failure.emptyTranscript }
         return text
     }

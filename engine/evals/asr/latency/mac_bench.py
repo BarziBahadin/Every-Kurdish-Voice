@@ -39,7 +39,7 @@ for name in names:
                                dtype=np.int64 if "int64" in i.type else np.float32) for i in enc.get_inputs()[1:]}
     hyp = [0] * ctx
     dout = dec.run(None, {"y": np.array([hyp[-ctx:]], dtype=np.int64)})[0]
-    done, busy, first = 0, 0, None
+    done, busy, first, chunks = 0, 0, None, []
 
     def decode():
         global states, dout, done, hyp
@@ -48,6 +48,7 @@ for name in names:
             outs = enc.run(None, {"x": x, **states})
             states = dict(zip(states, outs[1:]))
             done += shift
+            chunks.append(None)  # time filled in below, once this chunk's tokens are decoded
             for frame in outs[0][0]:
                 tok = int(joi.run(None, {"encoder_out": frame[None], "decoder_out": dout})[0].argmax())
                 if tok:
@@ -63,6 +64,7 @@ for name in names:
         t = time.monotonic_ns()
         fb.accept_waveform(16000, audio[offset:end].tolist())
         decode()
+        chunks = [c if c is not None else time.monotonic_ns() for c in chunks]
         busy += time.monotonic_ns() - t
         if first is None and len(hyp) > ctx: first = time.monotonic_ns()
     input_end = time.monotonic_ns()
@@ -73,7 +75,7 @@ for name in names:
     busy += final - input_end
     text = "".join(tokens[str(t)] for t in hyp[ctx:]).replace("▁", " ").strip()
     results.append({"file": name, "feedStartNs": start, "firstTextNs": first, "inputEndNs": input_end,
-                    "finalNs": final, "busyNs": busy, "peakBytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                    "finalNs": final, "busyNs": busy, "chunkNs": chunks, "peakBytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                     "text": text})
     print(name, "first", None if first is None else (first - start) // 1_000_000, "ms from feed start", flush=True)
 out.write_text(json.dumps({"device": f"M1 Mac (8 GB), ONNX Runtime CPU, {threads} thread(s)", "threads": threads,
