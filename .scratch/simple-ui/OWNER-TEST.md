@@ -1,0 +1,40 @@
+# Try the app
+
+Before you start: unlock the phone. Open **Every Kurdish Voice**.
+If the phone asks for permission (microphone, notifications, contacts): tap **Allow**.
+
+## 1. Live text
+
+- Tap the **gear** (top right).
+- Under the dialect, pick **سۆرانی · دەقی ڕاستەوخۆ**. Tap **تەواو**.
+- Tap the **red button**. Say:
+
+  **ئەمڕۆ هەوا زۆر خۆشە**
+
+- ✅ Words appear **while** you talk.
+- ✅ It stops by itself after **3 seconds** of quiet.
+
+## 2. Reminder
+
+- Tap the **red button**. Say:
+
+  **بیرم بخەرەوە دوای یەک خولەک دەرمانەکەم بخۆم**
+
+- ✅ The app asks you to confirm.
+- Tap the red button. Say **بەڵێ**.
+- ✅ After 1 minute, a reminder shows up.
+
+## 3. Call a family member
+
+- First, in Contacts, save someone as **دایکم** (or **Mum**).
+- Tap the **red button**. Say:
+
+  **پەیوەندی بە دایکمەوە بکە**
+
+- ✅ The app asks: «پەیوەندی بە … بکەم؟»
+- Tap the green **بەڵێ** (or say it).
+- ✅ The phone starts the call. Tap **نەخێر** to stop instead.
+
+## 4. Tell me
+
+For each step: ✅ worked or ❌ didn't. One word is enough.
