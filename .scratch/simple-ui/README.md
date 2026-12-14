@@ -51,3 +51,11 @@ Kurmanji (all), Southern Kurdish (all — currently Sorani copies), Hawrami (all
 - Run 1 passed: the Speak label loads as قسە بکە (ckb, sdh, hac), Biaxive (ku), Speak (en). The clip transcribed: `سەئات دووانزە خەریکە تەمامیوو`.
 - Run 2 did not start: the phone was locked. Needs a rerun with the phone unlocked.
 - Not checked: how the screens look. Needs the owner's eyes (first-launch screen, main screen, one result).
+
+## Integration branch (2026-12-14)
+
+Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui-daeb16` + `claude/reminders-458894` + `claude/calling-420690`. Not pushed. Spoken replies and answers are left out.
+
+- UI conflicts resolved for the iOS-native UI; live Sorani kept (`--live-replay`, "Sorani · live text" in Settings). Default model is still Automatic.
+- Calling wired the way the calling README asks: every transcript goes to `Calling.receive` first, then to reminders. A call question shows big tappable «نەخێر» / «بەڵێ» buttons (or one button per name when several contacts match); a spoken reply works too. Never dials on a doubt. `NSContactsUsageDescription` added to Info.plist.
+- Checks: signed Debug build for the iPhone succeeds; calling self-test 86/86; reminder parser 27/27. Not yet run on the iPhone.

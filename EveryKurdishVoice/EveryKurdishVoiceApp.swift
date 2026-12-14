@@ -48,6 +48,7 @@ private enum AfterSettings {
 private struct DictationView: View {
     @StateObject private var dictation = DictationSession()
     @StateObject private var reminders = Reminders()
+    @StateObject private var calling = Calling()
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @AppStorage("continueRecordingInBackground") private var continueRecording = false
@@ -75,7 +76,9 @@ private struct DictationView: View {
             Group {
                 if hasResult {
                     TranscriptReview(original: dictation.transcript, model: dictation.resultModel) {
-                        if !reminders.message.isEmpty {
+                        if !calling.message.isEmpty {
+                            Section { callReply }
+                        } else if !reminders.message.isEmpty {
                             Section { reminderReply }
                         }
                     }
@@ -87,7 +90,9 @@ private struct DictationView: View {
                     ScrollViewReader { scroll in
                         ScrollView {
                             VStack(spacing: 24) {
-                                if !reminders.message.isEmpty && !dictation.isRecording {
+                                if !calling.message.isEmpty && !dictation.isRecording {
+                                    callReply
+                                } else if !reminders.message.isEmpty && !dictation.isRecording {
                                     reminderReply
                                 }
                                 status
@@ -126,7 +131,7 @@ private struct DictationView: View {
                     }
                 } else if dictation.isTranscribing {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { reminders.clear(); dictation.reset() }
+                        Button("Cancel") { reminders.clear(); calling.clear(); dictation.reset() }
                     }
                 } else if !dictation.isBusy {
                     if hasResult || !dictation.errorMessage.isEmpty {
@@ -135,7 +140,7 @@ private struct DictationView: View {
                                 if hasResult { confirmClear = true } else { dictation.reset() }
                             }
                             .confirmationDialog("Clear this text?", isPresented: $confirmClear, titleVisibility: .visible) {
-                                Button("Clear text", role: .destructive, action: { reminders.clear(); dictation.reset() })
+                                Button("Clear text", role: .destructive, action: { reminders.clear(); calling.clear(); dictation.reset() })
                             }
                         }
                     }
@@ -153,13 +158,17 @@ private struct DictationView: View {
         .alert("Optional voice level setup", isPresented: $showSetup) {
             Button("Start 5-second setup") {
                 reminders.clear()
+                calling.clear()
                 dictation.startRecording(calibrate: true)
             }
             Button("Skip", role: .cancel) {}
         } message: {
             Text("Pause briefly, then speak naturally. This adjusts draft and pause sensitivity. Only a loudness threshold stays on this iPhone until you delete it. No audio or voiceprint is saved.")
         }
-        .onAppear { dictation.reminders = reminders }
+        .onAppear {
+            dictation.reminders = reminders
+            dictation.calling = calling
+        }
         .task(id: dictation.model) { await dictation.preloadCTC() }
         .onChange(of: dictation.transcript) {
             // Follow the detected dialect only when detection chose it, never a fixed model.
@@ -171,6 +180,7 @@ private struct DictationView: View {
             if (!continueRecording || dictation.calibrating) && dictation.isRecording {
                 dictation.interruptRecording()
                 reminders.clear()
+                calling.clear()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { event in
@@ -178,6 +188,7 @@ private struct DictationView: View {
                type == AVAudioSession.InterruptionType.began.rawValue {
                 dictation.interruptRecording()
                 reminders.clear()
+                calling.clear()
             }
         }
 #if DEBUG
@@ -231,6 +242,43 @@ private struct DictationView: View {
         case nil: break
         }
         afterSettings = nil
+    }
+
+    /// The call question, answered by voice or by tapping: «بەڵێ» / «نەخێر», or a name when several match.
+    @ViewBuilder private var callReply: some View {
+        VStack(spacing: 12) {
+            Text(verbatim: calling.message)
+                .font(.title2.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            if calling.confirming && !dictation.isBusy {
+                HStack(spacing: 12) {
+                    Button { Task { _ = await calling.receive("نەخێر") } } label: {
+                        Text(verbatim: "نەخێر").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    Button { Task { _ = await calling.receive("بەڵێ") } } label: {
+                        Label { Text(verbatim: "بەڵێ") } icon: { Image(systemName: "phone.fill") }
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+                }
+                .font(.title2.weight(.semibold))
+                .controlSize(.large)
+            } else if !calling.choices.isEmpty && !dictation.isBusy {
+                ForEach(calling.choices, id: \.name) { person in
+                    Button { Task { _ = await calling.receive(person.name) } } label: {
+                        Text(verbatim: person.name).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .font(.title3)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal)
     }
 
     @ViewBuilder private var reminderReply: some View {
@@ -321,16 +369,16 @@ private struct DictationView: View {
                 if dictation.isRecording { dictation.stopRecording() } else { dictation.startRecording() }
             }
             .disabled(dictation.isBusy)
-            Text(dictation.isRecording ? "Stop" : reminders.confirming ? "Say yes or no" : reminders.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak")
+            Text(dictation.isRecording ? "Stop" : reminders.confirming || calling.confirming ? "Say yes or no" : reminders.waiting || calling.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak")
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(dictation.isBusy ? .secondary : .primary)
                 .accessibilityHidden(true)
-            if reminders.waiting && !dictation.isRecording && !dictation.isBusy {
-                Text(reminders.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
+            if (reminders.waiting || calling.waiting) && !dictation.isRecording && !dictation.isBusy {
+                Text(reminders.confirming || calling.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                Button("Discard change") { reminders.clear() }
+                Button("Discard change") { reminders.clear(); calling.clear() }
             } else if !typeSize.isAccessibilitySize && !dictation.isRecording {
                 Label("Processed on this iPhone", systemImage: "lock.fill")
                     .font(.footnote)
@@ -856,7 +904,7 @@ private enum SpeechModel: String {
 @MainActor
 private final class DictationSession: NSObject, ObservableObject {
     @Published var model: SpeechModel = OmniASRTranscriber.installed ? .automatic : .hawrami {
-        didSet { reminders?.clear(); reset() }
+        didSet { reminders?.clear(); calling?.clear(); reset() }
     }
     @Published private(set) var resultModel = SpeechModel.hawrami
     @Published private(set) var preview = ""
@@ -879,6 +927,7 @@ private final class DictationSession: NSObject, ObservableObject {
     private(set) var recorder: Microphone?
     private var transcriptionTask: Task<Void, Never>?
     weak var reminders: Reminders?
+    weak var calling: Calling?
     private let recognizer = LocalRecognizer()
 
 #if DEBUG
@@ -914,12 +963,13 @@ private final class DictationSession: NSObject, ObservableObject {
         transcript = ""
         errorMessage = ""
         microphoneDenied = false
+        calling?.message = ""
     }
 
     func transcribeSample(_ resource: String) {
         guard !isBusy, !isRecording else { return }
         reset()
-        reminders?.clear()
+        reminders?.clear(); calling?.clear()
         guard let sample = Bundle.main.url(forResource: resource, withExtension: "wav") else {
             errorMessage = "The Hawrami sample is missing from this build."
             return
@@ -1024,7 +1074,7 @@ private final class DictationSession: NSObject, ObservableObject {
             return
         }
 #endif
-        if isTranscribing && reminders?.waiting == true { reset() }
+        if isTranscribing && (reminders?.waiting == true || calling?.waiting == true) { reset() }
         guard let recorder else { return }
         recorder.cancel()
         finishRecording(at: recorder.url, error: CancellationError())
@@ -1032,7 +1082,7 @@ private final class DictationSession: NSObject, ObservableObject {
 
     func discardRecording() {
         interruptRecording()
-        reminders?.clear()
+        reminders?.clear(); calling?.clear()
         reset()
     }
 
@@ -1063,7 +1113,7 @@ private final class DictationSession: NSObject, ObservableObject {
             live?.cancel()
             preview = ""
             Task { await recognizer.release(url) }
-            reminders?.clear()
+            reminders?.clear(); calling?.clear()
             try? FileManager.default.removeItem(at: url)
             errorMessage = error is CancellationError ? "Recording stopped before it was ready. Try again." : error.localizedDescription
             return
@@ -1095,12 +1145,22 @@ private final class DictationSession: NSObject, ObservableObject {
 #endif
                 resultModel = .soraniLive
                 transcript = text
-                await reminders?.receive(text)
+                await handle(text)
             } catch {
                 guard !Task.isCancelled else { return }
-                reminders?.clear()
+                reminders?.clear(); calling?.clear()
                 errorMessage = error.localizedDescription
             }
+        }
+    }
+
+    /// A call request, or a reply to one, goes to calling; everything else to reminders.
+    private func handle(_ text: String) async {
+        if await calling?.receive(text) == true {
+            reminders?.clear()
+        } else {
+            calling?.message = ""
+            await reminders?.receive(text)
         }
     }
 
@@ -1124,10 +1184,10 @@ private final class DictationSession: NSObject, ObservableObject {
 #endif
                 resultModel = used
                 transcript = text
-                if temporaryRecording { await reminders?.receive(text) }
+                if temporaryRecording { await handle(text) }
             } catch {
                 guard !Task.isCancelled else { return }
-                reminders?.clear()
+                reminders?.clear(); calling?.clear()
                 errorMessage = error.localizedDescription
             }
 #if DEBUG
