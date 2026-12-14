@@ -113,6 +113,8 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 | 4.2 | Russian bug fixed (Kurdish-only check on every path) | AB | ✅ |
 | 4.3 | Teal + gold design built and installed | UI, AB | ✅ |
 | 4.5 | History, family, emergency tile, WhatsApp switch | AB | ✅ |
+| 4.6 | User profile (gender → wife/husband), first-run + Settings | AB | ✅ |
+| 4.7 | App icon F3 "Three waves" (owner pick) | UI | ✅ |
 | — | Owner phone test 5/5 | O | ✅ |
 
 **Exit:** owner test passed. **Done.**
@@ -157,7 +159,7 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 | 3.3.5 | Hawrami error analysis (24.8 → 18.4%) | DS | ✅ | — |
 | 3.3.6 | Hawrami training to cut the real error (about 18%) | LT | ⬜ | 3.3.1 |
 | 3.4.4 | Honest test sets for every variety (unseen speakers) | QA | 🟡 | Southern ✅; Kurmanji ⬜ |
-| 3.4.5 | Fold ك and invisible marks in score.py for all varieties | QA | ⬜ | — |
+| 3.4.5 | Fold ك and invisible marks in score.py for all varieties | QA | ✅ | — |
 
 **Critical path:** M2 → 3.3.1 → 3.3.6 → 3.4.4 → **M3**
 
