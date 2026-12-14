@@ -164,6 +164,10 @@ private struct DictationView: View {
             }
             .safeAreaInset(edge: .bottom) { controls }
             .navigationTitle("Every Kurdish Voice")
+            // v5 header: a teal panel in light mode (white title, 7.6:1), the deep page in dark mode.
+            .toolbarBackground(Color.calmPanel, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .navigationBarTitleDisplayMode(hasResult || dictation.isRecording ? .inline : .large)
             .sheet(isPresented: $reminders.showingList) { ReminderList(reminders: reminders) }
             .sheet(item: Binding(get: { reminders.showingList ? nil : reminders.draft },
@@ -181,11 +185,11 @@ private struct DictationView: View {
             .toolbar {
                 if dictation.isRecording {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dictation.discardRecording() }
+                        Button("Cancel") { dictation.discardRecording() }.tint(.white)
                     }
                 } else if dictation.isTranscribing {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dictation.cancelQuestions(); dictation.reset() }
+                        Button("Cancel") { dictation.cancelQuestions(); dictation.reset() }.tint(.white)
                     }
                 } else if !dictation.isBusy {
                     if hasResult || !dictation.errorMessage.isEmpty {
@@ -197,6 +201,7 @@ private struct DictationView: View {
                                 Button("Clear text", role: .destructive, action: { dictation.cancelQuestions(); dictation.reset() })
                                 Button("No", role: .cancel) {}
                             }
+                            .tint(.white)  // after the dialog, so its buttons keep the app tint
                         }
                     }
                     ToolbarItemGroup(placement: .primaryAction) {
@@ -204,13 +209,16 @@ private struct DictationView: View {
                             Button { showHistory = true } label: {
                                 Label("History", systemImage: "clock.arrow.circlepath")
                             }
+                            .tint(.white)
                             Button { reminders.clear(); reminders.showingList = true } label: {
                                 Label("Reminders", systemImage: "bell")
                             }
+                            .tint(.white)
                         }
                         Button { showSettings = true } label: {
                             Label("Settings", systemImage: "gearshape")
                         }
+                        .tint(.white)
                     }
                 }
             }
@@ -373,6 +381,7 @@ private struct DictationView: View {
                     if dictation.microphoneDenied {
                         Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
                             .buttonStyle(.borderedProminent)
+                            .tint(.brandFill)
                             .controlSize(.large)
                     }
                 }
@@ -394,7 +403,7 @@ private struct DictationView: View {
     private var wakeCard: some View {
         CalmCard {
             HStack(spacing: 14) {
-                CalmIcon(systemName: "ear", tint: .kurdishGreen)
+                CalmIcon(systemName: "ear", tint: .brand)
                 Text(verbatim: "گوێ دەگرم · بڵێ «برادەر»").kurdish(.title3, .semibold, arabic: true)
             }
             Button("Stop listening") { dictation.stopWakeListening() }
@@ -417,12 +426,12 @@ private struct DictationView: View {
     }
 
     private var answerReply: some View {
-        CalmMessageCard(icon: "bubble.left.fill", tint: .kurdishGreen, message: Text(verbatim: dictation.answer),
+        CalmMessageCard(icon: "bubble.left.fill", tint: .brand, message: Text(verbatim: dictation.answer),
                         arabic: KurdishType.isArabicScript(dictation.answer)) { EmptyView() }
     }
 
     private var reminderReply: some View {
-        CalmMessageCard(icon: "bell.fill", tint: .kurdishGold, message: Text(LocalizedStringKey(reminders.message))) {
+        CalmMessageCard(icon: "bell.fill", tint: .gold, message: Text(LocalizedStringKey(reminders.message))) {
 #if !ENTRY  // the entry build shows replies as text only
             if reminders.voiceUnavailable {
                 Text("No matching Kurdish voice is available on this iPhone.").kurdish(.body).secondaryText()
@@ -479,7 +488,7 @@ private struct HistoryList: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            CalmList {
                 ForEach(history.entries) { entry in
                     HStack(alignment: .top, spacing: 14) {
                         CalmIcon(systemName: Self.icon(entry.action), tint: Self.tint(entry.action))
@@ -531,10 +540,10 @@ private struct HistoryList: View {
 
     private static func tint(_ action: HistoryEntry.Action) -> Color {
         switch action {
-        case .none: return .gray
-        case .reminder: return .kurdishGold
-        case .call: return .green
-        case .answer: return .kurdishGreen
+        case .none: return .ink2
+        case .reminder: return .gold
+        case .call: return .callIcon
+        case .answer: return .brand
         }
     }
 }
@@ -551,10 +560,10 @@ private struct ActionButtonGuide: View {
     ]
 
     var body: some View {
-        List {
+        CalmList {
             ForEach(Array(steps.enumerated()), id: \.offset) { number, step in
                 HStack(alignment: .top, spacing: 16) {
-                    CalmIcon(systemName: step.icon, tint: .kurdishGreen)
+                    CalmIcon(systemName: step.icon, tint: .brand)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: KurdishTime.digits("\(number + 1)", .sorani))
                             .kurdish(.headline)
@@ -587,13 +596,13 @@ private struct FamilySetupView: View {
     }
 
     var body: some View {
-        List {
+        CalmList {
             Section {
                 NavigationLink {
                     ActionButtonGuide()
                 } label: {
                     Label { Text("Set up the Action Button").kurdish(.title3, .semibold) } icon: {
-                        CalmIcon(systemName: "button.horizontal.top.press", tint: .kurdishGreen)
+                        CalmIcon(systemName: "button.horizontal.top.press", tint: .brand)
                     }
                     .frame(minHeight: 60)
                 }
@@ -616,7 +625,7 @@ private struct FamilySetupView: View {
                 ForEach(Role.allCases, id: \.self) { role in
                     let linked = book.roles[role] ?? []
                     Button { picking = .role(role) } label: {
-                        row(Text(verbatim: role.title), names: linked.map(\.name), icon: "person.fill", tint: .kurdishGreen)
+                        row(Text(verbatim: role.title), names: linked.map(\.name), icon: "person.fill", tint: .brand)
                     }
                     .swipeActions {
                         if !linked.isEmpty {
@@ -679,7 +688,7 @@ private struct ContactPicker: View {
 
     var body: some View {
         NavigationStack {
-            List(Array(shown.enumerated()), id: \.offset) { _, person in
+            CalmList { ForEach(Array(shown.enumerated()), id: \.offset) { _, person in
                 Button { pick(person); dismiss() } label: {
                     HStack(spacing: 14) {
                         CalmPhoto(name: person.name, photo: nil, size: 48)
@@ -692,7 +701,7 @@ private struct ContactPicker: View {
                     .frame(minHeight: 60)
                 }
                 .foregroundStyle(.primary)
-            }
+            } }
             .calmList()
             .searchable(text: $query)
             .overlay {
@@ -735,7 +744,7 @@ private struct SetupView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            CalmForm {
                 Section {
                     ForEach(interfaceLanguages, id: \.self) { item in
                         let selected = item.map { language != "en" && variety == $0 } ?? (language == "en")
@@ -774,7 +783,7 @@ private struct SetupView: View {
                         FamilySetupView(calling: AppObjects.calling)
                     } label: {
                         Label { Text("Family and emergency contact").kurdish(.title3) } icon: {
-                            CalmIcon(systemName: "person.2.fill", tint: .kurdishGreen)
+                            CalmIcon(systemName: "person.2.fill", tint: .brand)
                         }
                         .frame(minHeight: 60)
                     }
@@ -857,9 +866,10 @@ private struct SetupView: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(.brandFill)
                     .controlSize(.large)
                     .padding()
-                    .background(.bar)
+                    .background(Color.calmBackground)
                 }
             }
             .toolbar {
@@ -1088,7 +1098,7 @@ private struct TranscriptReview<Top: View>: View {
     }
 
     var body: some View {
-        List {
+        CalmList {
             top
             if let revision, revision != original {
                 Section {
