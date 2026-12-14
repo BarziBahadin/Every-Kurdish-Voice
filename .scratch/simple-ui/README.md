@@ -120,3 +120,17 @@ Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui
 
 - Build 190279c (`main` plus the test-path commit), signed Debug, installed on the iPhone 17 Pro Max (00008150-000C0D9E3621401C) with `phone-test`. No automated runs: the owner tests by voice.
 - On the phone: Sorani and Kurmanji voices (`Documents/tts`), the live Sorani model (`Documents/streaming`), OmniASR, Kurmanji and Southern Whisper. History is empty (`[]`). App open on the main screen.
+
+## 2026-12-14 — Action Button not found (owner step 6), `diagnosing-bugs`
+
+- Loop: `zsh .scratch/simple-ui/check-app-intents.sh <app>` reads the App Intents metadata that Shortcuts and the Action Button use. It was red: the widget extension declared the same 2 App Shortcuts again (`ListeningShortcuts` lived in `ListenIntent.swift`, which the widget compiles too), and there was no Kurdish phrase.
+- Ranked hypotheses:
+  1. The duplicate provider in the extension blocks registration.
+  2. Shortcuts wasn't re-indexed after the install.
+  3. The Shortcut route is hard to find. The Controls route skips it.
+- Fix:
+  - `ListeningShortcuts.swift` is in the app target only, with Kurdish phrases.
+  - `updateAppShortcutParameters()` runs at launch.
+  - Family setup has a big «ڕێکخستنی دوگمەی کردار» row. It opens a 4-step guide that uses Settings → Action Button → Controls → «گوێ بگرە» (the iOS 18 ControlWidget), with no Shortcuts step.
+  - iOS has no public link to the Action Button settings page, so no button can open it directly.
+- Check green. Build installed on the iPhone. Not yet confirmed by the owner: the phone locked before the app could be opened, and the app must be opened once to register.

@@ -39,6 +39,7 @@
 		E1000000000000000000AA22 /* SpokenText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA23 /* SpokenText.swift */; };
 		E1000000000000000000AA24 /* KurdishText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA25 /* KurdishText.swift */; };
 		E1000000000000000000AA26 /* LanguageSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA27 /* LanguageSettings.swift */; };
+		E1000000000000000000AA28 /* ListeningShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA29 /* ListeningShortcuts.swift */; };
 		E1000000000000000000AA20 /* Routing.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA21 /* Routing.swift */; };
 		E1000000000000000000AA0D /* WakeListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0E /* WakeListener.swift */; };
 		E1000000000000000000AB21 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AB22 /* Localizable.xcstrings */; };
@@ -80,6 +81,7 @@
 		E1000000000000000000AA23 /* SpokenText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenText.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA25 /* KurdishText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KurdishText.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA27 /* LanguageSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSettings.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA29 /* ListeningShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningShortcuts.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA21 /* Routing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Routing.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0E /* WakeListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeListener.swift; sourceTree = "<group>"; };
 		E1000000000000000000AB02 /* ListeningWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningWidget.swift; sourceTree = "<group>"; };
@@ -176,6 +178,7 @@
 				E1000000000000000000AA23 /* SpokenText.swift */,
 				E1000000000000000000AA25 /* KurdishText.swift */,
 				E1000000000000000000AA27 /* LanguageSettings.swift */,
+				E1000000000000000000AA29 /* ListeningShortcuts.swift */,
 				E1000000000000000000AA21 /* Routing.swift */,
 				E1000000000000000000AA0E /* WakeListener.swift */,
 				E1000000000000000000AA0C /* ListenIntent.swift */,
@@ -345,6 +348,7 @@
 				E1000000000000000000AA22 /* SpokenText.swift in Sources */,
 				E1000000000000000000AA24 /* KurdishText.swift in Sources */,
 				E1000000000000000000AA26 /* LanguageSettings.swift in Sources */,
+				E1000000000000000000AA28 /* ListeningShortcuts.swift in Sources */,
 				E1000000000000000000AA20 /* Routing.swift in Sources */,
 				E1000000000000000000AA0D /* WakeListener.swift in Sources */,
 				E1000000000000000000AA0B /* ListenIntent.swift in Sources */,

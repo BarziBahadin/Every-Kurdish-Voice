@@ -48,6 +48,7 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · A confirmed call is dropped if its spoken reply is cancelled (Stop, Cancel, a newer request). If the wake mic dies, the Lock Screen shows «مایکرۆفۆن کار ناکات» for a minute. Open owner questions are in `.scratch/reviews/2026-12-14-integration-2.md` (main checkout).
 - **2026-12-14** · WhatsApp calls are behind a Settings switch, off by default, until the owner decides. The family grid has a red «یارمەتی» tile for the emergency contact. A reply that is not yes or no now drops the waiting question and is routed as a new request. One shared letter normaliser: `KurdishText.letters`. Lock Screen text follows the app language.
 - **2026-12-14** · Language: Settings and first launch offer five varieties (Sorani default). The app asks «switch language?» once, after two sentences in another detected dialect (Automatic model only). The choice sets the interface language, not the recogniser (detection stays automatic, per decisions).
+- **2026-12-14** · Action Button: App Shortcuts must be declared only in the app target (a copy in the widget extension can hide them). The easiest owner path is Settings → Action Button → Controls → «گوێ بگرە»; family setup has a guide. Check: `.scratch/simple-ui/check-app-intents.sh`.
 
 ## Measured results (development clips, not independent)
 
