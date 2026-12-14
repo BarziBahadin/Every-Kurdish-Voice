@@ -1,0 +1,7 @@
+EKV_UI_STRING locale=ckb speak=قسە بکە setupDone=false
+EKV_UI_STRING locale=ku speak=Biaxive setupDone=false
+EKV_UI_STRING locale=sdh speak=قسە بکە setupDone=false
+EKV_UI_STRING locale=hac speak=قسە بکە setupDone=false
+EKV_UI_STRING locale=en speak=Speak setupDone=false
+EKV_DECODE id=hawrami-comparison stage=final startNs=19527365312916 endNs=19529841774250
+EKV_SAMPLE_RESULT: سەئات دووانزە خەریکە تەمامیوو

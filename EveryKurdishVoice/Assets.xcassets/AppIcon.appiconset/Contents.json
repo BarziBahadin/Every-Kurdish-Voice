@@ -1,7 +1,7 @@
 {
   "images" : [
     {
-      "filename" : "icon-violet.png",
+      "filename" : "icon-light.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -13,7 +13,19 @@
           "value" : "dark"
         }
       ],
-      "filename" : "icon-night.png",
+      "filename" : "icon-dark.png",
+      "idiom" : "universal",
+      "platform" : "ios",
+      "size" : "1024x1024"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "tinted"
+        }
+      ],
+      "filename" : "icon-tinted.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
