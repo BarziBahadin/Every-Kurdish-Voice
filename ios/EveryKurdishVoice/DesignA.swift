@@ -3,8 +3,8 @@ import SwiftUI
 import UIKit
 #endif
 
-// v5 "deep teal", chosen by the owner on 2026-12-14: premium and restrained. One brand colour (deep teal),
-// one accent (warm gold), 24-pt cards, SF Symbols, big Kurdish type, and a teal orb with a gold glow.
+// v5 "deep teal", chosen by the owner on 2026-12-14, then a "de-AI" pass the same day: flat grouped cards like
+// Settings, plain text rows, system type sizes, leading alignment, and gold only on the orb (the one primary action).
 // Pure SwiftUI with plain values, so the Mac can render the real screens for review.
 
 // MARK: - Kurdish type
@@ -125,78 +125,63 @@ extension Color {
     static let calmPanel = Color.kurdish(light: Palette.lightBrand, dark: Palette.darkBackground)
 }
 
-/// The card shape everywhere: 24-pt continuous corners.
+/// Corner radius of the flat grouped cards (continuous, like iOS 26 inset grouped lists).
 let calmRadius: CGFloat = 24
 
-/// A rounded card: white with a soft shadow in light mode, a faint hairline in dark mode.
-private struct CalmSurface: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    func body(content: Content) -> some View {
-        content
-            .background(Color.calmCard, in: RoundedRectangle(cornerRadius: calmRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: calmRadius, style: .continuous)
-                .strokeBorder(Color.primary.opacity(scheme == .dark ? 0.10 : 0.05), lineWidth: 1))
-            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 16, y: 8)
+extension View {
+    /// A flat grouped card, like an inset grouped list section: no shadow, no border.
+    func calmSurface() -> some View {
+        background(Color.calmCard, in: RoundedRectangle(cornerRadius: calmRadius, style: .continuous))
     }
 }
 
-extension View {
-    func calmSurface() -> some View { modifier(CalmSurface()) }
-}
-
 struct CalmCard<Content: View>: View {
-    var padding: CGFloat = 20
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .padding(padding)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .calmSurface()
     }
 }
 
-/// A small section title above a card, in grey.
+/// A section header, as grouped lists draw it: footnote, grey, inset to the text in the card.
 struct CalmHeader: View {
     let title: LocalizedStringKey
     var body: some View {
-        Text(title).kurdish(.title3, .semibold).secondaryText()
+        Text(title).kurdish(.footnote, .regular).secondaryText()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// A tinted symbol on a faint square of the same colour: restrained, like Things and Linear.
+/// A tinted symbol at body size, as Mail and Reminders draw a row's icon.
 struct CalmIcon: View {
     let systemName: String
     let tint: Color
-    @ScaledMetric(relativeTo: .title3) private var size = 44.0
+    @ScaledMetric(relativeTo: .body) private var size = 28.0
 
     var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: size * 0.46, weight: .semibold))
+            .font(.system(size: size * 0.75))
             .foregroundStyle(tint)
             .frame(width: size, height: size)
-            .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
             .accessibilityHidden(true)
     }
 }
 
-/// A big tappable row: icon, title, optional detail, and a chevron that follows the reading direction.
+/// A plain tappable row: title, optional detail, and a chevron that follows the reading direction.
 struct CalmRow: View {
-    let icon: String
-    let tint: Color
     let title: Text
     var detail: String?
     var chevron = true
 
     var body: some View {
-        HStack(spacing: 16) {
-            CalmIcon(systemName: icon, tint: tint)
+        HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                title.kurdish(.title3, .medium).foregroundStyle(.primary)
-                if let detail, !detail.isEmpty { Text.said(detail, .body).secondaryText() }
+                title.kurdish(.body).foregroundStyle(.primary)
+                if let detail, !detail.isEmpty { Text.said(detail, .subheadline).secondaryText() }
             }
             Spacer(minLength: 8)
             if chevron {
@@ -207,7 +192,7 @@ struct CalmRow: View {
             }
         }
         .padding(.horizontal, 16)
-        .frame(minHeight: 72)
+        .frame(minHeight: 64)  // roomy for older hands
         .contentShape(Rectangle())
     }
 }
@@ -220,12 +205,12 @@ struct CalmRows<Content: View>: View {
     }
 }
 
+/// A hairline between rows, inset to the text like a grouped list.
 struct CalmDivider: View {
-    var inset: CGFloat = 76
-    var body: some View { Divider().padding(.leading, inset) }
+    var body: some View { Divider().padding(.leading, 16) }
 }
 
-/// A round contact photo, or the first letter in white on teal (7.6:1).
+/// A round contact photo, or the first letter in white on flat teal (7.6:1).
 struct CalmPhoto: View {
     let name: String
     let photo: Image?
@@ -240,12 +225,11 @@ struct CalmPhoto: View {
                     .font(.system(size: size * 0.42, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(LinearGradient(colors: [.brandFill, .orbDeep], startPoint: .top, endPoint: .bottom))
+                    .background(Color.brandFill)
             }
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay(Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
         .accessibilityHidden(true)
     }
 }
@@ -261,10 +245,9 @@ struct CalmPersonTile: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 CalmPhoto(name: name, photo: photo, size: size)
-                Text.said(name, .title3, .medium)
+                Text.said(name, .body)
                     .foregroundStyle(.primary)
                     .lineLimit(2)
-                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: size + 44)
             .contentShape(Rectangle())
@@ -291,7 +274,7 @@ struct CalmHelpTile: View {
                     .foregroundStyle(.white)
                     .frame(width: size, height: size)
                     .background(Color.helpFill, in: Circle())
-                Text("Help").kurdish(.title3, .semibold).foregroundStyle(Color.helpRed)
+                Text("Help").kurdish(.body, .semibold).foregroundStyle(Color.helpRed)
             }
             .frame(maxWidth: .infinity, minHeight: size + 44)
             .contentShape(Rectangle())
@@ -309,12 +292,12 @@ struct LastSaidCard: View {
     var body: some View {
         CalmCard {
             HStack {
-                Text("Last said").kurdish(.subheadline, .semibold).foregroundStyle(Color.gold)
+                Text("Last said").kurdish(.footnote).secondaryText()
                 Spacer()
-                Text(date, format: .dateTime.hour().minute()).font(.subheadline).secondaryText()
+                Text(date, format: .dateTime.hour().minute()).font(.footnote).secondaryText()
             }
-            Text.said(text, .title2, .medium)
-                .padding(.top, 8)
+            Text.said(text, .title3)
+                .padding(.top, 4)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -322,8 +305,6 @@ struct LastSaidCard: View {
 
 /// A short message from the app (a reminder set, an answer), with an optional button.
 struct CalmMessageCard<Actions: View>: View {
-    let icon: String
-    let tint: Color
     let message: Text
     /// The message's own script, when it isn't the interface's (an answer in Kurmanji under Sorani).
     var arabic: Bool?
@@ -331,13 +312,10 @@ struct CalmMessageCard<Actions: View>: View {
 
     var body: some View {
         CalmCard {
-            HStack(alignment: .top, spacing: 14) {
-                CalmIcon(systemName: icon, tint: tint)
-                message.kurdish(.title2, .semibold, arabic: arabic)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            actions.padding(.top, 14)
+            message.kurdish(.title3, .semibold, arabic: arabic)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            actions.padding(.top, 12)
         }
     }
 }
@@ -350,32 +328,38 @@ struct CallQuestionCard: View {
     let confirming: Bool
     let choices: [String]
     let answer: (String) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        CalmCard(padding: 24) {
-            VStack(spacing: 16) {
-                if let photoName { CalmPhoto(name: photoName, photo: photo, size: 96) }
-                Text.said(message, .title2, .semibold)
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
+        CalmCard {
+            VStack(alignment: .leading, spacing: 16) {
+                // Photo beside the question; above it at the largest text sizes, so the question isn't squeezed.
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                                                         : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    if let photoName { CalmPhoto(name: photoName, photo: photo, size: 56) }
+                    Text.said(message, .title3, .semibold)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 if confirming {
                     Button { answer("بەڵێ") } label: {
                         Label { Text(verbatim: "بەڵێ") } icon: { Image(systemName: "phone.fill") }
-                            .kurdish(.title2, .semibold, arabic: true)
+                            .kurdish(.title3, .semibold, arabic: true)
                             .frame(maxWidth: .infinity, minHeight: 60)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.callGreen)
                     Button { answer("نەخێر") } label: {
                         Text(verbatim: "نەخێر")
-                            .kurdish(.title2, arabic: true)
+                            .kurdish(.title3, arabic: true)
                             .frame(maxWidth: .infinity, minHeight: 52)
                     }
                     .buttonStyle(.bordered)
                 } else {
                     ForEach(choices, id: \.self) { name in
                         Button { answer(name) } label: {
-                            Text.said(name, .title3).frame(maxWidth: .infinity, minHeight: 52)
+                            Text.said(name, .body).frame(maxWidth: .infinity, minHeight: 52)
                         }
                         .buttonStyle(.bordered)
                     }
@@ -434,8 +418,8 @@ struct ListeningCard: View {
             }
             if !preview.isEmpty {
                 let words = LiveWords.split(preview)
-                // Settled words in full colour, the word still forming in gold.
-                Text("\(Text(verbatim: words.settled))\(Text(verbatim: words.forming).foregroundStyle(Color.gold))")
+                // Settled words in full colour, the word still forming in grey.
+                Text("\(Text(verbatim: words.settled))\(Text(verbatim: words.forming).foregroundStyle(Color.ink2))")
                     .kurdish(.largeTitle, .semibold, arabic: KurdishType.isArabicScript(preview))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -449,7 +433,7 @@ struct ListeningCard: View {
     }
 }
 
-/// A fine row of level bars, grey with the middle in gold, that follows the microphone.
+/// A fine row of grey level bars that follows the microphone.
 struct LevelBars: View {
     let level: () -> Double
     @State private var smoother = LevelSmoother()
@@ -467,10 +451,9 @@ struct LevelBars: View {
                     let envelope = pow(sin(x * .pi), 1.5)
                     let ripple = 0.5 + 0.5 * sin(Double(i) * 0.9 + time * 6)
                     let h = max(4, size.height * (0.08 + 0.92 * amplitude * envelope * ripple))
-                    let middle = abs(x - 0.5) < 0.16
                     let bar = CGRect(x: CGFloat(i) * step + step * 0.3, y: (size.height - h) / 2, width: step * 0.4, height: h)
                     canvas.fill(Path(roundedRect: bar, cornerRadius: step * 0.2),
-                                with: .color(middle ? .gold : Color.ink2.opacity(0.7)))
+                                with: .color(Color.ink2.opacity(0.7)))
                 }
             }
         }
@@ -480,7 +463,7 @@ struct LevelBars: View {
 
 // MARK: - The bottom bar
 
-/// The orb: deep teal with a fine gold ring, a gold mic, and a soft gold glow that breathes.
+/// The orb: flat deep teal, a gold mic (the app's one accent), and a soft gold glow that breathes.
 /// While recording the mic becomes a gold stop square and the glow follows the voice.
 struct RecordButton: View {
     let recording: Bool
@@ -493,12 +476,7 @@ struct RecordButton: View {
         Button(action: action) {
             ZStack {
                 OrbGlow(recording: recording, level: level, enabled: isEnabled).frame(width: size * 1.3, height: size * 1.3)
-                Circle()
-                    .fill(RadialGradient(colors: isEnabled ? [.orbTop, .brandFill, .orbDeep] : [.gray, .gray.opacity(0.6)],
-                                         center: UnitPoint(x: 0.35, y: 0.3), startRadius: 2, endRadius: size * 0.62))
-                    .overlay(Circle().strokeBorder(LinearGradient(colors: [.orbGold, .orbGold.opacity(0.35)],
-                                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
-                    .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+                Circle().fill(isEnabled ? Color.brandFill : Color.gray.opacity(0.5))
                 if recording {
                     RoundedRectangle(cornerRadius: size * 0.06, style: .continuous)
                         .fill(Color.orbGold)
@@ -550,22 +528,22 @@ struct RecordBar<Footer: View>: View {
     @ViewBuilder var footer: Footer
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 4) {
             RecordButton(recording: recording, level: level, action: action)
-            title.kurdish(.title2, .semibold).accessibilityHidden(true)
+            title.kurdish(.title3, .semibold).accessibilityHidden(true)
             footer
         }
         .padding(.horizontal)
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity)
-        .background(Color.calmBackground)
+        .background(Color.calmBackground)  // solid, so the hint text under the orb is measured AA
     }
 }
 
 /// The quiet "only on this iPhone" line.
 struct PrivacyLine: View {
     var body: some View {
-        Label("Processed on this iPhone", systemImage: "lock.fill")
+        Text("Processed on this iPhone")
             .kurdish(.footnote)
             .secondaryText()
     }
@@ -604,11 +582,11 @@ struct HomeContent<Top: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 32) {
             top
             if showsFamily {
                 if !family.isEmpty || hasHelp {
-                    VStack(spacing: 12) {
+                    VStack(spacing: 8) {
                         CalmHeader(title: "Family")
                         // One row of photos (two to a row at the largest text sizes); a tap asks, «بەڵێ» calls.
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top),
@@ -622,7 +600,7 @@ struct HomeContent<Top: View>: View {
                     }
                 } else if canAskForFamily {
                     Button(action: askForFamily) {
-                        CalmRow(icon: "person.2.fill", tint: .brand, title: Text("Show family photos"))
+                        CalmRow(title: Text("Show family photos"))
                     }
                     .buttonStyle(.plain)
                     .calmSurface()
@@ -630,19 +608,19 @@ struct HomeContent<Top: View>: View {
                 if let last { LastSaidCard(text: last.text, date: last.date) }
                 CalmRows {
                     Button(action: openReminders) {
-                        CalmRow(icon: "bell.fill", tint: .gold, title: Text("Reminders"))
+                        CalmRow(title: Text("Reminders"))
                     }
                     .buttonStyle(.plain)
                     CalmDivider()
                     Button(action: openHistory) {
-                        CalmRow(icon: "clock.arrow.circlepath", tint: .brand, title: Text("History"))
+                        CalmRow(title: Text("History"))
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 16)
+        .padding(.horizontal)  // the system's default margins
+        .padding(.vertical, 8)
         .frame(maxWidth: 640)
         .frame(maxWidth: .infinity)
     }

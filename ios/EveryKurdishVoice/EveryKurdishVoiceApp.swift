@@ -353,7 +353,8 @@ private struct DictationView: View {
             CalmCard {
                 VStack(spacing: 18) {
                     if !dictation.preview.isEmpty {
-                        Text.said(dictation.preview, .title).multilineTextAlignment(.center)
+                        Text.said(dictation.preview, .title2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
 #if DEBUG
                             .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
 #endif
@@ -389,7 +390,7 @@ private struct DictationView: View {
         case .idle:
             if history.entries.isEmpty {
                 CalmCard {
-                    Label("Tap the button and speak", systemImage: "waveform").kurdish(.title3, .semibold)
+                    Text("Tap the button and speak").kurdish(.headline)
                     Text(dictation.stopOnPause ? "It stops by itself when you finish." : "Tap again when you finish.")
                         .kurdish(.body)
                         .secondaryText()
@@ -402,10 +403,7 @@ private struct DictationView: View {
     /// «برادەر» listening from the Action Button.
     private var wakeCard: some View {
         CalmCard {
-            HStack(spacing: 14) {
-                CalmIcon(systemName: "ear", tint: .brand)
-                Text(verbatim: "گوێ دەگرم · بڵێ «برادەر»").kurdish(.title3, .semibold, arabic: true)
-            }
+            Text(verbatim: "گوێ دەگرم · بڵێ «برادەر»").kurdish(.title3, .semibold, arabic: true)
             Button("Stop listening") { dictation.stopWakeListening() }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
@@ -426,12 +424,12 @@ private struct DictationView: View {
     }
 
     private var answerReply: some View {
-        CalmMessageCard(icon: "bubble.left.fill", tint: .brand, message: Text(verbatim: dictation.answer),
+        CalmMessageCard(message: Text(verbatim: dictation.answer),
                         arabic: KurdishType.isArabicScript(dictation.answer)) { EmptyView() }
     }
 
     private var reminderReply: some View {
-        CalmMessageCard(icon: "bell.fill", tint: .gold, message: Text(LocalizedStringKey(reminders.message))) {
+        CalmMessageCard(message: Text(LocalizedStringKey(reminders.message))) {
 #if !ENTRY  // the entry build shows replies as text only
             if reminders.voiceUnavailable {
                 Text("No matching Kurdish voice is available on this iPhone.").kurdish(.body).secondaryText()
@@ -541,9 +539,8 @@ private struct HistoryList: View {
     private static func tint(_ action: HistoryEntry.Action) -> Color {
         switch action {
         case .none: return .ink2
-        case .reminder: return .gold
+        case .reminder, .answer: return .brand
         case .call: return .callIcon
-        case .answer: return .brand
         }
     }
 }
@@ -601,17 +598,15 @@ private struct FamilySetupView: View {
                 NavigationLink {
                     ActionButtonGuide()
                 } label: {
-                    Label { Text("Set up the Action Button").kurdish(.title3, .semibold) } icon: {
-                        CalmIcon(systemName: "button.horizontal.top.press", tint: .brand)
-                    }
-                    .frame(minHeight: 60)
+                    Text("Set up the Action Button").kurdish(.body, .semibold)
+                        .frame(minHeight: 60)
                 }
             } footer: {
                 Text("One press on the side button, even when the phone is locked, and the app listens for «برادەر».")
             }
             Section {
                 Button { picking = .emergency } label: {
-                    row(Text("Emergency contact"), names: book.emergency.map { [$0.name] } ?? [], icon: "sos", tint: .red)
+                    row(Text("Emergency contact"), names: book.emergency.map { [$0.name] } ?? [])
                 }
                 .swipeActions {
                     if book.emergency != nil {
@@ -625,7 +620,7 @@ private struct FamilySetupView: View {
                 ForEach(Role.allCases, id: \.self) { role in
                     let linked = book.roles[role] ?? []
                     Button { picking = .role(role) } label: {
-                        row(Text(verbatim: role.title), names: linked.map(\.name), icon: "person.fill", tint: .brand)
+                        row(Text(verbatim: role.title), names: linked.map(\.name))
                     }
                     .swipeActions {
                         if !linked.isEmpty {
@@ -657,11 +652,10 @@ private struct FamilySetupView: View {
         }
     }
 
-    private func row(_ title: Text, names: [String], icon: String, tint: Color) -> some View {
+    private func row(_ title: Text, names: [String]) -> some View {
         HStack(spacing: 14) {
-            CalmIcon(systemName: icon, tint: tint)
             VStack(alignment: .leading, spacing: 2) {
-                title.kurdish(.title3)
+                title.kurdish(.body)
                 if !names.isEmpty { Text.said(names.joined(separator: "، "), .body).secondaryText() }
             }
             Spacer()
@@ -782,10 +776,8 @@ private struct SetupView: View {
                     NavigationLink {
                         FamilySetupView(calling: AppObjects.calling)
                     } label: {
-                        Label { Text("Family and emergency contact").kurdish(.title3) } icon: {
-                            CalmIcon(systemName: "person.2.fill", tint: .brand)
-                        }
-                        .frame(minHeight: 60)
+                        Text("Family and emergency contact").kurdish(.body)
+                            .frame(minHeight: 60)
                     }
                     if !firstLaunch {
                         Toggle("WhatsApp calls", isOn: $allowWhatsApp)

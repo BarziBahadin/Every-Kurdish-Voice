@@ -63,13 +63,22 @@ check("family: five drops to four from xLarge", HomeContent<EmptyView>.columns(5
 check("family: three to a row at xxLarge and xxxLarge", HomeContent<EmptyView>.columns(5, size: .xxLarge) == 3 && HomeContent<EmptyView>.columns(4, size: .xxxLarge) == 3)
 check("family: two to a row at the accessibility sizes", HomeContent<EmptyView>.columns(5, size: .accessibility1) == 2)
 
+// De-AI pass (owner, 2026-12-14: "looks heavily AI-generated"): flat cards, natural alignment. (Gold outside the orb
+// can't compile: there is no Color.gold any more, only Color.orbGold.)
+// These read the app's own source files (run from the repo root).
+func source(_ name: String) -> String { (try? String(contentsOfFile: "ios/EveryKurdishVoice/\(name)", encoding: .utf8)) ?? "" }
+let views = ["DesignA.swift", "EveryKurdishVoiceApp.swift", "Reminders.swift"].map(source)
+func uses(_ pattern: String, in text: String) -> Int { text.components(separatedBy: pattern).count - 1 }
+check("source files found", views.allSatisfy { !$0.isEmpty })
+check("no drop shadows in views", views.allSatisfy { uses(".shadow(", in: $0) == 0 })
+check("no gradients in views", views.allSatisfy { uses("Gradient(", in: $0) + uses(".gradient", in: $0) == 0 })
+check("the shared views don't centre text", uses(".multilineTextAlignment(.center)", in: source("DesignA.swift")) == 0)
+
 // v5 teal: WCAG contrast, measured. Known values from the WCAG formula: white on black 21:1, #767676 on white 4.54:1.
 check("contrast of white on black is 21", abs(Palette.contrast(0xFFFFFF, 0x000000) - 21) < 0.01)
 check("contrast of #767676 on white is 4.54", abs(Palette.contrast(0x767676, 0xFFFFFF) - 4.54) < 0.01)
 check("contrast is the same both ways", Palette.contrast(0x2E2A85, 0xFFFFFF) == Palette.contrast(0xFFFFFF, 0x2E2A85))
-check("every colour pair is listed", Palette.pairs.count >= 36)
-check("blend: 0% is the background, 100% the colour", Palette.blend(0x000000, over: 0xFFFFFF, 0) == 0xFFFFFF && Palette.blend(0x000000, over: 0xFFFFFF, 1) == 0x000000)
-check("blend: half black on white is mid grey", Palette.blend(0x000000, over: 0xFFFFFF, 0.5) == 0x808080)
+check("every colour pair is listed", Palette.pairs.count >= 28)  // 28 since the de-AI pass
 for pair in Palette.pairs {
     let ratio = Palette.contrast(pair.fg, pair.bg)
     check(String(format: "AA %@: %.2f ≥ %.1f", pair.name, ratio, pair.min), ratio >= pair.min)

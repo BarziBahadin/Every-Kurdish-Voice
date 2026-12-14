@@ -498,10 +498,7 @@ struct ReminderList: View {
                     if reminders.items.isEmpty { Text("No reminders scheduled").secondaryText() }
                     ForEach(reminders.items) { item in
                         VStack(alignment: .leading, spacing: 10) {
-                            HStack(alignment: .top, spacing: 14) {
-                                CalmIcon(systemName: "bell.fill", tint: .gold)
-                                Text(item.summary).kurdish(.title3)
-                            }
+                            Text(item.summary).kurdish(.body)
                             HStack {
                                 Button("Edit") { reminders.draft = item }
                                 Spacer()
