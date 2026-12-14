@@ -165,6 +165,40 @@ actor Speaker {
     }
 }
 
+#if DEBUG
+extension Speaker {
+    /// Phone test (--speak-test): loads each voice, writes WAVs to Documents/tts-out and plays two lines aloud.
+    static func phoneTest() async {
+        let lines: [Variety: [String]] = [
+            .sorani: [Reply.listening.text(.sorani), Reply.reminderSet(hour: 9, minute: 30).text(.sorani),
+                      Reply.notUnderstood.text(.sorani), "زانایان دەڵێن ئەو تەقینەوەی بەهۆی پێکدادانەکە ڕوویدا زۆر گەورە بوو."],
+            .kurmanji: [Reply.listening.text(.kurmanji), Reply.reminderSet(hour: 9, minute: 30).text(.kurmanji),
+                        Reply.notUnderstood.text(.kurmanji), "Wexta dermanê te hat."],
+        ]
+        let out = URL.documentsDirectory.appendingPathComponent("tts-out", isDirectory: true)
+        try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        for variety in [Variety.sorani, .kurmanji] {
+            let start = DispatchTime.now().uptimeNanoseconds
+            do {
+                let speaker = try Speaker(variety)
+                print("EKV_TTS_LOAD variety=\(variety.rawValue) ms=\((DispatchTime.now().uptimeNanoseconds - start) / 1_000_000)")
+                for (n, line) in lines[variety, default: []].enumerated() {
+                    try await speaker.save(line, to: out.appendingPathComponent("\(variety.rawValue)-\(n).wav"))
+                }
+                for line in lines[variety, default: []].prefix(2) {
+                    let played = DispatchTime.now().uptimeNanoseconds
+                    try await speaker.speak(line)
+                    print("EKV_TTS_PLAYED variety=\(variety.rawValue) ms=\((DispatchTime.now().uptimeNanoseconds - played) / 1_000_000)")
+                }
+            } catch {
+                print("EKV_TTS_ERROR variety=\(variety.rawValue) \(error)")
+            }
+        }
+        print("EKV_TTS_DONE")
+    }
+}
+#endif
+
 /// What the app says aloud: short, warm and simple, for older listeners.
 /// Draft wording; a native speaker of each variety should check it (see .scratch/tts/phrases.md).
 enum Reply {

@@ -92,3 +92,19 @@ What it shows:
 - **Southern Kurdish and Hawrami → Sorani voice** (Vekol, already in the app) with the letter mapping. No download needed.
 - **Later, if the owner approves training:** a real Hawrami voice from `razhan/hawrami_speech` (CC-BY-4.0, about 4 h, 102 speakers). Southern Kurdish has no training data under a licence that allows it (the Bestun set is CC-BY-NC-ND).
 - **Not recommended now:** `facebook/mms-tts-kmr-script_arabic` (145 MB, CC-BY-NC) as an Arabic-script Badini voice. It's over the 100 MB limit, and the Kurmanji voice already covers Badini.
+
+## iPhone test · 14 December 2026
+
+Build: branch `claude/spoken-replies-b2cdef` at d67f2dc plus a temporary test hook (Speaker added to the target, plus a `--speak-test` launch argument; neither committed, so the manager's hook-up stays separate). Debug build on the owner's iPhone 17 Pro Max, iOS 27.2.1, with sherpa-onnx v1.13.4 (TTS). Test: `Speaker.phoneTest()` (`--speak-test`). Log: `iphone-speak-test-1.txt`.
+
+| Voice | Load | Render speed | Played aloud |
+| --- | --- | --- | --- |
+| Sorani (Vekol) | 436 ms | 80–253 ms per sentence, about 16× faster than real time | yes, 2 lines |
+| Kurmanji (berfin_renas int8) | 568 ms | 244–500 ms per sentence, about 7× faster than real time | yes, 2 lines |
+
+**Does it sound right?** The phone's WAVs were pulled back and typed out by the Mac's Whisper recognisers:
+- Sorani "بەڵێ، گوێم لێتە." → "بەڵێ گوێم لێتە" (exact). The FLEURS sentence came back with only small slips. So the Vekol conversion (Piper voice through sherpa-onnx's character mode) works.
+- Kurmanji "Erê, ez guhdarî te dikim." → "Ere ez guhdariy tedîkim"; "Wexta dermanê te hat." → "Waxta dermane tehat". Clear.
+- Spoken times are weaker ("nine and a half" was partly misheard by both recognisers), possibly the recogniser, not the voice. The owner should listen to `sorani-1.wav` / `kurmanji-1.wav`.
+
+Run 2 failed: the phone was locked ("device was not, or could not be, unlocked").
