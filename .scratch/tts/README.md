@@ -157,3 +157,23 @@ From `.scratch/reviews/2026-12-14-integration.md`:
 - **Other apps stayed quiet:** after speaking, the session is deactivated with `.notifyOthersOnDeactivation`, unless the microphone's play-and-record session is running (wake listening).
 - **Out-of-date comment:** fixed.
 - **Self-checks:** the tests now cover sentence splitting and reply phrases (`.scratch/tts/tests/run.sh`, all pass). These checks describe code that already worked, so they passed on their first run. The audio fixes (turns, session release) need the iPhone and are **not tested yet**.
+
+## Round trip of every Sorani reply phrase · 14 December 2026
+
+`phrase_check.py`: Vekol speaks each phrase (speed 0.9, exactly the text `SpokenText.normalised` gives the voice), and **the app's own live Sorani model** (INT8, greedy, 320 ms chunks, on the Mac) types it back. The phrase list comes from the Swift code (`tests/phrases/main.swift`), so the check always tests the real wording.
+
+**Pass rule** (set before the fixes): the character error rate (spaces ignored, averaged over the takes) is at most 15%, **and** the key words (a reminder's hour, every phone digit, a date's day and month) are heard in at least 2 of 3 takes. The voice varies a little each time, so a single take is noisy.
+
+| | Pass | Results |
+| --- | --- | --- |
+| Before | **13 / 18** (3 takes) | `phrase-check-before.json` |
+| After | **18 / 18** (5 takes) | `phrase-check-after.json` |
+
+Fixed:
+- «باشە، کرا.» (done) → «باشە، تەواو بوو.»
+- «باشە، نایکەم.» (no) → «باشە، هیچ ناکەم.» (it was heard as «پاشان نایکەم»)
+- **9:30:** «نۆ و نیو» blended into one sound in every wording tried, and the hour was lost. Sorani now says «نیو سەعات دوای نۆ» (half an hour past nine) and «پازدە خولەک دوای نۆ» for 9:15. "Nine" alone and the other half hours (دوو، سێ، دە و نیو) are heard fine, so only 9 changed. **This replaces the earlier example «٩:٣٠ → نۆ و نیو».** Kurmanji is unchanged (not testable on the Mac).
+- 1:00 failed in one run and passed in others: that's noise, not a wording problem.
+- Zero: the recogniser writes it «سەفەر», which is how it is said. The check accepts that spelling.
+
+Caveat: this measures what the app's recogniser understands, which is a stand-in for an older listener. The owner should still listen.

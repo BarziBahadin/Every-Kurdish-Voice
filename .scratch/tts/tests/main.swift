@@ -29,14 +29,17 @@ expect("1500000", .sorani, says: "یەک ملیۆن و پێنج سەد هەزا�
 expect("ئەمە 2 دەرمانە", .sorani, says: "ئەمە دوو دەرمانە")
 
 // Clock times: 12-hour words; a 24-hour time also says the part of the day.
-expect("٩:٣٠", .sorani, says: "نۆ و نیو")
+expect("٩:٣٠", .sorani, says: "نیو سەعات دوای نۆ")  // "نۆ و" blends; see phrase_check
 expect("9:30", .kurmanji, says: "neh û nîv")
 expect("9:00", .sorani, says: "نۆ")
-expect("9:15", .sorani, says: "نۆ و پازدە خولەک")
+expect("9:15", .sorani, says: "پازدە خولەک دوای نۆ")
+expect("3:30", .sorani, says: "سێ و نیو")
+expect("9:30", .kurmanji, says: "neh û nîv")
 expect("17:45", .sorani, says: "پێنج و چل و پێنج خولەک، ئێوارە")
 expect("17:45", .kurmanji, says: "pênc û çil û pênc deqîqe, êvarê")
 expect("21:00", .sorani, says: "نۆ، شەو")
-expect("کاتژمێر 9:30 وەرە", .sorani, says: "کاتژمێر نۆ و نیو وەرە")
+expect("21:30", .sorani, says: "نیو سەعات دوای نۆ، شەو")
+expect("کاتژمێر 3:30 وەرە", .sorani, says: "کاتژمێر سێ و نیو وەرە")
 
 // Phone numbers: digit by digit, with a pause between groups (Iraqi mobiles: 0750 123 4567).
 let mobile = "سفر حەوت پێنج سفر، یەک دوو سێ، چوار پێنج شەش حەوت"
@@ -74,7 +77,9 @@ func expectReply(_ reply: Reply, _ variety: VoiceVariety, _ want: String, line: 
     let got = reply.text(variety)
     if got != want { failures += 1; print("FAIL line \(line):\n  want: \(want)\n  got:  \(got)") }
 }
-expectReply(.reminderSet(hour: 9, minute: 30), .sorani, "باشە، کاتژمێر نۆ و نیو، بەیانی، بیرت دەخەمەوە.")
+expectReply(.reminderSet(hour: 9, minute: 30), .sorani, "باشە، نیو سەعات دوای نۆ، بەیانی، بیرت دەخەمەوە.")
+expectReply(.done, .sorani, "باشە، تەواو بوو.")
+expectReply(.cancelled, .sorani, "باشە، هیچ ناکەم.")
 expectReply(.reminderSet(hour: 13, minute: 0), .kurmanji, "Baş e, saet yek, piştî nîvro, ez ê bînim bîra te.")
 expectReply(.reminderSet(hour: 0, minute: 5), .sorani, "باشە، کاتژمێر دوازدە و پێنج خولەک، شەو، بیرت دەخەمەوە.")
 expectReply(.calling("کوڕەکەت"), .sorani, "ئێستا پەیوەندی بە کوڕەکەت دەکەم.")

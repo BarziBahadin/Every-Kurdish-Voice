@@ -127,8 +127,9 @@ enum Reply {
         switch self {
         case .listening: return sorani ? "بەڵێ، گوێم لێتە." : "Erê, ez guhdarî te dikim."
         case .wait: return sorani ? "تۆزێک چاوەڕێ بکە." : "Hinekî li bendê be."
-        case .done: return sorani ? "باشە، کرا." : "Temam, hat kirin."
-        case .cancelled: return sorani ? "باشە، نایکەم." : "Baş e, ez nakim."
+        // "باشە، کرا." and "باشە، نایکەم." were often misheard in the round-trip check (phrase_check.py).
+        case .done: return sorani ? "باشە، تەواو بوو." : "Temam, hat kirin."
+        case .cancelled: return sorani ? "باشە، هیچ ناکەم." : "Baş e, ez nakim."
         case .notUnderstood:
             return sorani ? "ببورە، تێنەگەیشتم. تکایە دووبارەی بکەرەوە."
                           : "Bibore, min fêm nekir. Ji kerema xwe dîsa bêje."
@@ -137,7 +138,8 @@ enum Reply {
         case .calling(let name): return sorani ? "ئێستا پەیوەندی بە \(name) دەکەم." : "Niha ez li \(name) digerim."
         case .reminderSet(let hour, let minute):
             let time = Self.time(hour, minute, variety)
-            return sorani ? "باشە، کاتژمێر \(time)، بیرت دەخەمەوە." : "Baş e, saet \(time), ez ê bînim bîra te."
+            let clock = Self.minutesAfter(hour, minute, variety) ? "" : "کاتژمێر "
+            return sorani ? "باشە، \(clock)\(time)، بیرت دەخەمەوە." : "Baş e, saet \(time), ez ê bînim bîra te."
         case .reminderDue(let item): return sorani ? "کاتی \(item) هات." : "Wexta \(item) hat."
         }
     }
@@ -151,7 +153,10 @@ enum Reply {
         let and = sorani ? " و " : " û "
         let minutes = minute == 0 ? "" : minute == 30 ? and + (sorani ? "نیو" : "nîv")
             : and + words(minute, variety) + (sorani ? " خولەک" : " deqîqe")
-        guard withPart else { return words(twelve, variety) + minutes }
+        let clock = minutesAfter(hour, minute, variety)
+            ? (minute == 30 ? "نیو سەعات" : words(minute, variety) + " خولەک") + " دوای " + words(twelve, variety)
+            : words(twelve, variety) + minutes
+        guard withPart else { return clock }
         let part: String
         switch hour {
         case 5..<12: part = sorani ? "بەیانی" : "sibehê"
@@ -159,7 +164,13 @@ enum Reply {
         case 17..<21: part = sorani ? "ئێوارە" : "êvarê"
         default: part = sorani ? "شەو" : "şevê"
         }
-        return words(twelve, variety) + minutes + (sorani ? "، " : ", ") + part
+        return clock + (sorani ? "، " : ", ") + part
+    }
+
+    /// Sorani "نۆ و …" blends into one word and the hour gets lost, so 9:30 is said
+    /// "نیو سەعات دوای نۆ" (half an hour past nine). Other hours were heard fine.
+    static func minutesAfter(_ hour: Int, _ minute: Int, _ variety: VoiceVariety) -> Bool {
+        variety == .sorani && hour % 12 == 9 && minute > 0
     }
 
     /// A whole number in words: 0 to 999,999,999.
