@@ -1,0 +1,21 @@
+# Accuracy across the four varieties
+
+**Goal:** low error in every variety on speakers the models have never heard, with the weakest variety named and improving. Accuracy has the highest weight in the competition FAQ.
+
+## Status
+
+- **2026-12-14** · Only development clips exist, and they were used to choose models. Southern Kurdish speakers overlap with training data. Badini has 1 speaker, Bakur 2. Hawrami has no phone benchmark.
+- **2026-12-14** · Next: recruit 10 consenting speakers per variety plus fluent reviewers (roadmap Phase 1, decision D3). Keep their audio sealed until a build is frozen.
+- Score every run with [evals/asr](../../evals/asr/README.md).
+
+## Tried, and what happened
+
+| Date | Tried | Result |
+| --- | --- | --- |
+| 2026-12-13 | Meta OmniASR LLM → CTC for Sorani | 14× faster on the phone; word error rose (33% → 47%), partly from joined words. |
+| 2026-12-13 | Spelling review screen (dictionary suggestions) | Shipped in the app; effect on error rate not measured. |
+| 2026-12-13 | Whisper Small vs smaller options for Southern Kurdish | 190 MB model made 47 fewer word edits than the 82 MB one. |
+
+## Files that matter
+
+[docs/handoff/Results.md](../../docs/handoff/Results.md) · [regional benchmark](../../docs/regional-benchmark.md) · [Sorani benchmark](../../docs/sorani-benchmark.md) · `.scratch/omniasr-evaluation/` · `.scratch/offline-whisper/`

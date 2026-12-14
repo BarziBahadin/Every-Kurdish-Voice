@@ -1,0 +1,16 @@
+# Assistant: reminders, answers and spoken replies
+
+**Goal:** reminders by voice (create, view, edit, cancel; one-time, daily, weekly; spoken "yes" to confirm), Kurdish answers to questions, spoken replies in the speaker's variety, follow-up questions, and New conversation. Works offline.
+
+## Status
+
+- **2026-12-14** · Reminders are drafted in `EveryKurdishVoice/Reminders.swift` but untested. They work only after Stop, triggered by "Every Kurdish Voice", "Ovanya" or "ئۆڤانیا" at the start of a transcript.
+- **2026-12-14** · No answer model or Kurdish voice has been chosen. Meta MMS voices are non-commercial, so they're excluded.
+- **2026-12-14** · Locked-screen listening and the wake phrase need a scope decision (D5): iOS doesn't let a third-party app wake on its own name while it isn't running.
+- Waits on reliable live text. See [roadmap Phase 4](../../docs/roadmap.md#phase-4--assistant-february-onward).
+
+## Tried, and what happened
+
+| Date | Tried | Result |
+| --- | --- | --- |
+| 2026-12-13 | Reminder commands after Stop, with follow-up recordings that expire after 60 s | Built; not tested on the phone. |

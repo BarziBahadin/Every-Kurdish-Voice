@@ -2,9 +2,28 @@
 
 ## Working mode
 
-Keep the app in planning mode until the user explicitly starts implementation. Research, planning documents and agent-skill configuration are allowed. App code, app dependencies, model training and deployment wait for that instruction.
+Implementation started on 14 December 2026, at the owner's instruction. App code and app dependencies may change. Model training, paid compute and deployment still need the owner's explicit approval.
 
 `docs/roadmap.md` is the single current plan; it wins over older plan files. For speech-engine background, read `desine.md`. Treat its model choices and performance budgets as proposals until validated on the target phone.
+
+## Memory: read first, update last
+
+- Before any task, read `brain/facts.md`, `brain/decisions.md` and, if present, `brain/me.md`, `brain/voice.md` and `brain/taste.md`. If the task touches live text, accuracy or the assistant, read its page in `brain/projects/`.
+- Never delete anything in `brain/`. Add new facts with the date; strike out outdated ones with the date. If two files disagree, or you're unsure something is true, ask instead of guessing.
+- Before you finish a task, update the brain: what did you learn about the owner, this project or a workstream that the next session should know? Add it to the right file, dated, and say what changed.
+- `me.md`, `voice.md`, `taste.md`, `inbox.md`, `annoyances.md`, `people/` and `proposed/` are personal and git-ignored because the repo is public. Never force-add them.
+- Keep each brain file to about one page; split it when it grows.
+
+## Briefs, sessions and parallel work
+
+- Big tasks start from a brief (`briefs/TEMPLATE.md`): goal, context, done looks like, avoid, check your work. Ask up to five questions first; for big work, show a plan and say what you'd do differently.
+- One session per task. When a session gets long or starts repeating itself, write a handoff (`handoff` skill) and start fresh. Send research to a subagent and keep only its summary.
+- Two agents never edit the same files in the same folder. Parallel work uses a git worktree per agent; only one agent at a time uses the iPhone. See `briefs/manager.md`.
+
+## What you may do without asking
+
+- **Decide alone:** anything easy to undo. Reading, research, notes and docs in this repo, local commits, refactors inside a task, builds for a device, running evals and phone tests with public clips.
+- **Always ask first:** pushing to GitHub (the repo is public), downloads (say the file, source and size), adding or upgrading a dependency, replacing files in `LocalAssets/`, deleting data, spending money (cloud GPUs, subscriptions), training runs, recording anyone, contacting anyone, scheduling routines.
 
 ## Collaboration
 
@@ -16,6 +35,8 @@ Keep the app in planning mode until the user explicitly starts implementation. R
 - For coding and code reviews, read `/Users/barzy/.codex/skills/ponytail/SKILL.md` and apply full level unless the user changes it or opts out.
 
 ## Agent skills
+
+Project skills, written from real work: `add-dependency`, `ship-to-github`, `score-transcripts`. The rest of `.agents/skills/` comes from mattpocock/skills. When a correction repeats, add it to the skill's "Mistakes to avoid" with the date. Evals: `evals/asr/` for model accuracy, `evals/skills/` for skills.
 
 ### Issue tracker
 
