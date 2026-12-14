@@ -1,0 +1,54 @@
+import AVFoundation
+
+/// Continuous 16 kHz mono capture for wake-word listening («برادەر»), which keeps running with the
+/// screen locked through the `audio` background mode. Restarts after interruptions (calls, Siri).
+final class WakeMicrophone {
+    enum Failure: Error { case format }
+
+    private let engine = AVAudioEngine()
+    private var continuation: AsyncStream<[Int16]>.Continuation?
+    private var observer: NSObjectProtocol?
+
+    /// Blocks of 16 kHz samples. Keeps the newest ~20 s if the reader falls behind.
+    func start() throws -> AsyncStream<[Int16]> {
+        let (stream, continuation) = AsyncStream<[Int16]>.makeStream(bufferingPolicy: .bufferingNewest(200))
+        let input = engine.inputNode
+        let inFormat = input.outputFormat(forBus: 0)
+        guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true),
+              let converter = AVAudioConverter(from: inFormat, to: outFormat) else { throw Failure.format }
+        input.installTap(onBus: 0, bufferSize: 4_096, format: inFormat) { buffer, _ in
+            let capacity = AVAudioFrameCount(Double(buffer.frameLength) * 16_000 / inFormat.sampleRate) + 64
+            guard let out = AVAudioPCMBuffer(pcmFormat: outFormat, frameCapacity: capacity) else { return }
+            var supplied = false
+            var error: NSError?
+            converter.convert(to: out, error: &error) { _, status in
+                if supplied { status.pointee = .noDataNow; return nil }
+                supplied = true
+                status.pointee = .haveData
+                return buffer
+            }
+            guard error == nil, out.frameLength > 0, let samples = out.int16ChannelData?[0] else { return }
+            continuation.yield(Array(UnsafeBufferPointer(start: samples, count: Int(out.frameLength))))
+        }
+        engine.prepare()
+        try engine.start()
+        self.continuation = continuation
+        observer = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification,
+                                                          object: nil, queue: .main) { [weak self] note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  AVAudioSession.InterruptionType(rawValue: raw) == .ended else { return }
+            try? AVAudioSession.sharedInstance().setActive(true)
+            try? self?.engine.start()
+        }
+        return stream
+    }
+
+    func stop() {
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        continuation?.finish()
+        continuation = nil
+        if let observer { NotificationCenter.default.removeObserver(observer) }
+        observer = nil
+    }
+}
