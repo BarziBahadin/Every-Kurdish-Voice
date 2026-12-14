@@ -27,3 +27,4 @@
 - 2026-12-14 · Entry build config added (no TTS, Speaker excluded, text replies). Earlier espeak-in-main claim was a false positive: main's sherpa-onnx is already no-tts (247 objects, 0 espeak); TTS build only in spoken-replies worktree.
 - 2026-12-14 · SampleAttribution.txt fixed (ONNX Runtime 1.27.0, card DOLMA credit, Amin-khattab + sherpa-onnx added). Entry build clean after Design A merge.
 - 2026-12-14 · Entry freeze prepared (WBS 2.6): engine/tools/freeze-entry.sh <tag> <Documents copy> + test (11/11), docs/entry/SUBMIT-CHECKLIST.md. Entry models: 3 bundled + 8 in app Documents. Tag not run.
+- 2026-12-14 · Entry docs refreshed with today's numbers (160 ms Sorani row left as placeholder). freeze-entry.sh now follows streaming/model.json (fine-tuned files are encoder-ft.int8.onnx…); dry run in a temp clone: 12 checksums, 12 s, main untagged.

@@ -26,8 +26,11 @@ Kurmanji and Badini work too («Bîne bîra min saet 5 dermanê xwe vexwim»). E
 ## What to expect
 
 - **Offline and private:** models run on the phone's CPU and GPU. Recordings aren't uploaded or kept. The history of what was said stays on the phone and can be deleted.
-- **Speed:** on an iPhone 17 Pro Max, live Sorani text keeps up at about 0.12× real time, and the final text is ready about 45 ms after the audio ends. Other varieties take about 1–2 s per sentence after you stop.
-- **Accuracy:** good enough to read but not perfect. Expect to fix some words, especially in Kurmanji and Southern Kurdish. See [RESULTS.md](RESULTS.md).
+- **Speed:** on an iPhone 17 Pro Max, live Sorani text runs at 0.11× real time and the final text is ready 38 ms after the audio ends. The first word takes about 0.6 s to appear (target 0.3 s). Other varieties take about 1 s per sentence after you stop.
+- **Accuracy (character error):** Sorani 12.31%, Kurmanji 13.2%, Southern 13.7% on speakers the model never heard, Hawrami 18.4%. Good enough to read, but expect to fix some words, most in Hawrami. Details: [RESULTS.md](RESULTS.md).
+- **Sorani 160 ms:** _our own faster live model: result to be added tonight._
+- **Kurdish only:** the app never shows another language's letters, even when the speech is unclear.
+- **Easy to read:** a calm deep teal and gold design with large type and contrast checked for older eyes.
 - **Not finished:** live text is Sorani only; the wake word «برادەر» with the phone locked isn't tested on the phone yet; there are no spoken replies in this entry. Full list: [What doesn't work yet](RESULTS.md#what-doesnt-work-yet).
 
 ## The entry build

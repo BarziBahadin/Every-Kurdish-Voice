@@ -37,5 +37,6 @@ Goal: from "we have the rules" to "submitted" in about 5 minutes. The work is do
 
 ## Notes
 
-- `CHECKSUMS.txt` lists 3 files bundled in the app and 8 from the app's Documents folder (live Sorani, Kurmanji, Southern, OmniASR).
+- `CHECKSUMS.txt` lists 3 files bundled in the app and 8–9 from the app's Documents folder (live Sorani, Kurmanji, Southern, OmniASR). When `Documents/streaming/model.json` exists (the fine-tuned or 160 ms Sorani model), it lists model.json and the 4 files it names.
+- Dry run, 14 Dec: a temp clone of 24e51d5 with the local copies of the phone models gave 12 checksums, a commit and a tag in 12 s. Main was not tagged.
 - Nothing is pushed until the owner says yes.
