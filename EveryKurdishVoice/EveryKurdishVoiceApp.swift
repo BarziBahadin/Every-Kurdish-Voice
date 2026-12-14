@@ -241,8 +241,6 @@ private struct DictationView: View {
                 Task { await dictation.checkPacedReplay(reviewed: true, drafts: true) }
             } else if arguments.contains("--live-replay") {
                 Task { await dictation.checkLiveReplay() }
-            } else if arguments.contains("--live-replay") {
-                Task { await dictation.checkLiveReplay() }
             } else if arguments.contains("--replay-public-audio") || arguments.contains("--replay-reviewed-audio") {
                 Task { await dictation.checkPacedReplay(reviewed: arguments.contains("--replay-reviewed-audio")) }
             } else if arguments.contains("--week-two-recovery") {
@@ -264,6 +262,9 @@ private struct DictationView: View {
             } else if arguments.contains("--transcribe-sample") {
                 dictation.transcribeSample("hawrami-sample")
             }
+            if arguments.contains("--route-test") { Task { await dictation.checkRouting() } }
+            if arguments.contains("--speak-test") { Task { await Speaker.phoneTest() } }
+            if arguments.contains("--show-history") { showHistory = true }
             if arguments.contains("--check-interface-strings") {
                 for code in ["ckb", "ku", "sdh", "hac", "en"] {
                     let speak = String(localized: LocalizedStringResource("Speak", locale: Locale(identifier: code)))
@@ -340,7 +341,7 @@ private struct DictationView: View {
                     .foregroundStyle(.secondary)
             } else if !dictation.isBusy {
                 Button {
-                    reminders.readReply(language: (hasResult ? dictation.resultModel : dictation.model).language)
+                    dictation.speak(reminders.message)
                 } label: {
                     Label("Read reply", systemImage: "speaker.wave.2.fill")
                 }
@@ -1043,6 +1044,8 @@ private final class DictationSession: NSObject, ObservableObject {
     private let wakeMicrophone = WakeMicrophone()
     private var wakeTask: Task<Void, Never>?
     @Published private(set) var isWakeListening = false
+    private var speakers: [Speaker.Variety: Speaker] = [:]
+    private var speakTask: Task<Void, Never>?
 
 #if DEBUG
     private var replayID: UUID?
@@ -1156,8 +1159,30 @@ private final class DictationSession: NSObject, ObservableObject {
         await handle(command)
     }
 
+    /// Says a reply aloud with the on-device Kurdish voice: Kurmanji for Latin script, otherwise Sorani
+    /// (also used for Southern Kurdish and Hawrami). Works locked while the audio session is active.
+    func speak(_ text: String) {
+        speakTask?.cancel()
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        let variety: Speaker.Variety = text.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .kurmanji : .sorani
+        speakTask = Task {
+            do {
+                // shortcut: loads (~0.5 s) and renders on the main actor; move off it if the UI stutters.
+                let speaker = try speakers[variety] ?? Speaker(variety)
+                speakers[variety] = speaker
+                try await speaker.speak(text)
+            } catch {
+#if DEBUG
+                print("EKV_TTS_ERROR \(error)")
+#endif
+            }
+        }
+    }
+
     func startRecording(calibrate: Bool = false) {
         guard !isBusy, !isRecording else { return }
+        speakTask?.cancel()
         stopWakeListening()  // one microphone user at a time
         reset()
         reminders?.stopSpeaking()
@@ -1337,9 +1362,10 @@ private final class DictationSession: NSObject, ObservableObject {
     /// Routing order: calling, then reminders, then fixed answers. Every final transcript is saved to history.
     private func handle(_ text: String) async {
         answer = ""
-        if await calling?.receive(text) == true {
+        if let calling, await calling.receive(text) {
             reminders?.clear()
             history?.record(text: text, action: .call)
+            speak(calling.message)
             return
         }
         calling?.message = ""
@@ -1348,12 +1374,14 @@ private final class DictationSession: NSObject, ObservableObject {
             await reminders.receive(text)
             if wasWaiting || reminders.waiting || !reminders.message.isEmpty || reminders.draft != nil || reminders.showingList {
                 history?.record(text: text, action: .reminder)
+                speak(reminders.message)
                 return
             }
         }
         if let reply = QuickAnswer.answer(text) {
             answer = reply
             history?.record(text: text, action: .answer)
+            speak(reply)
         } else {
             history?.record(text: text)
         }
@@ -1617,6 +1645,21 @@ private final class DictationSession: NSObject, ObservableObject {
             }
         }
         return result == KERN_SUCCESS ? Int64(info.ledger_phys_footprint_peak) : -1
+    }
+
+    /// Typed Kurdish through the same routing as speech: answer, reminder, call by number (then «نەخێر»).
+    func checkRouting() async {
+        for text in ["سەعات چەندە؟", "بیرم بخەرەوە دوای یەک خولەک دەرمانەکەم بخۆم", "بەڵێ",
+                     "پەیوەندی بە ٠٧٥٠ ١٢٣ ٤٥ ٦٧ بکە", "نەخێر"] {
+            reset()
+            transcript = text
+            resultModel = .soraniLive
+            await handle(text)
+            let reply = [calling?.message, reminders?.message, answer].compactMap { $0 }.first { !$0.isEmpty } ?? ""
+            print("EKV_ROUTE text=\(text) action=\(history?.entries.first?.action.rawValue ?? "-") reply=\(reply)")
+            await speakTask?.value
+        }
+        print("EKV_ROUTE_DONE historyCount=\(history?.entries.count ?? -1)")
     }
 
     func checkRecovery() async {

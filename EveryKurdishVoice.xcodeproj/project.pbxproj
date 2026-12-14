@@ -37,6 +37,7 @@
 		E1000000000000000000AB01 /* ListeningWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AB02 /* ListeningWidget.swift */; };
 		E1000000000000000000AB03 /* ListenIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0C /* ListenIntent.swift */; };
 		E1000000000000000000AB04 /* ListeningWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AB05 /* ListeningWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E1000000000000000000AA0F /* Speaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA10 /* Speaker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -65,6 +66,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E1000000000000000000AA10 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0A /* WakeWord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeWord.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0C /* ListenIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenIntent.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0E /* WakeListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeListener.swift; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 				E1000000000000000000AA04 /* Calling.swift */,
 				E1000000000000000000AA08 /* Assistant.swift */,
 				E1000000000000000000AA06 /* History.swift */,
+				E1000000000000000000AA10 /* Speaker.swift */,
 				E1000000000000000000AA0E /* WakeListener.swift */,
 				E1000000000000000000AA0C /* ListenIntent.swift */,
 				E1000000000000000000AA0A /* WakeWord.swift */,
@@ -302,6 +305,7 @@
 				E1000000000000000000AA03 /* Calling.swift in Sources */,
 				E1000000000000000000AA07 /* Assistant.swift in Sources */,
 				E1000000000000000000AA05 /* History.swift in Sources */,
+				E1000000000000000000AA0F /* Speaker.swift in Sources */,
 				E1000000000000000000AA0D /* WakeListener.swift in Sources */,
 				E1000000000000000000AA0B /* ListenIntent.swift in Sources */,
 				E1000000000000000000AA09 /* WakeWord.swift in Sources */,

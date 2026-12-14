@@ -1,0 +1,144 @@
+EKV_UI_STRING locale=ckb speak=قسە بکە setupDone=true
+EKV_UI_STRING locale=ku speak=Biaxive setupDone=true
+EKV_UI_STRING locale=sdh speak=قسە بکە setupDone=true
+EKV_UI_STRING locale=hac speak=قسە بکە setupDone=true
+EKV_UI_STRING locale=en speak=Speak setupDone=true
+EKV_DECODE id=hawrami-comparison stage=final startNs=21291309919958 endNs=21294050608375
+EKV_SAMPLE_RESULT: سەئات دووانزە خەریکە تەمامیوو
+EKV_TTS_LOAD variety=sorani ms=406
+EKV_TTS_COST chars=16 audioMs=1776 renderMs=99
+EKV_TTS_COST chars=44 audioMs=3448 renderMs=152
+EKV_TTS_COST chars=18 audioMs=1985 renderMs=88
+EKV_TTS_COST chars=23 audioMs=1637 renderMs=79
+EKV_TTS_COST chars=67 audioMs=4028 renderMs=185
+EKV_TTS_COST chars=16 audioMs=1787 renderMs=96
+EKV_TTS_PLAYED variety=sorani ms=2045
+EKV_TTS_COST chars=44 audioMs=3204 renderMs=170
+EKV_TTS_PLAYED variety=sorani ms=3453
+EKV_TTS_LOAD variety=kurmanji ms=566
+EKV_TTS_COST chars=25 audioMs=1794 renderMs=291
+EKV_TTS_COST chars=48 audioMs=3413 renderMs=475
+EKV_TTS_COST chars=22 audioMs=1525 renderMs=270
+EKV_TTS_COST chars=24 audioMs=1884 renderMs=305
+EKV_TTS_COST chars=21 audioMs=1543 renderMs=258
+EKV_TTS_COST chars=25 audioMs=1771 renderMs=305
+EKV_TTS_PLAYED variety=kurmanji ms=2242
+EKV_TTS_COST chars=48 audioMs=3258 renderMs=488
+EKV_TTS_PLAYED variety=kurmanji ms=3802
+EKV_TTS_DONE
+EKV_REMINDER_PARSE ok=true text=بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم title=دەرمانەکەم بخۆم date=2026-12-14 14:00:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=بیرم بخەرەوە کە سبەی سەعات ١٠ی بەیانی بچم بۆ لای دکتۆر title=بچم بۆ لای دکتۆر date=2026-12-15 07:00:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=ڕۆژانە سەعات هەشتی بەیانی بیرم بخەرەوە دەرمان بخۆم title=دەرمان بخۆم date=2026-12-15 05:00:00 +0000 repeat=daily
+EKV_REMINDER_PARSE ok=true text=بیرم بخەرەوە دوای ١٠ خولەک چاکەکە بکوژێنمەوە title=چاکەکە بکوژێنمەوە date=2026-12-14 07:10:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=هەموو هەینییەک سەعات دوازدە بیرم بخەرەوە بچم بۆ مزگەوت title=بچم بۆ مزگەوت date=2026-12-18 09:00:00 +0000 repeat=weekly
+EKV_REMINDER_PARSE ok=true text=Bîne bîra min saet 5 dermanê xwe vexwim title=dermanê xwe vexwim date=2026-12-14 14:00:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=بینە بیرا من سەعەت پێنج دەرمانێ خۆ بخۆم title=دەرمانێ خۆ بخۆم date=2026-12-14 14:00:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=سەعات چەندە title=- date=- repeat=-
+EKV_REMINDER_PARSE_TOTAL passed=8/8
+EKV_REMINDER_PROPOSAL confirming=true message=بیرت دەخەمەوە: «دەرمانەکەم بخۆم»، ئەمڕۆ سەعات ١١:٢١ی بەیانی. ڕاستە؟ بڵێ بەڵێ.
+EKV_REMINDER_SCHEDULE message=باشە، لە بیرم دەبێت. «دەرمانەکەم بخۆم»، ئەمڕۆ سەعات ١١:٢١ی بەیانی
+EKV_REMINDER_PENDING count=1 next=2026-12-14 08:21:00 +0000
+EKV_PREPARE id=test_wavs startNs=21501171214833 readyNs=21501824537958
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21502968531208 text=هەر
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21503611342458 text=هەر دەزگاریی
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21503929649875 text=هەر دەزگارییەکیان
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21504250816041 text=هەر دەزگارییەکیان داواک
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21504570573458 text=هەر دەزگارییەکیان داواکارییەک
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21504889309541 text=هەر دەزگارییەکیان داواکارییەک دەبێت
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21505212811166 text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بری
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21505529911000 text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گە
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21505851070541 text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گەشتەکەوە
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21506169886708 text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گەشتەکەوە بێت
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21506490184958 text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گەشتەکەوە بێت نەک ڕاست
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21506810961916 text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گەشتەکەوە بێت نەک ڕاستەوخۆ
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21507130372333 text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گەشتەکەوە بێت نەک ڕاستەوخۆ لەگەڵ بک
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21507451445833 text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گەشتەکەوە بێت نەک ڕاستەوخۆ لەگەڵ بکێ
+EKV_LIVE_TEXT file=10597422955130323492.wav timeNs=21507769203500 text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گەشتەکەوە بێت نەک ڕاستەوخۆ لەگەڵ بکێلەکە
+EKV_LIVE_COST samples=108480 busyMs=754 flushMs=48 rtf=0.11841730501474926
+EKV_LIVE_FINAL file=10597422955130323492.wav replayEndNs=21508608734208 finalNs=21508657201875 flushMs=48 peak_bytes=185419688 pass=true text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گەشتەکەوە بێت نەک ڕاستەوخۆ لەگەڵ بکێلەکە consumed=108480 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=960 queuePeakBlocks=0 queueP95ns=52292 maxArrivalLatenessNs=1576208 originNs=21501825512083 firstArrivalNs=21501836327541 lastConsumeNs=21508606604666 error=
+EKV_DECODE id=10597422955130323492 stage=final startNs=21508657380916 endNs=21508849046875
+EKV_LIVE_WHOLE_FILE file=10597422955130323492.wav text=هەر دەزگارییەکیان داواکارییەک دەبێت لە بریکاری گەشتەکەوە بێت نەک ڕاستەوخۆ لەگەڵ بکێلەکە
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21511343268166 text=میس
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21511661447333 text=میسرا
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21511982434333 text=میسرا دێرین
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21512301927291 text=میسرا دێرینەکانی
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21512623173833 text=میسرا دێرینەکانی شا
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21512941770541 text=میسرا دێرینەکانی شاهانەی
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21513261538333 text=میسرا دێرینەکانی شاهانەی نوێ
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21513584515666 text=میسرا دێرینەکانی شاهانەی نوێ سەرس
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21513902393125 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام بب
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21514222277166 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21514541854041 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە م
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21514860972416 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێن
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21515181268416 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21515822601458 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و با
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21516142168208 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانی
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21516461690500 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21516780354250 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21517101183875 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21517421287083 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو کاتە
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21517742035166 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو کاتەدا
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21518061679750 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو کاتەدا تەمەنی
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21518381522875 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو کاتەدا تەمەنی هەز
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21518702214041 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو کاتەدا تەمەنی هەزار ساڵ
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21519022734125 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو کاتەدا تەمەنی هەزار ساڵ زی
+EKV_LIVE_TEXT file=10708002182179586505.wav timeNs=21519341919583 text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو کاتەدا تەمەنی هەزار ساڵ زیاتر بوو
+EKV_LIVE_COST samples=163200 busyMs=1149 flushMs=44 rtf=0.11706022029411765
+EKV_LIVE_FINAL file=10708002182179586505.wav replayEndNs=21520083309000 finalNs=21520127835125 flushMs=44 peak_bytes=185419688 pass=true text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو کاتەدا تەمەنی هەزار ساڵ زیاتر بوو consumed=163200 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=1920 queuePeakBlocks=0 queueP95ns=48750 maxArrivalLatenessNs=1694916 originNs=21509877714250 firstArrivalNs=21509888759916 lastConsumeNs=21520078818875 error=
+EKV_DECODE id=10708002182179586505 stage=final startNs=21520127992041 endNs=21520403693333
+EKV_LIVE_WHOLE_FILE file=10708002182179586505.wav text=میسرا دێرینەکانی شاهانەی نوێ سەرسام ببوون بە مۆنۆمێنتەکانی باو و باپیرانیان کە لەو کاتەدا تەمەنی هەزار ساڵ زیاتر بوو
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21523895045625 text=بەو
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21524217032583 text=بەو ئەنجامە
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21524535903125 text=بەو ئەنجامە گەیشت
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21525177015458 text=بەو ئەنجامە گەیشت بە هۆی
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21525497339083 text=بەو ئەنجامە گەیشت بە هۆی زۆریی
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21525815183083 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21526135775000 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاند
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21526456566500 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21526777032041 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێن
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21527097460333 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21527736689416 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لای
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21528055968208 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن ت
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21528376188833 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێ
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21528696201291 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و ن
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21529015308750 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21529656972375 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆ
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21529976042833 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێرد
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21530295610833 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردراب
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21530613928000 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21530935734083 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21531255679125 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21531575184041 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21531895967166 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21532217002958 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21532536945583 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێ
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21532856097833 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21533177116333 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21533495590833 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21533817157041 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دوو
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21534137183541 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دووگیان بوون
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21534456419166 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21534777743916 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت بە
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21535097719041 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت بە پێویستییەکی
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21535417442625 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت بە پێویستییەکی پزیشکی
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21535738568541 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت بە پێویستییەکی پزیشکی هەژمار
+EKV_LIVE_TEXT file=10376614085066511744.wav timeNs=21536056576250 text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت بە پێویستییەکی پزیشکی هەژمار بکرێت
+EKV_LIVE_COST samples=256320 busyMs=1845 flushMs=43 rtf=0.11793170049937578
+EKV_LIVE_FINAL file=10376614085066511744.wav replayEndNs=21537498632416 finalNs=21537542015833 flushMs=43 peak_bytes=185419688 pass=true text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت بە پێویستییەکی پزیشکی هەژمار بکرێت consumed=256320 holes=0 repeats=0 early=0 overflows=0 droppedFrames=0 remainder160ms=320 queuePeakBlocks=0 queueP95ns=52333 maxArrivalLatenessNs=1629667 originNs=21521472246916 firstArrivalNs=21521482899125 lastConsumeNs=21537493318083 error=
+EKV_DECODE id=10376614085066511744 stage=final startNs=21537542185291 endNs=21537961008458
+EKV_LIVE_WHOLE_FILE file=10376614085066511744.wav text=بەو ئەنجامە گەیشت بە هۆی زۆریی سەرنج و هاندانی ئەرێنی کە لە لایەن تاکە مێینە و نێرنەکان بۆی نێردرابوو کە هانی ئەویان دەدات دەرمانی ڕێگری کردن لە دووگیان بوون دەکرێت بە پێویستییەکی پزیشکی هەژمار بکرێت
+EKV_LIVE_REPLAY pass=true
+EKV_ROUTE text=سەعات چەندە؟ action=answer reply=ئێستا کاتژمێر ١١:٢٢ی بەیانییە.
+EKV_TTS_COST chars=30 audioMs=2380 renderMs=149
+EKV_ROUTE text=بیرم بخەرەوە دوای یەک خولەک دەرمانەکەم بخۆم action=reminder reply=بیرت دەخەمەوە: «دەرمانەکەم بخۆم»، ئەمڕۆ سەعات ١١:٢٣ی بەیانی. ڕاستە؟ بڵێ بەڵێ.
+EKV_TTS_COST chars=60 audioMs=4655 renderMs=194
+EKV_TTS_COST chars=6 audioMs=638 renderMs=27
+EKV_TTS_COST chars=9 audioMs=1335 renderMs=58
+EKV_ROUTE text=بەڵێ action=reminder reply=باشە، لە بیرم دەبێت. «دەرمانەکەم بخۆم»، ئەمڕۆ سەعات ١١:٢٣ی بەیانی
+EKV_TTS_COST chars=20 audioMs=1706 renderMs=72
+EKV_TTS_COST chars=44 audioMs=3471 renderMs=151
+EKV_ROUTE text=پەیوەندی بە ٠٧٥٠ ١٢٣ ٤٥ ٦٧ بکە action=call reply=پەیوەندی بە 07501234567 بکەم؟
+EKV_TTS_COST chars=29 audioMs=1230 renderMs=50
+EKV_ROUTE text=نەخێر action=call reply=باشە، پەیوەندی ناکەم.
+EKV_TTS_COST chars=21 audioMs=1811 renderMs=104
+EKV_ROUTE_DONE historyCount=5
