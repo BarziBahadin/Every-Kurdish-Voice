@@ -187,6 +187,13 @@ final class Calling: ObservableObject {
         return true
     }
 
+    /// A tap on a family photo: ask «بەڵێ» first, as for a spoken request.
+    func confirm(_ person: Person) {
+        clear()
+        viaWhatsApp = false
+        ask(person)
+    }
+
     private func ask(_ person: Person) {
         pending = person
         deadline = .now + .seconds(60)

@@ -2462,6 +2462,286 @@
           }
         }
       }
+    },
+    "Family": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خێزان"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Malbat"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خێزان"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خێزان"
+          }
+        }
+      }
+    },
+    "Show family photos": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وێنەی خێزان پیشان بدە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wêneyên malbatê nîşan bide"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وێنەی خێزان پیشان بدە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وێنەی خێزان پیشان بدە"
+          }
+        }
+      }
+    },
+    "Asks before calling": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پێش پەیوەندیکردن دەپرسێت"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Berî lêdanê dipirse"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پێش پەیوەندیکردن دەپرسێت"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پێش پەیوەندیکردن دەپرسێت"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕووکار"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Xuyang"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕووکار"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕووکار"
+          }
+        }
+      }
+    },
+    "Same as iPhone": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وەک ئایفۆن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wek iPhone"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەک ئایفۆن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەک ئایفۆن"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕووناک"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ronî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕووناک"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕووناک"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاریک"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tarî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تاریک"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تاریک"
+          }
+        }
+      }
+    },
+    "High contrast": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کۆنتراستی بەرز"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kontrasta bilind"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کۆنتراستی بەرز"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کۆنتراستی بەرز"
+          }
+        }
+      }
+    },
+    "Display": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیشاندان"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nîşandan"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پیشاندان"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پیشاندان"
+          }
+        }
+      }
+    },
+    "Bold text and darker colours. The iPhone’s Increase Contrast and Bold Text settings also work.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نووسینی ئەستوور و ڕەنگی تۆختر. ڕێکخستنەکانی کۆنتراست و نووسینی ئەستووری ئایفۆنیش کار دەکەن."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nivîsa stûr û rengên tarîtir. Mîhengên kontrast û nivîsa stûr ên iPhone jî dixebitin."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نووسینی ئەستوور و ڕەنگی تۆختر. ڕێکخستنەکانی کۆنتراست و نووسینی ئەستووری ئایفۆنیش کار دەکەن."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نووسینی ئەستوور و ڕەنگی تۆختر. ڕێکخستنەکانی کۆنتراست و نووسینی ئەستووری ئایفۆنیش کار دەکەن."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
