@@ -14,7 +14,8 @@
 
 - **2026-12-14** · Reminders are drafted in `EveryKurdishVoice/Reminders.swift` but untested. They work only after Stop, triggered by "Every Kurdish Voice", "Ovanya" or "ئۆڤانیا" at the start of a transcript.
 - ~~**2026-12-14** · No answer model or Kurdish voice has been chosen.~~ (struck 2026-12-14: answer model chosen, below)
-- **2026-12-14** · Answer model chosen: SoftMaxRD/Qwen3.5-2B-Kurdish-Sorani Q4_K_M (1.29 GB, Apache-2.0) on llama.cpp. Code in `EveryKurdishVoice/Assistant.swift`, comparison in `.scratch/assistant/README.md`. Sorani only; no small model exists for the other three varieties. Not yet run: download needs owner approval. Meta MMS voices are non-commercial, so they're excluded.
+- **2026-12-14** · Answer model chosen: SoftMaxRD/Qwen3.5-2B-Kurdish-Sorani Q4_K_M (1.29 GB, Apache-2.0) on llama.cpp. Code in `EveryKurdishVoice/Assistant.swift`, comparison in `.scratch/assistant/README.md`. Sorani only; no small model exists for the other three varieties. Not yet run: download needs owner approval.
+- **2026-12-14** · Owner: 1.3 GB and even 0.4 GB are too big. Tested the 0.8B Sorani model at 7 sizes (812→322 MB) on the Mac: 1–4 of 10 everyday questions right at every size, even unshrunk. Recommended fixed answers (time, date, battery; `QuickAnswer`, 0 MB) and no model for now. Details: `.scratch/assistant/README.md`. Meta MMS voices are non-commercial, so they're excluded.
 - **2026-12-14** · Locked-screen listening and the wake phrase need a scope decision (D5): iOS doesn't let a third-party app wake on its own name while it isn't running.
 - Waits on reliable live text. See [roadmap Phase 4](../../docs/roadmap.md#phase-4--assistant-february-onward).
 
