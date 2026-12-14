@@ -229,6 +229,11 @@ her.save(to: profileFile)
 expect(FamilyBook.load(from: profileFile) == her, "gender and name saved on the phone")
 let oldJSON = #"{"roles":[]}"#.data(using: .utf8)!
 expect((try? JSONDecoder().decode(FamilyBook.self, from: oldJSON))?.gender == nil, "old family file still loads")
+// Phones set up before the profile existed get one short «دەربارەی خۆت» sheet, once.
+expect(FamilyBook().asksProfile(setupDone: true, asked: false), "old setup, no gender: ask")
+expect(!FamilyBook().asksProfile(setupDone: false, asked: false), "first launch screen already asks")
+expect(!FamilyBook().asksProfile(setupDone: true, asked: true), "asked once, never again")
+expect(!her.asksProfile(setupDone: true, asked: false), "gender set: never ask")
 // Pre-freeze review #3: a spouse linked before the gender changed stays the spouse, reachable and visible.
 var changed = FamilyBook(); changed.link(husband, as: .wife)   // linked as «ژن» while gender was unset
 changed.setGender(.female)

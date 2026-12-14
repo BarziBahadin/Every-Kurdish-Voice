@@ -111,6 +111,7 @@ private struct DictationView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage("continueRecordingInBackground") private var continueRecording = false
     @AppStorage("setupDone") private var setupDone = false
+    @AppStorage("profileAsked") private var profileAsked = false
     @AppStorage("interfaceLanguage") private var language = "ckb"
     @State private var confirmClear = false
     @State private var showSetup = false
@@ -126,6 +127,16 @@ private struct DictationView: View {
 #endif
             return !setupDone
         }, set: { setupDone = !$0 })
+    }
+
+    /// Phones set up before the profile existed: ask once. Swiping it away counts as asked.
+    private var showProfile: Binding<Bool> {
+        Binding(get: {
+#if DEBUG
+            if ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("--") }) { return false }
+#endif
+            return calling.book.asksProfile(setupDone: setupDone, asked: profileAsked)
+        }, set: { if !$0 { profileAsked = true } })
     }
 
     var body: some View {
@@ -178,6 +189,14 @@ private struct DictationView: View {
             .sheet(isPresented: $showFamily) { NavigationStack { FamilySetupView(calling: calling) } }
             .sheet(isPresented: $showSettings, onDismiss: runAfterSettings) {
                 SetupView(dictation: dictation, reminders: reminders, firstLaunch: false, afterSettings: $afterSettings)
+            }
+            .sheet(isPresented: showProfile) {
+                NavigationStack {
+                    CalmForm { ProfileSection() }
+                        .calmList()
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { profileAsked = true } } }
+                }
+                .presentationDetents([.medium])
             }
             .fullScreenCover(isPresented: showFirstLaunch) {
                 SetupView(dictation: dictation, reminders: reminders, firstLaunch: true, afterSettings: $afterSettings)
@@ -732,11 +751,9 @@ private struct SetupView: View {
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("highContrast") private var highContrast = false
     @AppStorage(Calling.whatsAppKey) private var allowWhatsApp = false
+    @AppStorage("profileAsked") private var profileAsked = false
     /// Sorani until the family member picks another variety here.
     @State private var variety = LanguageSettings().current
-    /// The user's profile lives in the family book: on the phone only, never backed up or sent.
-    @State private var gender = AppObjects.calling.book.gender
-    @State private var name = AppObjects.calling.book.name ?? ""
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -775,22 +792,7 @@ private struct SetupView: View {
                     Text("You can change this later in Settings.")
                 }
 
-                Section {
-                    HStack(spacing: 12) {
-                        genderButton(.male, "Man")
-                        genderButton(.female, "Woman")
-                    }
-                    .padding(.vertical, 6)
-                    TextField("Name (optional)", text: $name)
-                        .font(.title3)
-                        .frame(minHeight: 52)
-                } header: {
-                    Text("About you")
-                } footer: {
-                    Text("Stays on this iPhone only.")
-                }
-                .onChange(of: gender) { saveProfile() }
-                .onChange(of: name) { saveProfile() }
+                ProfileSection()
 
                 Section {
                     NavigationLink {
@@ -872,7 +874,8 @@ private struct SetupView: View {
             .navigationBarTitleDisplayMode(firstLaunch ? .large : .inline)
             .safeAreaInset(edge: .bottom) {
                 if firstLaunch {
-                    Button { setupDone = true } label: {
+                    // The first-launch screen already asked «دەربارەی خۆت»: no second sheet after Start.
+                    Button { profileAsked = true; setupDone = true } label: {
                         Text("Start")
                             .font(.title3.weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 44)
@@ -893,6 +896,31 @@ private struct SetupView: View {
             }
         }
         .disabled(dictation.isBusy || dictation.isRecording)
+    }
+}
+
+/// «دەربارەی خۆت»: gender and an optional name. Lives in the family book: on the phone only, never backed up or sent.
+private struct ProfileSection: View {
+    @State private var gender = AppObjects.calling.book.gender
+    @State private var name = AppObjects.calling.book.name ?? ""
+
+    var body: some View {
+        Section {
+            HStack(spacing: 12) {
+                genderButton(.male, "Man")
+                genderButton(.female, "Woman")
+            }
+            .padding(.vertical, 6)
+            TextField("Name (optional)", text: $name)
+                .font(.title3)
+                .frame(minHeight: 52)
+        } header: {
+            Text("About you")
+        } footer: {
+            Text("Stays on this iPhone only.")
+        }
+        .onChange(of: gender) { saveProfile() }
+        .onChange(of: name) { saveProfile() }
     }
 
     private func genderButton(_ value: Gender, _ label: LocalizedStringKey) -> some View {

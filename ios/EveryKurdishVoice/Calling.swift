@@ -78,6 +78,9 @@ struct FamilyBook: Codable, Equatable {
         if !roles[role, default: []].contains(person) { roles[role, default: []].append(person) }
     }
 
+    /// Phones set up before the profile existed get one short «دەربارەی خۆت» sheet; new phones see it at first launch.
+    func asksProfile(setupDone: Bool, asked: Bool) -> Bool { setupDone && gender == nil && !asked }
+
     /// A spouse linked before the gender changed stays the spouse: moved to the role the new gender shows,
     /// so it is never hidden from the Family list or unreachable by «خێزان» / «هاوسەر».
     mutating func setGender(_ new: Gender?) {
