@@ -1,0 +1,15 @@
+{
+  "id": "barzybahadin/ekv-sorani-160",
+  "title": "ekv-sorani-160",
+  "code_file": "ekv-sorani-160.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": ["barzybahadin/ekv-sorani-live"],
+  "model_sources": []
+}

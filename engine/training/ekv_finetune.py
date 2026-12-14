@@ -205,7 +205,7 @@ def find_wav(root, split, name):
 
 # ---------------------------------------------------------------- model
 
-def build_from_jit(jit_path):
+def build_from_jit(jit_path, chunk=None):
     import torch
     from decoder import Decoder
     from joiner import Joiner
@@ -216,7 +216,7 @@ def build_from_jit(jit_path):
     cfg = dict(downsampling_factor=g("downsampling_factor"), num_encoder_layers=g("num_encoder_layers"),
                encoder_dim=g("encoder_dim"), encoder_unmasked_dim=g("encoder_unmasked_dim"),
                query_head_dim=g("query_head_dim"), value_head_dim=g("value_head_dim"), num_heads=g("num_heads"),
-               cnn_module_kernel=g("cnn_module_kernel"), chunk_size=g("chunk_size"),
+               cnn_module_kernel=g("cnn_module_kernel"), chunk_size=(chunk,) if chunk else g("chunk_size"),
                left_context_frames=g("left_context_frames"), vocab_size=jit.decoder.vocab_size,
                blank_id=jit.decoder.blank_id, context_size=jit.decoder.context_size)
     model = Transducer(cfg)
@@ -570,6 +570,9 @@ def main():
     p.add_argument("--model-dir", help="use local model files instead of downloading")
     p.add_argument("--icefall-dir", help="use local icefall model source")
     p.add_argument("--data-dir", help="use local FLEURS files instead of downloading")
+    p.add_argument("--chunk", type=int, help="train and export at this chunk (frames of 20 ms; 8 = 160 ms). "
+                   "Default: the release's 16 (320 ms). Must be a multiple of 8")
+    p.add_argument("--init", help="start from this state_dict (a previous run's best.pt) instead of the release")
     a = p.parse_args()
     t_start = time.time()
     random.seed(0)
@@ -600,7 +603,10 @@ def main():
     else:
         tr_split, ev_split, te_split = "train", "dev", "test"
 
-    model, cfg = build_from_jit(mdir / "model.pt")
+    model, cfg = build_from_jit(mdir / "model.pt", a.chunk)
+    if a.init:
+        model.load_state_dict(torch.load(a.init, map_location="cpu"), strict=True)
+        log("initialised from", a.init)
     model.to(device)
     set_batch_count(model, 100_000)
     train = prepare(rows["train"], ddir, tr_split, sp, True)
@@ -608,7 +614,8 @@ def main():
     test = prepare(rows["test"], ddir, te_split, sp, False)
 
     results = {"model": "Amin-khattab/sorani-zipformer2-streaming@020d828", "data": "FLEURS ckb_iq @70bb2e84",
-               "decoding": "streaming 320 ms, greedy, one symbol per frame", "epochs": []}
+               "init": a.init, "decoding": f"streaming {cfg['chunk_size'][0] * 20} ms, greedy, one symbol per frame",
+               "epochs": []}
     ckpt = work / "ckpt.pt"
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-6)
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
