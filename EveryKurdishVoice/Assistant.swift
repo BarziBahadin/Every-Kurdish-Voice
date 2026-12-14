@@ -13,12 +13,60 @@ enum QuickAnswer {
     typealias Place = (latitude: Double, longitude: Double)
     static let erbil: Place = (36.19, 44.01)
 
-    /// Returns nil when the question is not one of the fixed ones.
+    /// What the app must do after speaking the reply. Run it with `perform()` on the main thread.
+    enum Action: Equatable { case torch(on: Bool), brightness(up: Bool), stop }
+
+    struct Reply: Equatable {
+        let text: String
+        var action: Action? = nil
+    }
+
+    /// The last reply spoken, for "repeat that". Other features (reminders, calling) may set it too.
+    static var lastReply: String?
+
+    /// Returns nil when the question or command is not one of the fixed ones.
     /// `place` is the phone's last known location; without it prayer times are given for Erbil.
-    static func answer(_ question: String, now: Date = .now, place: Place? = nil, timeZone: TimeZone = .current) -> String? {
+    static func answer(_ question: String, now: Date = .now, place: Place? = nil, timeZone: TimeZone = .current) -> Reply? {
         let q = normalize(question)
         let kurmanji = q.unicodeScalars.contains { ("a"..."z").contains($0) && $0 != "x" || "çêîşû".unicodeScalars.contains($0) }
         let has = { (words: [String]) in words.contains { q.contains($0) } }
+        // Commands: Sorani, Badini (Arabic script) and Kurmanji (Latin) wordings.
+        if q.split(separator: " ").count <= 4, has(["دووبارە", "دوبارە", "چیت گوت", "چیت وت", "جارێکی تر بیڵێ", "جارەکا دی", "dubare", "careke din", "te çi got"]) {
+            guard let last = lastReply else { return Reply(text: kurmanji ? "Min hîn tiştek negotiye." : "هێشتا هیچم نەگوتووە.") }
+            return Reply(text: last)
+        }
+        let reply = command(q, has: has, kurmanji: kurmanji)
+            ?? fixedText(q, has: has, kurmanji: kurmanji, now: now, place: place, timeZone: timeZone).map { Reply(text: $0) }
+        if let reply, reply.action != .stop { lastReply = reply.text }
+        return reply
+    }
+
+    private static func command(_ q: String, has: ([String]) -> Bool, kurmanji: Bool) -> Reply? {
+        let ok = kurmanji ? "Baş e." : "باشە."
+        if q.split(separator: " ").count <= 3,
+           has(["بوەستە", "ڕاوەستە", "راوەستە", "وەستە", "بەسە", "بێدەنگ بە", "بێدەنگبە", "raweste", "bisekine", "bes e", "bêdeng be"]) {
+            return Reply(text: ok, action: .stop)
+        }
+        if has(["چرا", "لایت", "فلاش", "گڵۆپ", "çira", "fener", "flaş", "lampe"]) {
+            if has(["بکوژێنەوە", "بکوژێنە", "بکوژینە", "کوژاندنەوە", "ڤەمرینە", "دابخە", "بگرە", "vemirîne", "bitefîne", "bigire"]) {
+                return Reply(text: kurmanji ? "Çira hate girtin." : "چراکە کوژایەوە.", action: .torch(on: false))
+            }
+            if has(["هەڵکە", "هەڵبکە", "هەلکە", "داگیرسێنە", "بکەرەوە", "ڤەکە", "veke", "vêxe", "pêxe"]) {
+                return Reply(text: kurmanji ? "Çira hate vêxistin." : "چراکە داگیرسا.", action: .torch(on: true))
+            }
+        }
+        if has(["ڕووناکی", "رووناکی", "روناکی", "روناهی", "ڕووناهی", "شاشە", "ronahî", "ronahiy", "ekran"]) {
+            if has(["زیاد", "ڕووناکتر", "روناکتر", "زێدە", "زیدە", "بەرز", "zêde", "ronîtir", "bilind"]) {
+                return Reply(text: kurmanji ? "Ekran ronîtir bû." : "شاشەکە ڕووناکتر کرا.", action: .brightness(up: true))
+            }
+            if has(["کەم", "کێم", "تاریکتر", "نزم", "kêm", "tarîtir", "nizm"]) {
+                return Reply(text: kurmanji ? "Ekran tarîtir bû." : "شاشەکە تاریکتر کرا.", action: .brightness(up: false))
+            }
+        }
+        return nil
+    }
+
+    private static func fixedText(_ q: String, has: ([String]) -> Bool, kurmanji: Bool, now: Date, place: Place?, timeZone: TimeZone) -> String? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let formatter = DateFormatter()
@@ -241,6 +289,32 @@ enum QuickAnswer {
 #endif
     }
 }
+
+#if canImport(UIKit)
+import AVFoundation
+
+extension QuickAnswer.Action {
+    /// Runs the command. Returns a Kurdish sentence to say if it failed, nil on success. `.stop` is the app's job.
+    @MainActor func perform() -> String? {
+        switch self {
+        case .torch(let on):
+            guard let camera = AVCaptureDevice.default(for: .video), camera.hasTorch, (try? camera.lockForConfiguration()) != nil else {
+                return "ببورە، چراکە کار ناکات."
+            }
+            camera.torchMode = on ? .on : .off
+            camera.unlockForConfiguration()
+        case .brightness(let up):
+            guard let screen = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.screen }).first else {
+                return "ببورە، ناتوانم ڕووناکی بگۆڕم."
+            }
+            screen.brightness = min(1, max(0.05, screen.brightness + (up ? 0.25 : -0.25)))
+        case .stop:
+            break
+        }
+        return nil
+    }
+}
+#endif
 
 /// Answers a question in Sorani Kurdish with SoftMaxRD/Qwen3.5-2B-Kurdish-Sorani (Q4_K_M GGUF) on llama.cpp.
 /// Keeps the conversation for follow-up questions. Not thread-safe: call from one background queue.
