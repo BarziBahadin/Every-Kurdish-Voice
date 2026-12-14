@@ -29,3 +29,15 @@ Kurmanji and Badini work too («Bîne bîra min saet 5 dermanê xwe vexwim»). E
 - **Speed:** on an iPhone 17 Pro Max, live Sorani text keeps up at about 0.12× real time, and the final text is ready about 45 ms after the audio ends. Other varieties take about 1–2 s per sentence after you stop.
 - **Accuracy:** good enough to read but not perfect. Expect to fix some words, especially in Kurmanji and Southern Kurdish. See [RESULTS.md](RESULTS.md).
 - **Not finished:** live text is Sorani only; the wake word «برادەر» with the phone locked isn't tested on the phone yet; there are no spoken replies in this entry. Full list: [What doesn't work yet](RESULTS.md#what-doesnt-work-yet).
+
+## The entry build
+
+Build the app with the **Entry** configuration (Xcode: Product › Scheme › Edit Scheme › Run › Build Configuration › Entry):
+
+```bash
+xcodebuild -project ios/EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Entry -destination 'generic/platform=iOS' build
+```
+
+- No text-to-speech: it links the sherpa-onnx `no-tts` library, and `Speaker.swift` is left out (`EXCLUDED_SOURCE_FILE_NAMES`).
+- Replies are shown as text only; the "Read reply" button is hidden (`#if !ENTRY`).
+- `.scratch/entry-build/check.sh` proves it from the linker map: no espeak-ng, no TTS objects, no Speaker.

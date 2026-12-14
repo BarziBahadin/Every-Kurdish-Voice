@@ -359,6 +359,7 @@ private struct DictationView: View {
                 .font(.title2.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
+#if !ENTRY  // the entry build shows replies as text only
             if reminders.voiceUnavailable {
                 Text("No matching Kurdish voice is available on this iPhone.")
                     .secondaryText()
@@ -371,6 +372,7 @@ private struct DictationView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.large)
             }
+#endif
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal)
@@ -1298,7 +1300,9 @@ private final class DictationSession: NSObject, ObservableObject {
     private let wakeMicrophone = WakeMicrophone()
     private var wakeTask: Task<Void, Never>?
     @Published private(set) var isWakeListening = false
-    private var speakers: [Speaker.Variety: Speaker] = [:]
+#if !ENTRY
+    private var speakers: [VoiceVariety: Speaker] = [:]
+#endif
     private var speakTask: Task<Void, Never>?
 
 #if DEBUG
@@ -1462,7 +1466,8 @@ private final class DictationSession: NSObject, ObservableObject {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         QuickAnswer.lastReply = text  // so «دووبارە» repeats any reply, not only answers
-        let variety: Speaker.Variety = text.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .kurmanji : .sorani
+#if !ENTRY  // the entry build has no Kurdish voice: replies stay on screen as text
+        let variety: VoiceVariety = text.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .kurmanji : .sorani
         speakTask = Task {
             do {
                 // shortcut: loads (~0.5 s) and renders on the main actor; move off it if the UI stutters.
@@ -1475,6 +1480,7 @@ private final class DictationSession: NSObject, ObservableObject {
 #endif
             }
         }
+#endif
     }
 
     func startRecording(calibrate: Bool = false) {
@@ -1666,7 +1672,7 @@ private final class DictationSession: NSObject, ObservableObject {
                 languageSettings.answerSwitch(yes: yes)
                 if yes { UserDefaults.standard.set(variety.code, forKey: "interfaceLanguage") }
                 history?.record(text: text)
-                let voice: Speaker.Variety = (yes ? variety : languageSettings.current).voice == "kurmanji" ? .kurmanji : .sorani
+                let voice: VoiceVariety = (yes ? variety : languageSettings.current).voice == "kurmanji" ? .kurmanji : .sorani
                 answer = (yes ? Reply.done : Reply.cancelled).text(voice)
                 speak(answer)
                 return

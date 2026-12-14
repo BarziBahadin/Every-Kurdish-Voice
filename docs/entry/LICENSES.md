@@ -4,9 +4,9 @@ Every licence below was read from its source page on 14 December 2026 (Hugging F
 
 ## Disclaimer
 
-> No licence was listed by the developer; used for research and demo, full credit to Amin-khattab. Everything else is Apache-2.0, CC BY or CC0.
+> No licence was listed by the developer; used for research and demo, full credit to Amin-khattab. Everything else is Apache-2.0, MIT, CC BY or CC0.
 
-> ⚠️ **Correction pending the owner's decision:** the second sentence isn't accurate yet. The runtimes (whisper.cpp, ONNX Runtime, OpenAI Whisper, piper-phonemize) are **MIT**. The current build also links **espeak-ng, GPL-3.0**, through the sherpa-onnx text-to-speech build. Accurate wording would be "Everything else is Apache-2.0, MIT, CC BY or CC0", once the app switches back to the sherpa-onnx `no-tts` build (or names espeak-ng with its GPL notice).
+> Corrected 2026-12-14 (owner decision in `brain/decisions.md`): the runtimes are MIT, so "MIT" is now named. The entry build uses the sherpa-onnx `no-tts` library and has no voices, so no GPL code is in the app. An earlier note here said espeak-ng (GPL) was linked; that was wrong: the main build was already `no-tts`. Only the spoken-replies branch ever used the TTS library.
 
 ## Models in the app
 
@@ -36,7 +36,7 @@ These spoken-reply voices are **CC BY-NC 4.0 (non-commercial)**, so they're left
 | [ONNX Runtime 1.27.0](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.27.0) | MIT | © Microsoft Corporation, plus third-party notices (`onnxruntime-LICENSE.txt`) |
 | [sherpa-onnx v1.13.4](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.4) | Apache-2.0 | k2-fsa |
 | piper-phonemize (inside the sherpa-onnx TTS build) | MIT | © 2023 Michael Hansen |
-| **espeak-ng** (inside the sherpa-onnx TTS build) | **GPL-3.0-or-later** | Must be removed (use the `no-tts` build), or shipped with the GPL text and a source offer |
+| **espeak-ng** (only in the sherpa-onnx TTS build) | **GPL-3.0-or-later** | Not in the entry: it uses the `no-tts` build (checked with `.scratch/entry-build/check.sh`) |
 | [icefall](https://github.com/k2-fsa/icefall) | Apache-2.0 | Used only to export the live model; not in the app |
 
 ## Data
@@ -56,6 +56,6 @@ These spoken-reply voices are **CC BY-NC 4.0 (non-commercial)**, so they're left
 
 ## To fix before submitting
 
-1. Decide the GPL question: switch to sherpa-onnx `no-tts` (spoken replies are out of the entry anyway), or ship espeak-ng's GPL text and source.
+1. ~~Decide the GPL question~~ Done 2026-12-14: the `Entry` build configuration uses sherpa-onnx `no-tts` and leaves out Speaker.
 2. Then correct the disclaimer's second sentence to include MIT.
 3. `SampleAttribution.txt` in the app still says ONNX Runtime 1.24.4 (now 1.27.0). It credits DOLMA to "Razhan Hameed and coauthors", but the card names no authors; use the card's suggested credit.
