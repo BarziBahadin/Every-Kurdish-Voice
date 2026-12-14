@@ -204,6 +204,7 @@ private struct DictationView: View {
                             }
                             .confirmationDialog("Clear this text?", isPresented: $confirmClear, titleVisibility: .visible) {
                                 Button("Clear text", role: .destructive, action: { dictation.cancelQuestions(); dictation.reset() })
+                                Button("No", role: .cancel) {}
                             }
                         }
                     }
@@ -557,6 +558,7 @@ private struct HistoryList: View {
                         .disabled(history.entries.isEmpty)
                         .confirmationDialog("Delete all history?", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
                             Button("Delete All", role: .destructive) { history.deleteAll() }
+                            Button("No", role: .cancel) {}
                         }
                 }
             }

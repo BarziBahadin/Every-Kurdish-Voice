@@ -7,7 +7,7 @@ enum Routing {
         if callWaiting { return true }
         if ReminderParser.parse(text) != nil || ReminderCommand.parse(text) != nil { return false }
         let callTarget = CallMatcher.role(in: text) != nil || CallMatcher.number(in: text) != nil || CallMatcher.isHelp(text)
-        return callTarget || QuickAnswer.answer(text) == nil
+        return callTarget || !QuickAnswer.knows(text)
     }
 }
 

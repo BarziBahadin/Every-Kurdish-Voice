@@ -123,7 +123,7 @@
         "ckb": {
           "stringUnit": {
             "state": "translated",
-            "value": "گوێ مەگرە"
+            "value": "گوێگرتن بوەستێنە"
           }
         },
         "kmr": {
@@ -135,13 +135,13 @@
         "sdh": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "گوێ مەگرە"
+            "value": "گوێگرتن بوەستێنە"
           }
         },
         "hac": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "گوێ مەگرە"
+            "value": "گوێگرتن بوەستێنە"
           }
         }
       }

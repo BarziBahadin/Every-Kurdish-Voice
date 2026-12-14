@@ -37,3 +37,18 @@ Tests: `.scratch/assistant/tests/main.swift` passes 101/101, including new check
 | 15 | `Routing.swift` | `callingFirst` calls `QuickAnswer.answer(text)` just to test it, which also overwrites "repeat that" memory (`lastReply`) | Not a spelling issue, but a bug: "repeat" may repeat an answer that was never spoken. Add a side-effect-free check. |
 
 Words the research could only weakly confirm (need a native speaker): پاتری vs باتری (ckb.wikipedia: 67 vs 26 hits), بیرخستنەوە, ئایار.
+
+## Round 2 · owner's choices applied (14 December 2026, owner: "OK to all")
+
+| Item | File(s) | Now |
+| --- | --- | --- |
+| 6 o'clock | `Assistant.swift` (time, prayer, help), `SpokenText.swift` (spoken reminder), `Reminders.swift` (example) | «سەعات» everywhere spoken or shown. «کاتژمێر» is still understood as input. |
+| 7 part of day | `KurdishText.partOfDay`, used by `Assistant.swift`, `Reminders.swift` (`KurdishTime.clock`), `SpokenText.swift` | One table: 5–12 بەیانی, 12–15 نیوەڕۆ, 15–20 ئێوارە, else شەو. Spoken «دوای نیوەڕۆ» and Kurmanji «piştî nîvro» are gone. |
+| 8 locked | String Catalog | «قوفڵە», as in `ListenIntent.swift` |
+| 9 phone | String Catalog (6 strings) | «مۆبایل» instead of «ئایفۆن» |
+| 10–11 buttons | both String Catalogs | Command style: «بوەستە», «پاشەکەوتی بکە», «لەبەری بگرەوە», «بیسڕەوە», «هەمووی بسڕەوە», «لایبە», «دواتر», «بینێرە», «دەستکاری بکە», «ڕێکخستنەکان بکەرەوە», «وەڵامەکە بخوێنەوە», «ئاستی دەنگ بسڕەوە», «دەقەکە بسڕەوە», «گوێگرتن بوەستێنە». Sorani, Southern and Hawrami share these values, as before. |
+| 12 cancel | `EveryKurdishVoiceApp.swift` + String Catalog | The yes/no dialogs (clear text, delete all history) now have «نا» (new key "No"). The toolbar «هەڵوەشاندنەوە» is unchanged: it isn't a yes/no screen. |
+| 15 repeat bug | `Routing.swift`, `Assistant.swift` | `Routing.callingFirst` now uses `QuickAnswer.knows`, which leaves "repeat that" memory alone. |
+
+Still open: 13 (Badini «نەهـ») and 14 (Hawrami final ه) wait for a native speaker. The general "Cancel" button text is still a verbal noun.
+Tests: answers 104/104, spoken text all pass, reminders 127/127. The app builds for iPhone.

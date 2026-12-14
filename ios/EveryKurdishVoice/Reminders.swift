@@ -520,7 +520,7 @@ struct ReminderList: View {
                     Text("Ask for “next reminder”, then say “next”. Ask for “date”, then say “day after”.")
                     Text("ئۆڤانیا بیرخستنەوەی داهاتوو · دواتر")
                     Text("ئۆڤانیا ئەمڕۆ · ڕۆژی دواتر")
-                    Text("ئۆڤانیا بیرخستنەوە دەرمان ڕۆژانە کاتژمێر نۆ")
+                    Text("ئۆڤانیا بیرخستنەوە دەرمان ڕۆژانە سەعات نۆ")
                     Text("After edit, record “at 9:30 evening”, “weekly” or “rename medicine”. For duplicate titles, record the number shown. Each reply expires after 60 seconds.")
                     Text("Record morning or evening if asked. Weekly starts at the next occurrence of the time. For other times, use the editor. Confirm changes by recording a spoken yes.")
                 }
@@ -651,16 +651,11 @@ enum KurdishTime {
         let hour = calendar.component(.hour, from: date), minute = calendar.component(.minute, from: date)
         let h12 = hour % 12 == 0 ? 12 : hour % 12
         let time = digits(minute == 0 ? "\(h12)" : String(format: "%d:%02d", h12, minute), dialect)
-        let part = switch hour {
-        case 5..<12: ["بەیانی", "sibehê", "سپێدێ"]
-        case 12..<15: ["نیوەڕۆ", "nîvro", "نیڤرۆ"]
-        case 15..<20: ["ئێوارە", "êvarê", "ئێڤارێ"]
-        default: ["شەو", "şevê", "شەڤێ"]
-        }
+        let part = KurdishText.partOfDay(hour)
         switch dialect {
-        case .sorani: return "سەعات \(time)ی \(part[0])"
-        case .kurmanji: return "saet \(time) \(part[1])"
-        case .badini: return "سەعەت \(time) \(part[2])"
+        case .sorani: return "سەعات \(time)ی \(part.sorani)"
+        case .kurmanji: return "saet \(time) \(part.kurmanji)"
+        case .badini: return "سەعەت \(time) \(part.badini)"
         }
     }
 
