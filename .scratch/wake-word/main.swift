@@ -1,5 +1,5 @@
 // Self-check for WakeWord and WakeGate. From the repo root:
-// swiftc EveryKurdishVoice/WakeWord.swift EveryKurdishVoice/KurdishText.swift .scratch/wake-word/main.swift -o /tmp/wake-check && /tmp/wake-check
+// swiftc ios/EveryKurdishVoice/WakeWord.swift ios/EveryKurdishVoice/KurdishText.swift .scratch/wake-word/main.swift -o /tmp/wake-check && /tmp/wake-check
 import Foundation
 var failed = 0
 func check(_ ok: Bool, _ what: String) { if !ok { failed += 1; print("FAIL", what) } }
