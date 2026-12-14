@@ -20,9 +20,13 @@ struct Reminder: Identifiable, Codable, Equatable {
                                              repeats: frequency != .once)
     }
 
-    var summary: String {
-        let next = trigger.nextTriggerDate()?.formatted(date: .abbreviated, time: .shortened) ?? "Past time"
-        return "\(title) · \(frequency.rawValue) · \(next)"
+    var summary: String { summary(.sorani) }
+
+    func summary(_ dialect: Dialect, now: Date = .now, calendar: Calendar = .current) -> String {
+        let when = trigger.nextTriggerDate().map {
+            KurdishTime.when($0, frequency: frequency, dialect: dialect, now: now, calendar: calendar)
+        } ?? Phrase.pastTime.text(dialect)
+        return "«\(title)»، \(when)"
     }
 }
 
@@ -89,8 +93,8 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
         return false
     }
 
-    private let morning = ["am", "morning", "بەیانی"]
-    private let evening = ["pm", "evening", "ئێوارە", "شەو"]
+    private let morning = ["am", "morning", "بەیانی", "sibehê", "سپێدێ"]
+    private let evening = ["pm", "evening", "ئێوارە", "شەو", "êvarê", "şev", "ئێڤارێ", "شەڤ"]
     private let frequencies: [String: Reminder.Frequency] = [
         "once": .once, "جارێک": .once, "daily": .daily, "ڕۆژانە": .daily,
         "weekly": .weekly, "هەفتانە": .weekly
@@ -117,7 +121,7 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
             fields.weekday = Calendar.current.component(.weekday, from: item.date)
         }
         guard let date = Calendar.current.nextDate(after: .now, matching: fields, matchingPolicy: .strict) else {
-            message = "Choose a different time."
+            message = Phrase.futureTime.text(dialect)
             return
         }
         var updated = item
@@ -129,7 +133,7 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
         var item = editing ?? Reminder()
         var parts = words
         if editing != nil, let first = parts.first {
-            if ["rename", "ناو"].contains(first), parts.count > 1 {
+            if ["rename", "ناو", "nav", "ناڤ"].contains(first), parts.count > 1 {
                 item.title = parts.dropFirst().joined(separator: " ")
                 propose(item)
                 return
@@ -150,7 +154,7 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
               let minute, (0...59).contains(minute),
               let marker = parts.popLast(), ["at", "کاتژمێر", "سەعات"].contains(marker) else {
             if editing == nil { draft = Reminder(title: words.joined(separator: " ")) }
-            else { message = "Time unclear. Nothing changed." }
+            else { message = Phrase.timeUnclear.text(dialect) }
             return
         }
         var day: Date?
@@ -163,16 +167,16 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
             parts.removeLast()
         }
         if editing == nil { item.title = parts.joined(separator: " ") }
-        else if !parts.isEmpty { message = "Unexpected words. Nothing changed."; return }
+        else if !parts.isEmpty { message = Phrase.timeUnclear.text(dialect); return }
         guard !item.title.isEmpty else { draft = item; return }
         if explicit { proposeTime(item, hour: hour, minute: minute, period: period, day: day) }
-        else { ask(.period(item, hour, minute, day), "Morning or evening? · بەیانی یان ئێوارە؟") }
+        else { ask(.period(item, hour, minute, day), Phrase.morningOrEvening.text(dialect)) }
     }
 
     private func select(_ item: Reminder, remove: Bool) {
         if remove { propose(item, remove: true) }
         else {
-            ask(.edit(item), "\(item.summary)\nSay “at 9:30 morning”, “daily” or “rename” and a title.\nکاتژمێر نۆ بەیانی · ڕۆژانە · ناو")
+            ask(.edit(item), item.summary(dialect) + "\n" + Phrase.editHelp.text(dialect))
         }
     }
 
@@ -187,6 +191,8 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
     private var lastReminder: UUID?
     private var lastDay: Date?
     @Published private(set) var voiceUnavailable = false
+    /// Replies follow the dialect of the last sentence that showed one; a lone "بەڵێ" keeps it.
+    private(set) var dialect = Dialect.sorani
 
     func newConversation() {
         clear()
@@ -219,11 +225,11 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
     private func answer(_ request: String) async -> Bool {
         switch request {
         case "time", "کاتژمێر چەندە", "saet çend e":
-            message = Date.now.formatted(date: .omitted, time: .shortened)
+            message = KurdishTime.clock(.now, dialect: dialect)
         case "date", "ئەمڕۆ", "îro", "tomorrow", "سبەی", "sibê":
             let tomorrow = ["tomorrow", "سبەی", "sibê"].contains(request)
             lastDay = Calendar.current.date(byAdding: .day, value: tomorrow ? 1 : 0, to: .now)
-            message = lastDay?.formatted(date: .complete, time: .omitted) ?? ""
+            message = lastDay.map { KurdishTime.fullDate($0, dialect: dialect) } ?? ""
         case "next reminder", "بیرخستنەوەی داهاتوو", "next", "دواتر":
             let followUp = ["next", "دواتر"].contains(request)
             await refresh()
@@ -234,7 +240,7 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
                 next = items.dropFirst(index + 1).first
             } else { next = items.first }
             lastReminder = next?.id
-            message = next?.summary ?? "بیرخستنەوەی تر نییە"
+            message = next?.summary(dialect) ?? Phrase.noMore.text(dialect)
         default: return false
         }
         return true
@@ -264,36 +270,37 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
         let key = item.id.uuidString
         if cancel {
             center.removePendingNotificationRequests(withIdentifiers: [key])
-            message = "Reminder cancelled."
+            message = Phrase.cancelled.text(dialect)
         } else {
             do {
                 guard try await center.requestAuthorization(options: [.alert, .sound]) else {
-                    message = "Allow notifications in Settings to schedule reminders."
+                    message = Phrase.allowNotifications.text(dialect)
                     return
                 }
                 guard !Task.isCancelled else { return }
                 let trigger = item.trigger
                 guard trigger.nextTriggerDate() != nil else {
-                    message = "Choose a future time."
+                    message = Phrase.futureTime.text(dialect)
                     return
                 }
                 let content = UNMutableNotificationContent()
-                content.title = "Every Kurdish Voice"
+                content.title = Phrase.notificationTitle.text(dialect)
                 content.body = item.title
                 content.sound = .default
                 content.userInfo = ["reminder": try JSONEncoder().encode(item)]
                 try await center.add(UNNotificationRequest(identifier: key, content: content, trigger: trigger))
-                message = "Scheduled · \(item.summary)"
+                message = Phrase.scheduled.text(dialect) + " " + item.summary(dialect)
             } catch {
-                message = error.localizedDescription
+                message = Phrase.failed.text(dialect)
+                print("Reminder scheduling failed: \(error)")
             }
         }
         await refresh()
     }
 
     func propose(_ item: Reminder, remove: Bool = false) {
-        let action = remove ? "Cancel" : items.contains(where: { $0.id == item.id }) ? "Update" : "Save"
-        ask(.confirm(item, remove: remove), "\(action) \(item.summary)?")
+        let action: Phrase = remove ? .confirmCancel : items.contains(where: { $0.id == item.id }) ? .confirmUpdate : .confirmSave
+        ask(.confirm(item, remove: remove), action.text(dialect).replacingOccurrences(of: "%@", with: item.summary(dialect)))
     }
 
     private func ask(_ next: FollowUp, _ prompt: String) {
@@ -305,16 +312,17 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
             try? await Task.sleep(for: .seconds(60))
             guard !Task.isCancelled else { return }
             clear()
-            message = "Request expired. Nothing changed."
+            message = Phrase.expired.text(dialect)
         }
     }
 
     func receive(_ text: String) async {
         stopSpeaking()
+        if let spoken = Dialect.of(text) { dialect = spoken }
         let words = text.lowercased().split { $0.isWhitespace || ($0.isPunctuation && $0 != ":") }.map(String.init)
         if let step = followUp {
             clear()
-            message = "Nothing changed."
+            message = Phrase.nothingChanged.text(dialect)
             guard ContinuousClock.now < deadline, let first = words.first,
                   !["no", "نەخێر", "نا", "cancel"].contains(first) else { return }
             switch step {
@@ -327,10 +335,17 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
                 select(matches[index - 1], remove: remove)
                 return
             case let .edit(item):
+                if let request = ReminderParser.parse("بیرخستنەوە " + text), let date = request.date {
+                    var updated = item
+                    updated.date = date
+                    if request.frequency != .once { updated.frequency = request.frequency }
+                    propose(updated)
+                    return
+                }
                 schedule(words, editing: item)
                 return
             case let .confirm(item, cancel):
-                guard words.count == 1, ["yes", "بەڵێ", "بەڵی", "erê", "ئەرێ"].contains(first) else { return }
+                guard words.count <= 2, ["yes", "بەڵێ", "بەڵی", "erê", "ere", "ئەرێ", "ئا", "a", "باشە", "belê", "bele"].contains(first) else { return }
                 message = ""
                 await commit(item, cancel: cancel)
                 return
@@ -350,7 +365,7 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
         }
         if let lastDay, ["day after", "ڕۆژی دواتر"].contains(words.joined(separator: " ")) {
             self.lastDay = Calendar.current.date(byAdding: .day, value: 1, to: lastDay)
-            message = self.lastDay?.formatted(date: .complete, time: .omitted) ?? ""
+            message = self.lastDay.map { KurdishTime.fullDate($0, dialect: dialect) } ?? ""
             return
         }
         let command: [String]
@@ -378,12 +393,12 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
             }
             let remove = verb == "cancel" || verb == "هەڵوەشاندنەوە"
             if matches.isEmpty {
-                message = "No matching reminder."
+                message = Phrase.noMatch.text(dialect)
             } else if matches.count == 1 {
                 select(matches[0], remove: remove)
             } else {
-                let choices = matches.enumerated().map { "\($0.offset + 1). \($0.element.summary)" }
-                ask(.choose(matches, remove: remove), "Which number? · کام ژمارە؟\n" + choices.joined(separator: "\n"))
+                let choices = matches.enumerated().map { "\(KurdishTime.digits(String($0.offset + 1), dialect)). \($0.element.summary(dialect))" }
+                ask(.choose(matches, remove: remove), Phrase.whichNumber.text(dialect) + "\n" + choices.joined(separator: "\n"))
             }
         default: break
         }
@@ -465,6 +480,134 @@ struct ReminderEditor: View {
     }
 }
 
+// MARK: - Kurdish replies
+
+enum Dialect {
+    case sorani, kurmanji, badini  // kurmanji: Latin letters; badini: Kurmanji in Arabic script
+
+    /// nil when one short word can't tell (Sorani «ئەرێ» is also Badini "yes").
+    static func of(_ text: String) -> Dialect? {
+        let words = text.split { $0.isWhitespace || $0.isPunctuation }
+        guard let first = words.first?.unicodeScalars.first else { return nil }
+        if first.value < 0x0600 { return first.properties.isAlphabetic ? .kurmanji : nil }
+        guard words.count > 1 else { return nil }
+        let badini: Set = ["بیرا", "سەعەت", "سوبەهی", "سپێدێ", "ئەز", "دێ", "ئەڤرۆ", "ئینە"]
+        return text.contains("ڤ") || words.contains(where: { badini.contains(String($0)) }) ? .badini : .sorani
+    }
+}
+
+/// Every reminder reply, in each dialect. Kurmanji and Badini wording not yet checked by a native speaker.
+enum Phrase {
+    case confirmSave, confirmUpdate, confirmCancel, scheduled, cancelled, nothingChanged, expired
+    case allowNotifications, futureTime, pastTime, timeUnclear, morningOrEvening, noMatch, whichNumber
+    case editHelp, noMore, failed, notificationTitle
+
+    func text(_ dialect: Dialect) -> String {
+        let (sorani, kurmanji, badini): (String, String, String) = switch self {
+        case .confirmSave: ("بیرت دەخەمەوە: %@. ڕاستە؟ بڵێ بەڵێ.",
+                            "Ez ê bînim bîra te: %@. Rast e? Bêje erê.",
+                            "دێ ئینمە بیرا تە: %@. ڕاستە؟ بێژە ئەرێ.")
+        case .confirmUpdate: ("بیرخستنەوەکە بگۆڕم بۆ: %@؟ بڵێ بەڵێ.",
+                              "Bîranînê biguherim bo: %@? Bêje erê.",
+                              "بیرئینانێ بگوهۆڕم بۆ: %@؟ بێژە ئەرێ.")
+        case .confirmCancel: ("ئەم بیرخستنەوەیە بسڕمەوە: %@؟ بڵێ بەڵێ.",
+                              "Vê bîranînê jê bibim: %@? Bêje erê.",
+                              "ڤێ بیرئینانێ ژێ ببەم: %@؟ بێژە ئەرێ.")
+        case .scheduled: ("باشە، لە بیرم دەبێت.", "Baş e, ez ê ji bîr nekim.", "باشە، دێ ژ بیر نەکەم.")
+        case .cancelled: ("باشە، بیرخستنەوەکە سڕایەوە.", "Baş e, bîranîn hat jêbirin.", "باشە، بیرئینان هاتە ژێبرن.")
+        case .nothingChanged: ("هیچ نەگۆڕا.", "Tiştek nehat guhertin.", "چ نەهاتە گوهۆڕین.")
+        case .expired: ("کاتەکەی بەسەرچوو، هیچ نەگۆڕا.", "Dem derbas bû, tiştek nehat guhertin.", "دەم بۆری، چ نەهاتە گوهۆڕین.")
+        case .allowNotifications: ("تکایە لە ڕێکخستنەکانی مۆبایلەکەت ڕێگە بە ئاگادارکردنەوە بدە.",
+                                   "Ji kerema xwe di mîhengên telefonê de destûrê bide agahdariyan.",
+                                   "هیڤیە د ڕێکخستنێن مۆبایلێ دا دەستویرێ بدە ئاگەهداریان.")
+        case .futureTime: ("ئەو کاتە ڕابردووە. کاتێکی تر بڵێ.", "Ew dem derbas bûye. Demeke din bêje.", "ئەو دەمە بۆریە. دەمەکێ دی بێژە.")
+        case .pastTime: ("کاتەکەی ڕابردووە", "dem derbas bûye", "دەم بۆریە")
+        case .timeUnclear: ("کاتەکەم تێنەگەیشت، هیچ نەگۆڕا.", "Min dem fêm nekir, tiştek nehat guhertin.", "من دەم تێنەگەهشت، چ نەهاتە گوهۆڕین.")
+        case .morningOrEvening: ("بەیانی یان ئێوارە؟", "Sibehê an êvarê?", "سپێدێ یان ئێڤارێ؟")
+        case .noMatch: ("بیرخستنەوەیەکی وام نەدۆزییەوە.", "Min bîranînek wisa nedît.", "من بیرئینانەکا وەسا نەدیت.")
+        case .whichNumber: ("کامیان؟ ژمارەکەی بڵێ.", "Kîjan? Hejmarê bêje.", "کیژ؟ ژمارێ بێژە.")
+        case .editHelp: ("کاتێکی نوێ بڵێ، بۆ نموونە «سبەی سەعات نۆی بەیانی»، یان «ڕۆژانە»، یان «ناو» و ناوێکی نوێ.",
+                         "Demeke nû bêje, mînak «sibê saet neh», an «rojane», an «nav» û navekî nû.",
+                         "دەمەکێ نوو بێژە، بۆ نموونە «سوبەهی سەعەت نەهـ»، یان «ڕۆژانە»، یان «ناڤ» و ناڤەکێ نوو.")
+        case .noMore: ("بیرخستنەوەی ترت نییە.", "Bîranînek din tune.", "چ بیرئینانێن دی نینن.")
+        case .failed: ("ببورە، نەمتوانی دایبنێم. دووبارە هەوڵ بدەرەوە.", "Bibore, min nikarî ew deyne. Dîsa biceribîne.", "ببورە، من نەشیا دانم. دیسا هەوڵ بدە.")
+        case .notificationTitle: ("بیرخستنەوە", "Bîranîn", "بیرئینان")
+        }
+        switch dialect {
+        case .sorani: return sorani
+        case .kurmanji: return kurmanji
+        case .badini: return badini
+        }
+    }
+}
+
+/// Dates and clock times said the way people say them: «سبەی سەعات ٥ی ئێوارە».
+enum KurdishTime {
+    private static let weekdays: [Dialect: [String]] = [  // index 0 = Sunday
+        .sorani: ["یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە"],
+        .kurmanji: ["Yekşem", "Duşem", "Sêşem", "Çarşem", "Pêncşem", "În", "Şemî"],
+        .badini: ["یەکشەمب", "دووشەمب", "سێشەمب", "چارشەمب", "پێنجشەمب", "ئەینی", "شەمبی"],
+    ]
+    private static let months: [Dialect: [String]] = [
+        .sorani: ["کانوونی دووەم", "شوبات", "ئازار", "نیسان", "ئایار", "حوزەیران", "تەممووز", "ئاب", "ئەیلوول", "تشرینی یەکەم", "تشرینی دووەم", "کانوونی یەکەم"],
+        .kurmanji: ["Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Berfanbar"],
+    ]
+
+    static func digits(_ text: String, _ dialect: Dialect) -> String {
+        guard dialect != .kurmanji else { return text }
+        return String(text.map { $0.wholeNumberValue.map { Character(UnicodeScalar(0x0660 + $0)!) } ?? $0 })
+    }
+
+    static func clock(_ date: Date, dialect: Dialect, calendar: Calendar = .current) -> String {
+        let hour = calendar.component(.hour, from: date), minute = calendar.component(.minute, from: date)
+        let h12 = hour % 12 == 0 ? 12 : hour % 12
+        let time = digits(minute == 0 ? "\(h12)" : String(format: "%d:%02d", h12, minute), dialect)
+        let part = switch hour {
+        case 5..<12: ["بەیانی", "sibehê", "سپێدێ"]
+        case 12..<15: ["نیوەڕۆ", "nîvro", "نیڤرۆ"]
+        case 15..<20: ["ئێوارە", "êvarê", "ئێڤارێ"]
+        default: ["شەو", "şevê", "شەڤێ"]
+        }
+        switch dialect {
+        case .sorani: return "سەعات \(time)ی \(part[0])"
+        case .kurmanji: return "saet \(time) \(part[1])"
+        case .badini: return "سەعەت \(time) \(part[2])"
+        }
+    }
+
+    static func fullDate(_ date: Date, dialect: Dialect, calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.weekday, .day, .month, .year], from: date)
+        let weekday = weekdays[dialect]![parts.weekday! - 1]
+        let month = (months[dialect] ?? months[.sorani]!)[parts.month! - 1]
+        if dialect == .kurmanji { return "\(weekday), \(parts.day!) \(month) \(parts.year!)" }
+        return "\(weekday)، " + digits("\(parts.day!)", dialect) + "ی \(month)ی " + digits("\(parts.year!)", dialect)
+    }
+
+    static func when(_ date: Date, frequency: Reminder.Frequency, dialect: Dialect, now: Date = .now, calendar: Calendar = .current) -> String {
+        let time = clock(date, dialect: dialect, calendar: calendar)
+        let weekday = weekdays[dialect]![calendar.component(.weekday, from: date) - 1]
+        switch frequency {
+        case .daily:
+            return ["هەموو ڕۆژێک", "her roj", "هەمی ڕۆژان"][dialect.index] + " " + time
+        case .weekly:
+            return ["هەموو \(weekday)یەک", "her \(weekday)", "هەر \(weekday)"][dialect.index] + " " + time
+        case .once:
+            let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 99
+            let day = switch days {
+            case 0: ["ئەمڕۆ", "îro", "ئەڤرۆ"][dialect.index]
+            case 1: ["سبەی", "sibê", "سوبەهی"][dialect.index]
+            case 2..<7: weekday
+            default: fullDate(date, dialect: dialect, calendar: calendar)
+            }
+            return day + " " + time
+        }
+    }
+}
+
+private extension Dialect {
+    var index: Int { self == .sorani ? 0 : self == .kurmanji ? 1 : 2 }
+}
+
 // MARK: - Kurdish reminder sentences
 
 /// What a spoken reminder sentence asks for. `date` is nil when no usable time was heard.
@@ -485,6 +628,11 @@ enum ReminderParser {
         ["یادم", "بخەرەوە"], ["ئاگادارم", "بکەرەوە"], ["بیرخەرەوە"], ["بیرخستنەوە"],
         ["bine", "bira", "min"], ["bira", "min", "bine"], ["bina", "min", "bine"], ["binin", "bira", "min"],
         ["بینە", "بیرا", "من"], ["بیرا", "من", "بینە"], ["بینە", "بیرا", "من", "ڤە"],
+        ["بیرم", "بخەنەوە"], ["بیرم", "بخەیتەوە"], ["بیرم", "بێنیتەوە"], ["یادم", "بێنەوە"], ["ئاگادارم", "بکەوە"],
+        ["ئاگادارم", "بکە"], ["لەبیرم", "مەچێت"], ["لەبیرم", "نەچێت"], ["لە", "بیرم", "نەچێت"], ["لە", "بیرم", "مەچێت"],
+        ["بیرخستنەوەیەک", "دابنێ"], ["بیرخستنەوەیەک", "دانێ"],
+        ["bini", "bira", "min"], ["min", "agahdar", "bike"], ["ji", "bir", "nekim"], ["biraninek", "deyne"],
+        ["بیرا", "من", "بینەڤە"], ["ئاگەهدارم", "بکە"], ["من", "ئاگەهدار", "بکە"],
     ]
     private static let wakeWords: Set = ["ئۆڤانیا", "ovanya", "برادەر", "bradar"]
     private static let daily: [[String]] = [
@@ -498,10 +646,20 @@ enum ReminderParser {
     /// Plural parts of the day mean "every morning", "every evening".
     private static let dailyPeriods: [String: Period] = [
         "بەیانیان": .morning, "ئێواران": .evening, "شەوان": .night, "sibehan": .morning, "evaran": .evening,
+        "بەیانییەک": .morning, "ئێوارەیەک": .evening, "شەوێک": .night, "نیوەڕۆیەک": .noon,
     ]
+    private static let dailyPeriodPhrases: [([String], Period)] = [
+        (["her", "sibeh"], .morning), (["her", "sibehe"], .morning), (["her", "evar"], .evening),
+        (["her", "evare"], .evening), (["her", "sev"], .night), (["her", "seve"], .night),
+        (["هەر", "بەیانی"], .morning), (["هەر", "ئێوارە"], .evening), (["هەر", "شەو"], .night),
+    ]
+    /// "Tonight" and "this evening" name both the day and the part of it.
+    private static let todayPeriods: [String: Period] = ["ئەمشەو": .night, "isev": .night, "iseve": .night, "ئێمشەڤ": .night, "ئەمئێوارە": .evening]
+    /// «نانی بەیانی» is breakfast and «نوێژی ئێوارە» a prayer: part of the title, not a time.
+    private static let mealsAndPrayers: Set = ["نانی", "نوێژی", "ژەمی", "خواردنی", "نڤێژا", "nimeja", "xwarina", "taste"]
     private static let periodPhrases: [([String], Period)] = [
         (["دوای", "نیوەڕۆ"], .evening), (["پاش", "نیوەڕۆ"], .evening), (["pisti", "nivro"], .evening),
-        (["sibe", "zu"], .morning),
+        (["sibe", "zu"], .morning), (["بەیانی", "زوو"], .morning),
     ]
     private static let periods: [String: Period] = [
         "بەیانی": .morning, "بەیانیی": .morning, "سپێدێ": .morning, "sibehe": .morning, "sibeh": .morning,
@@ -517,17 +675,19 @@ enum ReminderParser {
     private static let weekdays: [(String, Int)] = [  // Calendar weekday: 1 = Sunday
         ("یەکشەممە", 1), ("دووشەممە", 2), ("سێشەممە", 3), ("چوارشەممە", 4), ("پێنجشەممە", 5), ("هەینی", 6), ("جومعە", 6), ("شەممە", 7),
         ("yeksem", 1), ("dusem", 2), ("sesem", 3), ("carsem", 4), ("pencsem", 5), ("ini", 6), ("semi", 7),
+        ("یەکشەمب", 1), ("دووشەمب", 2), ("سێشەمب", 3), ("چارشەمب", 4), ("پێنجشەمب", 5), ("ئەینی", 6), ("شەمبی", 7),
     ]
     private static let clockMarkers: Set = [
         "سەعات", "سەعاتی", "کاتژمێر", "کاتژمێری", "سەعەت", "ساعەت", "ساعەتا", "سەعەتا",
         "saet", "saeta", "seet", "seeta", "demjimer", "demjimera",
     ]
     private static let relativePrepositions: Set = ["دوای", "پاش", "لەدوای", "لەپاش", "pisti", "pas", "di"]
-    private static let connectors: Set = ["کە", "بۆ", "لە", "و", "تا", "ku", "ji", "bo", "u", "de", "دا"]
+    private static let connectors: Set = ["کە", "بۆ", "لە", "و", "تا", "با", "ku", "ji", "bo", "u", "de", "دا", "bila"]
+    private static let quarterTo: [[String]] = [["کەم", "چارەک"], ["کەم", "چارەکێک"], ["چارەک", "کەم"], ["چارەکێک", "کەم"], ["kem", "caryek"], ["caryek", "kem"]]
     private static let numberWords: [String: Int] = [
         "سفر": 0, "یەک": 1, "دوو": 2, "دو": 2, "سێ": 3, "چوار": 4, "چار": 4, "پێنج": 5, "شەش": 6, "حەوت": 7, "حەفت": 7,
         "هەشت": 8, "نۆ": 9, "نەه": 9, "دە": 10, "دەه": 10, "یازدە": 11, "دوازدە": 12, "سیازدە": 13, "چواردە": 14,
-        "پازدە": 15, "شازدە": 16, "حەڤدە": 17, "هەژدە": 18, "نۆزدە": 19, "بیست": 20, "سی": 30, "چل": 40, "پەنجا": 50,
+        "پازدە": 15, "شازدە": 16, "حەڤدە": 17, "هەژدە": 18, "نۆزدە": 19, "یانزە": 11, "دوانزە": 12, "سیانزە": 13, "بیست": 20, "سی": 30, "چل": 40, "پەنجا": 50,
         "yek": 1, "du": 2, "se": 3, "car": 4, "penc": 5, "ses": 6, "heft": 7, "hest": 8, "neh": 9, "deh": 10,
         "yazdeh": 11, "diwanzdeh": 12, "dwanzdeh": 12, "sezdeh": 13, "cardeh": 14, "panzdeh": 15, "sanzdeh": 16,
         "hivdeh": 17, "hejdeh": 18, "nozdeh": 19, "bist": 20, "si": 30, "cil": 40, "penci": 50,
@@ -577,6 +737,7 @@ enum ReminderParser {
     private static func unitSeconds(_ word: String) -> TimeInterval? {
         if ["خولەک", "دەقیقە", "دەقە", "deq"].contains(where: word.hasPrefix) { return 60 }
         if ["سەعات", "کاتژمێر", "سەعەت", "ساعەت", "saet", "seet", "demjimer"].contains(where: word.hasPrefix) { return 3600 }
+        if ["چارەک", "caryek"].contains(where: word.hasPrefix) { return 900 }
         return nil
     }
 
@@ -610,27 +771,48 @@ enum ReminderParser {
         if take(daily) { frequency = .daily } else if take(weekly) { frequency = .weekly }
 
         var period: Period?
+        for (phrase, value) in dailyPeriodPhrases where take([phrase]) { period = value; frequency = .daily }
         for (phrase, value) in periodPhrases where take([phrase]) { period = value }
-        for i in w.indices where free(i) != nil {
-            if let value = dailyPeriods[w[i]] { period = value; frequency = .daily; used.insert(i) }
-            else if let value = periods[w[i]] { period = value; used.insert(i) }
+        var dayOffset: Int?
+        var looseMorning = false  // «بەیانی» not right after the hour: "morning" or "tomorrow"
+        for i in w.indices where free(i) != nil && !(i > 0 && mealsAndPrayers.contains(w[i - 1])) {
+            if let value = dailyPeriods[w[i]] {
+                period = value
+                frequency = .daily
+                used.insert(i)
+                if let before = free(i - 1), ["هەموو", "هەر"].contains(before) { used.insert(i - 1) }
+            } else if let value = todayPeriods[w[i]] {
+                period = value
+                dayOffset = 0
+                used.insert(i)
+            } else if let value = periods[w[i]] {
+                used.insert(i)
+                let afterHour = i > 0 && clock(w[i - 1]) != nil
+                if value == .morning, w[i].hasPrefix("بەیانی"), !afterHour { looseMorning = true } else { period = value }
+            }
         }
 
-        var dayOffset: Int?
-        if let i = w.indices.first(where: { free($0).flatMap { days[$0] } != nil }) { dayOffset = days[w[i]]; used.insert(i) }
+        if dayOffset == nil, let i = w.indices.first(where: { free($0).flatMap { days[$0] } != nil }) { dayOffset = days[w[i]]; used.insert(i) }
+        // shortcut: «بەیانی سەعات ٥ی ئێوارە» → tomorrow; otherwise «بەیانی» is the morning. Upgrade if speakers disagree.
+        if looseMorning {
+            if period != nil, dayOffset == nil { dayOffset = 1 } else if period == nil { period = .morning }
+        }
         var weekdayNumber: Int?
         if let i = w.indices.first(where: { free($0).flatMap(weekday) != nil }) {
             weekdayNumber = weekday(w[i])
             used.insert(i)
             if let before = free(i - 1), ["هەموو", "هەر", "her"].contains(before) { used.insert(i - 1); frequency = .weekly }
+            if let after = free(i + 1), ["داهاتوو", "داهاتی", "تر", "be", "دی"].contains(after) { used.insert(i + 1) }
         }
 
         // "سەعات ٥", "کاتژمێر ٩:٣٠", "سەعات پێنج و نیو", "٥ی ئێوارە"
         var hour: Int?, minute = 0
         for i in w.indices where free(i) != nil {
             let marker = clockMarkers.contains(w[i])
-            let j = marker ? i + 1 : i
-            guard let token = free(j), let (h, m) = clock(token) else { continue }
+            let before = marker && i + 2 < w.count && quarterTo.contains([w[i + 1], w[i + 2]])  // "saet çaryek kêm pênc"
+            let j = marker ? (before ? i + 3 : i + 1) : i
+            guard let token = free(j), var (h, m) = clock(token) else { continue }
+            if before { (h, m) = (h == 1 ? 12 : h - 1, 45) }
             if !marker {
                 let next = w.indices.contains(j + 1) ? w[j + 1] : ""
                 guard token.contains(":") || periods[next] != nil || dailyPeriods[next] != nil else { continue }
@@ -642,7 +824,7 @@ enum ReminderParser {
             var k = j + 1
             if m == nil, let and = free(k), ["و", "u"].contains(and), let next = free(k + 1) {
                 if ["نیو", "niv", "نیڤ"].contains(next) { minute = 30; used.formUnion(k...k + 1); k += 2 }
-                else if ["چارەک", "caryek"].contains(next) { minute = 15; used.formUnion(k...k + 1); k += 2 }
+                else if ["چارەک", "چارەکێک", "caryek"].contains(next) { minute = 15; used.formUnion(k...k + 1); k += 2 }
                 else if var n = number(next), n < 60 {
                     var end = k + 1
                     if n % 10 == 0, let and2 = free(k + 2), ["و", "u"].contains(and2), let units = free(k + 3).flatMap(number), units < 10 {
@@ -651,6 +833,18 @@ enum ReminderParser {
                     }
                     if let unit = free(end + 1), unitSeconds(unit) == 60 { end += 1 }
                     minute = n
+                    used.formUnion(k...end)
+                    k = end + 1
+                }
+            } else if m == nil, let a = free(k), let b = free(k + 1) {
+                if quarterTo.contains([a, b]) {
+                    (hour, minute) = (h == 1 ? 12 : h - 1, 45)
+                    used.formUnion(k...k + 1)
+                    k += 2
+                } else if ["کەم", "kem"].contains(a), let n = number(b), (1..<60).contains(n) {  // «پێنج کەم دە خولەک»
+                    (hour, minute) = (h == 1 ? 12 : h - 1, 60 - n)
+                    var end = k + 1
+                    if let unit = free(end + 1), unitSeconds(unit) == 60 { end += 1 }
                     used.formUnion(k...end)
                     k = end + 1
                 }
@@ -666,7 +860,7 @@ enum ReminderParser {
             var start = i, end = i, amount: Double
             if let before = free(i - 1), let n = number(before) { amount = Double(n); start -= 1 }
             else if let before = free(i - 1), ["نیو", "niv"].contains(before) { amount = 0.5; start -= 1 }
-            else if w[i].hasSuffix("ێک") { amount = 1 }
+            else if w[i].hasSuffix("ێک") || unit == 900 { amount = 1 }
             else { continue }
             let preposition = free(start - 1).map(relativePrepositions.contains) == true
             let later = free(i + 1).map(["تر", "دیکە", "تریش"].contains) == true

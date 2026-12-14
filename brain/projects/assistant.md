@@ -25,3 +25,4 @@
 
 - **2026-12-14** · Reminders from free Kurdish sentences: `ReminderParser` in `Reminders.swift` (rules, no model). Trigger «بیرم بخەرەوە» etc., any word order, times, days, weekdays, daily/weekly, "in 10 minutes". 27/27 Mac tests pass; not yet tried on the iPhone. Examples and limits: `.scratch/reminders/README.md`. Branch `claude/reminders-458894`.
 - **2026-12-14** · Reminders on the iPhone (Debug, iOS 27.2.1, 2 runs, typed Kurdish): parser 8/8; sentence → proposal → «بەڵێ» → notification scheduled. Spoken input not yet tried. `.scratch/reminders/README.md`.
+- **2026-12-14** · Reminder replies now Kurdish in the speaker's dialect (Sorani, Kurmanji, Badini); quarter-to, «بەیانی» read from context, meal and prayer words kept in titles, more older-people phrasings. 67/67 Mac tests. Kurmanji and Badini wording still needs a native speaker's check.

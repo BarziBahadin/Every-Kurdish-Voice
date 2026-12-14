@@ -40,8 +40,35 @@ struct ReminderParserTests {
             ("Bîne bîra min piştî 10 deqeyan", "bîrxistin", now.addingTimeInterval(600), .once),
             // Kurmanji (Badini spelling)
             ("بینە بیرا من سەعەت پێنج دەرمانێ خۆ بخۆم", "دەرمانێ خۆ بخۆم", at(14, 17), .once),
+            // 2026-12-14 additions: quarter-to, «بەیانی» from context, older people's phrasing
+            ("بیرم بخەرەوە سەعات پێنج کەم چارەک دەرمانەکەم بخۆم", "دەرمانەکەم بخۆم", at(14, 16, 45), .once),
+            ("بیرم بخەرەوە سەعات ٨ کەم دە خولەک بچم بۆ نەخۆشخانە", "بچم بۆ نەخۆشخانە", at(14, 19, 50), .once),
+            ("بیرم بخەرەوە بەیانی سەعات ٥ی ئێوارە بچم بۆ لای دکتۆر", "بچم بۆ لای دکتۆر", at(15, 17), .once),
+            ("بەیانی سەعات ١١ بیرم بخەرەوە ئاو بدەمە گوڵەکان", "ئاو بدەمە گوڵەکان", at(14, 11), .once),
+            ("بەیانی سەعات ٩ بیرم بخەرەوە حەبی فشارەکەم بخۆم", "حەبی فشارەکەم بخۆم", at(15, 9), .once),
+            ("هەموو بەیانییەک سەعات حەوت بیرم بخەرەوە حەبی شەکرەکەم بخۆم", "حەبی شەکرەکەم بخۆم", at(15, 7), .daily),
+            ("لەبیرم مەچێت سەعات دوو دەرمانی دڵەکەم بخۆم", "دەرمانی دڵەکەم بخۆم", at(14, 14), .once),
+            ("بیرم بخەرەوە دوای نانی بەیانی دەرمانەکەم بخۆم", "دوای نانی بەیانی دەرمانەکەم بخۆم", nil, .once),
+            ("بیرم بخەرەوە سەعات ١٢ نوێژی نیوەڕۆ بکەم", "نوێژی نیوەڕۆ بکەم", at(14, 12), .once),
+            ("ئەمشەو سەعات ١٠ بیرم بخەرەوە دەرگاکە دابخەم", "دەرگاکە دابخەم", at(14, 22), .once),
+            ("بیرم بخەرەوە یەکشەممەی داهاتوو سەعات ١٠ ژوانم هەیە لای دکتۆری ددان", "ژوانم هەیە لای دکتۆری ددان", at(20, 10), .once),
+            ("بیرم بخەرەوە دوای چارەکێک چاکەکە دابگرم", "چاکەکە دابگرم", now.addingTimeInterval(900), .once),
+            ("بیرخستنەوەیەک دابنێ بۆ سبەی سەعات نۆ و نیو کۆبوونەوەی قوتابخانە", "کۆبوونەوەی قوتابخانە", at(15, 9, 30), .once),
+            ("بیرم بخەنەوە هەموو شەوێک سەعات دە حەبی خەو بخۆم", "حەبی خەو بخۆم", at(14, 22), .daily),
+            ("سەعات سێ و چارەکێک بیرم بخەرەوە منداڵەکان لە قوتابخانە بهێنمەوە", "منداڵەکان لە قوتابخانە بهێنمەوە", at(14, 15, 15), .once),
+            ("بیرم بخەرەوە هەموو هەینییەک سەعات یانزە بچم بۆ نوێژی هەینی", "بچم بۆ نوێژی هەینی", at(18, 11), .weekly),
+            ("ئاگادارم بکەرەوە سبەینێ سەعات ٨ی بەیانی پسوولەی کارەبا بدەم", "پسوولەی کارەبا بدەم", at(15, 8), .once),
+            ("بیرم بخەرەوە پێنجشەممە سەعات چوار تەلەفۆن بۆ کچەکەم بکەم", "تەلەفۆن بۆ کچەکەم بکەم", at(17, 16), .once),
+            ("بیرم بخەرەوە سەعات ١٧:٣٠ دەرمانی گورچیلەکەم بخۆم", "دەرمانی گورچیلەکەم بخۆم", at(14, 17, 30), .once),
+            ("بیرم بخەرەوە سێ سەعاتی تر شیرەکە بخۆمەوە", "شیرەکە بخۆمەوە", now.addingTimeInterval(3 * 3600), .once),
+            ("Bîne bîra min saet pênc kêm çaryek derman", "derman", at(14, 16, 45), .once),
+            ("Saet çaryek kêm heft bîne bîra min nimêj bikim", "nimêj bikim", at(14, 18, 45), .once),
+            ("Her sibeh saet heft bîne bîra min dermanê şekirê", "dermanê şekirê", at(15, 7), .daily),
+            ("Îşev saet deh bîne bîra min derî bigire", "derî bigire", at(14, 22), .once),
+            ("بیرا من بینەڤە سوبەهی سەعەت هەشت دەرمانێ دلی", "دەرمانێ دلی", at(15, 8), .once),
+            ("بینە بیرا من ئەینی سەعەت دوازدە نڤێژ", "نڤێژ", at(18, 12), .once),
         ]
-        let notReminders = ["سەعات چەندە", "ئەمڕۆ کەشەکە خۆشە", "کاتژمێر پێنج دەچم بۆ ماڵەوە"]
+        let notReminders = ["سەعات چەندە", "ئەمڕۆ کەشەکە خۆشە", "کاتژمێر پێنج دەچم بۆ ماڵەوە", "بەیانی دەچمە بازاڕ", "نانی بەیانیم خوارد"]
 
         var failures = 0
         for (text, title, date, frequency) in cases {
@@ -56,7 +83,26 @@ struct ReminderParserTests {
             failures += 1
             print("FAIL not a reminder: \(text)")
         }
-        let total = cases.count + notReminders.count
+        // Kurdish replies
+        let replies: [(String, String)] = [
+            (KurdishTime.when(at(15, 17), frequency: .once, dialect: .sorani, now: now, calendar: calendar), "سبەی سەعات ٥ی ئێوارە"),
+            (KurdishTime.when(at(14, 16, 45), frequency: .once, dialect: .sorani, now: now, calendar: calendar), "ئەمڕۆ سەعات ٤:٤٥ی ئێوارە"),
+            (KurdishTime.when(at(15, 8), frequency: .daily, dialect: .sorani, now: now, calendar: calendar), "هەموو ڕۆژێک سەعات ٨ی بەیانی"),
+            (KurdishTime.when(at(18, 12), frequency: .weekly, dialect: .sorani, now: now, calendar: calendar), "هەموو هەینییەک سەعات ١٢ی نیوەڕۆ"),
+            (KurdishTime.when(at(15, 17), frequency: .once, dialect: .kurmanji, now: now, calendar: calendar), "sibê saet 5 êvarê"),
+            (KurdishTime.when(at(15, 8), frequency: .once, dialect: .badini, now: now, calendar: calendar), "سوبەهی سەعەت ٨ سپێدێ"),
+            (KurdishTime.when(at(28, 22), frequency: .once, dialect: .sorani, now: now, calendar: calendar), "دووشەممە، ٢٨ی کانوونی یەکەمی ٢٠٢٦ سەعات ١٠ی شەو"),
+            (Phrase.confirmSave.text(.sorani), "بیرت دەخەمەوە: %@. ڕاستە؟ بڵێ بەڵێ."),
+            ("\(Dialect.of("Bîne bîra min saet 5")!)", "kurmanji"),
+            ("\(Dialect.of("بینە بیرا من سەعەت پێنج")!)", "badini"),
+            ("\(Dialect.of("بیرم بخەرەوە سەعات ٥")!)", "sorani"),
+            ("\(Dialect.of("بەڵێ") == nil)", "true"),
+        ]
+        for (got, want) in replies where got != want {
+            failures += 1
+            print("FAIL reply\n  want \(want)\n  got  \(got)")
+        }
+        let total = cases.count + notReminders.count + replies.count
         print("\(total - failures)/\(total) passed")
         exit(failures == 0 ? 0 : 1)
     }
