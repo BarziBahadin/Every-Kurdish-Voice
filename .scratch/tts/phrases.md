@@ -7,7 +7,7 @@ Short, warm and simple, for older listeners. Code: `Reply` in `EveryKurdishVoice
 | Wake word heard | بەڵێ، گوێم لێتە. | Erê, ez guhdarî te dikim. | Yes, I'm listening. |
 | Repeat back before acting | باشە، گوتت: … ڕاستە؟ | Baş e, te got: … Rast e? | OK, you said: … Is that right? |
 | Calling | ئێستا تەلەفۆن بۆ کوڕەکەت دەکەم. | Niha ez li kurê te digerim. | I'm calling your son now. |
-| Reminder set | باشە، کاتژمێر نۆ و نیو بەیانی بیرت دەخەمەوە. | Baş e, saet neh û nîv sibehê ez ê bînim bîra te. | OK, I'll remind you at half past nine in the morning. |
+| Reminder set | باشە، کاتژمێر نۆ و نیو، بەیانی، بیرت دەخەمەوە. | Baş e, saet neh û nîv, sibehê, ez ê bînim bîra te. | OK, I'll remind you at half past nine in the morning. |
 | Reminder due | کاتی دەرمانەکەت هات. | Wexta dermanê te hat. | It's time for your medicine. |
 | Didn't understand | ببورە، تێنەگەیشتم. تکایە دووبارەی بکەرەوە. | Bibore, min fêm nekir. Ji kerema xwe dîsa bêje. | Sorry, I didn't understand. Please say it again. |
 | Name not found | ببورە، ئەو ناوەم نەدۆزییەوە. | Bibore, min ew nav nedît. | Sorry, I didn't find that name. |
