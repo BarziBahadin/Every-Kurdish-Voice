@@ -1,6 +1,7 @@
 import ActivityKit
 import AVFoundation
 import SwiftUI
+import UIKit
 #if DEBUG
 import CryptoKit
 #endif
@@ -26,14 +27,28 @@ struct EveryKurdishVoiceApp: App {
            let variety = KurdishVariety.allCases.first(where: { $0.code == code }) {
             settings.choose(variety)
         }
+        Self.applyInterfaceLanguage(UserDefaults.standard.string(forKey: "interfaceLanguage") ?? "ckb")
+    }
+
+    /// SwiftUI follows the environment below, but system parts (navigation bars, alerts, menus, swipe actions,
+    /// text fields) follow UIKit, which follows the iPhone's language. Point both at the person's choice.
+    private static func applyInterfaceLanguage(_ code: String) {
+        // Strings looked up outside views, and UIKit's own language from the next launch.
+        UserDefaults.standard.set([InterfaceLanguage.bundleCode(code)], forKey: "AppleLanguages")
+        let direction: UISemanticContentAttribute = InterfaceLanguage.isRightToLeft(code) ? .forceRightToLeft : .forceLeftToRight
+        UIView.appearance().semanticContentAttribute = direction
+        UINavigationBar.appearance().semanticContentAttribute = direction
+        UISearchBar.appearance().semanticContentAttribute = direction
     }
 
     var body: some Scene {
         WindowGroup {
             DictationView()
                 // Xcode stores Kurmanji strings as ku.lproj; the app's own code for it is kmr.
-                .environment(\.locale, Locale(identifier: language == "kmr" ? "ku" : language))
-                .environment(\.layoutDirection, ["kmr", "en"].contains(language) ? .leftToRight : .rightToLeft)
+                .environment(\.locale, Locale(identifier: InterfaceLanguage.bundleCode(language)))
+                .environment(\.layoutDirection, InterfaceLanguage.isRightToLeft(language) ? .rightToLeft : .leftToRight)
+                // New sheets and alerts follow at once; the main navigation bar after the next launch.
+                .onChange(of: language) { _, code in Self.applyInterfaceLanguage(code) }
                 .preferredColorScheme(appearance.scheme)
                 .highContrast(highContrast)
         }
@@ -119,11 +134,11 @@ private struct DictationView: View {
                 if hasResult {
                     TranscriptReview(original: dictation.transcript, model: dictation.resultModel) {
                         if !calling.message.isEmpty {
-                            Section { callReply }
+                            Section { callReply.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                         } else if !reminders.message.isEmpty {
-                            Section { reminderReply }
+                            Section { reminderReply.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                         } else if !dictation.answer.isEmpty {
-                            Section { answerReply }
+                            Section { answerReply.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                         }
                     }
                     .id(dictation.transcript)
@@ -133,47 +148,18 @@ private struct DictationView: View {
                 } else {
                     ScrollViewReader { scroll in
                         ScrollView {
-                            VStack(spacing: 24) {
-                                if dictation.isWakeListening && !dictation.isRecording {
-                                    Label {
-                                        Text(verbatim: "گوێ دەگرم · بڵێ «برادەر»")
-                                    } icon: {
-                                        Image(systemName: "ear")
-                                    }
-                                    .font(.title3.weight(.semibold))
-                                    Button("Stop listening") { dictation.stopWakeListening() }
-                                        .buttonStyle(.bordered)
-                                        .controlSize(.large)
-                                }
-                                if !calling.message.isEmpty && !dictation.isRecording {
-                                    callReply
-                                } else if !reminders.message.isEmpty && !dictation.isRecording {
-                                    reminderReply
-                                } else if !dictation.answer.isEmpty && !dictation.isRecording {
-                                    answerReply
-                                }
-                                status
-                                if !dictation.isRecording && !dictation.isBusy && !calling.waiting && !reminders.waiting {
-                                    FamilyGrid(family: family, book: calling.book, call: { person in
-                                        reminders.clear()
-                                        calling.confirm(person)
-                                    }, help: {
-                                        reminders.clear()
-                                        calling.askForHelp()
-                                    })
-                                }
-                            }
-                            .padding(.vertical, 24)
-                            .frame(maxWidth: 600)
-                            .frame(maxWidth: .infinity)
+                            home
                         }
-                        .defaultScrollAnchor(.center)
                         .task(id: dictation.preview) {
                             guard !dictation.preview.isEmpty else { return }
                             scroll.scrollTo("draft-end", anchor: .bottom)
                         }
                     }
-                    .background(Color(.systemGroupedBackground))
+                    .background(Color.calmBackground)
+                    .task(id: calling.book) { if family.loadedBook != calling.book { await family.load(book: calling.book) } }
+                    .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+                        Task { await family.load(book: calling.book) }  // contacts or photos may have changed meanwhile
+                    }
                 }
             }
             .safeAreaInset(edge: .bottom) { controls }
@@ -209,15 +195,18 @@ private struct DictationView: View {
                             }
                             .confirmationDialog("Clear this text?", isPresented: $confirmClear, titleVisibility: .visible) {
                                 Button("Clear text", role: .destructive, action: { dictation.cancelQuestions(); dictation.reset() })
+                                Button("No", role: .cancel) {}
                             }
                         }
                     }
                     ToolbarItemGroup(placement: .primaryAction) {
-                        Button { showHistory = true } label: {
-                            Label("History", systemImage: "clock.arrow.circlepath")
-                        }
-                        Button { reminders.clear(); reminders.showingList = true } label: {
-                            Label("Reminders", systemImage: "bell")
+                        if hasResult || !HomeCard.showsRows(homeState) {
+                            Button { showHistory = true } label: {
+                                Label("History", systemImage: "clock.arrow.circlepath")
+                            }
+                            Button { reminders.clear(); reminders.showingList = true } label: {
+                                Label("Reminders", systemImage: "bell")
+                            }
                         }
                         Button { showSettings = true } label: {
                             Label("Settings", systemImage: "gearshape")
@@ -310,211 +299,170 @@ private struct DictationView: View {
         afterSettings = nil
     }
 
-    /// The call question, answered by voice or by tapping: «بەڵێ» / «نەخێر», or a name when several match.
-    @ViewBuilder private var callReply: some View {
-        VStack(spacing: 12) {
-            Text(verbatim: calling.message)
-                .font(.title2.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
-            if calling.confirming && !dictation.isBusy {
-                HStack(spacing: 12) {
-                    Button { Task { _ = await calling.receive("نەخێر"); dictation.speakThenDial() } } label: {
-                        Text(verbatim: "نەخێر").frame(maxWidth: .infinity)
+    private var home: some View {
+        let people: [HomeContent<AnyView>.Person] = family.members.map {
+            .init(id: $0.id, name: $0.person.name, photo: $0.photo.map(Image.init(uiImage:)))
+        }
+        let last: (text: String, date: Date)? = history.entries.first.map { ($0.text, $0.date) }
+        let top = AnyView(VStack(spacing: 22) {
+            if dictation.isWakeListening && !dictation.isRecording { wakeCard }
+            homeTop
+            Color.clear.frame(height: 1).id("draft-end")
+        })
+        return HomeContent(
+            showsFamily: HomeCard.showsFamily(homeState), family: people,
+            hasHelp: calling.book.emergency != nil, canAskForFamily: family.status == .notDetermined, last: last,
+            call: { person in
+                guard let member = family.members.first(where: { $0.id == person.id }) else { return }
+                reminders.clear()
+                calling.confirm(member.person)
+            },
+            help: { reminders.clear(); calling.askForHelp() },
+            askForFamily: { Task { await family.askAccess(book: calling.book) } },
+            openReminders: { reminders.clear(); reminders.showingList = true },
+            openHistory: { showHistory = true },
+            top: { top })
+    }
+
+    private var homeState: HomeCard.State {
+        HomeCard.State(recording: dictation.isRecording, busy: dictation.isBusy, callMessage: calling.message,
+                       callConfirming: calling.confirming, callChoosing: !calling.choices.isEmpty,
+                       reminderMessage: reminders.message, reminderWaiting: reminders.waiting,
+                       answer: dictation.answer, error: dictation.errorMessage)
+    }
+
+    /// The one card at the top of the main screen.
+    @ViewBuilder private var homeTop: some View {
+        switch HomeCard.pick(homeState) {
+        case .listening:
+            RecordingMeter(session: dictation)
+        case .working:
+            CalmCard {
+                VStack(spacing: 18) {
+                    if !dictation.preview.isEmpty {
+                        Text.said(dictation.preview, .title).multilineTextAlignment(.center)
+#if DEBUG
+                            .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
+#endif
                     }
-                    .buttonStyle(.bordered)
-                    Button { Task { _ = await calling.receive("بەڵێ"); dictation.speakThenDial() } } label: {
-                        Label { Text(verbatim: "بەڵێ") } icon: { Image(systemName: "phone.fill") }
-                            .frame(maxWidth: .infinity)
+                    ProgressView {
+                        Text(dictation.isTranscribing ? "Writing it down…" : "Checking microphone access…").kurdish(.title3)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.green)
-                }
-                .font(.title2.weight(.semibold))
-                .controlSize(.large)
-            } else if !calling.choices.isEmpty && !dictation.isBusy {
-                ForEach(calling.choices, id: \.name) { person in
-                    Button { Task { _ = await calling.receive(person.name); dictation.speakThenDial() } } label: {
-                        Text(verbatim: person.name).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
                     .controlSize(.large)
-                    .font(.title3)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        case .call:
+            callReply
+            if dictation.isBusy { ProgressView().controlSize(.large) }
+        case .reminder:
+            reminderReply
+            if dictation.isBusy { ProgressView().controlSize(.large) }
+        case .answer: answerReply
+        case .error:
+            CalmCard {
+                ContentUnavailableView {
+                    Label { Text(LocalizedStringKey(dictation.errorMessage)).kurdish(.title3, .semibold) }
+                        icon: { Image(systemName: dictation.microphoneDenied ? "mic.slash" : "exclamationmark.triangle") }
+                } actions: {
+                    if dictation.microphoneDenied {
+                        Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+                    }
+                }
+            }
+        case .idle:
+            if history.entries.isEmpty {
+                CalmCard {
+                    Label("Tap the button and speak", systemImage: "waveform").kurdish(.title3, .semibold)
+                    Text(dictation.stopOnPause ? "It stops by itself when you finish." : "Tap again when you finish.")
+                        .kurdish(.body)
+                        .secondaryText()
+                        .padding(.top, 6)
                 }
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal)
+    }
+
+    /// «برادەر» listening from the Action Button.
+    private var wakeCard: some View {
+        CalmCard {
+            HStack(spacing: 14) {
+                CalmIcon(systemName: "ear", tint: .kurdishGreen)
+                Text(verbatim: "گوێ دەگرم · بڵێ «برادەر»").kurdish(.title3, .semibold, arabic: true)
+            }
+            Button("Stop listening") { dictation.stopWakeListening() }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .padding(.top, 12)
+        }
+    }
+
+    /// The call question, answered by voice or by tapping: «بەڵێ» / «نەخێر», or a name when several match.
+    private var callReply: some View {
+        let person = calling.confirming ? calling.pending : nil
+        return CallQuestionCard(
+            message: calling.message,
+            photoName: person?.name,
+            photo: person.flatMap { p in family.members.first { $0.person.phone == p.phone }?.photo }.map(Image.init(uiImage:)),
+            confirming: calling.confirming && !dictation.isBusy,
+            choices: dictation.isBusy ? [] : calling.choices.map(\.name),
+            answer: { word in Task { _ = await calling.receive(word); dictation.speakThenDial() } })
     }
 
     private var answerReply: some View {
-        Text(verbatim: dictation.answer)
-            .font(.title2.weight(.semibold))
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal)
-            .accessibilityAddTraits(.isHeader)
+        CalmMessageCard(icon: "bubble.left.fill", tint: .kurdishGreen, message: Text(verbatim: dictation.answer),
+                        arabic: KurdishType.isArabicScript(dictation.answer)) { EmptyView() }
     }
 
-    @ViewBuilder private var reminderReply: some View {
-        VStack(spacing: 12) {
-            Text(LocalizedStringKey(reminders.message))
-                .font(.title2.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
+    private var reminderReply: some View {
+        CalmMessageCard(icon: "bell.fill", tint: .kurdishGold, message: Text(LocalizedStringKey(reminders.message))) {
+#if !ENTRY  // the entry build shows replies as text only
             if reminders.voiceUnavailable {
-                Text("No matching Kurdish voice is available on this iPhone.")
-                    .secondaryText()
+                Text("No matching Kurdish voice is available on this iPhone.").kurdish(.body).secondaryText()
             } else if !dictation.isBusy {
-                Button {
-                    dictation.speak(reminders.message)
-                } label: {
-                    Label("Read reply", systemImage: "speaker.wave.2.fill")
+                Button { dictation.speak(reminders.message) } label: {
+                    Label("Read reply", systemImage: "speaker.wave.2.fill").kurdish(.title3)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
             }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal)
-    }
-
-    @ViewBuilder private var status: some View {
-        if dictation.isRecording {
-            VStack(spacing: 20) {
-                RecordingMeter(session: dictation)
-                if dictation.calibrating {
-                    Text("Pause briefly, then speak naturally.")
-                        .font(.title2)
-                } else if !dictation.preview.isEmpty {
-                    Text(dictation.preview)
-                        .font(.title)
-                }
-                if dictation.previewFailed {
-                    Text("Text will appear when you finish.")
-                        .font(.title3)
-                        .secondaryText()
-                }
-                Color.clear.frame(height: 1).id("draft-end")
-            }
-            .multilineTextAlignment(.center)
-            .padding(.horizontal)
-        } else if dictation.isBusy {
-            VStack(spacing: 20) {
-                if !dictation.preview.isEmpty {
-                    Text(dictation.preview)
-                        .font(.title)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal)
-#if DEBUG
-                        .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
 #endif
-                }
-                ProgressView {
-                    Text(dictation.isTranscribing ? "Writing it down…" : "Checking microphone access…")
-                        .font(.title3)
-                }
-                .controlSize(.large)
-                .id("draft-end")
-            }
-        } else if !dictation.errorMessage.isEmpty {
-            ContentUnavailableView {
-                Label { Text(LocalizedStringKey(dictation.errorMessage)) }
-                    icon: { Image(systemName: dictation.microphoneDenied ? "mic.slash" : "exclamationmark.triangle") }
-            } actions: {
-                if dictation.microphoneDenied {
-                    Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                }
-            }
-        } else {
-            ContentUnavailableView {
-                Label("Tap the button and speak", systemImage: "waveform")
-            } description: {
-                Text(dictation.stopOnPause ? "It stops by itself when you finish." : "Tap again when you finish.")
-                    .font(.title3)
-                    .secondaryText()
-            }
         }
     }
 
     private var controls: some View {
-        VStack(spacing: 10) {
-            RecordButton(recording: dictation.isRecording, level: { dictation.recorder?.level ?? 0 }) {
-                if dictation.isRecording {
-                    dictation.stopRecording()
-                } else {
-                    Chime.start { dictation.startRecording() }
-                }
-            }
-            .disabled(dictation.isBusy)
-            Text(dictation.isRecording ? "Stop" : reminders.confirming || calling.confirming ? "Say yes or no" : reminders.waiting || calling.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(dictation.isBusy && !strongContrast ? .secondary : .primary)
-                .accessibilityHidden(true)
+        RecordBar(recording: dictation.isRecording, level: { dictation.recorder?.level ?? 0 },
+                  title: Text(dictation.isRecording ? "Stop" : reminders.confirming || calling.confirming ? "Say yes or no" : reminders.waiting || calling.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak"),
+                  action: {
+                      if dictation.isRecording {
+                          dictation.stopRecording()
+                      } else {
+                          Chime.start { dictation.startRecording() }
+                      }
+                  }) {
             if (reminders.waiting || calling.waiting) && !dictation.isRecording && !dictation.isBusy {
                 Text(reminders.confirming || calling.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
-                    .font(.body)
+                    .kurdish(.body)
                     .secondaryText()
                     .multilineTextAlignment(.center)
-                Button("Discard change") { dictation.cancelQuestions() }
+                Button("Discard change") { dictation.cancelQuestions() }.kurdish(.body)
             } else if !typeSize.isAccessibilitySize && !dictation.isRecording {
-                Label("Processed on this iPhone", systemImage: "lock.fill")
-                    .font(.footnote)
-                    .secondaryText()
+                PrivacyLine()
             }
         }
-        .padding(.horizontal)
-        .padding(.top, 16)
-        .padding(.bottom, 8)
-        .frame(maxWidth: .infinity)
-        .background(.bar)
+        .disabled(dictation.isBusy)
+        .foregroundStyle(dictation.isBusy && !strongContrast ? .secondary : .primary)
     }
 }
 
-/// The round red record button from Voice Memos: a circle that becomes a square while recording.
-private struct RecordButton: View {
-    let recording: Bool
-    let level: () -> Double
-    let action: () -> Void
-    @ScaledMetric(relativeTo: .largeTitle) private var size = 88.0
-    @Environment(\.isEnabled) private var isEnabled
-
-    var body: some View {
-        Button(action: action) {
-            ZStack {
-                Circle().strokeBorder(Color(.systemGray3), lineWidth: size * 0.06)
-                if recording { ListeningRing(level: level) }
-                RoundedRectangle(cornerRadius: recording ? size * 0.1 : size * 0.4, style: .continuous)
-                    .fill(isEnabled ? Color.red : Color(.systemGray4))
-                    .frame(width: size * (recording ? 0.42 : 0.8), height: size * (recording ? 0.42 : 0.8))
-            }
-            .frame(width: size, height: size)
-            .contentShape(Circle())
-            .padding(size * 0.16)  // room for the listening ring, which grows to 1.3×
-            .animation(.snappy(duration: 0.2), value: recording)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(recording ? "Stop" : "Speak"))
-    }
-}
-
-/// A green ring around the record button that swells with the voice while listening.
-private struct ListeningRing: View {
-    let level: () -> Double
-    @State private var smoother = ListeningWave.Smoother()
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30)) { _ in
-            let swell = reduceMotion ? 0 : smoother.next(level())
-            Circle()
-                .stroke(.tint, lineWidth: 4)
-                .scaleEffect(1.12 + swell * 0.18)
-                .opacity(0.55 + swell * 0.45)
-        }
-        .accessibilityHidden(true)
+extension View {
+    /// Design A for lists: inset grouped cards on the calm grey background.
+    func calmList() -> some View {
+        listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color.calmBackground)
     }
 }
 
@@ -528,24 +476,22 @@ private struct HistoryList: View {
         NavigationStack {
             List {
                 ForEach(history.entries) { entry in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(verbatim: entry.text)
-                            .font(.title3)
-                        Label {
+                    HStack(alignment: .top, spacing: 14) {
+                        CalmIcon(systemName: Self.icon(entry.action), tint: Self.tint(entry.action))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text.said(entry.text, .title3)
                             Text(entry.date, format: .dateTime.day().month().hour().minute())
-                        } icon: {
-                            Image(systemName: Self.icon(entry.action))
+                                .kurdish(.subheadline)
+                                .secondaryText()
                         }
-                        .font(.subheadline)
-                        .secondaryText()
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 6)
                 }
                 .onDelete { offsets in
                     for id in offsets.map({ history.entries[$0].id }) { history.delete(id) }
                 }
             }
-            .listStyle(.insetGrouped)
+            .calmList()
             .overlay {
                 if history.entries.isEmpty {
                     ContentUnavailableView("No history yet", systemImage: "clock",
@@ -562,6 +508,7 @@ private struct HistoryList: View {
                         .disabled(history.entries.isEmpty)
                         .confirmationDialog("Delete all history?", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
                             Button("Delete All", role: .destructive) { history.deleteAll() }
+                            Button("No", role: .cancel) {}
                         }
                 }
             }
@@ -571,9 +518,18 @@ private struct HistoryList: View {
     private static func icon(_ action: HistoryEntry.Action) -> String {
         switch action {
         case .none: return "text.quote"
-        case .reminder: return "bell"
-        case .call: return "phone"
-        case .answer: return "bubble.left"
+        case .reminder: return "bell.fill"
+        case .call: return "phone.fill"
+        case .answer: return "bubble.left.fill"
+        }
+    }
+
+    private static func tint(_ action: HistoryEntry.Action) -> Color {
+        switch action {
+        case .none: return .gray
+        case .reminder: return .kurdishGold
+        case .call: return .green
+        case .answer: return .kurdishGreen
         }
     }
 }
@@ -593,21 +549,19 @@ private struct ActionButtonGuide: View {
         List {
             ForEach(Array(steps.enumerated()), id: \.offset) { number, step in
                 HStack(alignment: .top, spacing: 16) {
-                    Image(systemName: step.icon)
-                        .font(.title2)
-                        .foregroundStyle(.tint)
-                        .frame(width: 36)
-                        .accessibilityHidden(true)
+                    CalmIcon(systemName: step.icon, tint: .kurdishGreen)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: KurdishTime.digits("\(number + 1)", .sorani))
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-                        Text(step.text).font(.title3)
+                            .kurdish(.headline)
+                            .secondaryText()
+                        Text(step.text).kurdish(.title3)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(.vertical, 8)
             }
         }
+        .calmList()
         .navigationTitle("Action Button")
     }
 }
@@ -633,16 +587,17 @@ private struct FamilySetupView: View {
                 NavigationLink {
                     ActionButtonGuide()
                 } label: {
-                    Label("Set up the Action Button", systemImage: "button.horizontal.top.press")
-                        .font(.title3.weight(.semibold))
-                        .frame(minHeight: 56)
+                    Label { Text("Set up the Action Button").kurdish(.title3, .semibold) } icon: {
+                        CalmIcon(systemName: "button.horizontal.top.press", tint: .kurdishGreen)
+                    }
+                    .frame(minHeight: 60)
                 }
             } footer: {
                 Text("One press on the side button, even when the phone is locked, and the app listens for «برادەر».")
             }
             Section {
                 Button { picking = .emergency } label: {
-                    row(Text("Emergency contact"), names: book.emergency.map { [$0.name] } ?? [], icon: "sos")
+                    row(Text("Emergency contact"), names: book.emergency.map { [$0.name] } ?? [], icon: "sos", tint: .red)
                 }
                 .swipeActions {
                     if book.emergency != nil {
@@ -656,7 +611,7 @@ private struct FamilySetupView: View {
                 ForEach(Role.allCases, id: \.self) { role in
                     let linked = book.roles[role] ?? []
                     Button { picking = .role(role) } label: {
-                        row(Text(verbatim: role.title), names: linked.map(\.name), icon: "person.crop.circle")
+                        row(Text(verbatim: role.title), names: linked.map(\.name), icon: "person.fill", tint: .kurdishGreen)
                     }
                     .swipeActions {
                         if !linked.isEmpty {
@@ -670,7 +625,7 @@ private struct FamilySetupView: View {
                 Text("Tap a family word, then choose the contact. Swipe left to remove.")
             }
         }
-        .listStyle(.insetGrouped)
+        .calmList()
         .navigationTitle("Family")
         .onAppear { book = calling.book }
         .onChange(of: book) {
@@ -688,15 +643,16 @@ private struct FamilySetupView: View {
         }
     }
 
-    private func row(_ title: Text, names: [String], icon: String) -> some View {
-        HStack {
-            Label { title.font(.title3) } icon: { Image(systemName: icon) }
+    private func row(_ title: Text, names: [String], icon: String, tint: Color) -> some View {
+        HStack(spacing: 14) {
+            CalmIcon(systemName: icon, tint: tint)
+            VStack(alignment: .leading, spacing: 2) {
+                title.kurdish(.title3)
+                if !names.isEmpty { Text.said(names.joined(separator: "، "), .body).secondaryText() }
+            }
             Spacer()
-            Text(verbatim: names.joined(separator: "، "))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
         }
-        .frame(minHeight: 48)
+        .frame(minHeight: 60)
         .contentShape(Rectangle())
         .foregroundStyle(.primary)
     }
@@ -720,15 +676,19 @@ private struct ContactPicker: View {
         NavigationStack {
             List(Array(shown.enumerated()), id: \.offset) { _, person in
                 Button { pick(person); dismiss() } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: person.name).font(.title3)
-                        Text(verbatim: person.phone).font(.subheadline).foregroundStyle(.secondary)
+                    HStack(spacing: 14) {
+                        CalmPhoto(name: person.name, photo: nil, size: 48)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text.said(person.name, .title3)
+                            Text(verbatim: person.phone).font(.subheadline).secondaryText()
+                                .environment(\.layoutDirection, .leftToRight)
+                        }
                     }
-                    .frame(minHeight: 44)
+                    .frame(minHeight: 60)
                 }
                 .foregroundStyle(.primary)
             }
-            .listStyle(.insetGrouped)
+            .calmList()
             .searchable(text: $query)
             .overlay {
                 if denied {
@@ -784,13 +744,13 @@ private struct SetupView: View {
                             language = item?.code ?? "en"
                         } label: {
                             HStack {
-                                Text(verbatim: item?.name ?? "English · debug").font(.title3)
+                                Text.said(item?.name ?? "English · debug", .title2)
                                 Spacer()
                                 if selected {
                                     Image(systemName: "checkmark").font(.title3.weight(.semibold)).foregroundStyle(.tint)
                                 }
                             }
-                            .frame(minHeight: 56)
+                            .frame(minHeight: 64)
                             .contentShape(Rectangle())
                         }
                         .foregroundStyle(.primary)
@@ -808,8 +768,10 @@ private struct SetupView: View {
                     NavigationLink {
                         FamilySetupView(calling: AppObjects.calling)
                     } label: {
-                        Label("Family and emergency contact", systemImage: "person.2")
-                            .frame(minHeight: 44)
+                        Label { Text("Family and emergency contact").kurdish(.title3) } icon: {
+                            CalmIcon(systemName: "person.2.fill", tint: .kurdishGreen)
+                        }
+                        .frame(minHeight: 60)
                     }
                     if !firstLaunch {
                         Toggle("WhatsApp calls", isOn: $allowWhatsApp)
@@ -879,6 +841,7 @@ private struct SetupView: View {
 #endif
                 }
             }
+            .calmList()
             .navigationTitle(firstLaunch ? "Welcome" : "Settings")
             .navigationBarTitleDisplayMode(firstLaunch ? .large : .inline)
             .safeAreaInset(edge: .bottom) {
@@ -906,27 +869,21 @@ private struct SetupView: View {
     }
 }
 
+/// The listening card, with the elapsed time read from the microphone.
 private struct RecordingMeter: View {
-    let session: DictationSession
+    @ObservedObject var session: DictationSession
     @State private var elapsed = 0.0
 
     var body: some View {
-        VStack(spacing: 12) {
-            Text("Listening…")
-                .font(.title2.weight(.semibold))
-                .secondaryText()
-            Text(verbatim: String(format: "%d:%02d", Int(elapsed) / 60, Int(elapsed) % 60))
-                .font(.system(.largeTitle, design: .default).weight(.light).monospacedDigit())
-                .accessibilityLabel(Text("\(Int(elapsed)) seconds"))
-            ListeningWave(level: { session.recorder?.level ?? 0 }, height: 140)
-                .padding(.horizontal, -16)
-        }
-        .task {
-            while !Task.isCancelled, let recorder = session.recorder {
-                elapsed = recorder.currentTime
-                try? await Task.sleep(for: .milliseconds(250))
+        ListeningCard(elapsed: elapsed, level: { session.recorder?.level ?? 0 }, preview: session.preview,
+                      hint: session.calibrating ? Text("Pause briefly, then speak naturally.")
+                          : session.previewFailed ? Text("Text will appear when you finish.") : nil)
+            .task {
+                while !Task.isCancelled, let recorder = session.recorder {
+                    elapsed = recorder.currentTime
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
             }
-        }
     }
 }
 
@@ -1200,7 +1157,7 @@ private struct TranscriptReview<Top: View>: View {
             }
             .font(.title3)
         }
-        .listStyle(.insetGrouped)
+        .calmList()
         .task(id: original) {
             guard revision == nil else { return }
             let cleaned = Self.clean(original)
@@ -1301,7 +1258,9 @@ private final class DictationSession: NSObject, ObservableObject {
     private let wakeMicrophone = WakeMicrophone()
     private var wakeTask: Task<Void, Never>?
     @Published private(set) var isWakeListening = false
-    private var speakers: [Speaker.Variety: Speaker] = [:]
+#if !ENTRY
+    private var speakers: [VoiceVariety: Speaker] = [:]
+#endif
     private var speakTask: Task<Void, Never>?
 
 #if DEBUG
@@ -1465,7 +1424,8 @@ private final class DictationSession: NSObject, ObservableObject {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         QuickAnswer.lastReply = text  // so «دووبارە» repeats any reply, not only answers
-        let variety: Speaker.Variety = text.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .kurmanji : .sorani
+#if !ENTRY  // the entry build has no Kurdish voice: replies stay on screen as text
+        let variety: VoiceVariety = text.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .kurmanji : .sorani
         speakTask = Task {
             do {
                 // shortcut: loads (~0.5 s) and renders on the main actor; move off it if the UI stutters.
@@ -1478,6 +1438,7 @@ private final class DictationSession: NSObject, ObservableObject {
 #endif
             }
         }
+#endif
     }
 
     func startRecording(calibrate: Bool = false) {
@@ -1669,7 +1630,7 @@ private final class DictationSession: NSObject, ObservableObject {
                 languageSettings.answerSwitch(yes: yes)
                 if yes { UserDefaults.standard.set(variety.code, forKey: "interfaceLanguage") }
                 history?.record(text: text)
-                let voice: Speaker.Variety = (yes ? variety : languageSettings.current).voice == "kurmanji" ? .kurmanji : .sorani
+                let voice: VoiceVariety = (yes ? variety : languageSettings.current).voice == "kurmanji" ? .kurmanji : .sorani
                 answer = (yes ? Reply.done : Reply.cancelled).text(voice)
                 speak(answer)
                 return

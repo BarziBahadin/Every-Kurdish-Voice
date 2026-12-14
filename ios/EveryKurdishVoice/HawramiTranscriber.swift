@@ -72,8 +72,11 @@ final class HawramiTranscriber {
     deinit { whisper_free(context) }
 
     func transcribe(_ buffer: AVAudioPCMBuffer, isDraft: Bool) throws -> String {
-        let frames = Int(buffer.frameLength)
-        guard frames > 0, let samples = buffer.floatChannelData?[0] else { throw Failure.invalidAudio }
+        guard buffer.frameLength > 0, let raw = buffer.floatChannelData?[0] else { throw Failure.invalidAudio }
+        var audio = Array(UnsafeBufferPointer(start: raw, count: Int(buffer.frameLength)))
+        // Whisper invents text for audio without speech.
+        guard SilenceGate.hasSpeech(audio.map { Int16(max(-1, min(1, $0)) * 32_767) }) else { throw Failure.emptyTranscript }
+        let frames = audio.count
 
         // whisper.cpp 1.7.5 skips encoding at 100 mel frames or fewer.
         let inputFrames = max(frames, 16_320)
@@ -110,12 +113,8 @@ final class HawramiTranscriber {
         }
         let status = token.withCString { language -> Int32 in
             parameters.language = language
-            if frames == inputFrames {
-                return whisper_full(context, parameters, samples, Int32(frames))
-            }
-            var padded = [Float](repeating: 0, count: inputFrames)
-            padded.withUnsafeMutableBufferPointer { $0.baseAddress!.update(from: samples, count: frames) }
-            return whisper_full(context, parameters, padded, Int32(inputFrames))
+            audio += [Float](repeating: 0, count: inputFrames - frames)
+            return whisper_full(context, parameters, audio, Int32(inputFrames))
         }
         try Task.checkCancellation()
         guard status == 0 else { throw Failure.inference }

@@ -268,7 +268,7 @@ def Transducer(cfg):
     return _Transducer()
 
 
-def rnnt_loss(logits, targets, logit_lens, target_lens):
+def rnnt_loss(logits, targets, logit_lens, target_lens, delay_penalty=0.0):
     """Transducer loss (no pruning), blank = 0. logits (N,T,U+1,V). Returns (N,).
 
     alpha[t,u] = logaddexp(alpha[t-1,u] + blank[t-1,u], alpha[t,u-1] + emit[t,u-1]). The u
@@ -279,6 +279,9 @@ def rnnt_loss(logits, targets, logit_lens, target_lens):
     lp = logits.log_softmax(-1)
     blank = lp[..., 0].double()                                                    # (N,T,U+1)
     emit = lp[:, :, :-1, :].gather(-1, targets[:, None, :, None].expand(N, T, U1 - 1, 1)).squeeze(-1).double()
+    if delay_penalty:  # as k2's delay_penalty: reward early emissions, penalise late ones (lower latency)
+        t_idx = torch.arange(T, device=logits.device, dtype=emit.dtype)
+        emit = emit + delay_penalty * ((logit_lens.to(emit.dtype)[:, None] - 1) / 2 - t_idx[None, :])[:, :, None]
     zero = torch.zeros(N, 1, dtype=blank.dtype, device=blank.device)
     alphas = []
     a_prev = None

@@ -10,4 +10,14 @@ enum KurdishText {
     static func letters(_ text: String) -> String {
         lookAlikes.reduce(text) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
     }
+
+    /// Morning, noon, evening or night for an hour of the day: the one table for answers, reminders and the voice.
+    static func partOfDay(_ hour: Int) -> (sorani: String, kurmanji: String, badini: String) {
+        switch hour {
+        case 5..<12: ("بەیانی", "sibehê", "سپێدێ")
+        case 12..<15: ("نیوەڕۆ", "nîvro", "نیڤرۆ")
+        case 15..<20: ("ئێوارە", "êvarê", "ئێڤارێ")
+        default: ("شەو", "şevê", "شەڤێ")
+        }
+    }
 }
