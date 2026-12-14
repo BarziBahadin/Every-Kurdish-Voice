@@ -88,7 +88,7 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
 
 ### 6.0 Android
 - 6.1 Native Kotlin code, Design A, 370 tests, Kurdish-only check: ✅ AN (paused)
-- 6.2 Update to the teal design: ⬜ AN (unblocked)
+- 6.2 Update to the teal design: ✅ AN (teal + gold orb, F3 adaptive icon, user profile; 374 JVM tests, APK builds)
 - 6.3 Test on a real Android phone: 🔴 no phone
 
 ### 7.0 Closing
@@ -188,7 +188,7 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 | ID | Work package | Owner | Status | Needs |
 | --- | --- | --- | --- | --- |
 | 6.1 | Native Kotlin code, 370 tests, Kurdish-only check | AN | ✅ | — |
-| 6.2 | Update to the teal design | AN | ⬜ | — |
+| 6.2 | Teal design, F3 icon, user profile | AN | ✅ | — |
 | 6.3 | Test on a real Android phone | AN | 🔴 | an Android phone |
 
 ## Critical path
