@@ -72,6 +72,7 @@ for name in names:
     fb.input_finished()
     decode()
     final = time.monotonic_ns()
+    chunks = [c if c is not None else final for c in chunks]  # chunks decoded while finishing
     busy += final - input_end
     text = "".join(tokens[str(t)] for t in hyp[ctx:]).replace("▁", " ").strip()
     results.append({"file": name, "feedStartNs": start, "firstTextNs": first, "inputEndNs": input_end,

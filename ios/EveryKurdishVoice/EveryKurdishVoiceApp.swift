@@ -232,7 +232,7 @@ private struct DictationView: View {
         } message: {
             Text("Pause briefly, then speak naturally. This adjusts draft and pause sensitivity. Only a loudness threshold stays on this iPhone until you delete it. No audio or voiceprint is saved.")
         }
-        .task(id: dictation.model) { await dictation.preloadCTC() }
+        .task(id: dictation.model) { await dictation.preloadModels() }
         .sensoryFeedback(trigger: dictation.isRecording) { _, recording in recording ? .start : .stop }
         .onChange(of: dictation.isRecording) { _, recording in if !recording { Chime.stop() } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
@@ -1298,13 +1298,17 @@ private final class DictationSession: NSObject, ObservableObject {
 
     var isBusy: Bool { isTranscribing || isRequestingPermission }
 
-    func preloadCTC() async {
-        guard model == .automatic || model == .omniASR else { return }
+    /// Loads models before the first recording, so their load time is not added to the first words.
+    /// The live Sorani model is always loaded when installed: wake listening and the Action Button use it.
+    func preloadModels() async {
 #if DEBUG
         // Keep command-line benchmarks cold and report their own session startup.
         guard !ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("--") }) else { return }
 #endif
-        await recognizer.prepare(model: model, url: OmniASRTranscriber.folder)
+        if model == .automatic || model == .omniASR {
+            await recognizer.prepare(model: model, url: OmniASRTranscriber.folder)
+        }
+        await recognizer.prepare(model: .soraniLive, url: StreamingTranscriber.folder)
     }
 
     func reset() {
@@ -1344,6 +1348,7 @@ private final class DictationSession: NSObject, ObservableObject {
         if isRecording { stopRecording() }
         let audioSession = AVAudioSession.sharedInstance()
         try audioSession.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
+        try? audioSession.setPreferredIOBufferDuration(0.01)  // 10 ms buffers: less speech held back from the model
         try audioSession.setActive(true)
         let blocks = try wakeMicrophone.start()
         isWakeListening = true
@@ -1499,6 +1504,7 @@ private final class DictationSession: NSObject, ObservableObject {
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
             do {
                 try audioSession.setCategory(.record, mode: .measurement)
+                try? audioSession.setPreferredIOBufferDuration(0.01)
                 try audioSession.setActive(true)
                 let recorder = Microphone(url: url)
                 let (windows, previews) = AsyncStream<DraftAudio>.makeStream(bufferingPolicy: .bufferingNewest(1))
@@ -2187,6 +2193,7 @@ private actor LocalRecognizer {
     private func streamingDecoder() throws -> StreamingTranscriber {
         if let streaming { return streaming }
         let decoder = try StreamingTranscriber()
+        decoder.warmUp()
         streaming = decoder
         return decoder
     }

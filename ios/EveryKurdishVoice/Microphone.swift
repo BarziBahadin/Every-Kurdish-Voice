@@ -28,7 +28,13 @@ final class Microphone {
         let (stream, queue) = AsyncThrowingStream<AVAudioPCMBuffer, Error>.makeStream(
             bufferingPolicy: .bufferingOldest(100))
         input = queue
+#if DEBUG
+        let probe = LatencyBench.TapProbe("recording", rate: format.sampleRate)
+#endif
         node.installTap(onBus: 0, bufferSize: size, format: format) { @Sendable buffer, _ in
+#if DEBUG
+            probe.add(frames: Int(buffer.frameLength))
+#endif
             // Tap buffers are borrowed and iOS may deliver more than the requested 10 ms.
             var offset: AVAudioFrameCount = 0
             while offset < buffer.frameLength {

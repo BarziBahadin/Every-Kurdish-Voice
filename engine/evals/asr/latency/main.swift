@@ -46,4 +46,10 @@ check(r.firstPartialMs == nil, "no chunk times, no first partial")
 check(p.logLine.contains("firstPartialMs=180"), p.logLine)
 check(LatencyBench.summary([p]).contains("first partial median 180 ms"), LatencyBench.summary([p]))
 
+// Microphone tap: how much audio each buffer holds is the delay before the app sees new speech.
+var taps = LatencyBench.TapLog(rate: 48_000)
+for frames in [480, 480, 4_800, 480] { taps.add(frames: frames) }
+check(taps.summary == "tap buffers 4, median 10 ms, max 100 ms", taps.summary)
+check(LatencyBench.TapLog(rate: 48_000).summary == "tap buffers 0", "empty")
+
 print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")

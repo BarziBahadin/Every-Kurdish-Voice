@@ -59,6 +59,37 @@ enum LatencyBench {
         chunkNs.first { $0 >= speechStartsNs }
     }
 
+    /// Sizes of the microphone tap's buffers. Each buffer's length is delay the app cannot avoid
+    /// before it sees new speech, whatever the model.
+    /// Debug: logs the first 50 tap buffers' sizes once, as `EKV_MIC_TAP`. Safe to call from the audio thread.
+    final class TapProbe: @unchecked Sendable {
+        private let lock = NSLock()
+        private var log: TapLog
+        private let name: String
+        init(_ name: String, rate: Double) { self.name = name; log = TapLog(rate: rate) }
+        func add(frames: Int) {
+            lock.lock(); defer { lock.unlock() }
+            guard log.ms.count < 50 else { return }
+            log.add(frames: frames)
+            if log.ms.count == 50 { print("EKV_MIC_TAP \(name) \(log.summary)") }
+        }
+    }
+
+    struct TapLog {
+        let rate: Double
+        private(set) var ms: [Int] = []
+
+        init(rate: Double) { self.rate = rate }
+
+        mutating func add(frames: Int) { ms.append(Int((Double(frames) / rate * 1000).rounded())) }
+
+        var summary: String {
+            guard !ms.isEmpty else { return "tap buffers 0" }
+            let sorted = ms.sorted()
+            return "tap buffers \(ms.count), median \(sorted[sorted.count / 2]) ms, max \(sorted.last!) ms"
+        }
+    }
+
     static func summary(_ results: [Result]) -> String {
         func median(_ values: [Int]) -> Int {
             let sorted = values.sorted()

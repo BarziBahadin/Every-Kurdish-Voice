@@ -9,14 +9,21 @@ final class WakeMicrophone {
     private var continuation: AsyncStream<[Int16]>.Continuation?
     private var observer: NSObjectProtocol?
 
-    /// Blocks of 16 kHz samples. Keeps the newest ~20 s if the reader falls behind.
+    /// Blocks of about 10 ms at 16 kHz. Keeps the newest ~20 s if the reader falls behind.
     func start() throws -> AsyncStream<[Int16]> {
-        let (stream, continuation) = AsyncStream<[Int16]>.makeStream(bufferingPolicy: .bufferingNewest(200))
+        let (stream, continuation) = AsyncStream<[Int16]>.makeStream(bufferingPolicy: .bufferingNewest(2_000))
         let input = engine.inputNode
         let inFormat = input.outputFormat(forBus: 0)
         guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true),
               let converter = AVAudioConverter(from: inFormat, to: outFormat) else { throw Failure.format }
-        input.installTap(onBus: 0, bufferSize: 4_096, format: inFormat) { buffer, _ in
+#if DEBUG
+        let probe = LatencyBench.TapProbe("wake", rate: inFormat.sampleRate)
+#endif
+        // 10 ms, as for recordings: a 4096-frame tap held ~85 ms of speech back from the live model.
+        input.installTap(onBus: 0, bufferSize: AVAudioFrameCount(inFormat.sampleRate / 100), format: inFormat) { buffer, _ in
+#if DEBUG
+            probe.add(frames: Int(buffer.frameLength))
+#endif
             let capacity = AVAudioFrameCount(Double(buffer.frameLength) * 16_000 / inFormat.sampleRate) + 64
             guard let out = AVAudioPCMBuffer(pcmFormat: outFormat, frameCapacity: capacity) else { return }
             var supplied = false
