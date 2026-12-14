@@ -143,13 +143,7 @@ enum CallMatcher {
                           "کە", "کەم", "کەت", "کەی", "کەمان", "کەوە", "کەمەوە",  // after a vowel: "براکەم"
                           "ا", "ێ", "یێ", "یا", "a", "ê", "ya", "yê", "m"]
 
-    static func normalize(_ text: String) -> String {
-        var text = text.lowercased()
-        for (from, to) in ["ي": "ی", "ى": "ی", "ك": "ک", "ه\u{200C}": "ە", "ة": "ە", "\u{200C}": "", "\u{200D}": ""] {
-            text = text.replacingOccurrences(of: from, with: to)
-        }
-        return text
-    }
+    static func normalize(_ text: String) -> String { KurdishText.letters(text.lowercased()) }
 
     static func words(_ text: String) -> [String] {
         normalize(text).split { $0.isWhitespace || $0.isPunctuation }.map(String.init)
@@ -246,6 +240,8 @@ final class Calling: ObservableObject {
     @Published private(set) var pending: Person?
     @Published private(set) var choices: [Person] = []
     private(set) var viaWhatsApp = false
+    /// Settings switch, off by default: WhatsApp goes online, so the owner decides (2026-12-14).
+    static let whatsAppKey = "allowWhatsApp"
     /// The setup screen edits this and calls `book.save()`.
     var book = FamilyBook.load()
     /// Last number handed to the phone, for history and the Mac self-check.
@@ -293,23 +289,32 @@ final class Calling: ObservableObject {
         }
         if let person = pending {
             clear()
-            switch CallMatcher.answer(text) {
+            // "Call 0750…" while asked about Mum is a new request, not a yes to Mum.
+            switch namedTarget ? nil : CallMatcher.answer(text) {
             case true?:
                 message = "پەیوەندی دەکەم بە \(person.name)"
                 dial(person)
-            case false?: message = "باشە، پەیوەندی ناکەم."
-            case nil: message = "تێنەگەیشتم، پەیوەندی نەکرا."
+                return true
+            case false?:
+                message = "باشە، پەیوەندی ناکەم."
+                return true
+            case nil:
+                // Not yes or no: drop the question and treat the sentence as a new request.
+                // The note is said only if nothing else answers it.
+                message = "تێنەگەیشتم، پەیوەندی نەکرا."
+                if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
             }
-            return true
-        }
-        if !choices.isEmpty {
+        } else if !choices.isEmpty {
             let picked = CallMatcher.answer(text) == false ? [] : CallMatcher.find(text, in: choices)
             clear()
-            if picked.count == 1 { ask(picked[0]) } else { message = "پەیوەندی نەکرا." }
-            return true
+            if picked.count == 1 { ask(picked[0]); return true }
+            message = "پەیوەندی نەکرا."
+            if picked.isEmpty, CallMatcher.answer(text) == nil, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                // fall through: a new request
+            } else { return true }
         }
         guard CallMatcher.isCall(text) else { return false }
-        viaWhatsApp = CallMatcher.isWhatsApp(text)
+        viaWhatsApp = UserDefaults.standard.bool(forKey: Self.whatsAppKey) && CallMatcher.isWhatsApp(text)
         if CallMatcher.says112(text) {
             ask(Person(name: "١١٢", phone: CallMatcher.emergencyNumber))
             return true
@@ -342,6 +347,9 @@ final class Calling: ObservableObject {
     }
 
     /// One «بەڵێ» calls the emergency contact; «١١٢» calls 112 instead. With no emergency contact, «بەڵێ» calls 112.
+    /// The red Help tile: the same «بەڵێ» question as saying «یارمەتی».
+    func askForHelp() { offerHelp() }
+
     private func offerHelp() {
         clear()
         viaWhatsApp = false

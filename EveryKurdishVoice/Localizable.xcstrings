@@ -1046,6 +1046,34 @@
         }
       }
     },
+    "Help": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یارمەتی"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alîkarî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "یارمەتی"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "یارمەتی"
+          }
+        }
+      }
+    },
     "High contrast": {
       "localizations": {
         "ckb": {
@@ -2907,6 +2935,62 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ئەوەی دەیڵێیت لێرە پاشەکەوت دەکرێت، تەنها لەسەر ئەم ئایفۆنە."
+          }
+        }
+      }
+    },
+    "WhatsApp calls": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پەیوەندی بە واتساپ"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bang bi WhatsAppê"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پەیوەندی بە واتساپ"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پەیوەندی بە واتساپ"
+          }
+        }
+      }
+    },
+    "WhatsApp uses the internet. When it's off, «call on WhatsApp» makes a normal phone call.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واتساپ ئینتەرنێت بەکار دەهێنێت. کاتێک کوژاوەتەوە، «لە واتساپ پەیوەندی بکە» پەیوەندییەکی ئاسایی دەکات."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "WhatsApp înternetê bi kar tîne. Dema girtî be, «bi WhatsAppê telefon bike» bangeke asayî dike."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "واتساپ ئینتەرنێت بەکار دەهێنێت. کاتێک کوژاوەتەوە، «لە واتساپ پەیوەندی بکە» پەیوەندییەکی ئاسایی دەکات."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "واتساپ ئینتەرنێت بەکار دەهێنێت. کاتێک کوژاوەتەوە، «لە واتساپ پەیوەندی بکە» پەیوەندییەکی ئاسایی دەکات."
           }
         }
       }

@@ -90,3 +90,14 @@ Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui
 - Merged calling db74804, spoken-replies 15b213e (+1e4da15), answers 1f082b6, reminders c6a7548, ui-polish 8c20d9b. Kept `placeCall()` (speak, then dial) on top of calling's `opener`.
 - Re-review: /Users/barzy/code/vi/.scratch/reviews/2026-12-14-integration-2.md. New bugs fixed test-first (routing check 15/15).
 - Mac: calling 144, reminders 127, answers 98, routing 15, wake, history 13, TTS text, family picker: all pass. Generic iOS build OK. Not installed: phone away.
+
+## 2026-12-14 — owner answers and code items (Mac only, phone away)
+
+- WhatsApp is off by default: Settings → «پەیوەندی بە واتساپ» (`Calling.whatsAppKey`). When it's off, the WhatsApp words make a normal call offer.
+- A red «یارمەتی» tile in the family grid, shown once an emergency contact is set. It runs `Calling.askForHelp()`, which asks «بەڵێ» first.
+- Item 15: a reply that isn't yes or no drops the question (calling and reminders) and is routed as a new request. If nothing understands it, the app says the question was dropped. Also fixed: a new call request ("call 0750…") while a question waits was taken as «بەڵێ» for the old person.
+- Wake commands heard while recording or transcribing wait in `PendingWake` and run when the app is free; after 30 s they are dropped.
+- One letter normaliser, `KurdishText.letters`, used by calling, the wake word, answers and spoken text. The dictation spelling normaliser in the app file is different (it fixes whole words from a list), so it stays. The new one also fixes a bug where random dictionary order could leave ه plus a zero-width non-joiner unconverted.
+- `dictation.cancelQuestions()` replaces the repeated `reminders.clear(); calling.clear()`.
+- Lock Screen strings come from `ListeningWidget/Localizable.xcstrings`, in the app's chosen language (passed in `ListeningActivity.language`). The Control Center label stays Sorani: controls follow the iPhone's language, and iOS has no Kurdish.
+- Mac: routing (all), calling 144, reminders 127, answers 98, wake, history 13, TTS text, family picker: all pass. Generic iOS build OK. Not on the phone yet.

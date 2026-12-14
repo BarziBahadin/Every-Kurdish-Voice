@@ -1,4 +1,4 @@
-// Run: swiftc -o /tmp/qa EveryKurdishVoice/Assistant.swift .scratch/assistant/tests/main.swift && TZ=Asia/Baghdad /tmp/qa
+// Run: swiftc -o /tmp/qa EveryKurdishVoice/Assistant.swift EveryKurdishVoice/KurdishText.swift .scratch/assistant/tests/main.swift && TZ=Asia/Baghdad /tmp/qa
 // Fixed moment: Monday 14 December 2026, 20:05 in Erbil (UTC+3).
 import Foundation
 

@@ -1,5 +1,5 @@
 // Self-check for Routing and the speak-then-dial order. Run from the repo root:
-// swiftc EveryKurdishVoice/{Routing,Calling,Reminders,Assistant}.swift .scratch/reminders/MacTheme.swift .scratch/simple-ui/routing/main.swift -o /tmp/routing-check && /tmp/routing-check
+// swiftc EveryKurdishVoice/{Routing,Calling,Reminders,Assistant,KurdishText}.swift .scratch/reminders/MacTheme.swift EveryKurdishVoice/KurdishText.swift .scratch/simple-ui/routing/main.swift -o /tmp/routing-check && /tmp/routing-check
 import Foundation
 var failed = 0
 func check(_ ok: Bool, _ what: String) { if !ok { failed += 1; print("FAIL", what) } }
@@ -44,6 +44,7 @@ await MainActor.run {
 
 // A WhatsApp chat that won't open is reported, so the app can say it aloud.
 await MainActor.run { calling.opener = { _, done in done(false) } }
+UserDefaults.standard.set(true, forKey: Calling.whatsAppKey)
 _ = await calling.receive("پەیوەندی بە دایکم بکە لە واتساپ")
 _ = await calling.receive("بەڵێ")
 let failure: String? = await withCheckedContinuation { result in
@@ -55,4 +56,52 @@ let failure: String? = await withCheckedContinuation { result in
     }
 }
 check(failure?.contains("واتساپ") == true, "WhatsApp failure is reported: \(failure ?? "nil")")
-print(failed == 0 ? "ALL \(cases.count + 4) PASS" : "\(failed) FAILED")
+UserDefaults.standard.removeObject(forKey: Calling.whatsAppKey)
+
+// WhatsApp is off until the owner turns it on in Settings: the same words offer a phone call.
+UserDefaults.standard.removeObject(forKey: Calling.whatsAppKey)
+let phoneOnly = await MainActor.run { () -> Calling in
+    let c = Calling(); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
+}
+_ = await phoneOnly.receive("لە واتساپ پەیوەندی بە دایکم بکە")
+await MainActor.run { check(!phoneOnly.message.contains("واتساپ"), "WhatsApp off: \(phoneOnly.message)") }
+UserDefaults.standard.set(true, forKey: Calling.whatsAppKey)
+await MainActor.run { phoneOnly.clear() }
+_ = await phoneOnly.receive("لە واتساپ پەیوەندی بە دایکم بکە")
+await MainActor.run { check(phoneOnly.message.contains("واتساپ"), "WhatsApp on: \(phoneOnly.message)") }
+UserDefaults.standard.removeObject(forKey: Calling.whatsAppKey)
+
+// Item 15: a sentence that isn't yes or no drops the question and is routed as a new request.
+let asked = await MainActor.run { () -> Calling in
+    let c = Calling(); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
+}
+_ = await asked.receive("پەیوەندی بە دایکم بکە")
+let passedOn = await asked.receive("سەعات چەندە؟")
+await MainActor.run {
+    check(!passedOn && !asked.waiting && asked.lastDialled == nil, "unclear answer is passed on, nothing dialled")
+}
+_ = await asked.receive("پەیوەندی بە دایکم بکە")
+let newCall = await asked.receive("پەیوەندی بە ٠٧٥٠ ٢٢٢ ٣٣ ٤٤ بکە")
+await MainActor.run { check(newCall && asked.confirming && asked.message.contains("07502223344"), "a new call replaces the old question") }
+
+// The red Help tile asks before calling the emergency contact (or 112 when there is none).
+let helper = await MainActor.run { () -> Calling in
+    let c = Calling(); c.book.emergency = Person(name: "ئارام", phone: "0750999"); c.askForHelp(); return c
+}
+await MainActor.run { check(helper.confirming && helper.message.contains("ئارام"), "Help tile asks first") }
+_ = await helper.receive("بەڵێ")
+await MainActor.run { check(helper.outgoing?.phone == "0750999", "Help tile calls the emergency contact after «بەڵێ»") }
+
+// One letter normaliser for every matcher; ه plus a zero-width non-joiner is ە.
+check(KurdishText.letters("دايكه\u{200C}م كوردي") == "دایکەم کوردی", "letters: \(KurdishText.letters("دايكه\u{200C}م كوردي"))")
+
+// A wake command heard while busy waits, then runs; an old one is dropped.
+var queue = PendingWake()
+let t0 = Date(timeIntervalSince1970: 0)
+queue.hold("سەعات چەندە", at: t0)
+check(queue.take(at: t0.addingTimeInterval(5)) == "سەعات چەندە", "queued wake runs")
+check(queue.take(at: t0.addingTimeInterval(6)) == nil, "queued wake runs once")
+queue.hold("پەیوەندی بە دایکم بکە", at: t0)
+check(queue.take(at: t0.addingTimeInterval(31)) == nil, "stale wake dropped")
+
+print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")

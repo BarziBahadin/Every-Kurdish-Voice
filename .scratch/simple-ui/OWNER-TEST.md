@@ -9,6 +9,7 @@ The app is open. If the phone asks for permission (microphone, notifications, co
 - Tap **کەسی فریاکەوتن** → pick someone.
 - Tap **تەواو**.
 - ✅ The main screen shows a photo with **دایک** under it.
+- ✅ A red **یارمەتی** circle is there too. Tap it, then **نەخێر**.
 
 ## 2. Call by photo
 

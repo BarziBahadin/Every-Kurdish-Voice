@@ -281,12 +281,9 @@ enum QuickAnswer {
 
     /// Lower case, Western digits, Kurdish letters for their Arabic look-alikes, punctuation as spaces.
     private static func normalize(_ text: String) -> String {
-        String(text.lowercased().map { ch -> Character in
+        String(KurdishText.letters(text.lowercased()).map { ch -> Character in
             if let i = easternDigits.firstIndex(of: ch) ?? persianDigits.firstIndex(of: ch) { return Character(String(i)) }
             switch ch {
-            case "ك": return "ک"
-            case "ي", "ى": return "ی"
-            case "ة": return "ە"
             case "٫": return "." // Kurdish decimal mark: «٢٫٥»
             case "؟", "?", "،", ",", "!": return " "
             default: return ch

@@ -1,5 +1,5 @@
 // Self-check for the family photo grid before setup links any roles. Run from the repo root:
-// swiftc EveryKurdishVoice/Calling.swift EveryKurdishVoice/FamilyPicker.swift .scratch/ui-polish/main.swift -o /tmp/ui-check && /tmp/ui-check
+// swiftc EveryKurdishVoice/Calling.swift EveryKurdishVoice/KurdishText.swift EveryKurdishVoice/FamilyPicker.swift .scratch/ui-polish/main.swift -o /tmp/ui-check && /tmp/ui-check
 import Foundation
 
 var failures = 0

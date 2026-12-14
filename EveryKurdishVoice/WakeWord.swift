@@ -7,13 +7,7 @@ enum WakeWord {
     /// Letters that start an ending: «برادەرەکەم» is "my friend", not the wake word.
     private static let endingStarts: Set<Character> = ["ە", "ی", "م", "ت", "ا", "ێ"]
 
-    static func normalize(_ text: String) -> String {
-        var text = text
-        for (from, to) in ["ي": "ی", "ى": "ی", "ك": "ک", "ة": "ە", "\u{200C}": "", "\u{200D}": ""] {
-            text = text.replacingOccurrences(of: from, with: to)
-        }
-        return text
-    }
+    static func normalize(_ text: String) -> String { KurdishText.letters(text) }
 
     /// The command after the wake word, or nil when there is no wake word yet.
     /// Live text can show «برادەر» before «ەکەم» arrives, so a wake word that is still the last

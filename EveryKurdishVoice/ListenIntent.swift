@@ -18,6 +18,14 @@ final class Listening {
 /// What the Live Activity shows on the Lock Screen while listening. Its layout lives in the
 /// widget extension, which must also compile this type.
 struct ListeningActivity: ActivityAttributes {
+    /// The app's interface language (Settings), so the Lock Screen speaks it too. Kurmanji's strings live in ku.lproj.
+    var language = "ckb"
+
+    static var current: ListeningActivity {
+        let code = UserDefaults.standard.string(forKey: "interfaceLanguage") ?? "ckb"
+        return ListeningActivity(language: code == "kmr" ? "ku" : code)
+    }
+
     struct ContentState: Codable, Hashable {
         // Only states, never the words: the Lock Screen shows this without unlocking.
         var heard = false  // «برادەر» and a command were understood
@@ -36,7 +44,7 @@ struct StartListeningIntent: AudioRecordingIntent {
     func perform() async throws -> some IntentResult {
         // A failed activity stays listed while its error shows: start a fresh one.
         if !Activity<ListeningActivity>.activities.contains(where: { $0.activityState == .active }) {
-            _ = try Activity.request(attributes: ListeningActivity(),
+            _ = try Activity.request(attributes: ListeningActivity.current,
                                      content: .init(state: .init(), staleDate: nil))
         }
         do {

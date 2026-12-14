@@ -83,17 +83,24 @@ struct FamilyGrid: View {
     @ObservedObject var family: FamilyPhotos
     let book: FamilyBook
     let call: (Person) -> Void
+    /// The red Help tile, shown once an emergency contact is set: asks «بەڵێ» first, like saying «یارمەتی».
+    let help: () -> Void
     @ScaledMetric(relativeTo: .largeTitle) private var size = 96.0
 
     var body: some View {
         Group {
-            if !family.members.isEmpty {
+            if !family.members.isEmpty || book.emergency != nil {
                 VStack(spacing: 16) {
                     Text("Family")
                         .font(.title2.weight(.semibold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: size + 16), spacing: 16)], spacing: 20) {
+                        if book.emergency != nil {
+                            Button(action: help) { helpTile }
+                                .buttonStyle(.plain)
+                                .accessibilityHint(Text("Asks before calling"))
+                        }
                         ForEach(family.members) { member in
                             Button { call(member.person) } label: { tile(member) }
                                 .buttonStyle(.plain)
@@ -115,6 +122,19 @@ struct FamilyGrid: View {
         .task(id: book) { if family.loadedBook != book { await family.load(book: book) } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
             Task { await family.load(book: book) }  // contacts or photos may have changed meanwhile
+        }
+    }
+
+    private var helpTile: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "sos")
+                .font(.system(size: size * 0.36, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: size, height: size)
+                .background(Color.red.gradient, in: Circle())  // white on system red: the colour of help
+            Text("Help")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.red)
         }
     }
 

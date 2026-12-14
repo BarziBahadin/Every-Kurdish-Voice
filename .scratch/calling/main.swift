@@ -1,5 +1,5 @@
 // Self-check for CallMatcher. Run from the repo root:
-// swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
+// swiftc EveryKurdishVoice/Calling.swift EveryKurdishVoice/KurdishText.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
 import Foundation
 let book = [
     Person(name: "دایکم", phone: "1"), Person(name: "Baba", phone: "2"), Person(name: "کوڕەکەم ئارام", phone: "3"),
@@ -184,7 +184,8 @@ for (hasEmergency, turns, want) in reviewFlows {
 }
 if CallMatcher.says112("07501121234") { failed += 1; print("FAIL 112 inside a longer number") }
 
-// 2. WhatsApp that won't open: say so, and place no phone call.
+// 2. WhatsApp that won't open: say so, and place no phone call. (WhatsApp is a Settings switch, off by default.)
+UserDefaults.standard.set(true, forKey: Calling.whatsAppKey)
 let whatsAppFailed: (String?, String) = await MainActor.run {
     let calling = Calling(); calling.book = family
     calling.opener = { url, done in done(url.scheme != "whatsapp") }

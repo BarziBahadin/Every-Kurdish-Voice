@@ -23,14 +23,14 @@ struct ListeningLiveActivity: Widget {
                     .font(.title)
                     .foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: context.state.failed ? "مایکرۆفۆن کار ناکات" : "گوێ دەگرم · بڵێ «برادەر»")
+                    Text(context.state.failed ? "Microphone not working" : "Listening · say «برادەر»")
                         .font(.headline)
                     if context.state.failed {
-                        Text(verbatim: "بەرنامەکە بکەرەوە و دووبارە هەوڵ بدە.")
+                        Text("Open the app and try again.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     } else if context.state.heard {
-                        Text(verbatim: "تێگەیشتم")
+                        Text("Understood")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -43,18 +43,20 @@ struct ListeningLiveActivity: Widget {
                     }
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.circle)
-                    .accessibilityLabel(Text(verbatim: "گوێ مەگرە"))
+                    .accessibilityLabel(Text("Stop listening"))
                 }
             }
             .padding()
+            .environment(\.locale, Locale(identifier: context.attributes.language))
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Image(systemName: "ear").font(.title2)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text(verbatim: context.state.failed ? "مایکرۆفۆن کار ناکات" : context.state.heard ? "تێگەیشتم" : "بڵێ «برادەر»")
+                    Text(context.state.failed ? "Microphone not working" : context.state.heard ? "Understood" : "Say «برادەر»")
                         .font(.headline)
+                        .environment(\.locale, Locale(identifier: context.attributes.language))
                 }
             } compactLeading: {
                 Image(systemName: context.state.failed ? "mic.slash" : "ear")
@@ -72,6 +74,7 @@ struct ListenControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.barzy.everykurdishvoice.listen") {
             ControlWidgetButton(action: StartListeningIntent()) {
+                // shortcut: Sorani, because controls follow the iPhone's language and iOS has no Kurdish; an App Group could pass the app's choice.
                 Label { Text(verbatim: "گوێ بگرە") } icon: { Image(systemName: "ear") }
             }
         }

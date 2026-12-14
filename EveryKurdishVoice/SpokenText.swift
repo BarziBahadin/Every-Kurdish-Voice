@@ -90,9 +90,8 @@ enum SpokenText {
         case .kurmanji:
             return text.lowercased()
         case .sorani:
-            var text = text
-            for (from, to) in [("ۊ", "وو"), ("ڎ", "د"), ("ۉ", "و"), ("ي", "ی"), ("ى", "ی"), ("ك", "ک"), ("ة", "ە"), ("ه\u{200C}", "ە"),
-                               ("\u{200C}", ""), ("ـ", ""), ("?", "؟"), (",", "،"), (";", "؛")] {
+            var text = KurdishText.letters(text)
+            for (from, to) in [("ۊ", "وو"), ("ڎ", "د"), ("ۉ", "و"), ("?", "؟"), (",", "،"), (";", "؛")] {
                 text = text.replacingOccurrences(of: from, with: to)
             }
             return text.decomposedStringWithCanonicalMapping

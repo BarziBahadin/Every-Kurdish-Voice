@@ -44,6 +44,7 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · On `integration` the family photo grid reads the calling roles (`FamilyBook`): linked roles first, labelled with the role word (دایک, باوک…). Settings → «خێزان و کەسی فریاکەوتن» sets each role and the emergency contact. All 6 phone checks passed on the iPhone; History cleared.
 - **2026-12-14** · `integration` review fixes: reminders and prayer-time questions are routed before calling (`Routing.swift`); a confirmed call is spoken first, then dialled (`speakThenDial`); an interruption keeps a pending «بەڵێ» question; the Lock Screen shows only states, never words or contact names.
 - **2026-12-14** · A confirmed call is dropped if its spoken reply is cancelled (Stop, Cancel, a newer request). If the wake mic dies, the Lock Screen shows «مایکرۆفۆن کار ناکات» for a minute. Open owner questions are in `.scratch/reviews/2026-12-14-integration-2.md` (main checkout).
+- **2026-12-14** · WhatsApp calls are behind a Settings switch, off by default, until the owner decides. The family grid has a red «یارمەتی» tile for the emergency contact. A reply that is not yes or no now drops the waiting question and is routed as a new request. One shared letter normaliser: `KurdishText.letters`. Lock Screen text follows the app language.
 
 ## Measured results (development clips, not independent)
 

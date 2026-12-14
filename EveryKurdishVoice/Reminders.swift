@@ -370,13 +370,15 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
                   !["no", "نەخێر", "نا", "cancel"].contains(first) else { return }
             switch step {
             case let .period(item, hour, minute, day):
-                guard words.count == 1, morning.contains(first) || evening.contains(first) else { return }
-                proposeTime(item, hour: hour, minute: minute, period: first, day: day)
-                return
+                if words.count == 1, morning.contains(first) || evening.contains(first) {
+                    proposeTime(item, hour: hour, minute: minute, period: first, day: day)
+                    return
+                }
             case let .choose(matches, remove):
-                guard words.count == 1, let index = ReminderParser.number(first), (1...matches.count).contains(index) else { return }
-                select(matches[index - 1], remove: remove)
-                return
+                if words.count == 1, let index = ReminderParser.number(first), (1...matches.count).contains(index) {
+                    select(matches[index - 1], remove: remove)
+                    return
+                }
             case let .edit(item):
                 if let request = ReminderParser.parse("بیرخستنەوە " + text), let date = request.date {
                     var updated = item
@@ -388,17 +390,21 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
                 schedule(words, editing: item)
                 return
             case let .confirm(item, cancel):
-                guard words.count <= 2, Self.yes.contains(first) else { return }
-                message = ""
-                await commit(item, cancel: cancel)
-                return
+                if words.count <= 2, Self.yes.contains(first) {
+                    message = ""
+                    await commit(item, cancel: cancel)
+                    return
+                }
             case let .cancelAll(all):
-                guard words.count <= 2, Self.yes.contains(first) else { return }
-                await removeScheduled(all.map(\.id))
-                message = Phrase.cancelledAll.text(dialect)
-                await refresh()
-                return
+                if words.count <= 2, Self.yes.contains(first) {
+                    await removeScheduled(all.map(\.id))
+                    message = Phrase.cancelledAll.text(dialect)
+                    await refresh()
+                    return
+                }
             }
+            // Not an answer: the question is dropped and the sentence is handled as a new request.
+            // The app says «nothing changed» only if nothing else answers it.
         }
         message = ""
         if let command = ReminderCommand.parse(text) {
