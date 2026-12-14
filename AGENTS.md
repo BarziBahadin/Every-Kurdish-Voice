@@ -28,7 +28,7 @@ Implementation started on 14 December 2026, at the owner's instruction. App code
 ## Collaboration
 
 - Keep chat answers short and direct; put detailed findings in project documents.
-- During grilling, ask one question per turn and check settled decisions in the project files and conversation before asking.
+- When interviewing or grilling the owner, send all the questions at once as a numbered list; the owner dislikes back-and-forth (2026-12-14). Check settled decisions in the project files first.
 - When interpreting the user's shorthand, consult the reference linked in `desine.md` if context is unclear.
 - State consequential assumptions, make the smallest scoped change and verify the result.
 - Test with Kurdish speech only, never English: our users speak Kurdish (owner, 2026-12-14).
