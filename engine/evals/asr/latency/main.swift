@@ -1,0 +1,41 @@
+// Self-check for LatencyBench.swift (timing maths only). Run from the repo root:
+// zsh engine/evals/asr/latency/run-tests.sh
+import Foundation
+
+var failed = 0
+func check(_ ok: Bool, _ what: String) { if !ok { failed += 1; print("FAIL", what) } }
+
+// Speech bounds: 10 ms frames (160 samples at 16 kHz) whose loudness passes the threshold.
+let silence = [Int16](repeating: 0, count: 16_000)       // 1 s
+let speech = [Int16](repeating: 3_000, count: 8_000)     // 0.5 s, well above the threshold
+let clip = silence + speech + silence
+let bounds = LatencyBench.speechBounds(clip)
+check(bounds?.start == 1.0 && bounds?.end == 1.5, "bounds \(String(describing: bounds))")
+check(LatencyBench.speechBounds(silence) == nil, "silence has no speech")
+check(LatencyBench.speechBounds([Int16](repeating: 100, count: 1_600)) == nil, "quiet noise below threshold")
+
+// One clip: feeding started at 10 s (uptime); speech starts 1 s into the clip.
+let ns: (Double) -> UInt64 = { UInt64($0 * 1e9) }
+let r = LatencyBench.Result(file: "a.wav", audioSeconds: 4, speechStart: 1, speechEnd: 3,
+                            feedStartNs: ns(10), firstTextNs: ns(11.25), inputEndNs: ns(14), finalNs: ns(14.05),
+                            busyNs: ns(0.8), peakBytes: 300_000_000, text: "سڵاو")
+check(r.firstWordMs == 250, "first word \(r.firstWordMs)")
+check(r.finalMs == 50, "final \(r.finalMs)")
+check(abs(r.rtf - 0.2) < 1e-9, "rtf \(r.rtf)")
+check(r.passes, "within targets")
+let slow = LatencyBench.Result(file: "b.wav", audioSeconds: 4, speechStart: 1, speechEnd: 3,
+                               feedStartNs: ns(10), firstTextNs: ns(11.5), inputEndNs: ns(14), finalNs: ns(15),
+                               busyNs: ns(1.6), peakBytes: 1, text: "x")
+check(slow.firstWordMs == 500 && slow.finalMs == 1_000 && !slow.passes, "over target fails")
+let none = LatencyBench.Result(file: "c.wav", audioSeconds: 4, speechStart: 1, speechEnd: 3,
+                               feedStartNs: ns(10), firstTextNs: nil, inputEndNs: ns(14), finalNs: ns(14.1),
+                               busyNs: ns(0.4), peakBytes: 1, text: "")
+check(none.firstWordMs == nil && !none.passes, "no words is a fail")
+
+// Summary over clips: median and worst, and how many pass.
+let summary = LatencyBench.summary([r, slow, none])
+check(summary.contains("1/3 within targets"), summary)
+check(summary.contains("first word median 375 ms"), summary)
+check(summary.contains("final median 100 ms, worst 1000 ms"), summary)  // 50, 100, 1000
+
+print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")

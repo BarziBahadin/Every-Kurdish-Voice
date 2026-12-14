@@ -22,8 +22,11 @@ final class StreamingTranscriber {
     private static let tail = [Float](repeating: 0, count: 8_000)
 
     private let recognizer: OpaquePointer
+    /// Compute time (feeding plus finalising) of the last `run`, for the latency bench's RTF.
+    private(set) var lastBusyNs: UInt64 = 0
 
-    init() throws {
+    /// `threads`: 2 in the app; the latency bench uses 1 to stand in for a mid-range phone.
+    init(threads: Int32 = 2) throws {
         let paths = Self.files.map { Self.folder.appendingPathComponent($0).path }
         guard paths.allSatisfy(FileManager.default.fileExists) else { throw Failure.missingModel }
         var config = SherpaOnnxOnlineRecognizerConfig()
@@ -38,7 +41,7 @@ final class StreamingTranscriber {
                                 config.model_config.transducer.decoder = decoder
                                 config.model_config.transducer.joiner = joiner
                                 config.model_config.tokens = tokens
-                                config.model_config.num_threads = 2
+                                config.model_config.num_threads = threads
                                 config.model_config.provider = provider
                                 config.decoding_method = method
                                 return SherpaOnnxCreateOnlineRecognizer(&config)
@@ -75,6 +78,7 @@ final class StreamingTranscriber {
         try Task.checkCancellation()
         let start = DispatchTime.now().uptimeNanoseconds
         let text = finish(stream)
+        lastBusyNs = busy + DispatchTime.now().uptimeNanoseconds - start
 #if DEBUG
         let flush = DispatchTime.now().uptimeNanoseconds - start
         print("EKV_LIVE_COST samples=\(samples) busyMs=\(busy / 1_000_000) flushMs=\(flush / 1_000_000) rtf=\(Double(busy + flush) / 1e9 / max(1, Double(samples) / 16_000))")

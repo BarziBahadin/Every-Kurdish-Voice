@@ -15,6 +15,9 @@ struct EveryKurdishVoiceApp: App {
         // Set at launch, not in a view: the Action Button can start the app in the background, locked.
         Listening.shared.start = { try await AppObjects.dictation.startWakeListening() }
         Listening.shared.stop = { AppObjects.dictation.stopWakeListening() }
+#if DEBUG
+        LatencyBenchRunner.startIfAsked()  // --latency-bench [--one-thread]
+#endif
         // Re-index «گوێ بگرە» for Shortcuts and the Action Button after every install.
         if #available(iOS 18.0, *) { ListeningShortcuts.updateAppShortcutParameters() }
         // Phones set up before the five-variety picker: keep the interface language they already chose.

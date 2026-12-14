@@ -32,4 +32,4 @@ Keep the held-back set sealed: run it only on a frozen build, so models get bett
 
 ## Results
 
-Dated results go in `results/`. Baseline: [2026-12-14](results/2026-12-14-baseline.md).
+Dated results go in `results/`. Baseline: [2026-12-14](results/2026-12-14-baseline.md). Latency (first word, final, RTF, memory): [2026-12-14 Mac](results/2026-12-14-latency-mac.md), bench in `latency/`.
