@@ -1,23 +1,41 @@
 import AudioToolbox
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit  // the Mac renders the real screens for review (.scratch/ui-v2/render-screens.sh)
+#endif
 
 /// Kurdish flag colours, used sparingly: the accent tint, the listening ring and the wave.
 /// Each has a dark-mode and an Increase Contrast variant, so text tinted with them stays readable.
 extension Color {
-    static let kurdishGreen = Color("AccentColor")
+    static let kurdishGreen = dynamic(light: 0x1E7B3A, dark: 0x34C467, lightHigh: 0x145A26, darkHigh: 0x6BE08F)  // = AccentColor asset
     static let kurdishRed = dynamic(light: 0xD71920, dark: 0xFF5A52, lightHigh: 0xA50F15, darkHigh: 0xFF8A84)
     static let kurdishGold = dynamic(light: 0xE0A100, dark: 0xFEC72E, lightHigh: 0x8F6400, darkHigh: 0xFFD966)
     /// The tint when the in-app high-contrast switch is on (the system setting is handled by the asset).
     static let kurdishGreenStrong = dynamic(light: 0x145A26, dark: 0x6BE08F, lightHigh: 0x145A26, darkHigh: 0x6BE08F)
 
+    /// A light/dark pair, for backgrounds.
+    static func kurdish(light: UInt32, dark: UInt32) -> Color {
+        dynamic(light: light, dark: dark, lightHigh: light, darkHigh: dark)
+    }
+
     private static func dynamic(light: UInt32, dark: UInt32, lightHigh: UInt32, darkHigh: UInt32) -> Color {
-        Color(uiColor: UIColor { traits in
+        func rgb(_ v: UInt32) -> (CGFloat, CGFloat, CGFloat) {
+            (CGFloat(v >> 16 & 0xFF) / 255, CGFloat(v >> 8 & 0xFF) / 255, CGFloat(v & 0xFF) / 255)
+        }
+#if canImport(UIKit)
+        return Color(uiColor: UIColor { traits in
             let high = traits.accessibilityContrast == .high
-            let value = traits.userInterfaceStyle == .dark ? (high ? darkHigh : dark) : (high ? lightHigh : light)
-            return UIColor(red: CGFloat(value >> 16 & 0xFF) / 255, green: CGFloat(value >> 8 & 0xFF) / 255,
-                           blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+            let (r, g, b) = rgb(traits.userInterfaceStyle == .dark ? (high ? darkHigh : dark) : (high ? lightHigh : light))
+            return UIColor(red: r, green: g, blue: b, alpha: 1)
         })
+#else
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            let (r, g, b) = rgb(appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light)
+            return NSColor(srgbRed: r, green: g, blue: b, alpha: 1)
+        })
+#endif
     }
 }
 

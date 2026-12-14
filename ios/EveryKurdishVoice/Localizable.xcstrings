@@ -3246,6 +3246,34 @@
           }
         }
       }
+    },
+    "Last said": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوایین قسە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gotina dawî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دوایین قسە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دوایین قسە"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

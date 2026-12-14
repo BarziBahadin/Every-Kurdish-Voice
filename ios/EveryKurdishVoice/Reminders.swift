@@ -497,8 +497,11 @@ struct ReminderList: View {
                 Section("Upcoming") {
                     if reminders.items.isEmpty { Text("No reminders scheduled").secondaryText() }
                     ForEach(reminders.items) { item in
-                        VStack(alignment: .leading) {
-                            Text(item.summary)
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(alignment: .top, spacing: 14) {
+                                CalmIcon(systemName: "bell.fill", tint: .kurdishGold)
+                                Text(item.summary).kurdish(.title3)
+                            }
                             HStack {
                                 Button("Edit") { reminders.draft = item }
                                 Spacer()
@@ -525,6 +528,9 @@ struct ReminderList: View {
                     Text("Record morning or evening if asked. Weekly starts at the next occurrence of the time. For other times, use the editor. Confirm changes by recording a spoken yes.")
                 }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color.calmBackground)
             .navigationTitle("Reminders")
             .toolbar { Button("Done") { dismiss() } }
             .task { await reminders.refresh() }
