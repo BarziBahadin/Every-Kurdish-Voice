@@ -21,6 +21,16 @@ None needed. The app already calls `reminders.receive(text)` after every recordi
 
 Compiles `Reminders.swift` with [ReminderParserTests.swift](ReminderParserTests.swift) for the Mac and runs them (pure date logic, no audio). 14 Dec 2026: 27/27 pass. Not yet tried on the iPhone with real speech.
 
+## iPhone test · 14 Dec 2026
+
+Debug build of this branch (Reminders.swift self-test), owner's iPhone 17 Pro Max, iOS 27.2.1, 2 runs. Typed Kurdish text only, no audio.
+Launch argument `--test-reminders`: 8 sentences through the parser, then the full path: «بیرم بخەرەوە دوای یەک خولەک دەرمانەکەم بخۆم» → proposal → «بەڵێ» → notification.
+
+- Parser: 8/8 both runs (Sorani, Kurmanji, Badini, one non-reminder).
+- Full path: proposal shown, «بەڵێ» scheduled it, pending notifications 1 then 2 (one per run), both for 10:36.
+- Logs: [iphone-reminders-1.txt](iphone-reminders-1.txt), [iphone-reminders-2.txt](iphone-reminders-2.txt).
+- Not checked: a spoken sentence through speech recognition, and the banner itself appearing (owner to confirm).
+
 ## Examples (test time: Monday 14 Dec 2026, 10:00)
 
 | Sentence | Title | When | Repeat |

@@ -1,0 +1,12 @@
+EKV_REMINDER_PARSE ok=true text=بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم title=دەرمانەکەم بخۆم date=2026-12-14 14:00:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=بیرم بخەرەوە کە سبەی سەعات ١٠ی بەیانی بچم بۆ لای دکتۆر title=بچم بۆ لای دکتۆر date=2026-12-15 07:00:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=ڕۆژانە سەعات هەشتی بەیانی بیرم بخەرەوە دەرمان بخۆم title=دەرمان بخۆم date=2026-12-15 05:00:00 +0000 repeat=daily
+EKV_REMINDER_PARSE ok=true text=بیرم بخەرەوە دوای ١٠ خولەک چاکەکە بکوژێنمەوە title=چاکەکە بکوژێنمەوە date=2026-12-14 07:10:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=هەموو هەینییەک سەعات دوازدە بیرم بخەرەوە بچم بۆ مزگەوت title=بچم بۆ مزگەوت date=2026-12-18 09:00:00 +0000 repeat=weekly
+EKV_REMINDER_PARSE ok=true text=Bîne bîra min saet 5 dermanê xwe vexwim title=dermanê xwe vexwim date=2026-12-14 14:00:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=بینە بیرا من سەعەت پێنج دەرمانێ خۆ بخۆم title=دەرمانێ خۆ بخۆم date=2026-12-14 14:00:00 +0000 repeat=once
+EKV_REMINDER_PARSE ok=true text=سەعات چەندە title=- date=- repeat=-
+EKV_REMINDER_PARSE_TOTAL passed=8/8
+EKV_REMINDER_PROPOSAL confirming=true message=Save دەرمانەکەم بخۆم · once · Dec 14, 2026 at 10:36?
+EKV_REMINDER_SCHEDULE message=Scheduled · دەرمانەکەم بخۆم · once · Dec 14, 2026 at 10:36
+EKV_REMINDER_PENDING count=2 next=2026-12-14 07:36:00 +0000
