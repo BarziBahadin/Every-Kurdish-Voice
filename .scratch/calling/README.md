@@ -10,7 +10,7 @@ Code: [`EveryKurdishVoice/Calling.swift`](../../EveryKurdishVoice/Calling.swift)
 swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
 ```
 
-2026-12-14: all 24 cases pass on the Mac; `Calling.swift` type-checks for iOS 16.4. Not yet run on the iPhone.
+2026-12-14: all 86 checks pass on the Mac (round 1: 24, round 2: 62 more: ring, WhatsApp, nicknames, numbers, yes/no); `Calling.swift` type-checks for iOS 16.4. Not yet run on the iPhone.
 
 ## Kurdish examples (all in [main.swift](main.swift))
 
@@ -30,6 +30,17 @@ swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calli
 | پەیوەندی بە ئازاد بکە | | two Azads → "کامیان؟" then the user says the full name |
 | پەیوەندی بە برادەرەکەم بکە | | nothing: برادەر (wake word) is not برا |
 | برادەر کاتژمێر چەندە | | not a call |
+| زەنگ لە کوڕەکەم بدە · بانگی دایکم بکە · lêxe bavê min | ring | son · mum · dad |
+| لە واتساپ پەیوەندی بە دایکمەوە بکە · bi whatsappê telefonî keça min bike | WhatsApp | opens the WhatsApp chat (no public call link; call is one tap there) |
+| پەیوەندی بە کاکەم بکە · پەیوەندی بە دادەم بکە | nicknames | contact saved as «کاکە …» / «دادە …» first |
+| باپیر · نەنە · مامە / apo · خاڵۆ · ژنەکەم / jina min | more family | grandpa · grandma · uncle · uncle · wife |
+| پەیوەندی بە ٠٧٥٠ ١٢٣ ٤٥ ٦٧ بکە · سفر حەوت پێنج سفر … | numbers | dials that number (7+ digits, digit by digit) |
+
+## Yes, no, cancel
+
+- Yes: بەڵێ، ئا، ئەرێ، ها، باشە، تەواو، erê، belê، ê، temam …
+- No or cancel: نا، نەخێر، نە، مەکە، بەسە، بیوەستێنە، na، nexêr، neke، betal …
+- Both in one reply ("بەڵێ نا") counts as no. Silence, an empty transcript or anything unclear cancels: it never dials on a doubt. A reply after 60 s is treated as a new request.
 
 ## How a contact is found
 
@@ -47,5 +58,7 @@ swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calli
 
 - Contact names saved in Latin letters ("Azad") don't match a name spoken in Arabic script. Family labels in English do (Mum, Dad…).
 - Uses the contact's first phone number.
+- WhatsApp: numbers starting with 0 are taken as Iraqi (+964). Other countries need the + saved in Contacts.
+- Numbers only digit by digit, not "حەوت سەد و پەنجا".
 - Hawrami and Southern Kurdish forms are a few guesses (دالگ, باوە); need checking by a speaker.
 - iOS never lets an app place a call without its own prompt, so the user confirms twice. Locked-screen calling isn't possible from `tel:`.
