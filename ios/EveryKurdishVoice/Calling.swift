@@ -17,7 +17,15 @@ enum Role: String, CaseIterable, Codable {
     var forms: [String] { CallMatcher.relations[Self.allCases.firstIndex(of: self)!] }
     /// Sorani label for the setup screen.
     var title: String { forms[0] }
+
+    /// A man has a wife, a woman a husband. No gender set: every role.
+    static func choices(for gender: Gender?) -> [Role] {
+        allCases.filter { $0 != (gender == .male ? .husband : gender == .female ? .wife : nil) }
+    }
 }
+
+/// The user's gender, set once at first launch or in Settings. Only changes relation words.
+enum Gender: String, Codable { case male, female }
 
 /// Who each family word means, linked once by the family member at setup, so "call my son" never
 /// guesses. Kept on the phone only (a protected file, not backed up), never sent anywhere.
@@ -25,6 +33,9 @@ struct FamilyBook: Codable, Equatable {
     var roles: [Role: [Person]] = [:]
     /// Called after one «بەڵێ» when the user asks for help (یارمەتی، فریام کەون، hawar …).
     var emergency: Person?
+    /// The user's own profile, on the phone only, like the rest of the book.
+    var gender: Gender?
+    var name: String?
 
     /// A file, not UserDefaults: names and numbers of family stay out of backups (like History).
     nonisolated static var defaultFile: URL {
@@ -95,8 +106,9 @@ enum CallMatcher {
         ["مام", "ئاپ", "apo", "uncle"],
         ["خاڵ", "خاڵۆ", "خال", "xal", "xalo"],
         ["پوور", "پور", "مەت", "met", "metê", "aunt"],
-        ["ژن", "خێزان", "jin", "wife"],
-        ["مێرد", "mêr", "husband"],
+        // «خێزان», «هاوسەر», hevser mean "spouse": the user's gender picks wife or husband.
+        ["ژن", "خێزان", "هاوسەر", "jin", "hevser", "wife"],
+        ["مێرد", "خێزان", "هاوسەر", "mêr", "hevser", "husband"],
     ]
 
     /// "Help": Sorani, Kurmanji, Badini. Prefixes, so «فریام» and «یارمەتیم» count.
@@ -169,16 +181,17 @@ enum CallMatcher {
         role(in: text)?.forms
     }
 
-    static func role(in text: String) -> Role? {
+    static func role(in text: String, gender: Gender? = nil) -> Role? {
         let spoken = words(text)
-        return Role.allCases.first { r in spoken.contains { w in r.forms.contains { word(w, is: normalize($0)) } } }
+        return Role.choices(for: gender).first { r in spoken.contains { w in r.forms.contains { word(w, is: normalize($0)) } } }
     }
 
     /// Contacts the sentence asks for: a role linked at setup, then a family word in contact names, then a name.
     static func find(_ text: String, in people: [Person], book: FamilyBook = FamilyBook()) -> [Person] {
         let spoken = words(text)
-        if let role = role(in: text), let linked = book.roles[role], !linked.isEmpty { return linked }
-        if let forms = relation(in: text) {
+        let role = role(in: text, gender: book.gender)
+        if let role, let linked = book.roles[role], !linked.isEmpty { return linked }
+        if let forms = role?.forms {
             func saved(as forms: [String]) -> [Person] {
                 people.filter { p in words(p.name).contains { w in forms.contains { word(w, is: normalize($0)) } } }
             }
@@ -326,7 +339,7 @@ final class Calling: ObservableObject {
             ask(Person(name: number, phone: number))
             return true
         }
-        if let role = CallMatcher.role(in: text), let linked = book.roles[role], !linked.isEmpty {
+        if let role = CallMatcher.role(in: text, gender: book.gender), let linked = book.roles[role], !linked.isEmpty {
             offer(linked)  // linked at setup: no Contacts permission needed, no guessing
             return true
         }

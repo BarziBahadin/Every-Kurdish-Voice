@@ -617,7 +617,7 @@ private struct FamilySetupView: View {
                 Text("Saying «یارمەتی» asks once, then calls this person. With no one chosen, it calls 112.")
             }
             Section {
-                ForEach(Role.allCases, id: \.self) { role in
+                ForEach(Role.choices(for: book.gender), id: \.self) { role in
                     let linked = book.roles[role] ?? []
                     Button { picking = .role(role) } label: {
                         row(Text(verbatim: role.title), names: linked.map(\.name))
@@ -734,6 +734,9 @@ private struct SetupView: View {
     @AppStorage(Calling.whatsAppKey) private var allowWhatsApp = false
     /// Sorani until the family member picks another variety here.
     @State private var variety = LanguageSettings().current
+    /// The user's profile lives in the family book: on the phone only, never backed up or sent.
+    @State private var gender = AppObjects.calling.book.gender
+    @State private var name = AppObjects.calling.book.name ?? ""
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -771,6 +774,23 @@ private struct SetupView: View {
                 } footer: {
                     Text("You can change this later in Settings.")
                 }
+
+                Section {
+                    HStack(spacing: 12) {
+                        genderButton(.male, "Man")
+                        genderButton(.female, "Woman")
+                    }
+                    .padding(.vertical, 6)
+                    TextField("Name (optional)", text: $name)
+                        .font(.title3)
+                        .frame(minHeight: 52)
+                } header: {
+                    Text("About you")
+                } footer: {
+                    Text("Stays on this iPhone only.")
+                }
+                .onChange(of: gender) { saveProfile() }
+                .onChange(of: name) { saveProfile() }
 
                 Section {
                     NavigationLink {
@@ -873,6 +893,26 @@ private struct SetupView: View {
             }
         }
         .disabled(dictation.isBusy || dictation.isRecording)
+    }
+
+    private func genderButton(_ value: Gender, _ label: LocalizedStringKey) -> some View {
+        let selected = gender == value
+        return Button { gender = value } label: {
+            Text(label).kurdish(.title3, .semibold)
+                .frame(maxWidth: .infinity, minHeight: 64)
+                .foregroundStyle(selected ? Color.white : Color.primary)
+                .background(selected ? Color.brandFill : Color.calmBackground, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func saveProfile() {
+        let calling = AppObjects.calling
+        calling.book.gender = gender
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        calling.book.name = trimmed.isEmpty ? nil : trimmed
+        calling.book.save()
     }
 }
 
