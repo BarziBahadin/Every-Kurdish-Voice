@@ -39,6 +39,8 @@ Implementation started on 14 December 2026, at the owner's instruction. App code
 
 ## Agent skills
 
+Always use the skills, not just know them (owner, 2026-12-14): `tdd` for new features and fixes, `diagnosing-bugs` for anything broken or slow, `code-review` before merging into `main` or pushing, `research` for look-ups, `grilling` to stress-test plans. Say which skill you used in your report.
+
 Project skills, written from real work: `add-dependency`, `ship-to-github`, `score-transcripts`. The rest of `.agents/skills/` comes from mattpocock/skills. When a correction repeats, add it to the skill's "Mistakes to avoid" with the date. Evals: `evals/asr/` for model accuracy, `evals/skills/` for skills.
 
 ### Issue tracker
