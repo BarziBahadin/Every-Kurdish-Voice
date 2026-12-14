@@ -909,7 +909,7 @@ private struct SetupView: View {
 
     private func saveProfile() {
         let calling = AppObjects.calling
-        calling.book.gender = gender
+        calling.book.setGender(gender)
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         calling.book.name = trimmed.isEmpty ? nil : trimmed
         calling.book.save()
@@ -1378,6 +1378,9 @@ private final class DictationSession: NSObject, ObservableObject {
     func startWakeListening() async throws {
         guard !isWakeListening else { return }
         if isRecording { stopRecording() }
+        // Load the live model first: if it can't load, the intent ends the Live Activity as failed
+        // instead of showing "listening" while nothing can answer.
+        do { try await recognizer.prepareLive() } catch { throw LiveModelUnavailable() }
         let audioSession = AVAudioSession.sharedInstance()
         try audioSession.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
         try? audioSession.setPreferredIOBufferDuration(0.01)  // 10 ms buffers: less speech held back from the model
@@ -2189,6 +2192,11 @@ private struct DraftTranscript {
 }
 
 // Keep native model allocations serial while Reset makes the recorder available immediately.
+/// Shown by Shortcuts or the Action Button when wake listening can't start: "the voice model didn't load".
+private struct LiveModelUnavailable: LocalizedError {
+    var errorDescription: String? { "مۆدێلی دەنگ بار نەبوو." }
+}
+
 private actor LocalRecognizer {
     private var whisper: (url: URL, decoder: HawramiTranscriber)?
     private var streaming: StreamingTranscriber?
@@ -2221,6 +2229,9 @@ private actor LocalRecognizer {
         whisper = (url, decoder)
         return decoder
     }
+
+    /// Throws when the live model can't load, so wake listening never starts without it.
+    func prepareLive() throws { _ = try streamingDecoder() }
 
     private func streamingDecoder() throws -> StreamingTranscriber {
         if let streaming { return streaming }

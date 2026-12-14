@@ -19,16 +19,18 @@ struct LiveModel: Decodable, Equatable {
 
     var chunkSamples: Int { chunkMs * 16 }  // 16 kHz
 
-    /// Reads `model.json` from the folder; refuses a config with empty names, paths or no chunk size.
+    /// Reads `model.json` from the folder; refuses a config with missing fields, empty names, paths or no chunk size.
+    /// A refused config falls back to the previous Sorani model when its files are still in the folder.
     static func load(from folder: URL) throws -> LiveModel {
         let url = folder.appendingPathComponent("model.json")
         guard FileManager.default.fileExists(atPath: url.path) else { return .soraniV1 }
-        let model = try JSONDecoder().decode(LiveModel.self, from: Data(contentsOf: url))
-        let names = [model.encoder, model.decoder, model.joiner, model.tokens]
-        guard model.chunkMs > 0, names.allSatisfy({ !$0.isEmpty && !$0.contains("/") && !$0.hasPrefix(".") }) else {
-            throw Failure.invalidConfig
+        if let model = try? JSONDecoder().decode(LiveModel.self, from: Data(contentsOf: url)),
+           model.chunkMs > 0,
+           [model.encoder, model.decoder, model.joiner, model.tokens].allSatisfy({ !$0.isEmpty && !$0.contains("/") && !$0.hasPrefix(".") }) {
+            return model
         }
-        return model
+        guard soraniV1.missingFiles(in: folder).isEmpty else { throw Failure.invalidConfig }
+        return .soraniV1
     }
 
     /// Encoder, decoder, joiner and tokens, in that order.

@@ -78,6 +78,16 @@ struct FamilyBook: Codable, Equatable {
         if !roles[role, default: []].contains(person) { roles[role, default: []].append(person) }
     }
 
+    /// A spouse linked before the gender changed stays the spouse: moved to the role the new gender shows,
+    /// so it is never hidden from the Family list or unreachable by «خێزان» / «هاوسەر».
+    mutating func setGender(_ new: Gender?) {
+        gender = new
+        guard let new else { return }
+        let (hidden, shown): (Role, Role) = new == .male ? (.husband, .wife) : (.wife, .husband)
+        for person in roles[hidden] ?? [] { link(person, as: shown) }
+        roles[hidden] = nil
+    }
+
     mutating func unlink(_ person: Person, from role: Role) {
         roles[role]?.removeAll { $0 == person }
         if roles[role]?.isEmpty == true { roles[role] = nil }

@@ -229,6 +229,15 @@ her.save(to: profileFile)
 expect(FamilyBook.load(from: profileFile) == her, "gender and name saved on the phone")
 let oldJSON = #"{"roles":[]}"#.data(using: .utf8)!
 expect((try? JSONDecoder().decode(FamilyBook.self, from: oldJSON))?.gender == nil, "old family file still loads")
+// Pre-freeze review #3: a spouse linked before the gender changed stays the spouse, reachable and visible.
+var changed = FamilyBook(); changed.link(husband, as: .wife)   // linked as «ژن» while gender was unset
+changed.setGender(.female)
+expect(changed.roles[.husband] == [husband] && changed.roles[.wife] == nil, "spouse moves to the shown role")
+expect(CallMatcher.find("پەیوەندی بە خێزانەکەم بکە", in: [], book: changed) == [husband], "spouse still reachable by voice")
+changed.setGender(.male)
+expect(changed.roles[.wife] == [husband] && changed.gender == .male, "and back again")
+changed.setGender(nil)
+expect(changed.roles[.wife] == [husband] && changed.gender == nil, "clearing gender keeps the link")
 
 try? FileManager.default.removeItem(at: bookFile.deletingLastPathComponent())
 family.save(to: bookFile)

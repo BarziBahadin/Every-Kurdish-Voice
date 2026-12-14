@@ -34,6 +34,17 @@ for bad in [#"{"name":"x","encoder":"../e.onnx","decoder":"d","joiner":"j","toke
     check((try? LiveModel.load(from: folder)) == nil, "refuses \(bad)")
 }
 
+// 3b. Pre-freeze review #2: a model.json with a missing field is .invalidConfig (not a raw decoding error),
+// and falls back to the previous Sorani files when they are still in the folder.
+let noName = #"{"encoder":"e","decoder":"d","joiner":"j","tokens":"t","chunkMs":160}"#
+try! noName.write(to: folder.appendingPathComponent("model.json"), atomically: true, encoding: .utf8)
+do { _ = try LiveModel.load(from: folder); check(false, "missing name must throw") }
+catch { check(error as? LiveModel.Failure == .invalidConfig, "missing name is invalidConfig, got \(error)") }
+for name in ["encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"] {
+    FileManager.default.createFile(atPath: folder.appendingPathComponent(name).path, contents: Data())
+}
+check((try? LiveModel.load(from: folder)) == .soraniV1, "bad config falls back to the previous model")
+
 // 4. Partials: one event per decoded chunk, even when the words did not change.
 var partials = Partials()
 check(partials.chunkDone(text: "", at: 100) == Partial(text: "", chunk: 1, changed: false, ns: 100), "empty first chunk")
