@@ -74,7 +74,7 @@ class CallConversation(
         viaWhatsApp = allowWhatsApp() && CallMatcher.isWhatsApp(text)
         if (CallMatcher.says112(text)) return ask(EMERGENCY)
         CallMatcher.number(text)?.let { return ask(Person(it, it)) }
-        CallMatcher.role(text)?.let { r -> book.roles[r]?.takeIf { it.isNotEmpty() }?.let { return offer(it) } }
+        CallMatcher.role(text, book.gender)?.let { r -> book.roles[r]?.takeIf { it.isNotEmpty() }?.let { return offer(it) } }
         val people = contacts() ?: return CallReply(true, "ڕێگە بدە بە بینینی ناوەکان لە ڕێکخستنەکان.")
         return offer(CallMatcher.find(text, people, book))
     }

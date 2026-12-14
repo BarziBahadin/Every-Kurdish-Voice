@@ -3,6 +3,7 @@ package org.everykurdishvoice.app.calling
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.everykurdishvoice.core.calling.FamilyBook
+import org.everykurdishvoice.core.calling.Gender
 import org.everykurdishvoice.core.calling.Person
 import org.everykurdishvoice.core.calling.Role
 import java.io.File
@@ -16,6 +17,8 @@ class FamilyRepository(private val file: File) {
     fun link(person: Person, role: Role) = save(_book.value.link(person, role))
     fun unlink(person: Person, role: Role) = save(_book.value.unlink(person, role))
     fun setEmergency(person: Person?) = save(_book.value.copy(emergency = person))
+    /** The user's own gender and name: on the phone only, in the same file. */
+    fun setProfile(gender: Gender?, name: String?) = save(_book.value.copy(gender = gender, name = name?.trim()?.ifEmpty { null }))
 
     private fun save(book: FamilyBook) {
         file.writeText(book.toJson())

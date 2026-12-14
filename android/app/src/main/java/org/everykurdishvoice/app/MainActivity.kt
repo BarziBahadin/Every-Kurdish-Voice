@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
                             },
                             onLink = { person, role -> if (role == null) container.family.setEmergency(person) else container.family.link(person, role) },
                             onUnlink = { person, role -> if (role == null) container.family.setEmergency(null) else container.family.unlink(person, role) },
+                            onProfile = { gender, name -> container.family.setProfile(gender, name) },
                             onBack = { screen = Screen.SETTINGS },
                         )
                     }

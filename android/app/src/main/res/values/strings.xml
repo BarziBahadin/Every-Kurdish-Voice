@@ -36,4 +36,9 @@
     <string name="family_empty">No family set up yet. A family member can link them once.</string>
     <string name="family_setup">Set up family</string>
     <string name="language">Language</string>
+    <string name="about_you">About you</string>
+    <string name="man">Man</string>
+    <string name="woman">Woman</string>
+    <string name="name_optional">Name (optional)</string>
+    <string name="stays_on_phone">Stays on this phone only.</string>
 </resources>

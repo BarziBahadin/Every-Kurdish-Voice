@@ -36,4 +36,9 @@
     <string name="family_empty">هێشتا کەسی خێزان دیاری نەکراوە. کەسێکی خێزان دەتوانێت جارێک دیارییان بکات.</string>
     <string name="family_setup">ڕێکخستنی خێزان</string>
     <string name="language">زمان</string>
+    <string name="about_you">دەربارەی خۆت</string>
+    <string name="man">پیاو</string>
+    <string name="woman">ئافرەت</string>
+    <string name="name_optional">ناو (ئەگەر دەتەوێت)</string>
+    <string name="stays_on_phone">تەنها لەسەر ئەم مۆبایلە دەمێنێتەوە.</string>
 </resources>

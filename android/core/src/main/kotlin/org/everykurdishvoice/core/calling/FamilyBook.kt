@@ -15,7 +15,18 @@ enum class Role {
 
     /** Sorani label for the setup screen. */
     val title: String get() = forms[0]
+
+    companion object {
+        /** A man has a wife, a woman a husband. No gender set: every role. */
+        fun choices(gender: Gender?): List<Role> = entries.filter {
+            it != when (gender) { Gender.MALE -> HUSBAND; Gender.FEMALE -> WIFE; null -> null }
+        }
+    }
 }
+
+/** The user's gender, set once at first launch or in Settings. Only changes relation words. */
+@Serializable
+enum class Gender { MALE, FEMALE }
 
 /**
  * Who each family word means, linked once by a family member at setup, so "call my son" never guesses.
@@ -26,6 +37,9 @@ data class FamilyBook(
     val roles: Map<Role, List<Person>> = emptyMap(),
     /** Called after one «بەڵێ» when the user asks for help. */
     val emergency: Person? = null,
+    /** The user's own profile, on the phone only, like the rest of the book. */
+    val gender: Gender? = null,
+    val name: String? = null,
 ) {
     /** Two sons are fine: both are linked, and the user is asked "کامیان؟". */
     fun link(person: Person, role: Role): FamilyBook {

@@ -36,4 +36,9 @@
     <string name="family_empty">Hîn malbat nehatiye diyarkirin. Endamekî malbatê dikare carekê wan girê bide.</string>
     <string name="family_setup">Malbatê saz bike</string>
     <string name="language">Ziman</string>
+    <string name="about_you">Derbarê te</string>
+    <string name="man">Mêr</string>
+    <string name="woman">Jin</string>
+    <string name="name_optional">Nav (ne mecbûrî)</string>
+    <string name="stays_on_phone">Tenê li ser vê mobîlê dimîne.</string>
 </resources>

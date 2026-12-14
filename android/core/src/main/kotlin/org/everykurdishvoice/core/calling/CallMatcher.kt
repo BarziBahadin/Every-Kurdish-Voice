@@ -27,8 +27,9 @@ object CallMatcher {
         listOf("مام", "ئاپ", "apo", "uncle"),
         listOf("خاڵ", "خاڵۆ", "خال", "xal", "xalo"),
         listOf("پوور", "پور", "مەت", "met", "metê", "aunt"),
-        listOf("ژن", "خێزان", "jin", "wife"),
-        listOf("مێرد", "mêr", "husband"),
+        // «خێزان», «هاوسەر», hevser mean "spouse": the user's gender picks wife or husband.
+        listOf("ژن", "خێزان", "هاوسەر", "jin", "hevser", "wife"),
+        listOf("مێرد", "خێزان", "هاوسەر", "mêr", "hevser", "husband"),
     )
 
     /** "Help": Sorani, Kurmanji, Badini. Prefixes, so «فریام» and «یارمەتیم» count. */
@@ -105,9 +106,9 @@ object CallMatcher {
             listOf("سەد و دوازدە", "سەد و دوانزە", "sed û diwanzdeh", "sed u diwanzde", "سەد و دوازدەه").any { it in said }
     }
 
-    fun role(text: String): Role? {
+    fun role(text: String, gender: Gender? = null): Role? {
         val spoken = words(text)
-        return Role.entries.firstOrNull { r -> spoken.any { w -> r.forms.any { word(w, normalize(it)) } } }
+        return Role.choices(gender).firstOrNull { r -> spoken.any { w -> r.forms.any { word(w, normalize(it)) } } }
     }
 
     fun relation(text: String): List<String>? = role(text)?.forms
@@ -115,8 +116,9 @@ object CallMatcher {
     /** Contacts the sentence asks for: a role linked at setup, then a family word in contact names, then a name. */
     fun find(text: String, people: List<Person>, book: FamilyBook = FamilyBook()): List<Person> {
         val spoken = words(text)
-        role(text)?.let { r -> book.roles[r]?.takeIf { it.isNotEmpty() }?.let { return it } }
-        relation(text)?.let { forms ->
+        val role = role(text, book.gender)
+        role?.let { r -> book.roles[r]?.takeIf { it.isNotEmpty() }?.let { return it } }
+        role?.forms?.let { forms ->
             fun savedAs(forms: List<String>) =
                 people.filter { p -> words(p.name).any { w -> forms.any { word(w, normalize(it)) } } }
             // «کاکەم» prefers the contact saved as «کاکە شێرزاد» over one saved as «برا».

@@ -10,6 +10,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role as A11yRole
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -36,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.everykurdishvoice.app.R
 import org.everykurdishvoice.core.calling.FamilyBook
+import org.everykurdishvoice.core.calling.Gender
 import org.everykurdishvoice.core.calling.Person
 import org.everykurdishvoice.core.calling.Role
 
@@ -48,6 +60,7 @@ fun FamilySetupScreen(
     onLoadContacts: () -> Unit,
     onLink: (Person, Role?) -> Unit,
     onUnlink: (Person, Role?) -> Unit,
+    onProfile: (Gender?, String?) -> Unit,
     onBack: () -> Unit,
 ) {
     /** The row being edited: a role, or null for the emergency contact. */
@@ -65,11 +78,12 @@ fun FamilySetupScreen(
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            item { AboutYou(book, onProfile) }
             item { Text(stringResource(R.string.family_help), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) }
             item {
                 FamilyRow(stringResource(R.string.emergency), listOfNotNull(book.emergency), { picking = null to true; onLoadContacts() }) { onUnlink(it, null) }
             }
-            items(Role.entries) { role ->
+            items(Role.choices(book.gender)) { role ->
                 FamilyRow(role.title, book.roles[role].orEmpty(), { picking = role to true; onLoadContacts() }) { onUnlink(it, role) }
             }
         }
@@ -114,4 +128,43 @@ private fun FamilyRow(title: String, people: List<Person>, onAdd: () -> Unit, on
         }
     }
     HorizontalDivider()
+}
+
+/** Asked of the user (port of iOS «دەربارەی خۆت»): a man's family list offers «ژن», a woman's «مێرد». */
+@Composable
+private fun AboutYou(book: FamilyBook, onProfile: (Gender?, String?) -> Unit) {
+    var name by remember(book.name) { mutableStateOf(book.name.orEmpty()) }
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.about_you), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row {
+            GenderButton(stringResource(R.string.man), book.gender == Gender.MALE, Modifier.weight(1f)) { onProfile(Gender.MALE, name) }
+            Spacer(Modifier.width(12.dp))
+            GenderButton(stringResource(R.string.woman), book.gender == Gender.FEMALE, Modifier.weight(1f)) { onProfile(Gender.FEMALE, name) }
+        }
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it; onProfile(book.gender, it) },
+            label = { Text(stringResource(R.string.name_optional)) },
+            textStyle = MaterialTheme.typography.titleLarge,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(stringResource(R.string.stays_on_phone), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    HorizontalDivider()
+}
+
+@Composable
+private fun GenderButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Text(
+        label,
+        style = MaterialTheme.typography.titleLarge,
+        color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        modifier = modifier.heightIn(min = 64.dp)
+            .background(if (selected) Ekv.BrandFill else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .semantics { role = A11yRole.Button; this.selected = selected }
+            .padding(vertical = 18.dp),
+    )
 }
