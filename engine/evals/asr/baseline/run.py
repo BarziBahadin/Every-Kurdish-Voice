@@ -1,7 +1,7 @@
 """Run today's app models on the frozen challenge sets, on the Mac, one job.
 
 Usage, from the main checkout's root:
-  .scratch/live-sorani/local/venv/bin/python -I <this file> <wav dir> <outputs.json>
+  .scratch/live-sorani/local/venv/bin/python -I <this file> <wav dir> <outputs.json> [variety ...]
 Writes the outputs file that challenge.py reads. Accuracy only: Mac speed is not the card's speed.
 """
 import csv, io, json, subprocess, sys
@@ -51,26 +51,27 @@ def whisper(model, token, wav):
     return " ".join(r.stdout.split())
 
 
-def main(wavs, out):
+def main(wavs, out, varieties):
     wavs.mkdir(parents=True, exist_ok=True)
     result, cache = {"device": "M1 Mac, CPU (accuracy only)", "varieties": {}}, {}
-    for variety in ["Sorani", "Kurmanji", "Southern", "Hawrami"]:
+    for variety in varieties:
+        model = variety.split("-")[0]  # Southern-unseen uses the Southern model
         with open(HERE.parent / "sets" / f"{variety.lower()}.tsv", encoding="utf-8") as f:
             rows = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
         clips = []
         for row in rows:
             wav = wav16k(row, wavs, cache)
-            if variety == "Sorani":
+            if model == "Sorani":
                 text = recognise(sf.read(wav, dtype="float32")[0])
             else:
-                text = whisper(MODELS[variety][0], MODELS[variety][1], wav)
+                text = whisper(MODELS[model][0], MODELS[model][1], wav)
             clips.append({"source": row["source"], "row": row["row"], "speaker": row["speaker"],
                           "reference": row["reference"], "prediction": text})
             print(variety, row["row"], "|", text, flush=True)
         cache.clear()
-        result["varieties"][variety] = {"model": SORANI if variety == "Sorani" else MODELS[variety][2], "clips": clips}
+        result["varieties"][variety] = {"model": SORANI if model == "Sorani" else MODELS[model][2], "clips": clips}
         Path(out).write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), sys.argv[2])
+    main(Path(sys.argv[1]), sys.argv[2], sys.argv[3:] or ["Sorani", "Kurmanji", "Southern", "Hawrami"])
