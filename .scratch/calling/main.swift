@@ -1,5 +1,6 @@
 // Self-check for CallMatcher. Run from the repo root:
 // swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
+import Foundation
 let book = [
     Person(name: "دایکم", phone: "1"), Person(name: "Baba", phone: "2"), Person(name: "کوڕەکەم ئارام", phone: "3"),
     Person(name: "کچەکەم", phone: "4"), Person(name: "خوشکم", phone: "5"), Person(name: "Bira Rêbîn", phone: "6"),
@@ -92,4 +93,83 @@ let answers: [(String, Bool?)] = [
 for (text, want) in answers where CallMatcher.answer(text) != want {
     failed += 1; print("FAIL answer", "«\(text)»", "got", String(describing: CallMatcher.answer(text)))
 }
-print(failed == 0 ? "ALL \(cases.count + numbers.count + answers.count + 3) PASS" : "\(failed) FAILED")
+// Round 3: family roles linked at setup, and help.
+var family = FamilyBook()
+let son = Person(name: "ئارام", phone: "0750111"), daughter1 = Person(name: "Lana", phone: "0750222"),
+    daughter2 = Person(name: "ژیلا", phone: "0750333"), neighbour = Person(name: "کاک عومەر", phone: "0750444"),
+    helper = Person(name: "ڕێبین", phone: "0750555")
+family.link(son, as: .son); family.link(son, as: .son)
+family.link(daughter1, as: .daughter); family.link(daughter2, as: .daughter)
+family.link(neighbour, as: .neighbour)
+family.emergency = helper
+let roleCases: [(String, [Person])] = [
+    ("پەیوەندی بە کوڕەکەم بکە", [son]),                 // Sorani: linked son, not «کوڕەکەم ئارام» from Contacts
+    ("telefonî kurê min bike", [son]),                  // Kurmanji
+    ("تەلەفۆنێ بۆ کورێ من بکە", [son]),                 // Badini
+    ("پەیوەندی بە کچەکەم بکە", [daughter1, daughter2]), // two linked daughters → "کامیان؟"
+    ("telefonî keça min bike", [daughter1, daughter2]),
+    ("پەیوەندی بە دراوسێکەم بکە", [neighbour]),
+    ("telefonî cîranê min bike", [neighbour]),
+    ("تەلەفۆنێ بۆ جیرانێ من بکە", [neighbour]),
+]
+for (text, want) in roleCases where CallMatcher.find(text, in: book, book: family) != want {
+    failed += 1; print("FAIL role", text, CallMatcher.find(text, in: book, book: family).map(\.name))
+}
+// Unlinked roles still use Contacts names; unlink removes.
+var copy = family; copy.unlink(son, from: .son)
+if copy.roles[.son] != nil || CallMatcher.find("پەیوەندی بە کوڕەکەم بکە", in: book, book: copy).map(\.phone) != ["3"] {
+    failed += 1; print("FAIL unlink")
+}
+// Saved and loaded back unchanged.
+let defaults = UserDefaults(suiteName: "calling-check")!
+family.save(to: defaults)
+if FamilyBook.load(from: defaults) != family { failed += 1; print("FAIL save/load") }
+defaults.removePersistentDomain(forName: "calling-check")
+
+let helpYes = ["یارمەتی", "فریام کەون", "فریام بکەون", "برادەر یارمەتیم بدە",       // Sorani
+               "alîkarî", "hawar, alîkariya min bikin", "hewar",                    // Kurmanji
+               "هاوار", "هاریکاریا من بکەن", "ئالیکاری"]                             // Badini
+for text in helpYes where !CallMatcher.isHelp(text) { failed += 1; print("FAIL help", text) }
+for text in ["پەیوەندی بە دایکم بکە", "telefonî dayika min bike", "کاتژمێر چەندە"] where CallMatcher.isHelp(text) {
+    failed += 1; print("FAIL not help", text)
+}
+for text in ["١١٢", "112", "یەک یەک دوو", "سەد و دوازدە", "sed û diwanzdeh", "yek yek du"] where !CallMatcher.says112(text) {
+    failed += 1; print("FAIL 112", text)
+}
+
+// Conversations: (setup emergency?, what the user says in turn, number dialled or nil)
+let flows: [(Bool, [String], String?)] = [
+    (true, ["فریام کەون", "بەڵێ"], "0750555"),
+    (true, ["alîkarî", "erê"], "0750555"),
+    (true, ["هاوار", "ئەرێ"], "0750555"),
+    (true, ["یارمەتی", "١١٢"], "112"),
+    (true, ["hawar", "112"], "112"),
+    (true, ["فریام کەون", "سەد و دوازدە"], "112"),
+    (false, ["یارمەتی", "بەڵێ"], "112"),            // no emergency contact: offers 112
+    (false, ["hewar", "belê"], "112"),
+    (true, ["یارمەتی", "نا"], nil),
+    (true, ["فریام کەون", ""], nil),                // silence never dials
+    (true, ["یارمەتی", "ئەم"], nil),                 // unclear never dials
+    (true, ["پەیوەندی بە ١١٢ بکە", "بەڵێ"], "112"),
+    (true, ["پەیوەندی بە کوڕەکەم بکە", "ئا"], "0750111"),           // linked son, no Contacts needed
+    (true, ["یارمەتیم بدە پەیوەندی بە کوڕەکەم بکەم", "بەڵێ"], "0750111"),  // a call, not an emergency
+    (true, ["تەلەفۆنێ بۆ جیرانێ من بکە", "ئەرێ"], "0750444"),
+]
+for (hasEmergency, turns, want) in flows {
+    let got: String? = await MainActor.run {
+        let calling = Calling()
+        calling.book = family
+        if !hasEmergency { calling.book.emergency = nil }
+        return calling
+    }.run(turns)
+    if got != want { failed += 1; print("FAIL flow", turns, "want", want ?? "nil", "got", got ?? "nil") }
+}
+
+extension Calling {
+    func run(_ turns: [String]) async -> String? {
+        for turn in turns { _ = await receive(turn) }
+        return lastDialled
+    }
+}
+
+print(failed == 0 ? "ALL \(cases.count + numbers.count + answers.count + 3 + roleCases.count + 2 + helpYes.count + 3 + 6 + flows.count) PASS" : "\(failed) FAILED")

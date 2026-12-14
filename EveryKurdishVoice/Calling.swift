@@ -4,9 +4,47 @@ import Foundation
 import UIKit
 #endif
 
-struct Person: Equatable {
+struct Person: Equatable, Codable {
     var name: String
     var phone: String
+}
+
+/// A family word, in the same order as `CallMatcher.relations`.
+enum Role: String, CaseIterable, Codable {
+    case mother, father, son, daughter, sister, brother, grandchild, neighbour,
+         grandfather, grandmother, uncle, maternalUncle, aunt, wife, husband
+
+    var forms: [String] { CallMatcher.relations[Self.allCases.firstIndex(of: self)!] }
+    /// Sorani label for the setup screen.
+    var title: String { forms[0] }
+}
+
+/// Who each family word means, linked once by the family member at setup, so "call my son" never
+/// guesses. Kept on the phone only (UserDefaults), never sent anywhere.
+struct FamilyBook: Codable, Equatable {
+    var roles: [Role: [Person]] = [:]
+    /// Called after one «بەڵێ» when the user asks for help (یارمەتی، فریام کەون، hawar …).
+    var emergency: Person?
+
+    static let key = "familyBook"
+
+    static func load(from defaults: UserDefaults = .standard) -> FamilyBook {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(FamilyBook.self, from: $0) } ?? FamilyBook()
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        defaults.set(try? JSONEncoder().encode(self), forKey: Self.key)
+    }
+
+    /// Two sons are fine: both are linked, and the user is asked "کامیان؟".
+    mutating func link(_ person: Person, as role: Role) {
+        if !roles[role, default: []].contains(person) { roles[role, default: []].append(person) }
+    }
+
+    mutating func unlink(_ person: Person, from role: Role) {
+        roles[role]?.removeAll { $0 == person }
+        if roles[role]?.isEmpty == true { roles[role] = nil }
+    }
 }
 
 /// Pure Kurdish matching, kept free of Contacts and UIKit so it can be checked on the Mac.
@@ -34,6 +72,22 @@ enum CallMatcher {
         ["ژن", "خێزان", "jin", "wife"],
         ["مێرد", "mêr", "husband"],
     ]
+
+    /// "Help": Sorani, Kurmanji, Badini. Prefixes, so «فریام» and «یارمەتیم» count.
+    static let helpWords = ["یارمەتی", "فریا", "هاوار", "هەوار", "هاریکاری", "ئالیکاری", "alîkarî", "alikari",
+                            "arîkarî", "hawar", "hewar", "imdat", "ئیمدات"]
+    static let emergencyNumber = "112"
+
+    static func isHelp(_ text: String) -> Bool {
+        words(text).contains { w in helpWords.contains { w.hasPrefix(normalize($0)) } }
+    }
+
+    /// «١١٢», "112", «یەک یەک دوو» or «سەد و دوازدە» / "sed û diwanzdeh".
+    static func says112(_ text: String) -> Bool {
+        let said = words(text).joined(separator: " ")
+        return digits(in: text).contains(emergencyNumber)
+            || ["سەد و دوازدە", "سەد و دوانزە", "sed û diwanzdeh", "sed u diwanzde", "سەد و دوازدەه"].contains { said.contains($0) }
+    }
 
     /// Spoken digits: Sorani, Kurmanji (both scripts). Index is the digit.
     static let digitWords: [[String]] = [
@@ -71,13 +125,18 @@ enum CallMatcher {
 
     /// The relation spoken in `text`, as its list of forms.
     static func relation(in text: String) -> [String]? {
-        let spoken = words(text)
-        return relations.first { forms in spoken.contains { w in forms.contains { word(w, is: normalize($0)) } } }
+        role(in: text)?.forms
     }
 
-    /// Contacts the sentence asks for: by family word first, then by name.
-    static func find(_ text: String, in people: [Person]) -> [Person] {
+    static func role(in text: String) -> Role? {
         let spoken = words(text)
+        return Role.allCases.first { r in spoken.contains { w in r.forms.contains { word(w, is: normalize($0)) } } }
+    }
+
+    /// Contacts the sentence asks for: a role linked at setup, then a family word in contact names, then a name.
+    static func find(_ text: String, in people: [Person], book: FamilyBook = FamilyBook()) -> [Person] {
+        let spoken = words(text)
+        if let role = role(in: text), let linked = book.roles[role], !linked.isEmpty { return linked }
         if let forms = relation(in: text) {
             func saved(as forms: [String]) -> [Person] {
                 people.filter { p in words(p.name).contains { w in forms.contains { word(w, is: normalize($0)) } } }
@@ -101,6 +160,11 @@ enum CallMatcher {
     /// A phone number said in the sentence, as written digits (٠٧٥٠، 0750) or digit words ("سفر حەوت پێنج…").
     /// shortcut: digit by digit only, not "حەوت سەد و پەنجا"; add tens and hundreds if testers say numbers that way.
     static func number(in text: String) -> String? {
+        let digits = digits(in: text)
+        return digits.count >= 7 ? digits : nil
+    }
+
+    static func digits(in text: String) -> String {
         var digits = ""
         for w in words(text) {
             if w.allSatisfy({ $0.wholeNumberValue != nil }) {
@@ -111,7 +175,7 @@ enum CallMatcher {
                 digits += "+"
             }
         }
-        return digits.count >= 7 ? digits : nil
+        return digits
     }
 
     static let yesWords = ["بەڵێ", "بەڵی", "بەلێ", "بەلی", "ئا", "ئەرێ", "ئەڕێ", "ها", "هە", "ئێ", "باشە", "تەواو", "تەمام", "بکە",
@@ -135,6 +199,11 @@ final class Calling: ObservableObject {
     @Published private(set) var pending: Person?
     @Published private(set) var choices: [Person] = []
     private(set) var viaWhatsApp = false
+    /// The setup screen edits this and calls `book.save()`.
+    var book = FamilyBook.load()
+    /// Last number handed to the phone, for history and the Mac self-check.
+    private(set) var lastDialled: String?
+    private var helpOffered = false
     private var deadline = ContinuousClock.now
     var waiting: Bool { pending != nil || !choices.isEmpty }
     var confirming: Bool { pending != nil }
@@ -142,12 +211,28 @@ final class Calling: ObservableObject {
     func clear() {
         pending = nil
         choices = []
+        helpOffered = false
     }
+
+    /// Every contact with a phone number, for the setup screen's role picker. nil without permission.
+    func contacts() async -> [Person]? { await loadContacts() }
 
     /// Returns true when the text was a call request or a reply to one.
     /// Silence or an empty transcript cancels; a reply after 60 s is treated as a new request.
     func receive(_ text: String) async -> Bool {
         if waiting, ContinuousClock.now > deadline { clear() }
+        // "Help me call my son" is a call, not an emergency.
+        let namedTarget = CallMatcher.isCall(text) && (CallMatcher.role(in: text) != nil || CallMatcher.number(in: text) != nil)
+        if CallMatcher.isHelp(text), CallMatcher.answer(text) != true, !namedTarget {
+            offerHelp()
+            return true
+        }
+        if helpOffered, CallMatcher.says112(text) {
+            clear()
+            message = "پەیوەندی دەکەم بە ١١٢"
+            dial(Person(name: "١١٢", phone: CallMatcher.emergencyNumber))
+            return true
+        }
         if let person = pending {
             clear()
             switch CallMatcher.answer(text) {
@@ -167,15 +252,27 @@ final class Calling: ObservableObject {
         }
         guard CallMatcher.isCall(text) else { return false }
         viaWhatsApp = CallMatcher.isWhatsApp(text)
+        if CallMatcher.says112(text) {
+            ask(Person(name: "١١٢", phone: CallMatcher.emergencyNumber))
+            return true
+        }
         if let number = CallMatcher.number(in: text) {
             ask(Person(name: number, phone: number))
+            return true
+        }
+        if let role = CallMatcher.role(in: text), let linked = book.roles[role], !linked.isEmpty {
+            offer(linked)  // linked at setup: no Contacts permission needed, no guessing
             return true
         }
         guard let people = await loadContacts() else {
             message = "ڕێگە بدە بە بینینی ناوەکان لە ڕێکخستنەکان."
             return true
         }
-        let found = CallMatcher.find(text, in: people)
+        offer(CallMatcher.find(text, in: people, book: book))
+        return true
+    }
+
+    private func offer(_ found: [Person]) {
         switch found.count {
         case 0: message = "ئەو کەسەم نەدۆزییەوە."
         case 1: ask(found[0])
@@ -184,7 +281,18 @@ final class Calling: ObservableObject {
             deadline = .now + .seconds(60)
             message = "کامیان؟ " + choices.map(\.name).joined(separator: "، ")
         }
-        return true
+    }
+
+    /// One «بەڵێ» calls the emergency contact; «١١٢» calls 112 instead. With no emergency contact, «بەڵێ» calls 112.
+    private func offerHelp() {
+        clear()
+        viaWhatsApp = false
+        helpOffered = true
+        let person = book.emergency ?? Person(name: "١١٢", phone: CallMatcher.emergencyNumber)
+        pending = person
+        deadline = .now + .seconds(60)
+        message = book.emergency == nil ? "پەیوەندی بە ١١٢ بکەم؟"
+                                         : "پەیوەندی بە \(person.name) بکەم؟ یان بڵێ ١١٢."
     }
 
     /// A tap on a family photo: ask «بەڵێ» first, as for a spoken request.
@@ -220,6 +328,7 @@ final class Calling: ObservableObject {
 
     private func dial(_ person: Person) {
         let digits = String(person.phone.compactMap { $0 == "+" ? "+" : $0.wholeNumberValue.map { Character(String($0)) } })
+        lastDialled = digits
         #if canImport(UIKit)
         let phone = URL(string: "tel:\(digits)")
         // WhatsApp has no public "start a call" link: open the chat, where the call button is one tap.

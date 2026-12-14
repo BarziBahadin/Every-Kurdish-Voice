@@ -10,7 +10,7 @@ Code: [`EveryKurdishVoice/Calling.swift`](../../EveryKurdishVoice/Calling.swift)
 swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
 ```
 
-2026-12-14: all 86 checks pass on the Mac (round 1: 24, round 2: 62 more: ring, WhatsApp, nicknames, numbers, yes/no); `Calling.swift` type-checks for iOS 16.4. Not yet run on the iPhone.
+2026-12-14: all 130 checks pass on the Mac (round 1: 24; round 2: 62 for ring, WhatsApp, nicknames, numbers, yes/no; round 3: 44 for family roles and help, including 15 whole conversations); `Calling.swift` type-checks for iOS 16.4. Not yet run on the iPhone.
 
 ## Kurdish examples (all in [main.swift](main.swift))
 
@@ -42,8 +42,27 @@ swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calli
 - No or cancel: نا، نەخێر، نە، مەکە، بەسە، بیوەستێنە، na، nexêr، neke، betal …
 - Both in one reply ("بەڵێ نا") counts as no. Silence, an empty transcript or anything unclear cancels: it never dials on a doubt. A reply after 60 s is treated as a new request.
 
+## Family roles (set up once by the family)
+
+During setup the family member links each family word to a contact, so "call my son" never guesses. `FamilyBook` is stored on the phone only (UserDefaults key `familyBook`).
+
+- Roles: `Role.allCases` (mother, father, son, daughter, sister, brother, grandchild, neighbour, grandfather, grandmother, uncle, maternalUncle, aunt, wife, husband). `role.title` is the Sorani label for the screen.
+- API for the setup screen: `await calling.contacts()` lists contacts to pick from. Then `calling.book.link(person, as: .son)`, `calling.book.unlink(person, from: .son)` and `calling.book.emergency = person`, followed by `calling.book.save()`.
+- Two people under one role (two daughters) is fine: the user is asked "کامیان؟".
+- A linked role is used first and needs no Contacts permission. Unlinked roles fall back to matching contact names.
+
+## Help
+
+«یارمەتی», «فریام کەون», «هاوار» (Sorani); "alîkarî", "hawar", "hewar" (Kurmanji); «هاریکاری», «ئالیکاری», «هاوار» (Badini).
+
+- With an emergency contact: "پەیوەندی بە ڕێبین بکەم؟ یان بڵێ ١١٢." One «بەڵێ» calls the contact; «١١٢», «یەک یەک دوو» or «سەد و دوازدە» calls 112.
+- With no emergency contact: "پەیوەندی بە ١١٢ بکەم؟", and «بەڵێ» calls 112.
+- «نا», silence or an unclear reply calls no one. «یارمەتیم بدە پەیوەندی بە کوڕەکەم بکەم» ("help me call my son") is a normal call to the son.
+- iOS still shows its own call prompt.
+
 ## How a contact is found
 
+0. A role linked at setup (see above).
 1. A family word in the sentence (any dialect form, with endings like م, ەکەم, کەم, ەوە, ê, a) matches contacts whose name or nickname holds any form of the same word, including English labels like "Mum", "Baba" that a family helper may have saved.
 2. Otherwise the contact's first name, said with any of those endings. If the whole name was said, only that person.
 3. One hit: confirm. Several: "کامیان؟" plus up to five names. None: "ئەو کەسەم نەدۆزییەوە."
@@ -57,7 +76,8 @@ swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calli
 ## Known limits
 
 - Contact names saved in Latin letters ("Azad") don't match a name spoken in Arabic script. Family labels in English do (Mum, Dad…).
-- Uses the contact's first phone number.
+- Uses the contact's first phone number. A linked role stores the number at setup: if it changes in Contacts, link again.
+- 112 is the number the manager asked for. Check whether Kurdistan Region numbers (police 104, ambulance 122) should be offered too; the matcher would need only a new number.
 - WhatsApp: numbers starting with 0 are taken as Iraqi (+964). Other countries need the + saved in Contacts.
 - Numbers only digit by digit, not "حەوت سەد و پەنجا".
 - Hawrami and Southern Kurdish forms are a few guesses (دالگ, باوە); need checking by a speaker.

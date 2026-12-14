@@ -141,7 +141,7 @@ private struct DictationView: View {
                                 }
                                 status
                                 if !dictation.isRecording && !dictation.isBusy && !calling.waiting && !reminders.waiting {
-                                    FamilyGrid(family: family) { person in
+                                    FamilyGrid(family: family, book: calling.book) { person in
                                         reminders.clear()
                                         calling.confirm(person)
                                     }
@@ -563,6 +563,135 @@ private struct HistoryList: View {
     }
 }
 
+/// Set up by a family member: who «دایک», «کوڕ»… means, and who «یارمەتی» calls. Kept only on this iPhone.
+private struct FamilySetupView: View {
+    @ObservedObject var calling: Calling
+    @State private var book = FamilyBook()
+    @State private var picking: Pick?
+
+    enum Pick: Identifiable {
+        case role(Role), emergency
+        var id: String {
+            switch self {
+            case .role(let role): return role.rawValue
+            case .emergency: return "emergency"
+            }
+        }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Button { picking = .emergency } label: {
+                    row(Text("Emergency contact"), names: book.emergency.map { [$0.name] } ?? [], icon: "sos")
+                }
+                .swipeActions {
+                    if book.emergency != nil {
+                        Button("Remove", role: .destructive) { book.emergency = nil }
+                    }
+                }
+            } footer: {
+                Text("Saying «یارمەتی» asks once, then calls this person. With no one chosen, it calls 112.")
+            }
+            Section {
+                ForEach(Role.allCases, id: \.self) { role in
+                    let linked = book.roles[role] ?? []
+                    Button { picking = .role(role) } label: {
+                        row(Text(verbatim: role.title), names: linked.map(\.name), icon: "person.crop.circle")
+                    }
+                    .swipeActions {
+                        if !linked.isEmpty {
+                            Button("Remove", role: .destructive) { for person in linked { book.unlink(person, from: role) } }
+                        }
+                    }
+                }
+            } header: {
+                Text("Family")
+            } footer: {
+                Text("Tap a family word, then choose the contact. Swipe left to remove.")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Family")
+        .onAppear { book = calling.book }
+        .onChange(of: book) {
+            calling.book = book
+            book.save()
+            calling.objectWillChange.send()
+        }
+        .sheet(item: $picking) { pick in
+            ContactPicker(calling: calling) { person in
+                switch pick {
+                case .role(let role): book.link(person, as: role)
+                case .emergency: book.emergency = person
+                }
+            }
+        }
+    }
+
+    private func row(_ title: Text, names: [String], icon: String) -> some View {
+        HStack {
+            Label { title.font(.title3) } icon: { Image(systemName: icon) }
+            Spacer()
+            Text(verbatim: names.joined(separator: "، "))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+        .foregroundStyle(.primary)
+    }
+}
+
+/// Contacts with a phone number, searchable. Uses the app's own Contacts read, only on this iPhone.
+private struct ContactPicker: View {
+    let calling: Calling
+    let pick: (Person) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var people: [Person]?
+    @State private var denied = false
+    @State private var query = ""
+
+    private var shown: [Person] {
+        let all = people ?? []
+        return query.isEmpty ? all : all.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(Array(shown.enumerated()), id: \.offset) { _, person in
+                Button { pick(person); dismiss() } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: person.name).font(.title3)
+                        Text(verbatim: person.phone).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .frame(minHeight: 44)
+                }
+                .foregroundStyle(.primary)
+            }
+            .listStyle(.insetGrouped)
+            .searchable(text: $query)
+            .overlay {
+                if denied {
+                    ContentUnavailableView("Allow Contacts in Settings", systemImage: "person.crop.circle.badge.exclamationmark")
+                } else if people == nil {
+                    ProgressView()
+                }
+            }
+            .navigationTitle("Choose a contact")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+            .task {
+                let found = await calling.contacts()
+                denied = found == nil
+                people = (found ?? []).sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+            }
+        }
+    }
+}
+
 /// Family setup: shown full screen on first launch, and later from Settings with more options.
 private struct SetupView: View {
     @ObservedObject var dictation: DictationSession
@@ -602,6 +731,17 @@ private struct SetupView: View {
                     Text("Interface language")
                 } footer: {
                     Text("You can change this later in Settings.")
+                }
+
+                Section {
+                    NavigationLink {
+                        FamilySetupView(calling: AppObjects.calling)
+                    } label: {
+                        Label("Family and emergency contact", systemImage: "person.2")
+                            .frame(minHeight: 44)
+                    }
+                } footer: {
+                    Text("Link each family word to a contact, so «call my son» never guesses.")
                 }
 
                 if !firstLaunch {

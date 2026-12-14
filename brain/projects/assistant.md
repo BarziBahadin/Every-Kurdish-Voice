@@ -19,6 +19,7 @@
 - **2026-12-14** · Locked-screen listening and the wake phrase need a scope decision (D5): iOS doesn't let a third-party app wake on its own name while it isn't running.
 - **2026-12-14** · Calling by voice drafted in `EveryKurdishVoice/Calling.swift` (branch `claude/calling-420690`): Sorani, Kurmanji and Badini family words (mum, dad, son, daughter, sister, brother, grandchild, neighbour) and contact names; Kurdish confirm, then `tel:`. 24 Kurdish text cases pass on the Mac; not yet wired into the app or run on the phone. Hawrami/Southern forms unverified. Examples and hook-up: `.scratch/calling/README.md`.
 - **2026-12-14** · Calling round 2: yes/no in all dialects (unclear or silence never dials), "ring", WhatsApp (opens the chat: WhatsApp has no public call link), Kurdish digits and spoken digits, nicknames (کاکە، دادە), grandparents, uncles, aunt, wife, husband. 86 Mac checks pass.
+- **2026-12-14** · Calling round 3: family roles linked at setup (`FamilyBook`, stored on the phone; "call my son" never guesses) and help («یارمەتی», «فریام کەون», hawar, alîkarî): one «بەڵێ» calls the emergency contact, «١١٢» calls 112. 130 Mac checks pass. Open question for the owner: also offer the local numbers 104 and 122?
 - Waits on reliable live text. See [roadmap Phase 4](../../docs/roadmap.md#phase-4--assistant-february-onward).
 
 ## Tried, and what happened
