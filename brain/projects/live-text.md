@@ -14,6 +14,8 @@
 
 - **2026-12-14** · No training (owner). Best public live Sorani model: [Amin-khattab/sorani-zipformer2-streaming](https://huggingface.co/Amin-khattab/sorani-zipformer2-streaming) @ `020d828`: 66M, 320 ms steps, CER 4.54% on its own test set. Blockers: weights have no licence ("not yet specified"), and it's TorchScript only, so it needs an ONNX export. Fallback already in the app: OmniASR CTC (Apache-2.0, 8.51% CER, final text only, not live).
 
+- **2026-12-14** · **Live Sorani works on the iPhone.** The Amin-khattab model was converted to ONNX (INT8, 70 MB) and wired in as "Sorani · live". On 3 FLEURS clips the final text arrives +45 ms after the clip ends, at RTF 0.12 and 227 MB peak. Mac CER on 20 clips is 10.7%, against 8.5% for final-only CTC. Only 1 valid phone run so far. [Results](../../.scratch/live-sorani/README.md)
+
 ## Tried, and what happened
 
 | Date | Tried | Result |

@@ -1,0 +1,25 @@
+# Live Sorani text on the iPhone · 14 December 2026
+
+The model is [Amin-khattab/sorani-zipformer2-streaming](https://huggingface.co/Amin-khattab/sorani-zipformer2-streaming) @ `020d828`. Its weights have no licence, so this is research and testing use only, at the owner's direction (2026-12-14). It's a 66M Zipformer2 that steps 320 ms at a time and keeps 2.56 s of left context.
+
+- **Conversion:** [`export_onnx.py`](export_onnx.py) rebuilds the model from icefall source at `3f848bb`. Its output matches the TorchScript release to within 1.07e-06. It then exports the sherpa-onnx layout. The INT8 encoder is 70.5 MB.
+- **Mac check:** [`mac_check.py`](mac_check.py) decodes 20 FLEURS Sorani dev clips with 320 ms streaming and greedy search.
+
+  | Version | CER | WER |
+  | --- | ---: | ---: |
+  | FP32 | 10.73% | 36.50% |
+  | INT8 | 10.65% | 36.98% |
+
+  For comparison, the current final-only OmniASR CTC gets 8.51% CER on the same clips.
+- **iPhone 17 Pro Max**, iOS 27.2.1, Debug build, INT8, `--live-replay`. Three FLEURS dev clips were played at real-time pace:
+
+  | Clip | Length | Final text after clip end | Time spent decoding | Real-time factor | Peak memory |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | 10597422955130323492 | 6.8 s | 47 ms | 761 ms | 0.119 | 227 MB |
+  | 10708002182179586505 | 10.2 s | 45 ms | 1,149 ms | 0.117 | 227 MB |
+  | 10376614085066511744 | 16.0 s | 46 ms | 1,869 ms | 0.120 | 227 MB |
+
+  - The live text was the same as decoding the whole file, and the feed had 0 holes, repeats or drops. There were 76 live text updates in total.
+  - The final text arrives ~45 ms after speech ends, well inside the 800 ms target.
+  - [Log](iphone-live-replay-1.txt). There was **only 1 valid run:** reruns were killed with signal 9 or 15 right after launch, before any output. Another session may be using the phone. Rerun this once the phone is free.
+- **Not measured yet:** first-word latency against the reference, the live microphone path, and the 3 s pause before final text.

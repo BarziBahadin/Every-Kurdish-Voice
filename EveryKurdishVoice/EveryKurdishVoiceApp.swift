@@ -186,6 +186,8 @@ private struct DictationView: View {
                 Task { await dictation.checkPacedReplay(reviewed: false, drafts: true) }
             } else if arguments.contains("--preview-reviewed-audio") {
                 Task { await dictation.checkPacedReplay(reviewed: true, drafts: true) }
+            } else if arguments.contains("--live-replay") {
+                Task { await dictation.checkLiveReplay() }
             } else if arguments.contains("--replay-public-audio") || arguments.contains("--replay-reviewed-audio") {
                 Task { await dictation.checkPacedReplay(reviewed: arguments.contains("--replay-reviewed-audio")) }
             } else if arguments.contains("--week-two-recovery") {
@@ -218,6 +220,7 @@ private struct DictationView: View {
             Text("Sorani").tag(SpeechModel.omniASR)
             Text("Kurmanji (Badini, Bakur)").tag(SpeechModel.kurmanji)
             Text("Southern Kurdish").tag(SpeechModel.southern)
+            Text("Sorani · live").tag(SpeechModel.soraniLive)
         }
         .pickerStyle(.menu)
         .buttonStyle(.bordered)
@@ -419,7 +422,7 @@ private struct Spelling {
     let latin: Bool
 
     init(_ model: SpeechModel) {
-        latin = model == .kurmanji
+        latin = model.latin
         code = model.language
         words = Self.dictionaries[code] ?? []
         pairs = Self.dictionaries[code + "_pairs"] ?? []
@@ -570,7 +573,7 @@ private struct TranscriptReview: View {
         if model == .automatic {
             return displayed.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .leftToRight : .rightToLeft
         }
-        return model == .kurmanji ? .leftToRight : .rightToLeft
+        return model.latin ? .leftToRight : .rightToLeft
     }
 
     private static func clean(_ text: String) -> String {
@@ -699,14 +702,18 @@ private enum SpeechModel: String {
         case .omniASR: return "ckb"
         case .kurmanji: return "kmr"
         case .southern: return "sdh"
+        case .soraniLive: return "ckb"
         }
     }
+
+    var latin: Bool { self == .kurmanji }
 
     case automatic = "Automatic · variety uncertain"
     case hawrami = "Hawrami · Whisper"
     case omniASR = "Sorani · Meta CTC"
     case kurmanji = "Kurmanji · Whisper"
     case southern = "Southern Kurdish · Whisper"
+    case soraniLive = "Sorani · live"
 }
 
 @MainActor
@@ -723,6 +730,7 @@ private final class DictationSession: NSObject, ObservableObject {
         didSet { UserDefaults.standard.set(threshold, forKey: "voiceLevel") }
     }
     private var previewTask: Task<Void, Never>?
+    private var liveTask: Task<String, Error>?
     @Published private(set) var transcript = ""
     @Published private(set) var errorMessage = ""
     @Published private(set) var isTranscribing = false
@@ -810,7 +818,11 @@ private final class DictationSession: NSObject, ObservableObject {
                 try audioSession.setActive(true)
                 let recorder = Microphone(url: url)
                 let (windows, previews) = AsyncStream<DraftAudio>.makeStream(bufferingPolicy: .bufferingNewest(1))
-                let window = SpeechWindow(calibrating: calibrate, threshold: threshold ?? 220, previews: previews)
+                var window = SpeechWindow(calibrating: calibrate, threshold: threshold ?? 220, previews: previews)
+                // Every block must reach the stream; the 29-second limit bounds the buffer.
+                let (blocks, live) = AsyncStream<[Int16]>.makeStream()
+                let streaming = model == .soraniLive && !calibrate
+                if streaming { window.live = live } else { live.finish() }
                 try recorder.start(seconds: calibrate ? 5 : Self.limit, window: window, stopOnPause: stopOnPause) { [weak session = self] error in
                     session?.finishRecording(at: url, error: error)
                 }
@@ -823,6 +835,19 @@ private final class DictationSession: NSObject, ObservableObject {
                 calibrating = calibrate
                 isRecording = true
                 if calibrate { return }
+                if streaming {
+                    let id = url.deletingPathExtension().lastPathComponent
+                    liveTask = Task { [recognizer] in
+                        try await recognizer.live(blocks) { [weak self] text in
+#if DEBUG
+                            print("EKV_LIVE_TEXT id=\(id) timeNs=\(DispatchTime.now().uptimeNanoseconds) text=\(text)")
+#endif
+                            guard let self, self.recorder === recorder else { return }
+                            self.preview = text
+                        }
+                    }
+                    return
+                }
                 previewTask = Task { [model] in
                     await recognizer.prepare(model: model, url: url)
                     var draft = DraftTranscript()
@@ -887,6 +912,8 @@ private final class DictationSession: NSObject, ObservableObject {
         guard recorder?.url == url else { return }
         previewTask?.cancel()
         previewTask = nil
+        let live = liveTask
+        liveTask = nil
         recorder?.stop()
         let calibration = recorder?.calibratedThreshold
         let setup = calibrating
@@ -895,6 +922,7 @@ private final class DictationSession: NSObject, ObservableObject {
         isRecording = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         if let error {
+            live?.cancel()
             preview = ""
             Task { await recognizer.release(url) }
             reminders?.clear()
@@ -907,7 +935,35 @@ private final class DictationSession: NSObject, ObservableObject {
             else { errorMessage = "Couldn’t separate your voice from the room. Pause, then speak for a few seconds." }
             return
         }
-        transcribe(url, temporaryRecording: true)
+        if let live { finishLive(live, url: url) } else { transcribe(url, temporaryRecording: true) }
+    }
+
+    /// The streaming pass already heard every sample, so its flushed result is the final text.
+    private func finishLive(_ live: Task<String, Error>, url: URL) {
+        isTranscribing = true
+        transcriptionTask = Task {
+            defer {
+                try? FileManager.default.removeItem(at: url)
+                if !Task.isCancelled {
+                    preview = ""
+                    isTranscribing = false
+                }
+            }
+            do {
+                let text = try await withTaskCancellationHandler { try await live.value } onCancel: { live.cancel() }
+                guard !Task.isCancelled else { return }
+#if DEBUG
+                print("EKV_FINAL_STATE id=\(url.deletingPathExtension().lastPathComponent) timeNs=\(DispatchTime.now().uptimeNanoseconds)")
+#endif
+                resultModel = .soraniLive
+                transcript = text
+                await reminders?.receive(text)
+            } catch {
+                guard !Task.isCancelled else { return }
+                reminders?.clear()
+                errorMessage = error.localizedDescription
+            }
+        }
     }
 
     private func transcribe(_ url: URL, temporaryRecording: Bool) {
@@ -1087,6 +1143,44 @@ private final class DictationSession: NSObject, ObservableObject {
         print("EKV_REPLAY_SUITE pass=\(replayPassed)")
     }
 
+    /// Replays public Sorani clips (FLEURS dev, CC BY 4.0) at real-time pace through the live path and logs each visible update.
+    func checkLiveReplay() async {
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer { UIApplication.shared.isIdleTimerDisabled = false }
+        model = .soraniLive
+        let folder = StreamingTranscriber.folder.appendingPathComponent("test_wavs")
+        let clips = [("10597422955130323492.wav", "3171e8404f61da881c78d4baf0ac5fe0de7656c7028a9ff7b1e682965a4faf77", 108_480),
+                     ("10708002182179586505.wav", "97f1c98dedcf6b24656fb3bd2b60fcbb49481a2136ade3576d902c3b880f840c", 163_200),
+                     ("10376614085066511744.wav", "957c23d1a044cd5bc1882d0e43e9eac98e49326614b81adf6755dee938efa6fa", 256_320)]
+        await recognizer.prepare(model: .soraniLive, url: folder)
+        var passed = true
+        for (name, hash, frames) in clips {
+            reset()
+            isTranscribing = true
+            let (blocks, live) = AsyncStream<[Int16]>.makeStream()
+            let job = Task { [recognizer] in
+                try await recognizer.live(blocks) { [weak self] text in
+                    print("EKV_LIVE_TEXT file=\(name) timeNs=\(DispatchTime.now().uptimeNanoseconds) text=\(text)")
+                    self?.preview = text
+                }
+            }
+            let result = await recognizer.replay(folder.appendingPathComponent(name), hash: hash, expected: frames,
+                                                 stallConsumer: false, drafts: nil, live: live)
+            let ended = DispatchTime.now().uptimeNanoseconds
+            let final = try? await job.value
+            let done = DispatchTime.now().uptimeNanoseconds
+            if let final { transcript = final; resultModel = .soraniLive }
+            isTranscribing = false
+            passed = passed && result.valid && final != nil
+            print("EKV_LIVE_FINAL file=\(name) replayEndNs=\(ended) finalNs=\(done) flushMs=\((done - ended) / 1_000_000) peak_bytes=\(peakBytes) pass=\(result.valid && final != nil) text=\(final ?? "") \(result.summary)")
+            // Same model on the whole file at once, to separate model errors from feed errors.
+            let whole = try? await recognizer.run(folder.appendingPathComponent(name), model: .soraniLive, temporary: false).0
+            print("EKV_LIVE_WHOLE_FILE file=\(name) text=\(whole ?? "")")
+            try? await Task.sleep(for: .seconds(1))
+        }
+        print("EKV_LIVE_REPLAY pass=\(passed)")
+    }
+
     func transcribeFixtures(batchFolder: String?) async {
         UIApplication.shared.isIdleTimerDisabled = true
         defer { UIApplication.shared.isIdleTimerDisabled = false }
@@ -1261,6 +1355,7 @@ private struct DraftTranscript {
 // Keep native model allocations serial while Reset makes the recorder available immediately.
 private actor LocalRecognizer {
     private var whisper: (url: URL, decoder: HawramiTranscriber)?
+    private var streaming: StreamingTranscriber?
 
     func prepare(model: SpeechModel, url: URL) {
         guard !Task.isCancelled else { return }
@@ -1271,6 +1366,7 @@ private actor LocalRecognizer {
             switch model {
             case .automatic, .omniASR: try OmniASRTranscriber.prepare()
             case .hawrami, .kurmanji, .southern: _ = try whisperDecoder(model, url: url)
+            case .soraniLive: _ = try streamingDecoder()
             }
 #if DEBUG
             print("EKV_PREPARE id=\(url.deletingPathExtension().lastPathComponent) startNs=\(start) readyNs=\(DispatchTime.now().uptimeNanoseconds)")
@@ -1288,6 +1384,20 @@ private actor LocalRecognizer {
         let decoder = try HawramiTranscriber(model: variant)
         whisper = (url, decoder)
         return decoder
+    }
+
+    private func streamingDecoder() throws -> StreamingTranscriber {
+        if let streaming { return streaming }
+        let decoder = try StreamingTranscriber()
+        streaming = decoder
+        return decoder
+    }
+
+    /// Feeds live blocks through the streaming model and returns its final text.
+    func live(_ blocks: AsyncStream<[Int16]>, onText: @escaping @MainActor (String) -> Void) async throws -> String {
+        let text = try await streamingDecoder().run(blocks) { await onText($0) }
+        guard !text.isEmpty else { throw HawramiTranscriber.Failure.emptyTranscript }
+        return text
     }
 
     func release(_ url: URL) {
@@ -1341,6 +1451,8 @@ private actor LocalRecognizer {
         try Task.checkCancellation()
         if whisper?.url != url { whisper = nil }
         switch model {
+        case .soraniLive:
+            return try streamingDecoder().transcribe(buffer)
         case .hawrami, .kurmanji, .southern:
             return try whisperDecoder(model, url: url).transcribe(buffer, isDraft: isDraft)
         case .automatic, .omniASR:
@@ -1401,8 +1513,14 @@ private struct ReplayBlock {
 
 extension LocalRecognizer {
     fileprivate nonisolated func replay(_ url: URL, hash: String, expected: Int, stallConsumer: Bool,
-                                         drafts: AsyncStream<DraftAudio>.Continuation?) async -> (valid: Bool, outcome: String, summary: String) {
+                                         drafts: AsyncStream<DraftAudio>.Continuation?,
+                                         live: AsyncStream<[Int16]>.Continuation? = nil) async -> (valid: Bool, outcome: String, summary: String) {
         var window = drafts.map { SpeechWindow(calibrating: false, threshold: 220, previews: $0) }
+        if let live {
+            if window == nil { window = SpeechWindow(calibrating: false, threshold: 220, previews: AsyncStream.makeStream().continuation) }
+            window?.live = live
+        }
+        defer { live?.finish() }
         var consumed = 0, holes = 0, repeats = 0, early = 0
         var delays: [UInt64] = []
         var first: UInt64 = 0, last: UInt64 = 0
