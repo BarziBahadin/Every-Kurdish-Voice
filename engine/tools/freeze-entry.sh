@@ -11,11 +11,21 @@ tag=$1 docs=${2:A}
 root=${0:A:h:h:h}
 cd $root
 
-# The Entry build's models: 3 bundled in the app, 8 the app reads from Documents. No voices: Speaker is compiled out.
+# The Entry build's models: 3 bundled in the app, 8 or 9 the app reads from Documents. No voices: Speaker is compiled out.
 bundled=(ios/EveryKurdishVoice/LocalAssets/hawrami-base.bin ios/EveryKurdishVoice/Spelling.json
     ios/EveryKurdishVoice/omniasr-ctc-v2-token-pieces.json)
-phone=(streaming/encoder.onnx streaming/decoder.onnx streaming/joiner.onnx streaming/tokens.txt
-    kurmanji-q5_1.bin southern-q5_1.bin OmniASR-CTC/model.onnx OmniASR-CTC/model.onnx.data)
+phone=(kurmanji-q5_1.bin southern-q5_1.bin OmniASR-CTC/model.onnx OmniASR-CTC/model.onnx.data)
+# Live Sorani: streaming/model.json names the files (e.g. the fine-tuned model); without it, today's default names.
+live=$docs/streaming/model.json
+if [[ -f $live ]]; then
+    phone+=(streaming/model.json)
+    for key in encoder decoder joiner tokens; do
+        name=$(plutil -extract $key raw -o - $live 2>/dev/null) || die "model.json has no $key"
+        phone+=(streaming/$name)
+    done
+else
+    phone+=(streaming/encoder.onnx streaming/decoder.onnx streaming/joiner.onnx streaming/tokens.txt)
+fi
 
 git rev-parse -q --verify "refs/tags/$tag" >/dev/null && die "tag $tag already exists"
 [[ -z $(git status --porcelain --untracked-files=no) ]] || die "commit or set aside your changes first"

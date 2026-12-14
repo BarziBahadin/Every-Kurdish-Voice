@@ -29,6 +29,14 @@ expect "right SHA-256 for a phone model" 'grep -q "$(shasum -a 256 < $docs/kurma
 expect "right SHA-256 for a bundled model" 'grep -q "$(shasum -a 256 < ios/EveryKurdishVoice/LocalAssets/hawrami-base.bin | cut -d" " -f1)  ios/EveryKurdishVoice/LocalAssets/hawrami-base.bin" <<< "$sums"'
 expect "refuses an existing tag" '! zsh engine/tools/freeze-entry.sh entry-test $docs >/dev/null 2>&1'
 
+setup; rm $docs/streaming/{encoder,decoder,joiner}.onnx
+echo '{"name": "ft", "encoder": "encoder-ft.int8.onnx", "decoder": "decoder-ft.int8.onnx", "joiner": "joiner-ft.int8.onnx", "tokens": "tokens.txt", "chunkMs": 320}' > $docs/streaming/model.json
+for f in encoder-ft.int8.onnx decoder-ft.int8.onnx joiner-ft.int8.onnx; do echo $f > $docs/streaming/$f; done
+expect "follows model.json to the live model it names" 'zsh engine/tools/freeze-entry.sh t5 $docs >/dev/null 2>&1'
+sums=$(git show t5:docs/entry/CHECKSUMS.txt 2>/dev/null)
+expect "checksums model.json and its encoder" 'grep -q "  Documents/streaming/model.json" <<< "$sums" && grep -q "  Documents/streaming/encoder-ft.int8.onnx" <<< "$sums"'
+expect "lists 12 files with model.json" '(( $(grep -cE "^[0-9a-f]{64}  " <<< "$sums") == 12 ))'
+
 setup; rm $docs/joiner.onnx 2>/dev/null; rm $docs/streaming/joiner.onnx
 expect "refuses a missing model, and tags nothing" '! zsh engine/tools/freeze-entry.sh t2 $docs >/dev/null 2>&1 && ! git rev-parse -q --verify refs/tags/t2 >/dev/null'
 
