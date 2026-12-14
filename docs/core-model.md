@@ -2,7 +2,7 @@
 
 **14 December 2026 · Plan. Nothing launched.** The owner chose to focus on the core ("Yes, focus on core"). Goal: one streaming model for Sorani, Kurmanji, Southern and Hawrami. It steps every 160 ms, runs INT8 on the phone's CPU, uses only Apache-2.0, MIT, CC BY or CC0 weights and data, trains on free Kaggle only, and shows the first word ≤ 300 ms after speech starts on the iPhone.
 
-The notebook is written and lives in [`.scratch/live-sorani/kaggle160/`](../.scratch/live-sorani/kaggle160/README.md) (`ekv_train160.py`, `holdout.json`, `make_notebook.py`).
+The notebook lives in [`engine/training/`](../engine/training/README.md) (`ekv_train160.py`, `holdout.json`, `make_notebook.py`).
 
 ## The plan
 
