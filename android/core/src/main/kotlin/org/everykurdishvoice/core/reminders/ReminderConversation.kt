@@ -64,16 +64,21 @@ class ReminderConversation(
             when (step) {
                 is FollowUp.Choose -> {
                     val index = ReminderParser.number(first)
-                    if (words.size == 1 && index != null && index in 1..step.matches.size) select(step.matches[index - 1], step.remove)
+                    if (words.size == 1 && index != null && index in 1..step.matches.size) {
+                        select(step.matches[index - 1], step.remove)
+                        return true
+                    }
                 }
-                is FollowUp.Edit -> edit(step.item, text, words)
-                is FollowUp.Confirm -> if (words.size <= 2 && first in yes) commit(step.item, step.remove)
+                is FollowUp.Edit -> { edit(step.item, text, words); return true }
+                is FollowUp.Confirm -> if (words.size <= 2 && first in yes) { commit(step.item, step.remove); return true }
                 is FollowUp.CancelAll -> if (words.size <= 2 && first in yes) {
                     store.remove(step.all.map { it.id })
                     message = Phrase.CANCELLED_ALL.text(dialect)
+                    return true
                 }
             }
-            return true
+            // Not an answer: the question is dropped and the sentence is handled as a new request.
+            // The Router says «nothing changed» only if nothing else answers it.
         }
         message = ""
         ReminderCommand.parse(text)?.let { command ->

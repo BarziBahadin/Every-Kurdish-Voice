@@ -45,6 +45,18 @@ class RouterTest {
     }
 
     @Test
+    fun `a dropped question is answered as a new request, or the drop is said`() {
+        say("پەیوەندی بە کوڕەکەم بکە")
+        assertEquals("ئێستا کاتژمێر ٨:٠٥ی شەوە.", say("کاتژمێر چەندە؟").reply)
+        assertTrue(!router.waiting)
+        say("پەیوەندی بە کوڕەکەم بکە")
+        assertEquals("تێنەگەیشتم، پەیوەندی نەکرا.", say("ئەمڕۆ هەوا خۆشە").reply)
+        say("بیرم بخەرەوە سەعات ٩ دەرمانەکەم بخۆم")
+        assertEquals("هیچ نەگۆڕا.", say("ئەمڕۆ هەوا خۆشە").reply)
+        assertTrue(saved.isEmpty())
+    }
+
+    @Test
     fun `a reminder, then a fixed answer, then plain text`() {
         assertEquals(HistoryAction.REMINDER, say("بیرم بخەرەوە سەعات ٩ دەرمانەکەم بخۆم").history)
         say("بەڵێ")

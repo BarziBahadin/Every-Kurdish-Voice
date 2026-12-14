@@ -1,5 +1,6 @@
 package org.everykurdishvoice.core.speech
 
+import org.everykurdishvoice.core.KurdishText
 import java.text.Normalizer
 
 /** The two offline voices. Southern Kurdish and Hawrami use the Sorani voice. */
@@ -111,8 +112,7 @@ object SpokenText {
 
     private val arabic = Regex("\\p{IsArabic}")
     private val soraniPairs = listOf(
-        "ۊ" to "وو", "ڎ" to "د", "ۉ" to "و", "ي" to "ی", "ى" to "ی", "ك" to "ک", "ة" to "ە", "ه‌" to "ە",
-        "‌" to "", "ـ" to "", "?" to "؟", "," to "،", ";" to "؛",
+        "ۊ" to "وو", "ڎ" to "د", "ۉ" to "و", "?" to "؟", "," to "،", ";" to "؛",
     )
 
     /** Kurmanji for Latin script, otherwise Sorani. */
@@ -123,7 +123,7 @@ object SpokenText {
         val text = spoken(written, voice)
         return when (voice) {
         Voice.KURMANJI -> text.lowercase()
-        Voice.SORANI -> Normalizer.normalize(soraniPairs.fold(text) { acc, (from, to) -> acc.replace(from, to) }, Normalizer.Form.NFD)
+        Voice.SORANI -> Normalizer.normalize(soraniPairs.fold(KurdishText.letters(text)) { acc, (from, to) -> acc.replace(from, to) }, Normalizer.Form.NFD)
         }
     }
 

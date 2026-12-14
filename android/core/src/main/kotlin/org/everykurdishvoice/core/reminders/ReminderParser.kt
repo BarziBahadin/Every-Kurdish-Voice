@@ -1,5 +1,6 @@
 package org.everykurdishvoice.core.reminders
 
+import org.everykurdishvoice.core.KurdishText
 import org.everykurdishvoice.core.Text
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -89,7 +90,6 @@ object ReminderParser {
         "yazdeh" to 11, "diwanzdeh" to 12, "dwanzdeh" to 12, "sezdeh" to 13, "cardeh" to 14, "panzdeh" to 15, "sanzdeh" to 16,
         "hivdeh" to 17, "hejdeh" to 18, "nozdeh" to 19, "bist" to 20, "si" to 30, "cil" to 40, "penci" to 50,
     )
-    private val replacements = listOf("ي" to "ی", "ى" to "ی", "ك" to "ک", "ة" to "ە", "‌" to "", "ـ" to "", "٫" to ":")
 
     /** Normalised words: Arabic letter forms mapped to Kurdish; [keys] fold Latin to plain letters (ê → e, ş → s). */
     data class Words(val raw: List<String>, val keys: List<String>)
@@ -97,7 +97,7 @@ object ReminderParser {
     private val decimalTime = Regex("""(\d)[.،](\d)""")
 
     fun words(text: String): Words {
-        val normalised = Text.replaceAll(text.lowercase(), replacements).replace(decimalTime, "$1:$2") // «١٠.٣٠» → «١٠:٣٠»
+        val normalised = KurdishText.letters(text.lowercase()).replace("٫", ":").replace(decimalTime, "$1:$2") // «١٠.٣٠» → «١٠:٣٠»
         val raw = Text.words(normalised) { it == ':' }.toMutableList()
         // «یەک شەممە» → «یەکشەممە»
         var i = 0

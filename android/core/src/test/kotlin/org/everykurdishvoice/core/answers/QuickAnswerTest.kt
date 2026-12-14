@@ -26,10 +26,13 @@ class QuickAnswerTest {
         Case("ئێستا کات چەندە؟", "٨:٠٥", now),
         Case("كاتژمێر چەندە", "٩:٣٠ی بەیانییە", morning),
         Case("Saet çend e?", "Niha saet 20:05 e", now),
+        Case("کاتژمێر چەندە؟", "٧:٣٠ی ئێوارەیە", ZonedDateTime.of(2026, 12, 14, 19, 30, 0, 0, baghdad)), // 19:30 is evening, as in reminders
         Case("ئەمڕۆ چ ڕۆژێکە؟", "ئەمڕۆ دووشەممەیە", now),
         Case("ئەمڕۆ کام ڕۆژە؟", "دووشەممە", now),
+        Case("ئەمڕۆ چ ڕۆژێکە؟", "ئەمڕۆ هەینییە", ZonedDateTime.of(2026, 12, 18, 12, 0, 0, 0, baghdad)), // ه, not CLDR's ھ
         Case("Îro çi roj e?", "Îro duşem e", now),
-        Case("ئەمڕۆ بەروار چەندە؟", "١٤", now),
+        Case("ئەمڕۆ بەروار چەندە؟", "ئەمڕۆ دووشەممە، ١٤ی کانوونی یەکەمی ٢٠٢٦.", now),
+        Case("یارمەتیم بدە", null, now), // emergency help belongs to Calling, never "what can you do"
         Case("ئەمڕۆ چەندی مانگە؟", "٢٠٢٦", now),
         Case("بەرواری کۆچی چەندە؟", "ئەمڕۆ بە کۆچی ٥ی ڕەجەبی ١٤٤٨ە", now),
         Case("Dîroka hicrî çi ye?", "Îro bi hicrî 5 Receb 1448 e", now),
@@ -128,7 +131,7 @@ class QuickAnswerTest {
             Triple("بانگی دایکم بکە", null, null),
             Triple("Bangî diya min bike", null, null),
             Triple("ڕووناکی شاشەکە کەمێک زیاتر بکە", "ڕووناکتر", Action.Brightness(true)),
-            Triple("ئێستا مانگی چەندە؟", "کانونی یەکەم", null),
+            Triple("ئێستا مانگی چەندە؟", "کانوونی یەکەم", null),
             Triple("کاتژمێر بە کوردی چەندە؟", "ئێستا کاتژمێر", null),
             Triple("Saet çend e?", "20:05", null),
             Triple("چی دەتوانیت بکەیت؟", "چرا", null),

@@ -35,6 +35,17 @@ class ReminderConversationTest {
     }
 
     @Test
+    fun `an answer that is not yes or no drops the question and is handled as a new request`() {
+        talk.receive("بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم")
+        assertFalse(talk.receive("کاتژمێر چەندە؟"))
+        assertFalse(talk.waiting)
+        assertTrue(store.all().isEmpty())
+        talk.receive("بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم")
+        assertTrue(talk.receive("بیرم بخەرەوە سەعات ٩ نان بخۆم"))
+        assertTrue(talk.confirming && "نان بخۆم" in talk.message, talk.message)
+    }
+
+    @Test
     fun `a yes after 60 seconds changes nothing`() {
         talk.receive("بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم")
         now = now.plusSeconds(61)

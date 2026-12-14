@@ -75,5 +75,7 @@ Without the AAR the app still builds and runs: answers, reminders, calling and h
 - Family photos grid on the home screen; first-launch dialect choice.
 - Prayer times use Erbil (no location: the app asks for as few permissions as possible).
 - Battery and heat test of the wake-word service. From the locked screen Android may block opening WhatsApp or the dial pad (no call is made then); normal calls with the phone permission work.
-- **Re-sync with iOS:** synced with `integration` at ced2e5d (2026-12-14): calling vs reminder/prayer-call clashes, «سبەی» after midnight, «بۆ ماوەی حەوت ڕۆژ», duplicate reminders, spoken numbers, speak-then-dial. Later iOS changes need porting again.
+- **Re-sync with iOS:** synced with `main` at 190279c (`ios/EveryKurdishVoice`, 2026-12-14): dropped yes/no questions routed anew, shared `KurdishText`, own Sorani day/month names, `PendingWake`. Later iOS changes need porting again.
+- **WhatsApp switch:** `CallConversation(allowWhatsApp)` is off by default, as on iOS; the app has no Settings switch for it yet.
+- **PendingWake:** ported to `core/` but not wired in; the wake service pauses while the screen listens, so nothing is heard while busy yet.
 - Exact alarms need "Alarms & reminders" allowed in Settings on Android 12+; without it reminders may ring a few minutes late.

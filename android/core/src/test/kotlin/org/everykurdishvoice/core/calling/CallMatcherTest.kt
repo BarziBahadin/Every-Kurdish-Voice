@@ -202,10 +202,56 @@ class CallMatcherTest {
 
     @Test
     fun `WhatsApp that will not open places no phone call`() {
-        val calls = CallConversation(book = family, contacts = { book })
+        val calls = CallConversation(book = family, contacts = { book }, allowWhatsApp = { true })
         val dial = runBlocking { calls.receive("لە واتساپ پەیوەندی بە کوڕەکەم بکە"); calls.receive("بەڵێ") }.dial
         assertEquals(Dial("0750111", whatsApp = true), dial)
         assertTrue("واتساپ" in CallConversation.WHATSAPP_FAILED)
+    }
+
+    /** Port of the newer `.scratch/simple-ui/routing/main.swift` calling checks (iOS main 190279c). */
+    @Test
+    fun `WhatsApp is off until it is turned on in Settings`() {
+        var allowed = false
+        val calls = CallConversation(book = family, contacts = { book }, allowWhatsApp = { allowed })
+        assertFalse("واتساپ" in runBlocking { calls.receive("لە واتساپ پەیوەندی بە کوڕەکەم بکە") }.message)
+        allowed = true
+        calls.clear()
+        assertTrue("واتساپ" in runBlocking { calls.receive("لە واتساپ پەیوەندی بە کوڕەکەم بکە") }.message)
+    }
+
+    @Test
+    fun `an answer that is not yes or no is passed on, and a new call replaces the question`() {
+        val calls = CallConversation(book = family, contacts = { book })
+        runBlocking {
+            calls.receive("پەیوەندی بە کوڕەکەم بکە")
+            val passedOn = calls.receive("سەعات چەندە؟")
+            assertFalse(passedOn.handled)
+            assertFalse(calls.waiting)
+            assertNull(passedOn.dial)
+            assertEquals("تێنەگەیشتم، پەیوەندی نەکرا.", passedOn.message)
+            calls.receive("پەیوەندی بە کوڕەکەم بکە")
+            val newCall = calls.receive("پەیوەندی بە ٠٧٥٠ ٢٢٢ ٣٣ ٤٤ بکە")
+            assertTrue(newCall.handled && calls.confirming && "07502223344" in newCall.message, newCall.message)
+        }
+    }
+
+    @Test
+    fun `the Help tile asks before calling the emergency contact`() {
+        val calls = CallConversation(book = family.copy(emergency = Person("ئارام", "0750999")), contacts = { book })
+        val ask = calls.askForHelp()
+        assertTrue(calls.confirming && "ئارام" in ask.message)
+        assertEquals("0750999", runBlocking { calls.receive("بەڵێ") }.dial?.number)
+    }
+
+    @Test
+    fun `another name is not a yes to Mum, but «بەڵێ پەیوەندی بکە» is`() {
+        val calls = CallConversation(book = FamilyBook().link(Person("دایکم", "0750111"), Role.MOTHER), contacts = { emptyList() })
+        runBlocking {
+            calls.receive("پەیوەندی بە دایکم بکە")
+            assertNull(calls.receive("پەیوەندی بە ئەحمەد بکە").dial)
+            calls.receive("پەیوەندی بە دایکم بکە")
+            assertEquals("0750111", calls.receive("بەڵێ پەیوەندی بکە").dial?.number)
+        }
     }
 
     @Test

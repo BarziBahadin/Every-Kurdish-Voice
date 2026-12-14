@@ -1,5 +1,6 @@
 package org.everykurdishvoice.core.wake
 
+import org.everykurdishvoice.core.KurdishText
 import org.everykurdishvoice.core.Text
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -9,14 +10,13 @@ object WakeWord {
     private val forms = listOf("برادەر", "برادەرە")
     /** Letters that start an ending: «برادەرەکەم» is "my friend", not the wake word. */
     private val endingStarts = setOf('ە', 'ی', 'م', 'ت', 'ا', 'ێ')
-    private val replacements = listOf("ي" to "ی", "ى" to "ی", "ك" to "ک", "ة" to "ە", "‌" to "", "‍" to "")
 
     /**
      * The command after the wake word, or null when there is none yet. Live text can show «برادەر» before
      * «ەکەم» arrives, so a wake word that is still the last word only counts once the text is [final].
      */
     fun command(text: String, final: Boolean = false): String? {
-        val words = Text.replaceAll(text, replacements).split(Regex("\\s+"))
+        val words = KurdishText.letters(text).split(Regex("\\s+"))
             .map { it.trim { c -> Text.isPunctuation(c) } }
             .filter { it.isNotEmpty() }
         val wake = forms[0]

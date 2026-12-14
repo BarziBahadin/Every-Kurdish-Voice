@@ -1,5 +1,6 @@
 package org.everykurdishvoice.core.answers
 
+import org.everykurdishvoice.core.KurdishText
 import org.everykurdishvoice.core.Text
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -71,7 +72,7 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
     }
 
     private fun fixedText(q: String, has: (List<String>) -> Boolean, kurmanji: Boolean, now: ZonedDateTime, place: Place?): String? {
-        if (has(listOf("چی دەتوانیت", "چیت پێدەکرێت", "چی دەزانیت", "چ دەکەیت", "یارمەتیم بدە", "tu dikarî çi", "çi dikarî", "tu çi dizanî"))) {
+        if (has(listOf("چی دەتوانیت", "چیت پێدەکرێت", "چی دەزانیت", "چ دەکەیت", "tu dikarî çi", "çi dikarî", "tu çi dizanî"))) {
             return if (kurmanji) "Ez dikarim saet, dîrok, roj, demên nimêjê, bataryayê û hesabên hêsan ji te re bibêjim. " +
                 "Herwiha çirayê vêxim, ekranê ronîtir an tarîtir bikim û gotina xwe dubare bikim."
             else "دەتوانم کاتژمێر، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. " +
@@ -105,9 +106,10 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
         if (has(listOf("چ ڕۆژێکە", "چ ڕۆژە", "کام ڕۆژە", "چ ڕۆژێکی", "çi roj", "kîjan roj"))) {
             return if (kurmanji) "Îro ${KURMANJI_DAYS[weekday]} e." else "ئەمڕۆ ${SORANI_DAYS[weekday]}یە."
         }
+        // Own names, as on iOS: CLDR writes «کانونی یەکەم» and «ھەینی»; standard Sorani and the reminders don't.
         if (has(listOf("بەروار", "چەندی مانگە", "مانگی چەندە", "مانگ چەندە", "ئەمڕۆ چەندە", "dîrok", "îro çend"))) {
             return if (kurmanji) "Îro ${KURMANJI_DAYS[weekday]}, ${now.dayOfMonth} ${KURMANJI_MONTHS[now.monthValue - 1]} ${now.year} e."
-            else "ئەمڕۆ ${SORANI_DAYS[weekday]}، ${digits(now.dayOfMonth)} ${SORANI_MONTHS[now.monthValue - 1]} ${digits(now.year)}."
+            else "ئەمڕۆ ${SORANI_DAYS[weekday]}، ${digits(now.dayOfMonth)}ی ${SORANI_MONTHS[now.monthValue - 1]}ی ${digits(now.year)}."
         }
         if (has(listOf("سەعات", "کاتژمێر", "کات چەندە", "saet", "seet", "dem çi"))) {
             val time = clock(now.hour, now.minute, kurmanji)
@@ -115,7 +117,7 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
             val part = when (now.hour) {
                 in 5..11 -> "بەیانییە"
                 in 12..14 -> "نیوەڕۆیە"
-                in 15..18 -> "ئێوارەیە"
+                in 15..19 -> "ئێوارەیە" // same hours as KurdishTime.clock in the reminders
                 else -> "شەوە"
             }
             return "ئێستا کاتژمێر ${time}ی $part."
@@ -227,7 +229,7 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
 
         private val SORANI_DAYS = listOf("یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە")
         private val SORANI_MONTHS = listOf(
-            "کانونی دووەم", "شوبات", "ئازار", "نیسان", "ئایار", "حوزەیران", "تەممووز", "ئاب", "ئەیلوول", "تشرینی یەکەم", "تشرینی دووەم", "کانونی یەکەم",
+            "کانوونی دووەم", "شوبات", "ئازار", "نیسان", "ئایار", "حوزەیران", "تەممووز", "ئاب", "ئەیلوول", "تشرینی یەکەم", "تشرینی دووەم", "کانوونی یەکەم",
         )
         private val KURMANJI_DAYS = listOf("yekşem", "duşem", "sêşem", "çarşem", "pêncşem", "în", "şemî")
         private val KURMANJI_MONTHS = listOf("Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Kanûn")
@@ -241,13 +243,10 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
             "خاکەلێوە", "بانەمەڕ", "جۆزەردان", "پووشپەڕ", "گەلاوێژ", "خەرمانان", "ڕەزبەر", "گەڵاڕێزان", "سەرماوەز", "بەفرانبار", "ڕێبەندان", "ڕەشەمە",
         )
 
-        private fun normalize(text: String): String = text.lowercase().map { ch ->
+        private fun normalize(text: String): String = KurdishText.letters(text.lowercase()).map { ch ->
             when (ch) {
                 in '٠'..'٩' -> '0' + (ch - '٠')
                 in '۰'..'۹' -> '0' + (ch - '۰')
-                'ك' -> 'ک'
-                'ي', 'ى' -> 'ی'
-                'ة' -> 'ە'
                 '٫' -> '.' // Kurdish decimal mark: «٢٫٥»
                 '؟', '?', '،', ',', '!' -> ' '
                 else -> ch

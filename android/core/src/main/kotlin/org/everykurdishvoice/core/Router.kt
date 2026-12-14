@@ -8,6 +8,7 @@ import org.everykurdishvoice.core.calling.Dial
 import org.everykurdishvoice.core.history.HistoryAction
 import org.everykurdishvoice.core.reminders.ReminderCommand
 import org.everykurdishvoice.core.reminders.ReminderConversation
+import org.everykurdishvoice.core.reminders.Phrase
 import org.everykurdishvoice.core.reminders.ReminderParser
 import java.time.ZonedDateTime
 
@@ -34,16 +35,24 @@ class Router(
     val confirming get() = calls.confirming || reminders.confirming
 
     suspend fun handle(text: String): Outcome {
+        // A yes/no question that gets another reply is dropped and the sentence routed anew.
+        val callAsked = calls.waiting
+        val asked = callAsked || reminders.waiting
         val call = if (callingFirst(text)) calls.receive(text) else null
         if (call?.handled == true) {
             reminders.clear()
             return remember(Outcome(call.message, HistoryAction.CALL, dial = call.dial))
         }
-        val wasWaiting = reminders.waiting
-        if (reminders.receive(text) || wasWaiting) {
+        val dropped = if (callAsked) call?.message.orEmpty() else ""
+        if (reminders.receive(text)) {
             return remember(Outcome(reminders.message, HistoryAction.REMINDER))
         }
-        val answer = answers.answer(text, clock()) ?: return Outcome("", HistoryAction.NONE)
+        val answer = answers.answer(text, clock())
+        if (answer == null) {
+            // Nothing else understood it either: say the question was dropped.
+            val note = if (!asked) "" else dropped.ifEmpty { Phrase.NOTHING_CHANGED.text(reminders.dialect) }
+            return remember(Outcome(note, HistoryAction.NONE))
+        }
         if (answer.action == Action.Stop) return Outcome("", HistoryAction.ANSWER, action = Action.Stop)
         return Outcome(answer.text, HistoryAction.ANSWER, action = answer.action)
     }

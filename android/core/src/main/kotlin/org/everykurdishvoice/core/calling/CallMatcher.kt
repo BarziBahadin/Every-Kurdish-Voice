@@ -1,5 +1,6 @@
 package org.everykurdishvoice.core.calling
 
+import org.everykurdishvoice.core.KurdishText
 import org.everykurdishvoice.core.Text
 
 /** Pure Kurdish matching for calls. Port of iOS `CallMatcher` (Calling.swift). */
@@ -60,11 +61,7 @@ object CallMatcher {
         "پاشگەزبوومەوە", "هەڵیوەشێنەوە", "بیوەستێنە", "na", "nexêr", "nexer", "ne", "neke", "betal", "no", "cancel", "stop",
     )
 
-    private val replacements = listOf(
-        "ه‌" to "ە", "ي" to "ی", "ى" to "ی", "ك" to "ک", "ة" to "ە", "‌" to "", "‍" to "",
-    )
-
-    fun normalize(text: String): String = Text.replaceAll(text.lowercase(), replacements)
+    fun normalize(text: String): String = KurdishText.letters(text.lowercase())
 
     fun words(text: String): List<String> = Text.words(normalize(text))
 
