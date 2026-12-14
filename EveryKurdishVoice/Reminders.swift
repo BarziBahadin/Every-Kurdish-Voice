@@ -8,6 +8,28 @@ struct Reminder: Identifiable, Codable, Equatable {
     var title = ""
     var date = Date.now.addingTimeInterval(3600)
     var frequency = Frequency.once
+    /// For "every day for a week": repeats stop before this date.
+    var end: Date? = nil
+
+    /// Same words, same repeat, same clock time (and weekday when weekly): saying it twice shouldn't make two.
+    func isSame(as other: Reminder, calendar: Calendar = .current) -> Bool {
+        let fields: Set<Calendar.Component> = switch frequency {
+        case .once: [.year, .month, .day, .hour, .minute]
+        case .daily: [.hour, .minute]
+        case .weekly: [.weekday, .hour, .minute]
+        }
+        return frequency == other.frequency
+            && ReminderParser.words(title).keys == ReminderParser.words(other.title).keys
+            && calendar.dateComponents(fields, from: date) == calendar.dateComponents(fields, from: other.date)
+    }
+
+    /// One-off dates that replace an endless repeat when there's an end (at most 30); nil means repeat forever or once.
+    func occurrences(calendar: Calendar = .current) -> [Date]? {
+        guard let end, frequency != .once else { return nil }
+        let step = frequency == .daily ? 1 : 7
+        return Array(sequence(first: date) { calendar.date(byAdding: .day, value: step, to: $0) }
+            .prefix { $0 < end }.prefix(30))
+    }
 
     var trigger: UNCalendarNotificationTrigger {
         var fields: Set<Calendar.Component> = [.hour, .minute]
@@ -26,7 +48,9 @@ struct Reminder: Identifiable, Codable, Equatable {
         let when = trigger.nextTriggerDate().map {
             KurdishTime.when($0, frequency: frequency, dialect: dialect, now: now, calendar: calendar)
         } ?? Phrase.pastTime.text(dialect)
-        return "«\(title)»، \(when)"
+        guard let count = occurrences(calendar: calendar)?.count else { return "«\(title)»، \(when)" }
+        let times = KurdishTime.digits("\(count)", dialect)
+        return "«\(title)»، \(when)" + ["، \(times) جار", ", \(times) caran", "، \(times) جاران"][dialect.index]
     }
 }
 
@@ -252,10 +276,11 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
 
     func refresh() async {
         let requests = await center.pendingNotificationRequests()
+        var seen = Set<UUID>()
         items = requests.compactMap { request in
             guard let data = request.content.userInfo["reminder"] as? Data,
                   let item = try? JSONDecoder().decode(Reminder.self, from: data),
-                  item.id.uuidString == request.identifier else { return nil }
+                  request.identifier.hasPrefix(item.id.uuidString), seen.insert(item.id).inserted else { return nil }
             return item
         }.sorted { ($0.trigger.nextTriggerDate() ?? .distantFuture) < ($1.trigger.nextTriggerDate() ?? .distantFuture) }
     }
@@ -273,7 +298,7 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
         assert(followUp == nil, "Consume the confirmation before changing a reminder")
         let key = item.id.uuidString
         if cancel {
-            center.removePendingNotificationRequests(withIdentifiers: [key])
+            await removeScheduled([item.id])
             message = Phrase.cancelled.text(dialect)
         } else {
             do {
@@ -282,8 +307,12 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
                     return
                 }
                 guard !Task.isCancelled else { return }
-                let trigger = item.trigger
-                guard trigger.nextTriggerDate() != nil else {
+                // "for N days" becomes N one-off notifications ("<id>#<n>"), so the repeat ends by itself
+                let dates = item.occurrences()?.filter { $0 > .now }
+                let triggers = dates.map { $0.map { UNCalendarNotificationTrigger(
+                    dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: $0), repeats: false) } }
+                    ?? [item.trigger]
+                guard triggers.contains(where: { $0.nextTriggerDate() != nil }) else {
                     message = Phrase.futureTime.text(dialect)
                     return
                 }
@@ -292,7 +321,11 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
                 content.body = item.title
                 content.sound = .default
                 content.userInfo = ["reminder": try JSONEncoder().encode(item)]
-                try await center.add(UNNotificationRequest(identifier: key, content: content, trigger: trigger))
+                await removeScheduled([item.id])  // an update replaces every old copy
+                for (n, trigger) in triggers.enumerated() {
+                    let id = dates == nil ? key : "\(key)#\(n)"
+                    try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+                }
                 message = Phrase.scheduled.text(dialect) + " " + item.summary(dialect)
             } catch {
                 message = Phrase.failed.text(dialect)
@@ -300,6 +333,12 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
             }
         }
         await refresh()
+    }
+
+    private func removeScheduled(_ ids: [UUID]) async {
+        let keys = ids.map(\.uuidString)
+        let pending = await center.pendingNotificationRequests().map(\.identifier)
+        center.removePendingNotificationRequests(withIdentifiers: pending.filter { id in keys.contains { id.hasPrefix($0) } })
     }
 
     func propose(_ item: Reminder, remove: Bool = false) {
@@ -355,7 +394,7 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
                 return
             case let .cancelAll(all):
                 guard words.count <= 2, Self.yes.contains(first) else { return }
-                center.removePendingNotificationRequests(withIdentifiers: all.map(\.id.uuidString))
+                await removeScheduled(all.map(\.id))
                 message = Phrase.cancelledAll.text(dialect)
                 await refresh()
                 return
@@ -387,9 +426,11 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
             return
         }
         if let request = ReminderParser.parse(text) {
-            var item = Reminder(title: request.title, frequency: request.frequency)
+            var item = Reminder(title: request.title, frequency: request.frequency, end: request.end)
             guard let date = request.date else { draft = item; return }
             item.date = date
+            await refresh()
+            if items.contains(where: { $0.isSame(as: item) }) { message = Phrase.duplicate.text(dialect); return }
             propose(item)
             return
         }
@@ -535,7 +576,7 @@ enum Phrase {
     case confirmSave, confirmUpdate, confirmCancel, scheduled, cancelled, nothingChanged, expired
     case allowNotifications, futureTime, pastTime, timeUnclear, morningOrEvening, noMatch, whichNumber
     case editHelp, noMore, failed, notificationTitle
-    case yourReminders, noReminders, confirmCancelAll, cancelledAll
+    case yourReminders, noReminders, confirmCancelAll, cancelledAll, duplicate
 
     func text(_ dialect: Dialect) -> String {
         let (sorani, kurmanji, badini): (String, String, String) = switch self {
@@ -572,6 +613,7 @@ enum Phrase {
         case .confirmCancelAll: ("هەموو بیرخستنەوەکانت بسڕمەوە؟ %@ دانەن. بڵێ بەڵێ.",
                                  "Hemû bîranînên te jê bibim? %@ hene. Bêje erê.",
                                  "هەمی بیرئینانێن تە ژێ ببەم؟ %@ دانەنە. بێژە ئەرێ.")
+        case .duplicate: ("ئەم بیرخستنەوەیەت پێشتر هەیە، دووبارەم نەکردەوە.", "Ev bîranîn jixwe heye, min dubare nekir.", "ئەڤ بیرئینانە یا هەی، من دووبارە نەکر.")
         case .cancelledAll: ("باشە، هەموو بیرخستنەوەکان سڕانەوە.", "Baş e, hemû bîranîn hatin jêbirin.", "باشە، هەمی بیرئینان هاتنە ژێبرن.")
         }
         switch dialect {
@@ -645,8 +687,8 @@ enum KurdishTime {
     }
 }
 
-private extension Dialect {
-    var index: Int { self == .sorani ? 0 : self == .kurmanji ? 1 : 2 }
+extension Dialect {
+    fileprivate var index: Int { self == .sorani ? 0 : self == .kurmanji ? 1 : 2 }
 }
 
 // MARK: - Voice commands about saved reminders
@@ -715,6 +757,7 @@ struct ReminderRequest: Equatable {
     var title: String
     var date: Date?
     var frequency: Reminder.Frequency
+    var end: Date? = nil
 }
 
 /// Rule-based parser for sentences such as "بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم".
@@ -735,6 +778,9 @@ enum ReminderParser {
         ["بیرا", "من", "بینەڤە"], ["ئاگەهدارم", "بکە"], ["من", "ئاگەهدار", "بکە"],
     ]
     private static let wakeWords: Set = ["ئۆڤانیا", "ovanya", "برادەر", "bradar"]
+    /// Please, dear, my son…: never part of the title.
+    private static let polite: Set = ["تکایە", "تکایا", "گیان", "بەقوربانت", "کوڕم", "کچم", "ئازیزم", "هیڤیە", "lutfen", "hiviye", "delalo", "kuro", "keco"]
+    private static let politePhrases: [[String]] = [["ji", "kerema", "xwe"], ["ئەگەر", "دەکرێت"], ["eger", "dibe"]]
     private static let daily: [[String]] = [
         ["ڕۆژانە"], ["هەموو", "ڕۆژێک"], ["هەموو", "ڕۆژێ"], ["هەموو", "ڕۆژ"], ["هەر", "ڕۆژێک"],
         ["rojane"], ["her", "roj"], ["her", "roje"], ["هەر", "ڕۆژ"],
@@ -799,6 +845,7 @@ enum ReminderParser {
         for (from, to) in ["ي": "ی", "ى": "ی", "ك": "ک", "ة": "ە", "\u{200C}": "", "\u{0640}": "", "٫": ":"] {
             text = text.replacingOccurrences(of: from, with: to)
         }
+        text = text.replacing(#/(\d)[.،](\d)/#) { "\($0.1):\($0.2)" }  // «١٠.٣٠» → «١٠:٣٠»
         var raw = text.split { $0.isWhitespace || ($0.isPunctuation && $0 != ":") }.map(String.init)
         // "یەک شەممە" → "یەکشەممە"
         var i = 0
@@ -841,6 +888,13 @@ enum ReminderParser {
         return nil
     }
 
+    private static func dayUnit(_ word: String) -> Int? {
+        if ["ڕۆژ", "roj"].contains(where: word.hasPrefix) { return 1 }
+        if ["هەفتە", "hefte"].contains(where: word.hasPrefix) { return 7 }
+        if ["مانگ", "meh", "heyv"].contains(where: word.hasPrefix) { return 30 }
+        return nil
+    }
+
     private static func clock(_ word: String) -> (Int, Int?)? {
         let parts = word.split(separator: ":").map(String.init)
         guard (1...2).contains(parts.count), let hour = number(parts[0]), (0...23).contains(hour) else { return nil }
@@ -865,6 +919,8 @@ enum ReminderParser {
             return false
         }
         guard take(triggers) else { return nil }
+        while take(triggers) {}
+        while take(politePhrases) {}
         used.formUnion(w.indices.filter { wakeWords.contains(w[$0]) })
 
         var frequency = Reminder.Frequency.once
@@ -963,7 +1019,12 @@ enum ReminderParser {
             else if w[i].hasSuffix("ێک") || unit == 900 { amount = 1 }
             else { continue }
             let preposition = free(start - 1).map(relativePrepositions.contains) == true
-            let later = free(i + 1).map(["تر", "دیکە", "تریش"].contains) == true
+            if free(end + 1).map(["و", "u"].contains) == true, let half = free(end + 2),
+               ["نیو", "نیوی", "نیوێکی", "niv", "nive"].contains(half) {  // «سەعاتێک و نیو»
+                amount += 0.5
+                end += 2
+            }
+            let later = free(end + 1).map(["تر", "دیکە", "تریش"].contains) == true
             guard preposition || later || unit == 60 else { continue }
             if preposition { start -= 1; if free(start - 1) == "لە" { start -= 1 } }
             if later { end += 1 }
@@ -973,11 +1034,37 @@ enum ReminderParser {
             break
         }
 
+        // «بۆ ماوەی حەوت ڕۆژ», «بۆ ماوەی هەفتەیەک», «heta 5 rojan»; «هەموو دوو ڕۆژ جارێک» can't be a calendar repeat
+        var days: Int?, everyFew = false
+        for i in w.indices where free(i) != nil {
+            guard let unit = dayUnit(w[i]) else { continue }
+            var start = i, count = 1
+            if let before = free(i - 1), let n = number(before) { count = n; start -= 1 }
+            else if !["یەک", "ێک", "eke", "ek"].contains(where: w[i].hasSuffix) { continue }
+            if let every = free(start - 1), ["هەموو", "هەر", "her"].contains(every) {
+                everyFew = true
+                var end = i
+                if let times = free(i + 1), ["جارێک", "جار", "careke", "care", "car"].contains(times) { end += 1 }
+                used.formUnion(start - 1...end)
+                break
+            }
+            guard let preposition = free(start - 1), ["ماوەی", "تا", "هەتا", "حەتا", "heta", "ta", "bo", "بۆ"].contains(preposition) else { continue }
+            start -= 1
+            if let before = free(start - 1), ["بۆ", "ji", "بە"].contains(before) { start -= 1 }
+            days = count * unit
+            used.formUnion(start...i)
+            break
+        }
+        if days != nil, frequency == .once { frequency = .daily }
+
         var words = w.indices.filter { !used.contains($0) }.map { raw[$0] }
-        while let first = words.first, connectors.contains(first) { words.removeFirst() }
-        while let last = words.last, connectors.contains(last) { words.removeLast() }
+        while let first = words.first, connectors.contains(first) || polite.contains(first) { words.removeFirst() }
+        while let last = words.last, connectors.contains(last) || polite.contains(last) { words.removeLast() }
         let title = words.isEmpty ? "بیرخستنەوە" : words.joined(separator: " ")
 
+        if hour == nil, interval == nil, let period {  // «ئێوارە بیرم بخەرەوە…»: a usual hour for that part of the day
+            hour = [.morning: 8, .noon: 12, .evening: 18, .night: 21][period]
+        }
         var date: Date?
         if let interval {
             date = now.addingTimeInterval(interval)
@@ -988,14 +1075,16 @@ enum ReminderParser {
             case .noon: hours = [hour < 12 ? hour + 12 : hour]
             case .evening: hours = [hour < 12 ? hour + 12 : hour]
             case .night: hours = [hour == 12 ? 0 : (6..<12).contains(hour) ? hour + 12 : hour]
-            case nil where hour == 0 || hour > 12: hours = [hour]
+            case nil where hour == 0 || hour >= 12: hours = [hour]  // twelve alone is noon
             case nil where dayOffset != nil || weekdayNumber != nil:
                 // shortcut: no part of the day on a named day means daytime (7–11 morning, 12–6 afternoon)
                 hours = [(7...12).contains(hour) ? hour : hour + 12]
             case nil: hours = [hour % 12, hour % 12 + 12]  // soonest of the two
             }
             date = hours.compactMap { h -> Date? in
-                if let dayOffset {
+                if var dayOffset {
+                    if dayOffset == 1, calendar.component(.hour, from: now) < 4 { dayOffset = 0 }  // «سبەی» before sleeping
+                    if period == .night, h < 5 { dayOffset += 1 }  // «ئەمشەو سەعات ١٢» is after midnight
                     let day = calendar.date(byAdding: .day, value: dayOffset, to: calendar.startOfDay(for: now))!
                     return calendar.date(bySettingHour: h, minute: minute, second: 0, of: day).flatMap { $0 > now ? $0 : nil }
                 }
@@ -1004,6 +1093,8 @@ enum ReminderParser {
                 return calendar.nextDate(after: now, matching: fields, matchingPolicy: .nextTime)
             }.min()
         }
-        return ReminderRequest(title: title, date: date, frequency: frequency)
+        if everyFew { date = nil }  // shortcut: "every two days" opens the editor; add interval repeats if people ask
+        let end = days.flatMap { days in date.flatMap { calendar.date(byAdding: .day, value: days, to: $0) } }
+        return ReminderRequest(title: title, date: date, frequency: frequency, end: end)
     }
 }
