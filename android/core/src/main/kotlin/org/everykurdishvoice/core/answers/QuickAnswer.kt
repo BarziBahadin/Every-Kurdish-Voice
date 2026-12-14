@@ -28,7 +28,8 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
     /** null when the question is not a fixed one. [place] defaults to Erbil for prayer times. */
     fun answer(question: String, now: ZonedDateTime = ZonedDateTime.now(), place: Place? = null): Reply? {
         val reply = peek(question, now, place)
-        if (reply != null && reply.action != Action.Stop) lastReply = reply.text
+        // "Repeat" itself is not remembered, so a second «دووبارە» still repeats the real reply.
+        if (reply != null && reply.action != Action.Stop && !isRepeat(question)) lastReply = reply.text
         return reply
     }
 
@@ -40,8 +41,13 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
         val kurmanji = words.any { w -> w != "x" && w.any { it in 'a'..'z' || it in "çêîşû" } }
         val has = { phrases: List<String> -> phrases.any { it in q } }
         val hasWord = { list: List<String> -> list.any { it in words } }
-        if (has(REPEAT)) return Reply(lastReply ?: if (kurmanji) "Min hîn tiştek negotiye." else "هێشتا هیچم نەگوتووە.")
+        if (isRepeat(question)) return Reply(lastReply ?: if (kurmanji) "Min hîn tiştek negotiye." else "هێشتا هیچم نەگوتووە.")
         return command(words.size, has, hasWord, kurmanji) ?: fixedText(q, has, kurmanji, now, place)?.let { Reply(it) }
+    }
+
+    private fun isRepeat(question: String): Boolean {
+        val q = normalize(question)
+        return REPEAT.any { it in q }
     }
 
     private fun command(wordCount: Int, has: (List<String>) -> Boolean, hasWord: (List<String>) -> Boolean, kurmanji: Boolean): Reply? {

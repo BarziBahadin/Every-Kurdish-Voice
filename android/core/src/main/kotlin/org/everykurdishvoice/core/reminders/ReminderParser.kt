@@ -94,7 +94,7 @@ object ReminderParser {
     /** Normalised words: Arabic letter forms mapped to Kurdish; [keys] fold Latin to plain letters (ê → e, ş → s). */
     data class Words(val raw: List<String>, val keys: List<String>)
 
-    private val decimalTime = Regex("""(\d)[.،](\d)""")
+    private val decimalTime = Regex("""(?U)(\d)[.،](\d)""") // (?U): Kurdish digits too, as in Swift
 
     fun words(text: String): Words {
         val normalised = KurdishText.letters(text.lowercase()).replace("٫", ":").replace(decimalTime, "$1:$2") // «١٠.٣٠» → «١٠:٣٠»

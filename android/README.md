@@ -3,16 +3,22 @@
 Native Android app: Kotlin, Jetpack Compose, Material 3. Same rules as the iPhone app: never online, Kurdish
 interface with large text, at most two taps, «بەڵێ» before any action, 3 s pause, history stays on the phone.
 
-**Status (14 Dec 2026): code written on a Mac with no JDK or Android SDK. It has not been compiled or run yet.**
+**Status (14 Dec 2026): builds on the Mac (`assembleDebug`, arm64 APK with sherpa-onnx 1.13.4) and all 359 `core` tests pass. Not yet run on a phone.**
 The first build in Android Studio will likely show a few small compile errors to fix.
 
-## Open it
+## Build on the Mac (no Android Studio)
 
-1. Install Android Studio (it brings its own JDK and SDK).
-2. File → Open → this `android/` folder. Let it sync; it downloads Gradle 8.11 and the libraries itself.
-   (`gradle-wrapper.jar` is not in Git. Android Studio does not need it. For the command line, run `gradle wrapper` once.)
-3. Plug in a real Android phone with USB debugging on. **No emulator** (project rule).
-4. Run `app`. Pure-logic tests: run `core` tests (right-click `core/src/test` → Run), or `./gradlew :core:test`.
+The owner approved a small command-line install (2026-12-14), all user-local:
+JDK 17 in `~/.local/jdk`, the Android SDK (platform-tools, android-35, build-tools 35.0.0) in `~/.local/android-sdk`.
+
+```bash
+export JAVA_HOME=~/.local/jdk/jdk-17.0.21.1+2/Contents/Home ANDROID_HOME=~/.local/android-sdk
+./gradlew :core:test        # pure-logic tests
+./gradlew assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+```
+
+`local.properties` (git-ignored) holds `sdk.dir`. Put `sherpa-onnx-1.13.4.aar` at `app/libs/sherpa-onnx.aar` first, or the app builds with speech marked missing.
+Install only on a real Android phone with USB debugging on. **No emulator** (project rule). Android Studio also works: File → Open → `android/`.
 
 ## Layout
 
@@ -67,7 +73,7 @@ Without the AAR the app still builds and runs: answers, reminders, calling and h
 
 ## Not done yet
 
-- **Never compiled or tested.** Needs a JDK/Android Studio and a physical Android phone (owner has none yet).
+- **Never run on a phone.** Needs a physical Android phone (owner has none yet).
 - Kurdish dialect detection and the Whisper/CTC models for Kurmanji, Southern Kurdish and Hawrami (iOS has them; Android needs whisper.cpp / ONNX Runtime builds).
 - The LLM answer model (Qwen Sorani on llama.cpp). Only fixed answers are ported.
 - Reminder editor screen (a reminder heard without a time is kept as a draft and the user is asked again).
