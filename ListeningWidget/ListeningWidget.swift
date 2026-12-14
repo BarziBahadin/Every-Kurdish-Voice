@@ -57,7 +57,7 @@ struct ListeningLiveActivity: Widget {
                         .font(.headline)
                 }
             } compactLeading: {
-                Image(systemName: "ear")
+                Image(systemName: context.state.failed ? "mic.slash" : "ear")
             } compactTrailing: {
                 Image(systemName: "waveform")
             } minimal: {

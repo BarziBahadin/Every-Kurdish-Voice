@@ -16,6 +16,7 @@ let cases: [(String, Bool, Bool)] = [
     ("بیرم بخەرەوە یارمەتی دایکم بدەم", false, false),            // reminder, not an emergency
     ("بیرم بخەرەوە سبەی تەلەفۆن بۆ دایکم بکەم", false, false),    // reminder, not a call now
     ("بیرم بخەرەوە دوای یەک خولەک پەیوەندی بە باوکم بکەم", false, false),
+    ("بیرخستنەوەی پەیوەندی بە دایکم بسڕەوە", false, false),      // cancel a reminder, not a call
 ]
 for (text, waiting, want) in cases {
     check(Routing.callingFirst(text, callWaiting: waiting) == want, "callingFirst \(text) waiting=\(waiting) want \(want)")
@@ -33,4 +34,25 @@ await MainActor.run {
     calling.placeCall()
     check(calling.outgoing == nil && calling.lastDialled == "0750111", "placeCall dials")
 }
-print(failed == 0 ? "ALL \(cases.count + 2) PASS" : "\(failed) FAILED")
+// Cancel, Stop or a newer request drops a confirmed call that wasn't dialled yet.
+_ = await calling.receive("پەیوەندی بە دایکم بکە")
+_ = await calling.receive("بەڵێ")
+await MainActor.run {
+    calling.clear()
+    check(calling.outgoing == nil, "clear() drops the confirmed call")
+}
+
+// A WhatsApp chat that won't open is reported, so the app can say it aloud.
+await MainActor.run { calling.opener = { _, done in done(false) } }
+_ = await calling.receive("پەیوەندی بە دایکم بکە لە واتساپ")
+_ = await calling.receive("بەڵێ")
+let failure: String? = await withCheckedContinuation { result in
+    Task { @MainActor in
+        var reported: String?
+        calling.placeCall { reported = $0 }
+        try? await Task.sleep(for: .milliseconds(50))
+        result.resume(returning: reported)
+    }
+}
+check(failure?.contains("واتساپ") == true, "WhatsApp failure is reported: \(failure ?? "nil")")
+print(failed == 0 ? "ALL \(cases.count + 4) PASS" : "\(failed) FAILED")

@@ -1316,10 +1316,13 @@ private final class DictationSession: NSObject, ObservableObject {
                     await wake(command)
                 }
             }
+            // The stream ends on its own only when the mic couldn't restart after a call or Siri.
+            if !Task.isCancelled { stopWakeListening(failed: true) }
         }
     }
 
-    func stopWakeListening() {
+    /// `failed` leaves "microphone not working" on the Lock Screen for a minute instead of "listening".
+    func stopWakeListening(failed: Bool = false) {
         guard isWakeListening else { return }
         wakeTask?.cancel()
         wakeTask = nil
@@ -1328,7 +1331,11 @@ private final class DictationSession: NSObject, ObservableObject {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         Task {
             for activity in Activity<ListeningActivity>.activities {
-                await activity.end(nil, dismissalPolicy: .immediate)
+                if failed {
+                    await activity.end(.init(state: .init(failed: true), staleDate: nil), dismissalPolicy: .after(.now + 60))
+                } else {
+                    await activity.end(nil, dismissalPolicy: .immediate)
+                }
             }
         }
     }
@@ -1352,9 +1359,11 @@ private final class DictationSession: NSObject, ObservableObject {
         guard let calling else { return }
         speak(calling.message)
         let speech = speakTask
-        Task {
+        Task { [weak self] in
             await speech?.value
-            calling.placeCall()
+            // Stop, Cancel or a newer reply cancels the speech: then the call is dropped, not dialled.
+            guard speech?.isCancelled != true else { return }
+            calling.placeCall { self?.speak($0) }
         }
     }
 

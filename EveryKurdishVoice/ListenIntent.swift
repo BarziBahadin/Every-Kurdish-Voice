@@ -34,7 +34,8 @@ struct StartListeningIntent: AudioRecordingIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        if Activity<ListeningActivity>.activities.isEmpty {
+        // A failed activity stays listed while its error shows: start a fresh one.
+        if !Activity<ListeningActivity>.activities.contains(where: { $0.activityState == .active }) {
             _ = try Activity.request(attributes: ListeningActivity(),
                                      content: .init(state: .init(), staleDate: nil))
         }

@@ -44,8 +44,12 @@ final class WakeMicrophone {
                                                           object: nil, queue: .main) { [weak self] note in
             guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                   AVAudioSession.InterruptionType(rawValue: raw) == .ended else { return }
-            try? AVAudioSession.sharedInstance().setActive(true)
-            try? self?.engine.start()
+            do {
+                try AVAudioSession.sharedInstance().setActive(true)
+                try self?.engine.start()
+            } catch {
+                self?.continuation?.finish()  // ends the wake loop, which shows the failure
+            }
         }
         return stream
     }

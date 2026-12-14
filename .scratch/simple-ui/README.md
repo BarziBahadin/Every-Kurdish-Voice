@@ -84,3 +84,9 @@ Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui
 - Item 12: the Live Activity shows only states (listening, understood, failed), never words or names.
 - Mac: routing 12/12, calling 130/130, reminders 93/93, answers 73/73, wake ALL PASS, history 13/13. iPhone build installed, route test passes, History emptied, app open.
 - Not tested on the phone: interruption and Lock Screen states (need Siri / a locked phone).
+
+## 2026-12-14 — second merge of review fixes + re-review
+
+- Merged calling db74804, spoken-replies 15b213e (+1e4da15), answers 1f082b6, reminders c6a7548, ui-polish 8c20d9b. Kept `placeCall()` (speak, then dial) on top of calling's `opener`.
+- Re-review: /Users/barzy/code/vi/.scratch/reviews/2026-12-14-integration-2.md. New bugs fixed test-first (routing check 15/15).
+- Mac: calling 144, reminders 127, answers 98, routing 15, wake, history 13, TTS text, family picker: all pass. Generic iOS build OK. Not installed: phone away.

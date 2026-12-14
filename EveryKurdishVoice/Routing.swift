@@ -5,7 +5,7 @@ enum Routing {
     /// question such as prayer time («بانگی ئێوارە»), which share words with call requests.
     static func callingFirst(_ text: String, callWaiting: Bool) -> Bool {
         if callWaiting { return true }
-        if ReminderParser.parse(text) != nil { return false }
+        if ReminderParser.parse(text) != nil || ReminderCommand.parse(text) != nil { return false }
         let callTarget = CallMatcher.role(in: text) != nil || CallMatcher.number(in: text) != nil || CallMatcher.isHelp(text)
         return callTarget || QuickAnswer.answer(text) == nil
     }

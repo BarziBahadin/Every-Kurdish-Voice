@@ -43,6 +43,7 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · Family grid: setup roles (`FamilyBook`) first; with none, only contacts saved with a family word (`FamilyPicker`, Mac check in `.scratch/ui-polish/`). Never strangers. iOS gives apps no access to Phone favourites.
 - **2026-12-14** · On `integration` the family photo grid reads the calling roles (`FamilyBook`): linked roles first, labelled with the role word (دایک, باوک…). Settings → «خێزان و کەسی فریاکەوتن» sets each role and the emergency contact. All 6 phone checks passed on the iPhone; History cleared.
 - **2026-12-14** · `integration` review fixes: reminders and prayer-time questions are routed before calling (`Routing.swift`); a confirmed call is spoken first, then dialled (`speakThenDial`); an interruption keeps a pending «بەڵێ» question; the Lock Screen shows only states, never words or contact names.
+- **2026-12-14** · A confirmed call is dropped if its spoken reply is cancelled (Stop, Cancel, a newer request). If the wake mic dies, the Lock Screen shows «مایکرۆفۆن کار ناکات» for a minute. Open owner questions are in `.scratch/reviews/2026-12-14-integration-2.md` (main checkout).
 
 ## Measured results (development clips, not independent)
 

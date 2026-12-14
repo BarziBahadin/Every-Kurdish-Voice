@@ -20,7 +20,7 @@ enum Role: String, CaseIterable, Codable {
 }
 
 /// Who each family word means, linked once by the family member at setup, so "call my son" never
-/// guesses. Kept on the phone only (UserDefaults), never sent anywhere.
+/// guesses. Kept on the phone only (a protected file, not backed up), never sent anywhere.
 struct FamilyBook: Codable, Equatable {
     var roles: [Role: [Person]] = [:]
     /// Called after one «بەڵێ» when the user asks for help (یارمەتی، فریام کەون، hawar …).
@@ -267,6 +267,7 @@ final class Calling: ObservableObject {
 
     func clear() {
         pending = nil
+        outgoing = nil  // Cancel, Stop or a newer request drops a call not yet dialled
         choices = []
         helpOffered = false
     }
@@ -388,7 +389,8 @@ final class Calling: ObservableObject {
     }
 
     /// Dials the confirmed call. Called after the reply was spoken, so the call doesn't cut it off.
-    func placeCall() {
+    /// `failed` gets a reply to say aloud when WhatsApp won't open.
+    func placeCall(failed: @escaping @MainActor (String) -> Void = { _ in }) {
         guard let person = outgoing else { return }
         outgoing = nil
         let digits = String(person.phone.compactMap { $0 == "+" ? "+" : $0.wholeNumberValue.map { Character(String($0)) } })
@@ -398,7 +400,9 @@ final class Calling: ObservableObject {
         if viaWhatsApp, let chat = URL(string: "whatsapp://send?phone=\(international)") {
             // The user agreed to WhatsApp, not to a phone call: if it won't open, say so and stop.
             opener(chat) { [weak self] opened in
-                if !opened { self?.message = "واتساپ نەکرایەوە، پەیوەندی نەکرا." }
+                guard !opened, let self else { return }
+                message = "واتساپ نەکرایەوە، پەیوەندی نەکرا."
+                failed(message)
             }
         } else if let phone = URL(string: "tel:\(digits)") {
             lastDialled = digits
