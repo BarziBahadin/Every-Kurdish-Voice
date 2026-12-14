@@ -1,5 +1,7 @@
 # Streaming runtime check (roadmap Phase 2b)
 
+**Update, 14 December 2026:** the English test was removed at the owner's request, and the model was moved to the Trash. The results below remain as the runtime evidence. To rerun it, check out commit `5094eec`.
+
 **14 December 2026 · owner's iPhone 17 Pro Max, iOS 27.2.1 · Debug build.** Can a streaming model show words on the phone while audio is still arriving? This uses an English model, because no usable Kurdish streaming model exists yet.
 
 ## Setup

@@ -2,22 +2,22 @@ import AVFoundation
 import SherpaOnnxC
 
 /// A streaming transducer (sherpa-onnx) that turns audio into text while it arrives.
-/// The model files live in Documents/streaming-en until a Kurdish model replaces them.
+/// Not wired into the UI yet: it waits for an eligible Kurdish streaming model.
+/// The model goes in Documents/streaming as encoder.onnx, decoder.onnx, joiner.onnx and tokens.txt.
 final class StreamingTranscriber {
     enum Failure: LocalizedError {
         case missingModel, modelLoad
 
         var errorDescription: String? {
             switch self {
-            case .missingModel: return "Copy the streaming-en folder to Every Kurdish Voice in Files."
+            case .missingModel: return "Copy the streaming model folder to Every Kurdish Voice in Files."
             case .modelLoad: return "The streaming speech model could not be loaded."
             }
         }
     }
 
-    static let folder = URL.documentsDirectory.appendingPathComponent("streaming-en", isDirectory: true)
-    private static let files = ["encoder-epoch-99-avg-1.int8.onnx", "decoder-epoch-99-avg-1.int8.onnx",
-                                "joiner-epoch-99-avg-1.int8.onnx", "tokens.txt"]
+    static let folder = URL.documentsDirectory.appendingPathComponent("streaming", isDirectory: true)
+    private static let files = ["encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"]
     // Trailing silence lets the encoder emit the last word once input ends.
     private static let tail = [Float](repeating: 0, count: 8_000)
 

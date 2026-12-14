@@ -5,7 +5,8 @@
 ## Status
 
 - ~~**2026-12-14** · Step 1 in progress: sherpa-onnx with a free English streaming model, timed on the iPhone with public English clips.~~ Done 2026-12-14.
-- **2026-12-14** · Step 1 done. On the iPhone, live English words appear every ~320 ms while the clip plays. Final text is ready ~30 ms after audio ends, at 0.07× real time and 175 MB peak. The runtime is fast enough; the Kurdish model is the missing piece. Debug launch arg `--live-replay` reruns it. [Results](../../.scratch/streaming-runtime/README.md)
+- **2026-12-14** · Step 1 done. On the iPhone, live English words appear every ~320 ms while the clip plays. Final text is ready ~30 ms after audio ends, at 0.07× real time and 175 MB peak. The runtime is fast enough; the Kurdish model is the missing piece. [Results](../../.scratch/streaming-runtime/README.md)
+- **2026-12-14** · The English test was dropped at the owner's request: the English model, its picker entry, the `--live-replay` test and the app's live wiring are gone. Kept: sherpa-onnx 1.13.4, ONNX Runtime 1.27, a model-neutral `StreamingTranscriber` (reads `Documents/streaming/{encoder,decoder,joiner}.onnx` + `tokens.txt`) and the `SpeechWindow.live` hook. The full app wiring is in commit `5094eec` for reuse. Live text now waits on a Kurdish streaming model (roadmap D2).
 - **2026-12-14** · Next: decision D2 (GPU budget) to train a Kurdish streaming model, Sorani first. See [roadmap Phase 2](../../docs/roadmap.md#phase-2--live-sorani-with-our-own-model-19-dec--8-jan).
 
 ## Tried, and what happened

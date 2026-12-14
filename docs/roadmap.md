@@ -77,7 +77,7 @@ Phase 2 dates assume D2 is approved by 18 December. Every day of delay moves Pha
 | 2c · Train | Kurdish model on rented GPU (D2) | Dev CER > 15% after the planned budget → stop and revisit the data before spending more |
 | 2d · Phone | Live Sorani words in the app, with the current CTC model kept for the final text | First word p95 > 300 ms or RTF > 0.3 → try a smaller model or INT8 tuning, then report the real numbers |
 
-**2b result, 14 Dec (English model, 320 ms export):** live words appear on the phone while the clip plays. The final text is ready about 30 ms after audio ends, and processing runs at about 0.07× real time. So the runtime isn't the bottleneck. One problem: the model skipped each clip's opening words, in both live and whole-file decoding. [Details](../.scratch/streaming-runtime/README.md)
+**2b result, 14 Dec (English model, 320 ms export):** live words appear on the phone while the clip plays. The final text is ready about 30 ms after audio ends, and processing runs at about 0.07× real time. So the runtime isn't the bottleneck. One problem: the model skipped each clip's opening words, in both live and whole-file decoding. The English test has since been removed at the owner's request; the engine stays, ready for a Kurdish model. [Details](../.scratch/streaming-runtime/README.md)
 
 **Keep:** the existing post-Stop engines as the fallback and as the accuracy reference. **Stop:** running repeated Hugging Face searches; a monthly check is enough.
 
