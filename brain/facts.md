@@ -6,6 +6,8 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 
 - **2026-12-14** · Every Kurdish Voice is an offline Kurdish speech-to-text app for iPhone, built for the AI Olympiad 2026 (Kurdistan Region). The owner has entered the competition. Submission is no longer the planning driver; meeting all product requirements is.
 - **2026-12-14** · The product goal: four varieties (Sorani, Kurmanji incl. Badini, Southern Kurdish, Hawrami), live text while speaking, automatic variety detection, voice reminders, Kurdish answers with spoken replies, all on the phone. Full list: [desine.md](../desine.md#confirmed-requirements).
+- **2026-12-14** · Audience: every Kurdish speaker, of all ages (older and younger people) and all dialects. Owner's words.
+- **2026-12-14** · Design rules from the owner: large text, a Kurdish interface (no English), and every action in two taps at most, ideally immediate.
 - **2026-12-14** · Today the app shows text only after Stop. No public Kurdish model streams in 160 ms steps under a usable licence (88 model revisions checked). Live text needs a model we train ourselves.
 - **2026-12-14** · Targets: first word on screen ≤ 300 ms, final text ≤ 800 ms after speech ends, processing ≤ 0.3× real time. These are competition targets, not pass/fail rules.
 

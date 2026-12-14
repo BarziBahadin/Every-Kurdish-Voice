@@ -4,6 +4,8 @@
 
 ## Status
 
+- **2026-12-14** · New need from the owner: older people should be able to say "call my son / brother / neighbour / grandson" and have the phone call that person. Not yet in the requirements list in desine.md; needs contacts access and family-word matching (son, grandson…) in all four varieties. iOS shows its own confirmation before an app places a call.
+
 - **2026-12-14** · Reminders are drafted in `EveryKurdishVoice/Reminders.swift` but untested. They work only after Stop, triggered by "Every Kurdish Voice", "Ovanya" or "ئۆڤانیا" at the start of a transcript.
 - **2026-12-14** · No answer model or Kurdish voice has been chosen. Meta MMS voices are non-commercial, so they're excluded.
 - **2026-12-14** · Locked-screen listening and the wake phrase need a scope decision (D5): iOS doesn't let a third-party app wake on its own name while it isn't running.

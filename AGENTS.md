@@ -31,6 +31,7 @@ Implementation started on 14 December 2026, at the owner's instruction. App code
 - During grilling, ask one question per turn and check settled decisions in the project files and conversation before asking.
 - When interpreting the user's shorthand, consult the reference linked in `desine.md` if context is unclear.
 - State consequential assumptions, make the smallest scoped change and verify the result.
+- Test with Kurdish speech only, never English: our users speak Kurdish (owner, 2026-12-14).
 - Run all app and model tests on the owner's physical iPhone only. Never start a simulator. Use the Mac for preparation, building, transfer and collecting results.
 - For coding and code reviews, read `/Users/barzy/.codex/skills/ponytail/SKILL.md` and apply full level unless the user changes it or opts out.
 
