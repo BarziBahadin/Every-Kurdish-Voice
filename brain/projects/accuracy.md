@@ -21,3 +21,4 @@
 ## Files that matter
 
 [docs/handoff/Results.md](../../docs/handoff/Results.md) · [regional benchmark](../../docs/regional-benchmark.md) · [Sorani benchmark](../../docs/sorani-benchmark.md) · `.scratch/omniasr-evaluation/` · `.scratch/offline-whisper/`
+- **2026-12-14** · Public test audio downloaded (4.3 GB, kept): FLEURS ckb test (clean Sorani set), Hewramî over-60 speakers, MacKenzie 1950s Sorani/Badini, WOWA (Southern, Sorani, Gorani, Kurmanji), FLEURS-Kobani, DOLMA, hawrami_speech, Multi-CAST, Laki. See `.scratch/test-audio/README.md`.
