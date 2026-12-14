@@ -1,0 +1,2272 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%lld seconds": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld چرکە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld çirke"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld چرکە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld چرکە"
+          }
+        }
+      }
+    },
+    "Allow microphone access in Settings to record. You can still transcribe the sample.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بۆ قسەکردن، لە ڕێکخستنەکان ڕێگە بە مایکرۆفۆن بدە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ji bo axaftinê, di Mîhengan de destûrê bide mîkrofonê."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بۆ قسەکردن، لە ڕێکخستنەکان ڕێگە بە مایکرۆفۆن بدە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بۆ قسەکردن، لە ڕێکخستنەکان ڕێگە بە مایکرۆفۆن بدە."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Automatic detection is experimental. Choose one dialect if the speaker always uses it.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دۆزینەوەی خۆکار هێشتا تاقیکارییە. ئەگەر قسەکەر هەمیشە بە یەک شێوەزار قسە دەکات، ئەو شێوەزارە هەڵبژێرە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Naskirina xweber hîn ceribandinî ye. Heke axêver her tim bi yek zaravayî diaxive, wî zaravayî hilbijêre."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دۆزینەوەی خۆکار هێشتا تاقیکارییە. ئەگەر قسەکەر هەمیشە بە یەک شێوەزار قسە دەکات، ئەو شێوەزارە هەڵبژێرە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دۆزینەوەی خۆکار هێشتا تاقیکارییە. ئەگەر قسەکەر هەمیشە بە یەک شێوەزار قسە دەکات، ئەو شێوەزارە هەڵبژێرە."
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هەڵوەشاندنەوە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Betal bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەڵوەشاندنەوە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەڵوەشاندنەوە"
+          }
+        }
+      }
+    },
+    "Check spelling": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕێنووس بپشکنە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rastnivîsê kontrol bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێنووس بپشکنە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێنووس بپشکنە"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Check verb agreement": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گونجانی کردار بپشکنە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lihevhatina lêkerê kontrol bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گونجانی کردار بپشکنە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گونجانی کردار بپشکنە"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Check word spacing": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بۆشایی نێوان وشەکان بپشکنە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Valahiya navbera peyvan kontrol bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بۆشایی نێوان وشەکان بپشکنە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بۆشایی نێوان وشەکان بپشکنە"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Checking microphone access…": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پشکنینی مایکرۆفۆن…"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mîkrofon tê kontrolkirin…"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پشکنینی مایکرۆفۆن…"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پشکنینی مایکرۆفۆن…"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سڕینەوە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Jê bibe"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سڕینەوە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سڕینەوە"
+          }
+        }
+      }
+    },
+    "Clear text": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سڕینەوەی دەق"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nivîsê jê bibe"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سڕینەوەی دەق"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سڕینەوەی دەق"
+          }
+        }
+      }
+    },
+    "Clear this text?": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئەم دەقە بسڕدرێتەوە؟"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ev nivîs were jêbirin?"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ئەم دەقە بسڕدرێتەوە؟"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ئەم دەقە بسڕدرێتەوە؟"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لەبەرگیرایەوە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hat kopîkirin"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لەبەرگیرایەوە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لەبەرگیرایەوە"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لەبەرگرتنەوە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kopî bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لەبەرگرتنەوە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لەبەرگرتنەوە"
+          }
+        }
+      }
+    },
+    "Corrected": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕاستکراوە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rastkirî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕاستکراوە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕاستکراوە"
+          }
+        }
+      }
+    },
+    "Couldn’t separate your voice from the room. Pause, then speak for a few seconds.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نەتوانرا دەنگت لە دەنگی دەوروبەر جیا بکرێتەوە. کەمێک بێدەنگ بە، پاشان چەند چرکەیەک قسە بکە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dengê te ji dengê derdorê nehat cudakirin. Hinekî bêdeng be, paşê çend çirkeyan biaxive."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نەتوانرا دەنگت لە دەنگی دەوروبەر جیا بکرێتەوە. کەمێک بێدەنگ بە، پاشان چەند چرکەیەک قسە بکە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نەتوانرا دەنگت لە دەنگی دەوروبەر جیا بکرێتەوە. کەمێک بێدەنگ بە، پاشان چەند چرکەیەک قسە بکە."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Couldn’t start recording. Check that the microphone is available and try again.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نەتوانرا گوێ بگیرێت. دڵنیابە مایکرۆفۆن بەردەستە و دووبارە هەوڵ بدەرەوە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guhdarî dest pê nekir. Binêre ka mîkrofon amade ye û dîsa biceribîne."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نەتوانرا گوێ بگیرێت. دڵنیابە مایکرۆفۆن بەردەستە و دووبارە هەوڵ بدەرەوە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نەتوانرا گوێ بگیرێت. دڵنیابە مایکرۆفۆن بەردەستە و دووبارە هەوڵ بدەرەوە."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Debug · Hawrami samples": {
+      "shouldTranslate": false
+    },
+    "Delete voice level": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سڕینەوەی ئاستی دەنگ"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Asta dengê jê bibe"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سڕینەوەی ئاستی دەنگ"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سڕینەوەی ئاستی دەنگ"
+          }
+        }
+      }
+    },
+    "Detect automatically": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خۆکار بیدۆزەرەوە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bixweber nas bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خۆکار بیدۆزەرەوە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خۆکار بیدۆزەرەوە"
+          }
+        }
+      }
+    },
+    "Dialect to listen for": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئەو شێوەزارەی گوێی لێ دەگیرێت"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zaravayê ku tê guhdarîkirin"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ئەو شێوەزارەی گوێی لێ دەگیرێت"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ئەو شێوەزارەی گوێی لێ دەگیرێت"
+          }
+        }
+      }
+    },
+    "Discard change": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گۆڕانکارییەکە لابە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guhertinê betal bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گۆڕانکارییەکە لابە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گۆڕانکارییەکە لابە"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تەواو"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Temam"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تەواو"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تەواو"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەستکاری"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Biguherîne"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەستکاری"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەستکاری"
+          }
+        }
+      }
+    },
+    "Edit text": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەستکاریکردنی دەق"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nivîsê biguherîne"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەستکاریکردنی دەق"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەستکاریکردنی دەق"
+          }
+        }
+      }
+    },
+    "Every Kurdish Voice": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هەموو دەنگێکی کوردی"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Her Dengê Kurdî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەموو دەنگێکی کوردی"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەموو دەنگێکی کوردی"
+          }
+        }
+      }
+    },
+    "Hawrami": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هەورامی"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hewramî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەورامی"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هەورامی"
+          }
+        }
+      }
+    },
+    "Interface language": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زمانی ڕووکار"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zimanê navrûyê"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "زمانی ڕووکار"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "زمانی ڕووکار"
+          }
+        }
+      }
+    },
+    "It stops by itself when you finish.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کە تەواو بوویت، خۆی دەوەستێت."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dema tu biqedînî, ew bi xwe disekine."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کە تەواو بوویت، خۆی دەوەستێت."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کە تەواو بوویت، خۆی دەوەستێت."
+          }
+        }
+      }
+    },
+    "Join words?": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وشەکان بلکێنرێن؟"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Peyv bên girêdan?"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وشەکان بلکێنرێن؟"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وشەکان بلکێنرێن؟"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Keep": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیهێڵەرەوە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bihêle"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بیهێڵەرەوە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بیهێڵەرەوە"
+          }
+        }
+      }
+    },
+    "Keep listening when locked or in another app": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کاتێک مۆبایل قفڵە یان لە بەرنامەیەکی ترە، گوێگرتن بەردەوام بێت"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dema telefon girtî be an di sepaneke din de be, guhdarî bidomîne"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کاتێک مۆبایل قفڵە یان لە بەرنامەیەکی ترە، گوێگرتن بەردەوام بێت"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کاتێک مۆبایل قفڵە یان لە بەرنامەیەکی ترە، گوێگرتن بەردەوام بێت"
+          }
+        }
+      }
+    },
+    "Kurdish · dialect not certain": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوردی · شێوەزار ڕوون نییە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kurdî · zarava ne diyar e"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کوردی · شێوەزار ڕوون نییە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کوردی · شێوەزار ڕوون نییە"
+          }
+        }
+      }
+    },
+    "Kurmanji": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کرمانجی"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kurmancî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کرمانجی"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کرمانجی"
+          }
+        }
+      }
+    },
+    "Listening": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوێگرتن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guhdarî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێگرتن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێگرتن"
+          }
+        }
+      }
+    },
+    "Listening…": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوێ دەگرم…"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guhdarî dikim…"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێ دەگرم…"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێ دەگرم…"
+          }
+        }
+      }
+    },
+    "New conversation": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گفتوگۆی نوێ"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Axaftina nû"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گفتوگۆی نوێ"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گفتوگۆی نوێ"
+          }
+        }
+      }
+    },
+    "No matching Kurdish voice is available on this iPhone.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەنگێکی کوردیی گونجاو لەم ئایفۆنەدا نییە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Li ser vê iPhoneê dengekî Kurdî yê guncav tune ye."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەنگێکی کوردیی گونجاو لەم ئایفۆنەدا نییە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەنگێکی کوردیی گونجاو لەم ئایفۆنەدا نییە."
+          }
+        }
+      }
+    },
+    "No speech was transcribed. Try speaking clearly and closer to the microphone.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هیچ قسەیەک نەنووسرا. ڕوون و نزیکتر لە مایکرۆفۆن قسە بکە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu axaftin nehat nivîsîn. Zelal û nêzîkî mîkrofonê biaxive."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هیچ قسەیەک نەنووسرا. ڕوون و نزیکتر لە مایکرۆفۆن قسە بکە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "هیچ قسەیەک نەنووسرا. ڕوون و نزیکتر لە مایکرۆفۆن قسە بکە."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Open Settings": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کردنەوەی ڕێکخستنەکان"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mîhengan veke"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کردنەوەی ڕێکخستنەکان"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کردنەوەی ڕێکخستنەکان"
+          }
+        }
+      }
+    },
+    "Optional voice level setup": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕێکخستنی ئاستی دەنگ (ئارەزوومەندانە)"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sazkirina asta dengê (vebijarkî)"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێکخستنی ئاستی دەنگ (ئارەزوومەندانە)"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێکخستنی ئاستی دەنگ (ئارەزوومەندانە)"
+          }
+        }
+      }
+    },
+    "Original": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕەسەن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Orîjînal"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕەسەن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕەسەن"
+          }
+        }
+      }
+    },
+    "Pause briefly, then speak naturally.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کەمێک بێدەنگ بە، پاشان بە سروشتی قسە بکە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hinekî bêdeng be, paşê bi awayekî xwezayî biaxive."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کەمێک بێدەنگ بە، پاشان بە سروشتی قسە بکە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کەمێک بێدەنگ بە، پاشان بە سروشتی قسە بکە."
+          }
+        }
+      }
+    },
+    "Pause briefly, then speak naturally. This adjusts draft and pause sensitivity. Only a loudness threshold stays on this iPhone until you delete it. No audio or voiceprint is saved.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کەمێک بێدەنگ بە، پاشان بە سروشتی قسە بکە. ئەمە هەستیاریی دەق و وەستان ڕێک دەخات. تەنها ئاستی بەرزیی دەنگ لەم ئایفۆنەدا دەمێنێتەوە تا دەیسڕیتەوە. هیچ دەنگێک یان مۆرکی دەنگ پاشەکەوت ناکرێت."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hinekî bêdeng be, paşê bi awayekî xwezayî biaxive. Ev hestiyariya nivîsê û sekinandinê eyar dike. Tenê asta bilindiya dengê li ser vê iPhoneê dimîne heta tu jê bibî. Tu deng an şopa dengê nayê tomarkirin."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کەمێک بێدەنگ بە، پاشان بە سروشتی قسە بکە. ئەمە هەستیاریی دەق و وەستان ڕێک دەخات. تەنها ئاستی بەرزیی دەنگ لەم ئایفۆنەدا دەمێنێتەوە تا دەیسڕیتەوە. هیچ دەنگێک یان مۆرکی دەنگ پاشەکەوت ناکرێت."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کەمێک بێدەنگ بە، پاشان بە سروشتی قسە بکە. ئەمە هەستیاریی دەق و وەستان ڕێک دەخات. تەنها ئاستی بەرزیی دەنگ لەم ئایفۆنەدا دەمێنێتەوە تا دەیسڕیتەوە. هیچ دەنگێک یان مۆرکی دەنگ پاشەکەوت ناکرێت."
+          }
+        }
+      }
+    },
+    "Processed on this iPhone": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لەسەر ئەم ئایفۆنە ئەنجام دەدرێت"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Li ser vê iPhoneê tê kirin"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لەسەر ئەم ئایفۆنە ئەنجام دەدرێت"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لەسەر ئەم ئایفۆنە ئەنجام دەدرێت"
+          }
+        }
+      }
+    },
+    "Read reply": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خوێندنەوەی وەڵام"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bersivê bixwîne"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خوێندنەوەی وەڵام"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "خوێندنەوەی وەڵام"
+          }
+        }
+      }
+    },
+    "Recording stopped before it was ready. Try again.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوێگرتن پێش ئامادەبوون وەستا. دووبارە هەوڵ بدەرەوە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guhdarî berî amadebûnê sekinî. Dîsa biceribîne."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێگرتن پێش ئامادەبوون وەستا. دووبارە هەوڵ بدەرەوە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "گوێگرتن پێش ئامادەبوون وەستا. دووبارە هەوڵ بدەرەوە."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Reminders": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیرخستنەوەکان"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bîrxistin"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بیرخستنەوەکان"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بیرخستنەوەکان"
+          }
+        }
+      }
+    },
+    "Repeated word": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وشەی دووبارە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Peyva dubare"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وشەی دووبارە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وشەی دووبارە"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Replace %@ with %@": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ بگۆڕە بە %2$@"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ bi %2$@ biguherîne"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ بگۆڕە بە %2$@"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ بگۆڕە بە %2$@"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاشەکەوتکردن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tomar bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پاشەکەوتکردن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پاشەکەوتکردن"
+          }
+        }
+      }
+    },
+    "Say yes or no": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بڵێ بەڵێ یان نەخێر"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bêje erê an na"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بڵێ بەڵێ یان نەخێر"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بڵێ بەڵێ یان نەخێر"
+          }
+        }
+      }
+    },
+    "Say yes, بەڵێ or erê within 60 seconds.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لە ماوەی ٦٠ چرکەدا بڵێ «بەڵێ» یان «erê»."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Di nav 60 çirkeyan de bêje «erê» an «بەڵێ»."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لە ماوەی ٦٠ چرکەدا بڵێ «بەڵێ» یان «erê»."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لە ماوەی ٦٠ چرکەدا بڵێ «بەڵێ» یان «erê»."
+          }
+        }
+      }
+    },
+    "Say your reply": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وەڵامەکەت بڵێ"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bersiva xwe bêje"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەڵامەکەت بڵێ"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەڵامەکەت بڵێ"
+          }
+        }
+      }
+    },
+    "Say your reply within 60 seconds.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لە ماوەی ٦٠ چرکەدا وەڵامەکەت بڵێ."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Di nav 60 çirkeyan de bersiva xwe bêje."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لە ماوەی ٦٠ چرکەدا وەڵامەکەت بڵێ."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "لە ماوەی ٦٠ چرکەدا وەڵامەکەت بڵێ."
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕێکخستنەکان"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mîheng"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێکخستنەکان"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێکخستنەکان"
+          }
+        }
+      }
+    },
+    "Share": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناردن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parve bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ناردن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ناردن"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پەڕاندن"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Derbas bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پەڕاندن"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پەڕاندن"
+          }
+        }
+      }
+    },
+    "Sorani": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سۆرانی"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Soranî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سۆرانی"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "سۆرانی"
+          }
+        }
+      }
+    },
+    "Southern Kurdish": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوردیی باشووری"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kurdiya Başûr"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کوردیی باشووری"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کوردیی باشووری"
+          }
+        }
+      }
+    },
+    "Speak": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قسە بکە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Biaxive"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "قسە بکە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "قسە بکە"
+          }
+        }
+      }
+    },
+    "Speak again": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دووبارە قسە بکە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dîsa biaxive"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دووبارە قسە بکە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دووبارە قسە بکە"
+          }
+        }
+      }
+    },
+    "Speech model": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شێوەزار"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zarava"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "شێوەزار"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "شێوەزار"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەست پێبکە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dest pê bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەست پێبکە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەست پێبکە"
+          }
+        }
+      }
+    },
+    "Start 5-second setup": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەستپێکردنی ڕێکخستنی ٥ چرکەیی"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sazkirina 5 çirkeyî dest pê bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەستپێکردنی ڕێکخستنی ٥ چرکەیی"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەستپێکردنی ڕێکخستنی ٥ چرکەیی"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وەستان"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rawestîne"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەستان"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەستان"
+          }
+        }
+      }
+    },
+    "Stop by itself when the speaker is quiet": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کاتێک قسەکەر بێدەنگ بوو، خۆی بوەستێت"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dema axêver bêdeng bibe, bi xwe bisekine"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کاتێک قسەکەر بێدەنگ بوو، خۆی بوەستێت"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کاتێک قسەکەر بێدەنگ بوو، خۆی بوەستێت"
+          }
+        }
+      }
+    },
+    "Suggested from nearby words": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پێشنیار بەپێی وشەکانی دەوروبەر"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Li gorî peyvên nêzîk hat pêşniyarkirin"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پێشنیار بەپێی وشەکانی دەوروبەر"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پێشنیار بەپێی وشەکانی دەوروبەر"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Switch to the speaker’s dialect": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بگۆڕێت بۆ شێوەزاری قسەکەر"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Derbasî zaravayê axêver bibe"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بگۆڕێت بۆ شێوەزاری قسەکەر"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بگۆڕێت بۆ شێوەزاری قسەکەر"
+          }
+        }
+      }
+    },
+    "Tap again when you finish.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کە تەواو بوویت، دووبارە دەست لە دوگمەکە بدە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dema tu biqedînî, dîsa bişkojkê bitikîne."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کە تەواو بوویت، دووبارە دەست لە دوگمەکە بدە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کە تەواو بوویت، دووبارە دەست لە دوگمەکە بدە."
+          }
+        }
+      }
+    },
+    "Tap the button and speak": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەست لە دوگمەکە بدە و قسە بکە"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bişkojkê bitikîne û biaxive"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەست لە دوگمەکە بدە و قسە بکە"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەست لە دوگمەکە بدە و قسە بکە"
+          }
+        }
+      }
+    },
+    "Text": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەق"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nivîs"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەق"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەق"
+          }
+        }
+      }
+    },
+    "Text version": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وەشانی دەق"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guhertoya nivîsê"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەشانی دەق"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "وەشانی دەق"
+          }
+        }
+      }
+    },
+    "Text will appear when you finish.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کە تەواو بوویت، دەقەکە دەردەکەوێت."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dema tu biqedînî, nivîs dê xuya bibe."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کە تەواو بوویت، دەقەکە دەردەکەوێت."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "کە تەواو بوویت، دەقەکە دەردەکەوێت."
+          }
+        }
+      }
+    },
+    "The offline speech model could not be loaded.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مۆدێلی دەنگ بار نەکرا."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modela dengê nehat barkirin."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مۆدێلی دەنگ بار نەکرا."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مۆدێلی دەنگ بار نەکرا."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The offline speech model is missing from this build.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مۆدێلی دەنگ لەم وەشانەدا نییە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Modela dengê di vê guhertoyê de tune ye."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مۆدێلی دەنگ لەم وەشانەدا نییە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "مۆدێلی دەنگ لەم وەشانەدا نییە."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Transcribe comparison sample": {
+      "shouldTranslate": false
+    },
+    "Transcribe sample": {
+      "shouldTranslate": false
+    },
+    "Transcription failed. Try the recording again.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نووسین سەرکەوتوو نەبوو. دووبارە قسە بکەرەوە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nivîsandin bi ser neket. Dîsa biaxive."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نووسین سەرکەوتوو نەبوو. دووبارە قسە بکەرەوە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "نووسین سەرکەوتوو نەبوو. دووبارە قسە بکەرەوە."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Use Kurdish letters (ي → ی, ك → ک)": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیتی کوردی بەکاربهێنە (ي → ی، ك → ک)"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tîpên Kurdî bi kar bîne (ي → ی, ك → ک)"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پیتی کوردی بەکاربهێنە (ي → ی، ك → ک)"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "پیتی کوردی بەکاربهێنە (ي → ی، ك → ک)"
+          }
+        }
+      }
+    },
+    "Voice level saved": {
+      "shouldTranslate": false
+    },
+    "Voice level setup": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕێکخستنی ئاستی دەنگ"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sazkirina asta dengê"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێکخستنی ئاستی دەنگ"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێکخستنی ئاستی دەنگ"
+          }
+        }
+      }
+    },
+    "Welcome": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بەخێربێیت"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bi xêr hatî"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بەخێربێیت"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بەخێربێیت"
+          }
+        }
+      }
+    },
+    "Writing it down…": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەینووسم…"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dinivîsim…"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەینووسم…"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەینووسم…"
+          }
+        }
+      }
+    },
+    "You can change this later in Settings.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دواتر دەتوانیت لە ڕێکخستنەکان بیگۆڕیت."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu dikarî paşê di Mîhengan de biguherînî."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دواتر دەتوانیت لە ڕێکخستنەکان بیگۆڕیت."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دواتر دەتوانیت لە ڕێکخستنەکان بیگۆڕیت."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

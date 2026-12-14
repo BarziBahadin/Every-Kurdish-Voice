@@ -1,0 +1,40 @@
+# Simple UI for older users · 2026-12-14
+
+Branch `claude/simple-ui-daeb16`. View layer only: `EveryKurdishVoiceApp.swift` views, a new `Localizable.xcstrings`, and two lines in `App.xcconfig` (string extraction on). Recognition, `Microphone.swift`, `Reminders.swift` and calling/answer code are untouched.
+
+## What changed
+
+- **Main screen:** one large full-width Speak button at the bottom (≥110 pt high, grows with Dynamic Type). Big text: "Tap the button and speak" and "It stops by itself when you finish." Live draft text is shown at `.largeTitle`.
+- **One tap per request:** "Stop by itself when quiet" is now **on by default**. Tap Speak, talk, it ends after a pause.
+- **Clutter moved out:** model picker, voice level setup, keep-listening-when-locked, New conversation → **Settings** (gear). Hawrami sample buttons → Settings, **Debug builds only**. The toolbar keeps only Reminders, Settings and Clear.
+- **Result screen:** the dialect name (not "Meta CTC"/"Whisper") as the heading, text at `.largeTitle`, Edit / Copy / Share as large labelled buttons. Debug builds also show the technical model name.
+- **First launch:** a full-screen setup for the family member: pick the interface language (Sorani preselected), "Switch to the speaker's dialect" (on), then Start. Same choices later in Settings. Skipped automatically when the app is launched with `--` test arguments.
+- **Interface language:** `ckb` (default), `kmr` (Latin), `sdh`, `hac`; **English is listed in Debug builds only**. Arabic-script choices switch the layout to right-to-left. If "Switch to the speaker's dialect" is on and the model is set to Automatic, the interface follows the dialect detected in the last result.
+- **String Catalog:** 85 strings. English + Sorani (`translated`). Kurmanji is written but all marked `needs_review`. Southern and Hawrami are **copies of the Sorani text** marked `needs_review` (a placeholder so those users see Kurdish, not English). Error messages and spelling-suggestion labels are in the catalog as manual entries.
+- Debug test: `--check-interface-strings` prints `EKV_UI_STRING` with the Speak label in each language.
+
+## Not done / limits
+
+- **Auto-stop waits 1.2 s, not 3 s.** The pause length is the constant `quiet >= 19_200` (16 kHz samples) in `SpeechWindow.append` in `Microphone.swift`, which this task may not touch. For 3 s change it to `48_000`. The interface text avoids naming a number.
+- **Reminder screens and reminder messages** (`Reminders.swift`) are not translated: another session is rewriting that file. Its messages are shown through `LocalizedStringKey`, so adding catalog entries later is enough; better still, that file should use `String(localized:)`.
+- Xcode stores Kurmanji as `ku.lproj`; the app maps its `kmr` code to the `ku` locale.
+- Not checked on screen by me: I can't see or tap the phone. The owner should look at the first-launch screen, the main screen in Sorani, and one result.
+
+## Strings for fluent review
+
+Kurmanji (all), Southern Kurdish (all — currently Sorani copies), Hawrami (all — currently Sorani copies). Open `EveryKurdishVoice/Localizable.xcstrings` in Xcode and filter by "Needs Review". Sorani wording I'd most like checked:
+
+| English | Sorani used |
+| --- | --- |
+| Every Kurdish Voice (app title) | هەموو دەنگێکی کوردی |
+| Speak / Speak again / Stop | قسە بکە / دووبارە قسە بکە / وەستان |
+| Tap the button and speak | دەست لە دوگمەکە بدە و قسە بکە |
+| Writing it down… | دەینووسم… |
+| Listening… | گوێ دەگرم… |
+| Original / Corrected | ڕەسەن / ڕاستکراوە |
+| Southern Kurdish (endonym in the language list) | کوردیی خوارین |
+| Southern Kurdish (as a dialect name in Sorani UI) | کوردیی باشووری |
+
+## Phone test
+
+See the section below (filled in after the run).
