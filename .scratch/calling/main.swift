@@ -1,5 +1,5 @@
 // Self-check for CallMatcher. Run from the repo root:
-// swiftc EveryKurdishVoice/Calling.swift EveryKurdishVoice/KurdishText.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
+// swiftc ios/EveryKurdishVoice/Calling.swift ios/EveryKurdishVoice/KurdishText.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
 import Foundation
 let book = [
     Person(name: "دایکم", phone: "1"), Person(name: "Baba", phone: "2"), Person(name: "کوڕەکەم ئارام", phone: "3"),
