@@ -1,5 +1,6 @@
 package org.everykurdishvoice.app.speech
 
+import org.everykurdishvoice.core.KurdishText
 import com.k2fsa.sherpa.onnx.EndpointConfig
 import com.k2fsa.sherpa.onnx.EndpointRule
 import com.k2fsa.sherpa.onnx.FeatureConfig
@@ -76,7 +77,8 @@ private class SherpaStream(private val recognizer: OnlineRecognizer, private val
         while (recognizer.isReady(stream)) recognizer.decode(stream)
     }
 
-    override fun text(): String = recognizer.getResult(stream).text.trim()
+    // Live text, final text and the wake word all come from here, so all pass the Kurdish-only filter.
+    override fun text(): String = KurdishText.transcript(recognizer.getResult(stream).text)
 
     override val endpoint: Boolean get() = recognizer.isEndpoint(stream)
 
