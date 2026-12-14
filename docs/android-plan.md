@@ -1,6 +1,6 @@
 # Android plan
 
-**14 December 2026 · Required, starts after Phase 3 of the [roadmap](roadmap.md).** Same product, same models, same rules: offline only, Kurdish only, large text, at most two taps, confirm before acting.
+**14 December 2026 · Required, starts after Phase 3 of the [roadmap](roadmap.md). Plan only for now: no Android code and no Android testing until the owner says so (owner, 2026-12-14).** Same product, same models, same rules: offline only, Kurdish only, large text, at most two taps, confirm before acting.
 
 ## What carries over unchanged
 
