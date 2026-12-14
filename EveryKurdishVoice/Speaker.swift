@@ -30,8 +30,8 @@ actor Speaker {
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
 
-    /// `speed` above 1 talks faster; older listeners may want 0.9.
-    init(_ variety: Variety, speed: Float = 1) throws {
+    /// `speed` above 1 talks faster. 0.9 by default: older listeners, and times were heard better slower.
+    init(_ variety: Variety, speed: Float = 0.9) throws {
         let model = Self.folder(variety).appendingPathComponent("model.onnx").path
         let tokens = Self.folder(variety).appendingPathComponent("tokens.txt").path
         guard [model, tokens].allSatisfy(FileManager.default.fileExists) else { throw Failure.missingModel }
@@ -223,12 +223,13 @@ enum Reply {
         case .calling(let name): return sorani ? "ئێستا تەلەفۆن بۆ \(name) دەکەم." : "Niha ez li \(name) digerim."
         case .reminderSet(let hour, let minute):
             let time = Self.time(hour, minute, variety)
-            return sorani ? "باشە، کاتژمێر \(time) بیرت دەخەمەوە." : "Baş e, saet \(time) ez ê bînim bîra te."
+            return sorani ? "باشە، کاتژمێر \(time)، بیرت دەخەمەوە." : "Baş e, saet \(time), ez ê bînim bîra te."
         case .reminderDue(let item): return sorani ? "کاتی \(item) هات." : "Wexta \(item) hat."
         }
     }
 
-    /// "nine and a half, in the morning": the voices can't read digits.
+    /// "nine and a half, morning": the voices can't read digits. The commas add short pauses,
+    /// which made spoken times easier to hear in the Mac round-trip test (.scratch/tts/README.md).
     static func time(_ hour: Int, _ minute: Int, _ variety: Speaker.Variety) -> String {
         let sorani = variety == .sorani
         let twelve = hour % 12 == 0 ? 12 : hour % 12
@@ -242,7 +243,7 @@ enum Reply {
         case 17..<21: part = sorani ? "ئێوارە" : "êvarê"
         default: part = sorani ? "شەو" : "şevê"
         }
-        return words(twelve, variety) + minutes + " " + part
+        return words(twelve, variety) + minutes + (sorani ? "، " : ", ") + part
     }
 
     /// Numbers 1 to 59 in words.

@@ -108,3 +108,17 @@ Build: branch `claude/spoken-replies-b2cdef` at d67f2dc plus a temporary test ho
 - Spoken times are weaker ("nine and a half" was partly misheard by both recognisers), possibly the recogniser, not the voice. The owner should listen to `sorani-1.wav` / `kurmanji-1.wav`.
 
 Run 2 failed: the phone was locked ("device was not, or could not be, unlocked"). The manager accepted run 1 alone; the temporary test hook was removed.
+
+## Spoken times · 14 December 2026
+
+On the phone, "nine and a half" was partly misheard. On the Mac (`try_times.py`), the Sorani voice read 6 reminder times in 5 wordings, and Whisper Sorani scored them. VITS output varies a little between runs, so the test ran twice.
+
+| Wording | CER, run 1 | CER, run 2 |
+| --- | --- | --- |
+| Before: `کاتژمێر نۆ و نیو بەیانی بیرت دەخەمەوە` | 8.8% | not run |
+| **Pauses: `کاتژمێر نۆ و نیو، بەیانی، بیرت دەخەمەوە`** | **6.6%** | **7.0%** |
+| Izafe `نیوی بەیانی` / time at the end / time of day first | 7.7–13.7% | not run |
+| Pause after `کاتژمێر` / `سەعات` instead / full stops | not run | 8.8–11.1% |
+| Pauses, spoken slower (speed 0.87) | 8.3% | 5.3% |
+
+Changed: commas around the time, in both Sorani and Kurmanji, and the default speed is now 0.9. "Nine" alone (نۆ) is still the hardest word; part of that is probably the recogniser. Kurmanji can't be tested on the Mac (no espeak), so it got the same commas by analogy.
