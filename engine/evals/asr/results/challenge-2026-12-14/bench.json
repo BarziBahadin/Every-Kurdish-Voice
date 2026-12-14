@@ -1,0 +1,32 @@
+{
+ "device": "iPhone 17 Pro Max (owner's), iOS 27.2.1, Debug builds",
+ "varieties": {
+  "Sorani": {
+   "first_word_ms": 933.9650415,
+   "final_ms": 46.052499999999995,
+   "rtf": 0.1196200434456929,
+   "source": "live replay on iPhone 17 Pro Max, 3 FLEURS ckb dev clips x 2 runs; median ms, worst RTF",
+   "checks": [
+    "iphone-live-replay-1.txt 10597422955130323492.wav: first word 'هەر', reference starts 'هەر'",
+    "iphone-live-replay-1.txt 10708002182179586505.wav: first word 'میس', reference starts 'میسریە'",
+    "iphone-live-replay-1.txt 10376614085066511744.wav: first word 'بەو', reference starts 'بەو'",
+    "iphone-live-replay-2.txt 10597422955130323492.wav: first word 'هەر', reference starts 'هەر'",
+    "iphone-live-replay-2.txt 10708002182179586505.wav: first word 'میس', reference starts 'میسریە'",
+    "iphone-live-replay-2.txt 10376614085066511744.wav: first word 'بەو', reference starts 'بەو'"
+   ]
+  },
+  "Kurmanji": {
+   "final_ms": 785.6222708360292,
+   "rtf": 0.11639241128235923,
+   "source": "iPhone 17 Pro Max, 2026-12-13, 20 FLEURS-Kobani dev clips, Metal, token tr; median decode after clip end"
+  },
+  "Southern": {
+   "final_ms": 1125.4602916305885,
+   "rtf": 0.29792589556706467,
+   "source": "iPhone 17 Pro Max / iOS 27.2.1 (24B156) / signed Debug 0.1.0 (1), 2026-12-13, 73 DOLMA Southern test clips, installed mes_nl; median decode after clip end"
+  },
+  "Hawrami": {
+   "source": "not measured on the iPhone yet"
+  }
+ }
+}

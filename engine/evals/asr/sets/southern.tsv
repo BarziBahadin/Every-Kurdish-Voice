@@ -1,0 +1,101 @@
+source	row	speaker	seconds	reference
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	4	SPEAKER_61	3.89	م چشت فرەێگ لە ئێ گیچەڵە وە هۊرم نیەتیەێ
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	5	SPEAKER_61	3.81	کە پیاگێ گ لەورە کار کردیا کەفتنە لێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	10	SPEAKER_61	3.41	هامە گەردت ک ڤەز تایبەتێ پێش یەتیە.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	21	SPEAKER_28	3.35	م وەلدانا ئڕا شام تیەم.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	22	SPEAKER_28	2.63	م ئەژ سە مرم
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	25	SPEAKER_28	3.65	ژن و جۊەتەگەێ خوەێ سپارۊدە ئەۊ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	30	SPEAKER_61	3.33	کڕێگ لە بان تا خوار لە ناوقەیێ کیشا
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	41	SPEAKER_51	5.41	وتووێژێ بێمانێ و قیقی خەنسن
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	49	SPEAKER_51	6.61	هەر کە یەێ ئەیژدەها! باێەس لە نواێ ئەیژدەها ڕەێ بۊمن!
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	53	SPEAKER_61	4.25	م فرەتر لە چشتێ گ بتۊەنم بەمەو، قەرزدارێم.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	55	SPEAKER_61	3.33	چۊن دڵنگ نەێرم نیەچۊەنم لە ماڵ بچمەو دەیشت.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	62	SPEAKER_61	5.49	وە دڵنیاییێگ لەناکاو و ساردکەرەوە زانسم کە یە دۊا ساڵ منە.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	63	SPEAKER_61	5.89	هەر ئەو جوورە گ وەتم ئەۊ گیان دا و تەنیا ئێ کلگ قاقەزە لە قول مشتێ بۊ
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	93	SPEAKER_61	3.33	ئەڕای خوەی و مناڵەگان پزشکێ دامەزران.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	96	SPEAKER_61	4.77	هێماێ گیانو گوشتێ دیارۊ جوڕێ پەنەمیاو و باد کردۊ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	97	SPEAKER_61	4.13	پرسیار کرد کە ئایا حمامەیل دەریایی ئڕای وەسوودە؟
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	122	SPEAKER_28	3.27	دڵنگەگانێ کیشا ئەو بان سەرێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	142	SPEAKER_61	4.01	ئمێدڤارم ک دەی قسەی ناشتوون.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	144	SPEAKER_61	3.25	ڤاسا فکر بکەرم دعا بکەرم.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	163	SPEAKER_61	2.65	وە بێ ئەغمازیەو خەنی.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	176	SPEAKER_61	3.85	ئەۊ لە ناو حمام گیر کردۊد و هۊچ نیەشنەفتیا.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	177	SPEAKER_61	2.29	ئمجا دو دۊەت جوان
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	185	SPEAKER_61	4.65	و چرچە و لڕزەو لە سەر دڵسزیان نوڕسمە پیاگە.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	194	SPEAKER_61	1.85	تەڵەسمە بخۆنن.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	195	SPEAKER_51	4.41	قەت بڕیار نەۊ جارێ تر بۊنمەێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	198	SPEAKER_61	5.13	نزیک سەد متر لە جادە دەوسن و وە هناسە هناسە کەفتن و ئەووسان.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	199	SPEAKER_61	2.61	خسیۊدەێ وەڕ تێوڵێا
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	206	SPEAKER_51	5.97	هەری ڤە دەنگ بڵۆنێ هناسەی دە سینە گرتوویی.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	211	SPEAKER_61	6.17	شوەکی گۆڵاێ سو ئەو ئانەک پرەندەیل دەس کردۊنە خوەنین لە ناو باخەگە نیشتۊن.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	216	SPEAKER_51	3.81	تازە زانسم خشێ دێرم
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	218	SPEAKER_51	3.09	ڤەر یەکەم گل ڤە سەر سڕیەو هەست کردوویی
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	220	SPEAKER_51	5.57	ئەۊ دی وەو جوور ئایەمێ متمانە نیەکەێگ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	230	SPEAKER_61	3.49	کە وە ئەدەب فراوانێگەو لە لێ پێشوازی کرد.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	237	SPEAKER_61	3.73	هن م هاتێ ئڕا هەمیشە چۊ نهینیێ بمینێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	240	SPEAKER_61	3.89	وڵام فرە دیاری بۊ ک لە قسیەگانێ تووڕیاریە
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	248	SPEAKER_61	2.05	وە یەکتر نەنووڕسن
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	255	SPEAKER_61	2.49	نەتۊەنس ئەۊ لە بێ هازی درارێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	265	SPEAKER_61	3.13	بەرجە یە کە بچێتە ناو تیەریکی تەپان
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	269	SPEAKER_61	3.25	ئەڕای کڵاس مەدرەسەی بانان ڕێکێخست.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	277	SPEAKER_51	9.73	دەس خسنە ناو دەس یەک، ماچێیان کردنو، کیشنان وەرەو ئەولا.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	285	SPEAKER_51	9.09	هەێڕنگە لە شونەگەێ خوەێ وشکیەو بردۊو لە ناو ئەو فکرەگ چشتێترەک بۊشێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	306	SPEAKER_51	7.77	یە گ گوماناوی بۊ کە هە چڕینەگانیان شنەفتۊد.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	310	SPEAKER_51	4.49	م دەی مەدرەسە قانوونێ دیرم
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	313	SPEAKER_51	6.33	یە سێ مانگە هە وە ئەێ تەمە وسایودە دیاڕ منەو.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	324	SPEAKER_61	3.65	پاداشتێک ئەڕای ت ئەڕای داڵگێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	330	SPEAKER_61	2.25	ئەوان وە تن دەوسن.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	333	SPEAKER_61	3.33	ئێ تەمە هاتێ گیانیان بسێنێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	336	SPEAKER_51	2.53	میشە لا دا.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	338	SPEAKER_51	9.73	ژیری و زیرەکی ئێ مرخە بووییە مدووک یە ک تعمەی خوەی ئەژ دیر پەیدا بکەرێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	347	SPEAKER_51	4.61	هۊرمانێ ڕەسیە فکریا.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	350	SPEAKER_61	3.29	تا وە هەردو کوڕەگەی خاسترین پەروەردە بەێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	357	SPEAKER_61	4.45	و قینەو فکر وە یە کرد کە مەبەستێ لەو ئەوینە چەس.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	358	SPEAKER_61	3.33	بان هزار ڕووبڵ لە پۊل ئەوان وە دەس ئەو چۊد.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	364	SPEAKER_61	2.49	کات ئەوە هاتێیە بەیدەو لا.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	375	SPEAKER_51	5.21	هێمان فرە چشتەیل لە سایەگان شاریاۊدەو.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	376	SPEAKER_51	5.17	م فرە ژیان دووس داشتم، جی شەرمەزارییە.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	384	SPEAKER_51	5.45	چڕینەم ئڕا یە گ سەرکردایەتی مەردم بکەم.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	392	SPEAKER_61	2.49	وە بێ باوەڕەیەو سەرم لەقانم.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	393	SPEAKER_61	2.17	هواڵ سڵامەتیێ پرسین.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	402	SPEAKER_51	4.29	ئەمانێ زەڵەی بەوڕکردنی ناشتم
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	410	SPEAKER_51	3.77	ئێکە دەنگەگەی دراورد.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	416	SPEAKER_61	4.17	ئەمانێ ئەۊ تواێ یاد بگرێ مێژگ خوەێ وەربگرێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	418	SPEAKER_51	3.77	وەختێ گ م خەریکە شێت بووم.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	466	SPEAKER_61	3.21	گەرد ئێ قەزییە پێڤەنیە تەنگاوتەنگێ دیرێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	475	SPEAKER_61	2.65	ئێرنگە کاغەزەگە دا وەو دۊەتە.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	477	SPEAKER_61	2.21	کەشیش ئەدامە دیرێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	481	SPEAKER_61	3.49	تەنانەت ئەو ماوە گ دیل کریاس.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	485	SPEAKER_61	3.41	داڵغە بردۊدە ناو چشتەیل ترەو.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	487	SPEAKER_61	3.97	درس کردن تاقێ لە بان سەرم چۊ تاق کلیسا.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	497	SPEAKER_61	2.25	لە فیشەک یا چەقوو
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	509	SPEAKER_61	1.77	پەنا گرتۊد.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	518	SPEAKER_61	5.61	دۊیەشەو مەتەڵێ ژنەفتم کە ها تێ نوونێگ بێ ئەڕەی ئەو چشتە کە هایمنە شوونێ
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	527	SPEAKER_61	3.77	ئەگەرد کەسەل تر دە جەنگەڵ دیار نەمەنن.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	534	SPEAKER_61	3.77	یەکێ دو هناس قۊل و درێژ هەڵکێشا
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	539	SPEAKER_61	2.57	هۊر ئەنجامدان بازی وشەیل کرد.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	555	SPEAKER_11	4.61	سەرەتا وە یەێ دەس گرتەێ، ئمجا وە دو دەس.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	559	SPEAKER_11	3.45	وە دەنگ نزمێ وەلێیا وەت.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	586	SPEAKER_61	2.45	نەخای ڕەنجێ بێوەر بێ
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	592	SPEAKER_61	3.05	کە هە داخوازی تێهەڵچێنەگە نەشنەفت.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	602	SPEAKER_61	5.17	وە ئەێ پرسیارە فامانە پیم ک ئەو شەویشە بایە لە لاێ یەک بخەفیم.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	603	SPEAKER_61	5.69	یە دەس پیاگێگە کە دەس کردیەسە زنێی تازەیێگ و وەرجە یە گ باێدەو مرێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	604	SPEAKER_61	3.45	ئڕام لە خوەیشگ ڕاسگانی ئەزیز ترەکە.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	606	SPEAKER_61	4.65	یا خاسترە بۊشم لە سووەو دی خزمەتکار م نیە.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	623	SPEAKER_61	2.89	وە ئەسر و قەپ قاڵ شەڕێ ناوا
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	628	SPEAKER_61	2.25	ئەوان چێنەڕێیەو.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	645	SPEAKER_61	9.97	وەل داڵگێیا لە کلیسا بۊ، و لەناکاو تۊش ناڕەحەتیێگ هات، وە بوون دووخە سەرنجڕاکێشەگەی، نەتۊەنس بووسێدە سەر پا.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	651	SPEAKER_61	1.81	دادگا فەرمییە.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	652	SPEAKER_61	2.37	سە ئەۊ لەورە خوەێ شاردەو.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	664	SPEAKER_51	6.01	هێ یە ک ئەفتەو سەر ئەڵدا ئەژ جام هێز گرتم.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	665	SPEAKER_61	4.57	بێ پەلە دووس یەکتر داشتن چۊ ئەویندارەیل ئەوسا.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	677	SPEAKER_61	4.53	خوەزەو بتۊەنسیام بووتامە پید تا بزانی، ئەمانێ نیەتۊەنم.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	682	SPEAKER_61	4.69	لەوەولا دەس کردە قەپ کوتانو ئەڵتریشانن ئەودۊاێان.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	684	SPEAKER_61	3.85	دەس کرد وە یارمەتی زندانی ئڕا وەرزش کردن.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	688	SPEAKER_61	3.17	ئەر سکاڵایێ ئەژ کاری داشتەبوو
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	695	SPEAKER_61	2.97	م فکر کەم، وەو جوورە ڕەحەت نیە.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	713	SPEAKER_61	2.05	وە پا لە ناو شارا چێ.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	715	SPEAKER_61	3.09	وە سەرلێشیویایی نووڕسمە بانەو.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	719	SPEAKER_61	3.57	ئەژ شێرەل دڕەندە زەڵەی نەچوو.
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	731	SPEAKER_61	3.37	وەختێ گ ئەۊ دەێدە لید تا بمری؟
+dolma-speech/southern_kurdish_test-00000-of-00001.parquet	733	SPEAKER_61	3.81	فکر کەم وە بوون یەسە گ فرە دووسد داشتم.
