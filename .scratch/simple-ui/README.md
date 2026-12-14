@@ -37,4 +37,8 @@ Kurmanji (all), Southern Kurdish (all — currently Sorani copies), Hawrami (all
 
 ## Phone test
 
-See the section below (filled in after the run).
+2026-12-14, Debug build of commit 576d3b8, owner's iPhone 17 Pro Max, iOS 27.2.1. Launch: `--check-interface-strings --transcribe-comparison-sample` (bundled public Hawrami clip `hawrami-comparison.wav`). Log: [iphone-ui-strings-1.txt](iphone-ui-strings-1.txt).
+
+- Run 1 passed: the Speak label loads as قسە بکە (ckb, sdh, hac), Biaxive (ku), Speak (en). The clip transcribed: `سەئات دووانزە خەریکە تەمامیوو`.
+- Run 2 did not start: the phone was locked. Needs a rerun with the phone unlocked.
+- Not checked: how the screens look. Needs the owner's eyes (first-launch screen, main screen, one result).
