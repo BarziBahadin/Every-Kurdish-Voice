@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.everykurdishvoice.app.ui.EkvTheme
-import org.everykurdishvoice.app.ui.FamilyScreen
 import org.everykurdishvoice.app.ui.FamilySetupScreen
 import org.everykurdishvoice.app.ui.HistoryScreen
 import org.everykurdishvoice.app.ui.MainScreen
@@ -34,7 +33,7 @@ import org.everykurdishvoice.core.KurdishVariety
 import org.everykurdishvoice.core.calling.Person
 import java.lang.ref.WeakReference
 
-private enum class Screen { MAIN, FAMILY, REMINDERS, HISTORY, SETTINGS, FAMILY_SETUP }
+private enum class Screen { MAIN, REMINDERS, HISTORY, SETTINGS, FAMILY_SETUP }
 
 /** The only activity. Design A: daily use never leaves the main page; every other page is one tap away. */
 class MainActivity : ComponentActivity() {
@@ -67,29 +66,22 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = screen != Screen.MAIN) { screen = if (screen == Screen.FAMILY_SETUP) Screen.SETTINGS else Screen.MAIN }
                 val home = { screen = Screen.MAIN }
                 when (screen) {
-                    Screen.MAIN -> MainScreen(
-                        state = state,
-                        onSpeak = {
-                            if (granted(Manifest.permission.RECORD_AUDIO)) viewModel.toggleListening()
-                            else { pendingSpeak = true; permissions.launch(firstRunPermissions()) }
-                        },
-                        onAnswer = viewModel::answer,
-                        onClear = viewModel::clear,
-                        onFamily = { screen = Screen.FAMILY },
-                        onReminders = { screen = Screen.REMINDERS },
-                        onHistory = { screen = Screen.HISTORY },
-                        onSettings = { screen = Screen.SETTINGS },
-                    )
-                    Screen.FAMILY -> {
+                    Screen.MAIN -> {
                         val book by container.family.book.collectAsStateWithLifecycle()
-                        FamilyScreen(
-                            people = book.callList(),
+                        MainScreen(
                             state = state,
-                            onCall = viewModel::call,
+                            onSpeak = {
+                                if (granted(Manifest.permission.RECORD_AUDIO)) viewModel.toggleListening()
+                                else { pendingSpeak = true; permissions.launch(firstRunPermissions()) }
+                            },
                             onAnswer = viewModel::answer,
-                            onDismiss = viewModel::clear,
-                            onSetup = { screen = Screen.FAMILY_SETUP },
-                            onBack = home,
+                            onClear = viewModel::clear,
+                            family = book.callList(),
+                            onCall = viewModel::call,
+                            onFamilySetup = { screen = Screen.FAMILY_SETUP },
+                            onReminders = { screen = Screen.REMINDERS },
+                            onHistory = { screen = Screen.HISTORY },
+                            onSettings = { screen = Screen.SETTINGS },
                         )
                     }
                     Screen.REMINDERS -> RemindersScreen(

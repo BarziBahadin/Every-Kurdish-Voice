@@ -3,7 +3,7 @@
 Native Android app: Kotlin, Jetpack Compose, Material 3. Same rules as the iPhone app: never online, Kurdish
 interface with large text, at most two taps, «بەڵێ» before any action, 3 s pause, history stays on the phone.
 
-**Status (14 Dec 2026): builds on the Mac (`assembleDebug`, arm64 APK with sherpa-onnx 1.13.4) and all 359 `core` tests pass. Not yet run on a phone.**
+**Status (14 Dec 2026): builds on the Mac (`assembleDebug`, arm64 APK with sherpa-onnx 1.13.4) and all 366 `core` tests pass. Not yet run on a phone.**
 The first build in Android Studio will likely show a few small compile errors to fix.
 
 ## Build on the Mac (no Android Studio)
@@ -68,7 +68,7 @@ Without the AAR the app still builds and runs: answers, reminders, calling and h
 
 - `res/values/` English — debug only.
 - `res/values-b+ckb/` Sorani — the real interface. (`b+ckb` is Android's folder name for the 3-letter code `ckb`.)
-- `res/values-b+kmr/` Kurmanji — **REVIEW: draft, needs a native speaker.** Badini, Southern Kurdish and Hawrami strings: not yet written.
+- `res/values-b+kmr/` Kurmanji — **REVIEW: draft, needs a native speaker.** `res/values-b+sdh/` Southern Kurdish and `res/values-b+hac/` Hawrami — wording from the iOS String Catalog (which reuses Sorani text for both today). Badini uses Kurmanji. `AppStringsTest` checks every language has every string and uses the owner's words.
 - Spoken replies for reminders: Kurmanji and Badini wording in `Phrase` is also marked REVIEW (same as iOS).
 
 ## Not done yet

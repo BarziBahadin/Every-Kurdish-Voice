@@ -3,11 +3,11 @@
 <resources>
     <string name="app_name">هەموو دەنگێکی کوردی</string>
     <string name="speak">قسە بکە</string>
-    <string name="stop">ڕاگرتن</string>
+    <string name="stop">بوەستە</string>
     <string name="listening">گوێ دەگرم…</string>
     <string name="say_yes_or_no">بڵێ بەڵێ یان نەخێر</string>
     <string name="yes">بەڵێ</string>
-    <string name="no">نەخێر</string>
+    <string name="no">نا</string>
     <string name="history">مێژوو</string>
     <string name="family">خێزان</string>
     <string name="back">گەڕانەوە</string>

@@ -47,7 +47,7 @@ class RouterTest {
     @Test
     fun `a dropped question is answered as a new request, or the drop is said`() {
         say("پەیوەندی بە کوڕەکەم بکە")
-        assertEquals("ئێستا کاتژمێر ٨:٠٥ی شەوە.", say("کاتژمێر چەندە؟").reply)
+        assertEquals("ئێستا سەعات ٨:٠٥ی شەوە.", say("کاتژمێر چەندە؟").reply)
         assertTrue(!router.waiting)
         say("پەیوەندی بە کوڕەکەم بکە")
         assertEquals("تێنەگەیشتم، پەیوەندی نەکرا.", say("ئەمڕۆ هەوا خۆشە").reply)
@@ -63,7 +63,7 @@ class RouterTest {
         assertEquals(1, saved.size)
         val time = say("کاتژمێر چەندە؟")
         assertEquals(HistoryAction.ANSWER, time.history)
-        assertEquals("ئێستا کاتژمێر ٨:٠٥ی شەوە.", time.reply)
+        assertEquals("ئێستا سەعات ٨:٠٥ی شەوە.", time.reply)
         assertEquals(HistoryAction.NONE, say("ئەمڕۆ هەوا خۆشە").history)
     }
 

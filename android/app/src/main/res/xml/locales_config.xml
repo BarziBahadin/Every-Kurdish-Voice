@@ -2,5 +2,7 @@
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="ckb" />
     <locale android:name="kmr" />
+    <locale android:name="sdh" />
+    <locale android:name="hac" />
     <locale android:name="en" />
 </locale-config>

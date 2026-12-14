@@ -22,7 +22,7 @@ android {
         versionCode = 1
         versionName = "0.1"
         // Sorani first; Kurmanji strings exist but need a native speaker's review.
-        resourceConfigurations += listOf("en", "b+ckb", "b+kmr")
+        resourceConfigurations += listOf("en", "b+ckb", "b+kmr", "b+sdh", "b+hac")
         ndk { abiFilters += listOf("arm64-v8a") } // physical phones only, no emulator
     }
 

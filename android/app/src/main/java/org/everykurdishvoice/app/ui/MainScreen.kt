@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,8 +28,10 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +48,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.everykurdishvoice.app.R
+import org.everykurdishvoice.core.calling.Person
 
 /**
  * Design A, main page: what was last said, three big rows, and the red speak button at the bottom.
@@ -56,7 +60,9 @@ fun MainScreen(
     onSpeak: () -> Unit,
     onAnswer: (String) -> Unit,
     onClear: () -> Unit,
-    onFamily: () -> Unit,
+    family: List<Person>,
+    onCall: (Person) -> Unit,
+    onFamilySetup: () -> Unit,
     onReminders: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
@@ -75,8 +81,14 @@ fun MainScreen(
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (state.modelMissing) Notice(stringResource(R.string.model_missing))
             LastSaid(state, onClear)
+            // Calling is two taps, as on iOS: the person, then «بەڵێ».
+            if (family.isEmpty()) {
+                Section { MenuRow(Icons.Filled.Groups, Ekv.Green, stringResource(R.string.family_setup), divider = false, onClick = onFamilySetup) }
+            } else {
+                Text(stringResource(R.string.family), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 8.dp))
+                Section { family.forEachIndexed { i, person -> FamilyRow(person, divider = i < family.lastIndex) { onCall(person) } } }
+            }
             Section {
-                MenuRow(Icons.Filled.Groups, Ekv.Green, stringResource(R.string.family), divider = true, onClick = onFamily)
                 MenuRow(Icons.Filled.Notifications, Ekv.Gold, stringResource(R.string.reminders), divider = true, onClick = onReminders)
                 MenuRow(Icons.Filled.History, Ekv.Grey, stringResource(R.string.history), divider = false, onClick = onHistory)
             }
@@ -89,6 +101,28 @@ fun MainScreen(
         }
     }
     if ((state.confirming || state.choices.isNotEmpty()) && !state.listening) ConfirmSheet(state, onAnswer, onDismiss = onClear)
+}
+
+/** One family member: the whole row (photo, name, green phone) asks «بەڵێ» before calling. */
+@Composable
+private fun FamilyRow(person: Person, divider: Boolean, onCall: () -> Unit) {
+    val label = stringResource(R.string.call) + " " + person.name
+    Column {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 96.dp).clickable(onClick = onCall)
+                .semantics(mergeDescendants = true) { contentDescription = label; role = Role.Button }
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Avatar(person, 64.dp)
+            Spacer(Modifier.width(16.dp))
+            Text(person.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Box(Modifier.size(64.dp).background(Ekv.Green, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Phone, null, tint = Color.White, modifier = Modifier.size(30.dp))
+            }
+        }
+        if (divider) HorizontalDivider(Modifier.padding(start = 96.dp))
+    }
 }
 
 /** The last sentence heard (live while speaking) and the app's answer. */

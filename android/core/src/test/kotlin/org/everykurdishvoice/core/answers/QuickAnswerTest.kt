@@ -21,7 +21,7 @@ class QuickAnswerTest {
 
     @TestFactory
     fun `fixed answers`() = listOf(
-        Case("کاتژمێر چەندە؟", "ئێستا کاتژمێر ٨:٠٥ی شەوە", now),
+        Case("کاتژمێر چەندە؟", "ئێستا سەعات ٨:٠٥ی شەوە", now),
         Case("سەعات چەندە", "٨:٠٥", now),
         Case("ئێستا کات چەندە؟", "٨:٠٥", now),
         Case("كاتژمێر چەندە", "٩:٣٠ی بەیانییە", morning),
@@ -52,11 +52,11 @@ class QuickAnswerTest {
         Case("12 x 3 çend e?", "Dike 36", now),
         Case("پێنج دابەش سفر چەندە؟", "بە سفر دابەش ناکرێت", now),
         Case("کاتی بانگ کەیە؟", "کاتی بانگی ئەمڕۆ (بۆ هەولێر): بەیانی", now),
-        Case("بانگی نیوەڕۆ کەیە؟", "بانگی نیوەڕۆ کاتژمێر", now),
+        Case("بانگی نیوەڕۆ کەیە؟", "بانگی نیوەڕۆ سەعات", now),
         Case("بانگی ئێوارە کاتژمێر چەندە؟", "بانگی ئێوارە", now),
         Case("نوێژی بەیانی کەیە؟", "بانگی بەیانی", now, suli),
         Case("Nimêja nîvro kengî ye?", "Nimêja Nîvro saet", now),
-        Case("چی دەتوانیت بکەیت؟", "دەتوانم کاتژمێر", now),
+        Case("چی دەتوانیت بکەیت؟", "دەتوانم سەعات", now),
         Case("Tu dikarî çi bikî?", "Ez dikarim", now),
         Case("پایتەختی کوردستان کوێیە؟", null, now),
         Case("بە دایکم بڵێ دێمەوە", null, now),
@@ -89,17 +89,17 @@ class QuickAnswerTest {
             Triple("روناهیێ کێم بکە", "تاریکتر کرا", Action.Brightness(false)),
             Triple("Ronahiyê zêde bike", "Ekran ronîtir bû", Action.Brightness(true)),
             Triple("Ekranê tarîtir bike", "Ekran tarîtir bû", Action.Brightness(false)),
-            Triple("کاتژمێر چەندە؟", "ئێستا کاتژمێر", null),
-            Triple("دووبارەی بکەرەوە", "ئێستا کاتژمێر", null),
-            Triple("چیت گوت؟", "ئێستا کاتژمێر", null),
-            Triple("جارەکا دی بێژە", "ئێستا کاتژمێر", null),
-            Triple("Dubare bike", "ئێستا کاتژمێر", null),
+            Triple("کاتژمێر چەندە؟", "ئێستا سەعات", null),
+            Triple("دووبارەی بکەرەوە", "ئێستا سەعات", null),
+            Triple("چیت گوت؟", "ئێستا سەعات", null),
+            Triple("جارەکا دی بێژە", "ئێستا سەعات", null),
+            Triple("Dubare bike", "ئێستا سەعات", null),
             Triple("بوەستە", "باشە", Action.Stop),
             Triple("بەسە", "باشە", Action.Stop),
             Triple("ڕاوەستە", "باشە", Action.Stop),
             Triple("Raweste", "Baş e", Action.Stop),
             Triple("Bes e", "Baş e", Action.Stop),
-            Triple("دووبارەی بکەرەوە", "ئێستا کاتژمێر", null),
+            Triple("دووبارەی بکەرەوە", "ئێستا سەعات", null),
         )
         for ((said, expected, action) in commands) {
             val reply = answers.answer(said, now)
@@ -118,9 +118,9 @@ class QuickAnswerTest {
         val tricky: List<Triple<String, String?, Action?>> = listOf(
             Triple("Dubare bike", "Min hîn tiştek negotiye", null),
             Triple("دووبارەی بکەرەوە", "هێشتا هیچم نەگوتووە", null),
-            Triple("کاتژمێر چەندە؟", "ئێستا کاتژمێر", null),
-            Triple("گوێم لێ نەبوو، تکایە دووبارەی بکەرەوە", "ئێستا کاتژمێر", null),
-            Triple("Ji kerema xwe dubare bike", "ئێستا کاتژمێر", null),
+            Triple("کاتژمێر چەندە؟", "ئێستا سەعات", null),
+            Triple("گوێم لێ نەبوو، تکایە دووبارەی بکەرەوە", "ئێستا سەعات", null),
+            Triple("Ji kerema xwe dubare bike", "ئێستا سەعات", null),
             Triple("٢ + ٣ چەندە؟", "دەکاتە ٥", null),
             Triple("۵ × ۴ چەندە؟", "دەکاتە ٢٠", null),
             Triple("٢٫٥ جار ٤ چەندە؟", "دەکاتە ١٠", null),
@@ -132,7 +132,7 @@ class QuickAnswerTest {
             Triple("Bangî diya min bike", null, null),
             Triple("ڕووناکی شاشەکە کەمێک زیاتر بکە", "ڕووناکتر", Action.Brightness(true)),
             Triple("ئێستا مانگی چەندە؟", "کانوونی یەکەم", null),
-            Triple("کاتژمێر بە کوردی چەندە؟", "ئێستا کاتژمێر", null),
+            Triple("کاتژمێر بە کوردی چەندە؟", "ئێستا سەعات", null),
             Triple("Saet çend e?", "20:05", null),
             Triple("چی دەتوانیت بکەیت؟", "چرا", null),
         )

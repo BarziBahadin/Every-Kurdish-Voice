@@ -81,7 +81,7 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
         if (has(listOf("چی دەتوانیت", "چیت پێدەکرێت", "چی دەزانیت", "چ دەکەیت", "tu dikarî çi", "çi dikarî", "tu çi dizanî"))) {
             return if (kurmanji) "Ez dikarim saet, dîrok, roj, demên nimêjê, bataryayê û hesabên hêsan ji te re bibêjim. " +
                 "Herwiha çirayê vêxim, ekranê ronîtir an tarîtir bikim û gotina xwe dubare bikim."
-            else "دەتوانم کاتژمێر، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. " +
+            else "دەتوانم سەعات، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. " +
                 "هەروەها چرا هەڵدەکەم، شاشە ڕووناکتر یان تاریکتر دەکەم و قسەکەم دووبارە دەکەمەوە."
         }
         // «بانگ» / "bang" also means "call (someone)": only prayer times when asked when, or a prayer is named.
@@ -126,7 +126,7 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
                 in 15..19 -> "ئێوارەیە" // same hours as KurdishTime.clock in the reminders
                 else -> "شەوە"
             }
-            return "ئێستا کاتژمێر ${time}ی $part."
+            return "ئێستا سەعات ${time}ی $part."
         }
         return null
     }
@@ -141,7 +141,7 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
         val suffix = if (place != null) "" else if (kurmanji) " (ji bo Hewlêrê)" else " (بۆ هەولێر)"
         val i = prayerIndex(q)
         if (i != null) {
-            return if (kurmanji) "Nimêja ${names[i]} saet ${at(times[i])} e$suffix." else "بانگی ${names[i]} کاتژمێر ${at(times[i])}ە$suffix."
+            return if (kurmanji) "Nimêja ${names[i]} saet ${at(times[i])} e$suffix." else "بانگی ${names[i]} سەعات ${at(times[i])}ە$suffix."
         }
         val list = names.zip(times).joinToString(if (kurmanji) ", " else "، ") { (n, t) -> "$n ${at(t)}" }
         return if (kurmanji) "Demên nimêjê îro$suffix: $list." else "کاتی بانگی ئەمڕۆ$suffix: $list."
