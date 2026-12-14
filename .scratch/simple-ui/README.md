@@ -115,3 +115,8 @@ Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui
   - Reminders and the editor's "Use Kurdish letters" button now use `KurdishText.letters`, which also maps ھ to ه.
   - `askForHelp()` replaces the old `offerHelp()` wrapper.
 - Mac: routing (all), calling 144, reminders 127, language 42, answers 101, wake, history 13, TTS text, family picker: all pass. Generic iOS build OK. Phone not used.
+
+## 2026-12-14 — installed for the owner
+
+- Build 190279c (`main` plus the test-path commit), signed Debug, installed on the iPhone 17 Pro Max (00008150-000C0D9E3621401C) with `phone-test`. No automated runs: the owner tests by voice.
+- On the phone: Sorani and Kurmanji voices (`Documents/tts`), the live Sorani model (`Documents/streaming`), OmniASR, Kurmanji and Southern Whisper. History is empty (`[]`). App open on the main screen.
