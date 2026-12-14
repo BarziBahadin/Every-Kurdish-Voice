@@ -47,7 +47,6 @@ private enum AfterSettings {
 private struct DictationView: View {
     @StateObject private var dictation = DictationSession()
     @StateObject private var reminders = Reminders()
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @AppStorage("continueRecordingInBackground") private var continueRecording = false
@@ -58,13 +57,7 @@ private struct DictationView: View {
     @State private var showSetup = false
     @State private var showSettings = false
     @State private var afterSettings: AfterSettings?
-    @ScaledMetric(relativeTo: .title) private var buttonHeight = 110.0
-    @ScaledMetric(relativeTo: .title) private var iconSize = 40.0
 
-    private var violet: Color {
-        scheme == .dark ? Color(red: 0.79, green: 0.72, blue: 1) : Color(red: 0.31, green: 0.19, blue: 0.71)
-    }
-    private let gold = Color(red: 1, green: 0.83, blue: 0.42)
     private var hasResult: Bool { !dictation.transcript.isEmpty }
     private var showFirstLaunch: Binding<Bool> {
         Binding(get: {
@@ -78,85 +71,42 @@ private struct DictationView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { scroll in
-                GeometryReader { geometry in
-                    ScrollView {
-                        VStack(spacing: 22) {
-                            if !reminders.message.isEmpty && !dictation.isRecording {
-                                Text(LocalizedStringKey(reminders.message))
-                                    .font(.title2.bold())
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal)
-                                    .accessibilityAddTraits(.isHeader)
-                                if reminders.voiceUnavailable {
-                                    Text("No matching Kurdish voice is available on this iPhone.")
-                                        .font(.body).foregroundStyle(.secondary)
-                                        .padding(.horizontal)
-                                } else if !dictation.isBusy {
-                                    Button {
-                                        reminders.readReply(language: (hasResult ? dictation.resultModel : dictation.model).language)
-                                    } label: {
-                                        Label("Read reply", systemImage: "speaker.wave.2")
-                                            .font(.title3)
-                                            .frame(minHeight: 44)
-                                    }
-                                    .buttonStyle(.bordered)
-                                    .controlSize(.large)
-                                }
-                            }
-                            if hasResult {
-                                TranscriptReview(original: dictation.transcript, model: dictation.resultModel)
-                                    .id(dictation.transcript)
-#if DEBUG
-                                    .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
-#endif
-                            } else {
-                                Spacer(minLength: 0)
-                                status
-                                    .multilineTextAlignment(.center)
-                            }
-                            Spacer(minLength: 0)
+            Group {
+                if hasResult {
+                    TranscriptReview(original: dictation.transcript, model: dictation.resultModel) {
+                        if !reminders.message.isEmpty {
+                            Section { reminderReply }
                         }
-                        .padding(.vertical, 20)
-                        .frame(minHeight: geometry.size.height)
-                        .frame(maxWidth: 600)
-                        .frame(maxWidth: .infinity)
                     }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .task(id: dictation.preview) {
-                        guard !dictation.preview.isEmpty, !hasResult else { return }
-                        scroll.scrollTo("draft-end", anchor: .bottom)
-                    }
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 10) {
-                    if reminders.waiting && !dictation.isRecording && !dictation.isBusy {
-                        Text(reminders.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
-                            .font(.title3)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal)
-                        Button("Discard change") { reminders.clear() }
-                            .font(.title3)
-                            .frame(minHeight: 44)
-                    }
-                    controls
-                }
-            }
-            .background {
-                if dictation.isRecording {
-                    LinearGradient(colors: [Color(red: 0.35, green: 0.22, blue: 0.76),
-                                            Color(red: 0.19, green: 0.1, blue: 0.49)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                        .ignoresSafeArea()
+                    .id(dictation.transcript)
+#if DEBUG
+                    .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
+#endif
                 } else {
-                    LinearGradient(colors: [violet.opacity(0.09), violet.opacity(0.015)],
-                                   startPoint: .top, endPoint: .bottom)
-                        .ignoresSafeArea()
+                    ScrollViewReader { scroll in
+                        ScrollView {
+                            VStack(spacing: 24) {
+                                if !reminders.message.isEmpty && !dictation.isRecording {
+                                    reminderReply
+                                }
+                                status
+                            }
+                            .padding(.vertical, 24)
+                            .frame(maxWidth: 600)
+                            .frame(maxWidth: .infinity)
+                        }
+                        .defaultScrollAnchor(.center)
+                        .task(id: dictation.preview) {
+                            guard !dictation.preview.isEmpty else { return }
+                            scroll.scrollTo("draft-end", anchor: .bottom)
+                        }
+                    }
+                    .background(Color(.systemGroupedBackground))
                 }
             }
+            .safeAreaInset(edge: .bottom) { controls }
             .navigationTitle("Every Kurdish Voice")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(hasResult || dictation.isRecording ? .inline : .large)
             .sheet(isPresented: $reminders.showingList) { ReminderList(reminders: reminders) }
             .sheet(item: Binding(get: { reminders.showingList ? nil : reminders.draft },
                                  set: { reminders.draft = $0 })) { item in
@@ -169,25 +119,31 @@ private struct DictationView: View {
                 SetupView(dictation: dictation, reminders: reminders, firstLaunch: true, afterSettings: $afterSettings)
             }
             .toolbar {
-                if !dictation.isBusy && !dictation.isRecording {
+                if dictation.isRecording {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dictation.discardRecording() }
+                    }
+                } else if dictation.isTranscribing {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { reminders.clear(); dictation.reset() }
+                    }
+                } else if !dictation.isBusy {
+                    if hasResult || !dictation.errorMessage.isEmpty {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Clear") {
+                                if hasResult { confirmClear = true } else { dictation.reset() }
+                            }
+                            .confirmationDialog("Clear this text?", isPresented: $confirmClear, titleVisibility: .visible) {
+                                Button("Clear text", role: .destructive, action: { reminders.clear(); dictation.reset() })
+                            }
+                        }
+                    }
                     ToolbarItemGroup(placement: .primaryAction) {
                         Button { reminders.clear(); reminders.showingList = true } label: {
                             Label("Reminders", systemImage: "bell")
                         }
                         Button { showSettings = true } label: {
                             Label("Settings", systemImage: "gearshape")
-                        }
-                    }
-                }
-                if hasResult || !dictation.errorMessage.isEmpty {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            if hasResult { confirmClear = true } else { dictation.reset() }
-                        } label: {
-                            Label("Clear", systemImage: "xmark")
-                        }
-                        .confirmationDialog("Clear this text?", isPresented: $confirmClear, titleVisibility: .visible) {
-                            Button("Clear text", role: .destructive, action: { reminders.clear(); dictation.reset() })
                         }
                     }
                 }
@@ -210,8 +166,6 @@ private struct DictationView: View {
             let code = dictation.resultModel.language
             if !code.isEmpty { language = code }
         }
-        .tint(violet)
-        .preferredColorScheme(dictation.isRecording ? .dark : nil)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             if (!continueRecording || dictation.calibrating) && dictation.isRecording {
                 dictation.interruptRecording()
@@ -274,133 +228,140 @@ private struct DictationView: View {
         afterSettings = nil
     }
 
+    @ViewBuilder private var reminderReply: some View {
+        VStack(spacing: 12) {
+            Text(LocalizedStringKey(reminders.message))
+                .font(.title2.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            if reminders.voiceUnavailable {
+                Text("No matching Kurdish voice is available on this iPhone.")
+                    .foregroundStyle(.secondary)
+            } else if !dictation.isBusy {
+                Button {
+                    reminders.readReply(language: (hasResult ? dictation.resultModel : dictation.model).language)
+                } label: {
+                    Label("Read reply", systemImage: "speaker.wave.2.fill")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal)
+    }
+
     @ViewBuilder private var status: some View {
         if dictation.isRecording {
-            VStack(spacing: 16) {
-                RecordingMeter(session: dictation, gold: gold)
+            VStack(spacing: 20) {
+                RecordingMeter(session: dictation)
                 if dictation.calibrating {
                     Text("Pause briefly, then speak naturally.")
                         .font(.title2)
-                        .padding(.horizontal)
                 } else if !dictation.preview.isEmpty {
                     Text(dictation.preview)
-                        .font(.largeTitle)
-                        .padding(.horizontal)
+                        .font(.title)
                 }
                 if dictation.previewFailed {
                     Text("Text will appear when you finish.")
                         .font(.title3)
-                        .padding(.horizontal)
+                        .foregroundStyle(.secondary)
                 }
-                Button("Cancel") { dictation.discardRecording() }
-                    .font(.title3)
-                    .frame(minHeight: 44)
-                    .foregroundStyle(.white)
-                    .id("draft-end")
+                Color.clear.frame(height: 1).id("draft-end")
             }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal)
         } else if dictation.isBusy {
-            if !dictation.preview.isEmpty {
-                Text(dictation.preview)
-                    .font(.largeTitle)
-                    .padding(.horizontal)
+            VStack(spacing: 20) {
+                if !dictation.preview.isEmpty {
+                    Text(dictation.preview)
+                        .font(.title)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
 #if DEBUG
-                    .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
+                        .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
 #endif
+                }
+                ProgressView {
+                    Text(dictation.isTranscribing ? "Writing it down…" : "Checking microphone access…")
+                        .font(.title3)
+                }
+                .controlSize(.large)
+                .id("draft-end")
             }
-            ProgressView {
-                Text(dictation.isTranscribing ? "Writing it down…" : "Checking microphone access…")
-                    .font(.title2.weight(.medium))
-                    .padding(.top, 12)
-            }
-            .controlSize(.large)
-            .id("draft-end")
         } else if !dictation.errorMessage.isEmpty {
-            VStack(spacing: 16) {
-                Image(systemName: dictation.microphoneDenied ? "mic.slash.fill" : "exclamationmark.circle")
-                    .font(.largeTitle)
-                    .foregroundStyle(violet)
-                    .accessibilityHidden(true)
-                Text(LocalizedStringKey(dictation.errorMessage))
-                    .font(.title2)
+            ContentUnavailableView {
+                Label { Text(LocalizedStringKey(dictation.errorMessage)) }
+                    icon: { Image(systemName: dictation.microphoneDenied ? "mic.slash" : "exclamationmark.triangle") }
+            } actions: {
                 if dictation.microphoneDenied {
                     Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
-                        .font(.title3)
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                 }
             }
-            .padding(.horizontal, 28)
         } else {
-            VStack(spacing: 16) {
-                Canvas { context, size in
-                    let w = size.width, h = size.height
-                    let sun = CGRect(x: w * 0.63, y: h * 0.08, width: h * 0.3, height: h * 0.3)
-                    context.fill(Path(ellipseIn: sun), with: .color(gold))
-                    for i in 0..<16 {
-                        let t = CGFloat(i) / 15
-                        var wave = Path()
-                        wave.move(to: CGPoint(x: 0, y: h * (0.43 + 0.4 * t)))
-                        wave.addCurve(to: CGPoint(x: w * 0.53, y: h * (0.52 + 0.34 * t)),
-                                      control1: CGPoint(x: w * 0.24, y: h * (-0.18 + 0.85 * t)),
-                                      control2: CGPoint(x: w * 0.32, y: h * (0.67 + 0.3 * t)))
-                        wave.addCurve(to: CGPoint(x: w, y: h * (0.3 + 0.26 * t)),
-                                      control1: CGPoint(x: w * 0.7, y: h * (0.41 + 0.37 * t)),
-                                      control2: CGPoint(x: w * 0.83, y: h * (0.04 + 0.54 * t)))
-                        context.stroke(wave, with: .color(violet.opacity(1 - t * 0.87)), lineWidth: 2)
-                    }
-                }
-                .aspectRatio(2.25, contentMode: .fit)
-                .accessibilityHidden(true)
-                Text("Tap the button and speak")
-                    .font(.largeTitle.bold())
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal)
+            ContentUnavailableView {
+                Label("Tap the button and speak", systemImage: "waveform")
+            } description: {
                 Text(dictation.stopOnPause ? "It stops by itself when you finish." : "Tap again when you finish.")
-                    .font(.title2)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal)
+                    .font(.title3)
             }
         }
     }
 
     private var controls: some View {
-        VStack(spacing: 12) {
-            if dictation.isTranscribing {
-                Button { reminders.clear(); dictation.reset() } label: {
-                    Text("Cancel")
-                        .font(.title2.bold())
-                        .frame(maxWidth: .infinity, minHeight: 60)
-                }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.roundedRectangle(radius: 24))
-            } else {
-                Button {
-                    if dictation.isRecording { dictation.stopRecording() } else { dictation.startRecording() }
-                } label: {
-                    VStack(spacing: 8) {
-                        Image(systemName: dictation.isRecording ? "stop.fill" : "mic.fill")
-                            .font(.system(size: iconSize, weight: .semibold))
-                            .accessibilityHidden(true)
-                        Text(dictation.isRecording ? "Stop" : reminders.confirming ? "Say yes or no" : reminders.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak")
-                            .font(.title.bold())
-                    }
-                    .frame(maxWidth: .infinity, minHeight: buttonHeight)
-                }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.roundedRectangle(radius: 32))
-                .tint(dictation.isRecording ? gold : violet)
-                .foregroundStyle(dictation.isRecording || scheme == .dark ? Color.black : .white)
-                .disabled(dictation.isBusy)
+        VStack(spacing: 10) {
+            RecordButton(recording: dictation.isRecording) {
+                if dictation.isRecording { dictation.stopRecording() } else { dictation.startRecording() }
             }
-            if !typeSize.isAccessibilitySize {
+            .disabled(dictation.isBusy)
+            Text(dictation.isRecording ? "Stop" : reminders.confirming ? "Say yes or no" : reminders.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(dictation.isBusy ? .secondary : .primary)
+                .accessibilityHidden(true)
+            if reminders.waiting && !dictation.isRecording && !dictation.isBusy {
+                Text(reminders.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Button("Discard change") { reminders.clear() }
+            } else if !typeSize.isAccessibilitySize && !dictation.isRecording {
                 Label("Processed on this iPhone", systemImage: "lock.fill")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: 520)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal)
+        .padding(.top, 16)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
+}
+
+/// The round red record button from Voice Memos: a circle that becomes a square while recording.
+private struct RecordButton: View {
+    let recording: Bool
+    let action: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var size = 88.0
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Circle().strokeBorder(Color(.systemGray3), lineWidth: size * 0.06)
+                RoundedRectangle(cornerRadius: recording ? size * 0.1 : size * 0.4, style: .continuous)
+                    .fill(isEnabled ? Color.red : Color(.systemGray4))
+                    .frame(width: size * (recording ? 0.42 : 0.8), height: size * (recording ? 0.42 : 0.8))
+            }
+            .frame(width: size, height: size)
+            .contentShape(Circle())
+            .animation(.snappy(duration: 0.2), value: recording)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(recording ? "Stop" : "Speak"))
+        .sensoryFeedback(.impact, trigger: recording)
     }
 }
 
@@ -423,10 +384,10 @@ private struct SetupView: View {
                     ForEach(interfaceLanguages, id: \.code) { item in
                         Button { language = item.code } label: {
                             HStack {
-                                Text(verbatim: item.name).font(.title2)
+                                Text(verbatim: item.name).font(.title3)
                                 Spacer()
                                 if language == item.code {
-                                    Image(systemName: "checkmark.circle.fill").font(.title2)
+                                    Image(systemName: "checkmark").font(.title3.weight(.semibold)).foregroundStyle(.tint)
                                 }
                             }
                             .frame(minHeight: 56)
@@ -438,7 +399,7 @@ private struct SetupView: View {
                     Toggle("Switch to the speaker’s dialect", isOn: $followSpeaker)
                         .frame(minHeight: 44)
                 } header: {
-                    Text("Interface language").font(.headline)
+                    Text("Interface language")
                 } footer: {
                     Text("You can change this later in Settings.")
                 }
@@ -457,7 +418,7 @@ private struct SetupView: View {
                             Button("Delete voice level", role: .destructive) { dictation.threshold = nil }
                                 .frame(minHeight: 44)
                         }
-                    } header: { Text("Listening").font(.headline) }
+                    } header: { Text("Listening") }
 
                     Section {
                         Picker("Speech model", selection: $dictation.model) {
@@ -468,7 +429,7 @@ private struct SetupView: View {
                             Text(SpeechModel.hawrami.displayName).tag(SpeechModel.hawrami)
                         }
                         .frame(minHeight: 44)
-                    } header: { Text("Dialect to listen for").font(.headline) } footer: {
+                    } header: { Text("Dialect to listen for") } footer: {
                         Text("Automatic detection is experimental. Choose one dialect if the speaker always uses it.")
                     }
 
@@ -488,17 +449,17 @@ private struct SetupView: View {
                 }
             }
             .navigationTitle(firstLaunch ? "Welcome" : "Settings")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(firstLaunch ? .large : .inline)
             .safeAreaInset(edge: .bottom) {
                 if firstLaunch {
                     Button { setupDone = true } label: {
                         Text("Start")
-                            .font(.title.bold())
-                            .frame(maxWidth: .infinity, minHeight: 64)
+                            .font(.title3.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.roundedRectangle(radius: 24))
-                    .padding(20)
+                    .controlSize(.large)
+                    .padding()
                     .background(.bar)
                 }
             }
@@ -516,32 +477,28 @@ private struct SetupView: View {
 
 private struct RecordingMeter: View {
     let session: DictationSession
-    let gold: Color
     @State private var levels = Array(repeating: 0.0, count: 40)
     @State private var elapsed = 0.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 14) {
-            Label("Listening…", systemImage: "waveform")
-                .font(.largeTitle.bold())
-                .foregroundStyle(gold)
-            Text(verbatim: String(format: "00:%02d", Int(elapsed)))
-                .font(.title2.monospacedDigit())
-                .foregroundStyle(.white.opacity(0.8))
+        VStack(spacing: 12) {
+            Text("Listening…")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(verbatim: String(format: "%d:%02d", Int(elapsed) / 60, Int(elapsed) % 60))
+                .font(.system(.largeTitle, design: .default).weight(.light).monospacedDigit())
                 .accessibilityLabel(Text("\(Int(elapsed)) seconds"))
             if !reduceMotion {
-                HStack(spacing: 4) {
+                HStack(spacing: 3) {
                     ForEach(levels.indices, id: \.self) { i in
-                        Capsule().fill(gold).frame(height: max(6, levels[i] * 110))
+                        Capsule().fill(Color.red).frame(width: 3, height: max(3, levels[i] * 90))
                     }
                 }
-                .frame(height: 110)
-                .padding(.top, 12)
+                .frame(height: 90)
                 .accessibilityHidden(true)
             }
         }
-        .padding(.horizontal, 24)
         .task {
             while !Task.isCancelled, let recorder = session.recorder {
                 elapsed = recorder.currentTime
@@ -701,9 +658,16 @@ private struct Spelling {
     }
 }
 
-private struct TranscriptReview: View {
+private struct TranscriptReview<Top: View>: View {
     let original: String
     let model: SpeechModel
+    let top: Top
+
+    init(original: String, model: SpeechModel, @ViewBuilder top: () -> Top) {
+        self.original = original
+        self.model = model
+        self.top = top()
+    }
     @State private var revision: String?
     @State private var showOriginal = false
     @State private var editing = false
@@ -744,61 +708,57 @@ private struct TranscriptReview: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text(model.displayName)
-                .font(.title2.bold())
-                .foregroundStyle(.secondary)
-                .accessibilityAddTraits(.isHeader)
-#if DEBUG
-            Text(verbatim: model.rawValue)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-#endif
+        List {
+            top
             if let revision, revision != original {
-                Picker("Text version", selection: $showOriginal) {
-                    Text("Corrected").tag(false)
-                    Text("Original").tag(true)
+                Section {
+                    Picker("Text version", selection: $showOriginal) {
+                        Text("Corrected").tag(false)
+                        Text("Original").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .controlSize(.large)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
                 }
-                .pickerStyle(.segmented)
-                .controlSize(.large)
             }
-            Divider()
-            Text(highlighted(displayed))
-                .font(.largeTitle)
-                .lineSpacing(8)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .environment(\.layoutDirection, direction)
+            Section {
+                Text(highlighted(displayed))
+                    .font(.title)
+                    .lineSpacing(6)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .environment(\.layoutDirection, direction)
+                    .padding(.vertical, 6)
+            } header: {
+                Text(model.displayName).font(.headline)
+            } footer: {
+#if DEBUG
+                Text(verbatim: model.rawValue)
+#endif
+            }
             if !showOriginal, let suggestion, let revision {
                 let word = String(revision[suggestion.range])
                 let start = revision.distance(from: revision.startIndex, to: suggestion.range.lowerBound)
-                VStack(alignment: .leading, spacing: 8) {
-                    (Text(LocalizedStringKey(suggestion.label)) + Text(verbatim: " · \(word)")).font(.title3.bold())
-                    ScrollView(.horizontal, showsIndicators: true) {
-                        HStack {
-                            Button("Keep") { review(revision, from: start + word.count) }
-                            ForEach(suggestion.options, id: \.self) { option in
-                                Button(option) {
-                                    let updated = revision.replacingCharacters(in: suggestion.range, with: option)
-                                    review(updated, from: start + option.count)
-                                }
-                                .accessibilityLabel("Replace \(word) with \(option)")
-                            }
+                Section {
+                    ForEach(suggestion.options, id: \.self) { option in
+                        Button {
+                            let updated = revision.replacingCharacters(in: suggestion.range, with: option)
+                            review(updated, from: start + option.count)
+                        } label: {
+                            Label { Text(verbatim: option) } icon: { Image(systemName: "arrow.triangle.2.circlepath") }
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
-                        .font(.title3)
+                        .accessibilityLabel(Text("Replace \(word) with \(option)"))
                     }
+                    Button { review(revision, from: start + word.count) } label: {
+                        Label("Keep", systemImage: "checkmark")
+                    }
+                } header: {
+                    Text(LocalizedStringKey(suggestion.label)) + Text(verbatim: " · \(word)")
                 }
+                .font(.title3)
             }
-            HStack {
-                Button {
-                    draft = displayed
-                    editing = true
-                } label: {
-                    Label("Edit", systemImage: "pencil")
-                }
-                Spacer()
+            Section {
                 Button {
                     UIPasteboard.general.string = displayed
                     copied = true
@@ -813,12 +773,16 @@ private struct TranscriptReview: View {
                 ShareLink(item: displayed) {
                     Label("Share", systemImage: "square.and.arrow.up")
                 }
+                Button {
+                    draft = displayed
+                    editing = true
+                } label: {
+                    Label("Edit", systemImage: "pencil")
+                }
             }
             .font(.title3)
-            .controlSize(.large)
-            .buttonStyle(.bordered)
         }
-        .padding(.horizontal, 24)
+        .listStyle(.insetGrouped)
         .task(id: original) {
             guard revision == nil else { return }
             let cleaned = Self.clean(original)

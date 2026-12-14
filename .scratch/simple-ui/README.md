@@ -13,6 +13,15 @@ Branch `claude/simple-ui-daeb16`. View layer only: `EveryKurdishVoiceApp.swift` 
 - **String Catalog:** 85 strings. English + Sorani (`translated`). Kurmanji is written but all marked `needs_review`. Southern and Hawrami are **copies of the Sorani text** marked `needs_review` (a placeholder so those users see Kurdish, not English). Error messages and spelling-suggestion labels are in the catalog as manual entries.
 - Debug test: `--check-interface-strings` prints `EKV_UI_STRING` with the Speak label in each language.
 
+## iOS-native pass (2026-12-14, owner: "it's like Android, do it iOS native")
+
+- Removed the purple gradients, the forced dark recording screen, the wavy drawing and the full-width purple button.
+- System colours and accent, `systemGroupedBackground`, a `.bar` material panel at the bottom with a **round red record button like Voice Memos** (88 pt, grows with Dynamic Type; the circle becomes a square while recording) and a large label under it.
+- Large navigation title; Reminders and Settings as SF Symbol toolbar buttons; Cancel/Clear as standard cancellation toolbar buttons.
+- Idle and error states use `ContentUnavailableView`. The result is an inset-grouped `List`: text section with the dialect as header, suggestion rows, then Copy / Share / Edit rows.
+- Settings and first launch stay a standard `Form` with checkmark rows and a standard prominent Start button.
+- Phone: installed and ran. `EKV_UI_STRING` and the Hawrami clip passed again. No app screenshot yet: the phone locked before the capture (`devicectl device capture screenshot --destination <file>` works).
+
 ## Not done / limits
 
 - **Auto-stop waits 1.2 s, not 3 s.** The pause length is the constant `quiet >= 19_200` (16 kHz samples) in `SpeechWindow.append` in `Microphone.swift`, which this task may not touch. For 3 s change it to `48_000`. The interface text avoids naming a number.
