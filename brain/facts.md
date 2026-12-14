@@ -73,3 +73,10 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · Hawrami 24.77% CER (Mac, 100 hawrami_speech test clips): 5.6 pts are spelling and encoding conventions (sukun vowels, ك, LRM), so it is 19.1% with fair normalisation and 18.4% with beam 5. About 18% is real recognition error, which needs training. See `engine/evals/asr/results/2026-12-14-hawrami-errors.md`.
 - **2026-12-14** · Owner: the deadline is tomorrow (15 Dec). Plan: 160 ms Sorani on the phone today, then freeze tomorrow (engine/tools/freeze-entry.sh is ready).
 - **2026-12-14** · De-AI pass on `claude/ui-indigo`: `Color.gold` is gone (only `orbGold`, the orb), so gold elsewhere cannot compile. The Mac checks also scan the view sources: no shadows or gradients, and no centred text in DesignA. Before/after renders: `.scratch/ui-deai/before-after.png`. Not yet seen on the iPhone.
+- **2026-12-14 ~17:10 · Pause point (owner left with the Mac open in the car):**
+  - The 160 ms Sorani scoring (3 Python workers) is running on the Mac, ETA about 17:30.
+  - The 160 ms model is ACTIVE on the iPhone but untested there; the 320 ms backup is in Documents/streaming-320.
+  - Kaggle ekv-live160 v3 is running, result about 22:30.
+  - The ekv-sorani-160 fine-tune notebook is ready but not launched (launch only if 160 ms is >0.5 pt worse).
+  - Main is at 0cdb144, not pushed.
+  - Next: score 160 ms → iPhone bench → fill the docs/entry 160 ms row → freeze tomorrow.
