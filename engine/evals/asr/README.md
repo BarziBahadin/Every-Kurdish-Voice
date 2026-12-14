@@ -6,10 +6,10 @@ The test every model change must pass. Change one thing (model, quantization, de
 
 ```bash
 python3 engine/evals/asr/score.py <results.json>
-python3 engine/evals/asr/score.py .scratch/omniasr-evaluation/iphone-ctc.json --check 8.51% 47.20%   # self-check
+python3 engine/evals/asr/score.py .scratch/omniasr-evaluation/iphone-ctc.json --check 8.29% 46.47%   # self-check (8.51% / 47.20% before the 2026-12-14 letter fold)
 ```
 
-`score.py` uses the project's rules (NFC, punctuation removed, spaces collapsed, case and script kept, total edits ÷ total units, missing output = all deletions). See the [score-transcripts skill](../../.agents/skills/score-transcripts/SKILL.md) for how to report results.
+`score.py` uses the project's rules (NFC, Arabic ك/ي/ى folded to Kurdish ک/ی, invisible marks such as LRM/RLM/ZWNJ removed (since 2026-12-14), punctuation removed, spaces collapsed, case and script kept, total edits ÷ total units, missing output = all deletions). See the [score-transcripts skill](../../.agents/skills/score-transcripts/SKILL.md) for how to report results.
 
 ## Case sets
 
