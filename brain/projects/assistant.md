@@ -26,3 +26,4 @@
 | Date | Tried | Result |
 | --- | --- | --- |
 | 2026-12-13 | Reminder commands after Stop, with follow-up recordings that expire after 60 s | Built; not tested on the phone. |
+- **2026-12-14** · Code review plus TDD on QuickAnswer: fixed 7 misroutes (e.g. «بانگی دایکم بکە» gave prayer times, «بەسەر» triggered stop, «کەمێک زیاتر» made the screen darker). Removed the unused llama class (history: 805a276). 98/98 Mac tests pass. Open for the owner: torch and brightness act without confirmation.

@@ -14,7 +14,7 @@ let cases: [(String, String?, Date, QuickAnswer.Place?)] = [
     ("سەعات چەندە", "٨:٠٥", now, nil),
     ("ئێستا کات چەندە؟", "٨:٠٥", now, nil),
     ("كاتژمێر چەندە", "٩:٣٠ی بەیانییە", morning, nil),
-    ("Saet çend e?", "Niha saet 8:05 e", now, nil),
+    ("Saet çend e?", "Niha saet 20:05 e", now, nil),
     // Weekday
     ("ئەمڕۆ چ ڕۆژێکە؟", "ئەمڕۆ دووشەممەیە", now, nil),
     ("ئەمڕۆ کام ڕۆژە؟", "دووشەممە", now, nil),
@@ -106,6 +106,56 @@ for (said, expected, action) in commands {
     print(ok ? "✓" : "✗", said, "→", reply.map { "\($0.text) \($0.action.map { "\($0)" } ?? "")" } ?? "nil")
 }
 
+// Tricky cases from code review (2026-12-14). Each line was a real wrong answer before the fix.
+QuickAnswer.lastReply = nil
+let tricky: [(String, String?, A?)] = [
+    // "repeat" with no previous reply, both languages
+    ("Dubare bike", "Min hîn tiştek negotiye", nil),
+    ("دووبارەی بکەرەوە", "هێشتا هیچم نەگوتووە", nil),
+    // polite or longer "repeat"
+    ("کاتژمێر چەندە؟", "ئێستا کاتژمێر", nil),
+    ("گوێم لێ نەبوو، تکایە دووبارەی بکەرەوە", "ئێستا کاتژمێر", nil),
+    ("Ji kerema xwe dubare bike", "ئێستا کاتژمێر", nil),
+    // maths with Kurdish and Persian digits, Kurdish decimal mark
+    ("٢ + ٣ چەندە؟", "دەکاتە ٥", nil),
+    ("۵ × ۴ چەندە؟", "دەکاتە ٢٠", nil),
+    ("٢٫٥ جار ٤ چەندە؟", "دەکاتە ١٠", nil),
+    ("١٠٠ دابەش ٨ چەندە؟", "دەکاتە ١٢٫٥", nil),
+    // prayer times without location permission: Erbil, and it says so
+    ("Demên nimêjê çi ne?", "(ji bo Hewlêrê)", nil),
+    ("کاتی نوێژ چەندە؟", "(بۆ هەولێر)", nil),
+    // must NOT trigger
+    ("چی بەسەر هات؟", nil, nil),                     // بەسەر is not «بەسە» (stop)
+    ("بانگی دایکم بکە", nil, nil),                    // "call my mum", not prayer times
+    ("Bangî diya min bike", nil, nil),
+    // wrong intent before the fix
+    ("ڕووناکی شاشەکە کەمێک زیاتر بکە", "ڕووناکتر", .brightness(up: true)),
+    ("ئێستا مانگی چەندە؟", "کانونی یەکەم", nil),       // Gregorian month, not Hijri
+    ("کاتژمێر بە کوردی چەندە؟", "ئێستا کاتژمێر", nil),  // time, not the Kurdish calendar
+    ("Saet çend e?", "20:05", nil),                     // Kurmanji: 24-hour, no AM/PM ambiguity
+    ("چی دەتوانیت بکەیت؟", "چرا", nil),                 // help lists the phone commands too
+]
+for (said, expected, action) in tricky {
+    let reply = QuickAnswer.answer(said, now: now, timeZone: baghdad)
+    let ok = expected.map { (reply?.text.contains($0) ?? false) && reply?.action == action } ?? (reply == nil)
+    if !ok { failed += 1 }
+    print(ok ? "✓" : "✗", said, "→", reply.map { "\($0.text) \($0.action.map { "\($0)" } ?? "")" } ?? "nil")
+}
+
+// Torch with no camera, both languages; brightness stays within 5%…100%.
+let torchChecks: [(String?, String?)] = [
+    (QuickAnswer.Action.setTorch(on: true, camera: nil, kurmanji: false), "ببورە، چراکە کار ناکات."),
+    (QuickAnswer.Action.setTorch(on: true, camera: nil, kurmanji: true), "Bibore, çira naxebite."),
+]
+let brightnessChecks: [(Double, Double)] = [
+    (QuickAnswer.Action.nextBrightness(from: 0.9, up: true), 1.0),
+    (QuickAnswer.Action.nextBrightness(from: 1.0, up: true), 1.0),
+    (QuickAnswer.Action.nextBrightness(from: 0.1, up: false), 0.05),
+    (QuickAnswer.Action.nextBrightness(from: 0.5, up: false), 0.25),
+]
+for (got, want) in torchChecks where got != want { failed += 1; print("✗ torch without camera →", got ?? "nil") }
+for (got, want) in brightnessChecks where abs(got - want) > 0.001 { failed += 1; print("✗ brightness", got, "≠", want) }
+
 // Prayer times for Erbil against an independent timetable (pray.zone, 18 Dec 2025: 05:37 12:02 14:34 16:52 18:19).
 var cal = Calendar(identifier: .gregorian); cal.timeZone = baghdad
 let reference = [5 + 37.0 / 60, 12 + 2.0 / 60, 14 + 34.0 / 60, 16 + 52.0 / 60, 18 + 19.0 / 60]
@@ -113,5 +163,6 @@ let computed = QuickAnswer.prayerTimes(on: ISO8601DateFormatter().date(from: "20
 for (r, c) in zip(reference, computed) where abs(r - c) * 60 > 2 { failed += 1; print("✗ prayer time off by \(Int(abs(r - c) * 60)) min") }
 print("Erbil 18 Dec 2025 computed:", computed.map { String(format: "%d:%02d", Int($0), Int((($0 - Double(Int($0))) * 60).rounded())) })
 
-print("\(cases.count + commands.count + 5 - failed)/\(cases.count + commands.count + 5) passed")
+let total = cases.count + commands.count + tricky.count + torchChecks.count + brightnessChecks.count + 5
+print("\(total - failed)/\(total) passed")
 exit(failed == 0 ? 0 : 1)
