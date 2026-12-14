@@ -2,9 +2,9 @@ import AVFoundation
 import SherpaOnnxC
 
 /// Reads Kurdish text aloud, offline, with a sherpa-onnx VITS voice (see .scratch/tts/README.md).
-/// Not wired into the UI yet. The voice goes in Documents/tts/<variety> as model.onnx and tokens.txt.
-/// Needs the sherpa-onnx build WITH text-to-speech: the current no-tts build links,
-/// but its SherpaOnnxCreateOfflineTts returns nil, so init throws `.modelLoad`.
+/// Numbers and letters are prepared by SpokenText.swift. The voice goes in Documents/tts/<variety>
+/// as model.onnx and tokens.txt. Needs the sherpa-onnx build WITH text-to-speech: with the no-tts
+/// build, SherpaOnnxCreateOfflineTts returns nil and init throws `.modelLoad`.
 actor Speaker {
     typealias Variety = VoiceVariety
 
@@ -25,6 +25,7 @@ actor Speaker {
     }
 
     let variety: Variety
+    private var turn = 0  // counts speak calls, so only the newest one cleans up
     private let tts: OpaquePointer
     private let format: AVAudioFormat
     private let engine = AVAudioEngine()
@@ -74,20 +75,26 @@ actor Speaker {
 
     /// Speaks sentence by sentence, so the first sentence plays while the next is made.
     /// Returns when the last sentence has been heard. Cancel the task to stop early.
+    /// A newer reply replaces an older one: the older call stops and leaves the newer one playing.
     func speak(_ text: String) async throws {
+        turn += 1
+        let mine = turn
+        player.stop()  // drops whatever an older reply still had queued
         try start()
-        defer { player.stop() }
-        var heard: [Task<Void, Never>] = []
+        defer {
+            if turn == mine { finish() }
+        }
+        // Scheduled right here on the actor, so nothing lands after a newer reply's stop.
+        // Each buffer reports when it has been heard, or when stop() drops it.
+        let (heard, signal) = AsyncStream<Void>.makeStream()
+        var count = 0
         for sentence in SpokenText.sentences(SpokenText.normalised(text, variety)) {
             try Task.checkCancellation()
             guard let buffer = render(sentence) else { continue }
-            let player = player
-            heard.append(Task { await player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) })
+            player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in signal.yield() }
+            count += 1
         }
-        for done in heard {
-            try Task.checkCancellation()
-            await done.value
-        }
+        for await _ in heard.prefix(count) { try Task.checkCancellation() }
     }
 
     /// Writes the spoken text to a 16-bit WAV file, for tests on the Mac or phone.
@@ -96,6 +103,16 @@ actor Speaker {
         let file = try AVAudioFile(forWriting: url, settings: format.settings,
                                    commonFormat: .pcmFormatFloat32, interleaved: false)
         for buffer in buffers { try file.write(from: buffer) }
+    }
+
+    /// Stops playback and gives the audio back, so music or podcasts get loud again.
+    /// The microphone's play-and-record session stays active: wake listening needs it.
+    private func finish() {
+        player.stop()
+        let session = AVAudioSession.sharedInstance()
+        if session.category != .playAndRecord {
+            try? session.setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 
     private func start() throws {

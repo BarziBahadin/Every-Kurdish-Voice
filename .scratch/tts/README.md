@@ -148,3 +148,12 @@ Rules:
 - Kurmanji 12 is now "diwanzdeh" (standard) instead of "dozdeh".
 
 Not handled yet: decimals, percentages, money and ordinals ("the 3rd"). Kurdish month names aren't used ("month 12"), so the wording is the same in every region.
+
+## Review fixes · 14 December 2026
+
+From `.scratch/reviews/2026-12-14-integration.md`:
+- **Digits dropped (high):** already fixed by `SpokenText.swift` (commit 1e4da15). The review saw the older Speaker; the integrator must add `SpokenText.swift` too.
+- **An older reply stopped a newer one:** each `speak` now takes a turn number and only the newest call cleans up. A new reply first drops whatever is still queued. Buffers are scheduled directly on the actor, so none can land after a newer stop.
+- **Other apps stayed quiet:** after speaking, the session is deactivated with `.notifyOthersOnDeactivation`, unless the microphone's play-and-record session is running (wake listening).
+- **Out-of-date comment:** fixed.
+- **Self-checks:** the tests now cover sentence splitting and reply phrases (`.scratch/tts/tests/run.sh`, all pass). These checks describe code that already worked, so they passed on their first run. The audio fixes (turns, session release) need the iPhone and are **not tested yet**.

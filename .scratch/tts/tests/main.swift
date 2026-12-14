@@ -60,5 +60,24 @@ expect("45/2/2026", .sorani, says: "چل و پێنج/دوو/دوو هەزار و
 // The voice gets the words too, not the digits.
 if SpokenText.normalised("کاتژمێر 9:30", .sorani).contains(where: \.isNumber) { failures += 1; print("FAIL: digits reach the Sorani voice") }
 
+// Sentences: split after each end mark and keep it, so long replies start playing quickly.
+func expectSentences(_ text: String, _ want: [String], line: Int = #line) {
+    let got = SpokenText.sentences(text)
+    if got != want { failures += 1; print("FAIL line \(line): \(text)\n  want: \(want)\n  got:  \(got)") }
+}
+expectSentences("باشە، گوتت: دەرمان. ڕاستە؟", ["باشە، گوتت: دەرمان.", "ڕاستە؟"])
+expectSentences("Erê!\nBaş e", ["Erê!", "Baş e"])
+expectSentences("... ؟", [])
+
+// Reply phrases, word for word.
+func expectReply(_ reply: Reply, _ variety: VoiceVariety, _ want: String, line: Int = #line) {
+    let got = reply.text(variety)
+    if got != want { failures += 1; print("FAIL line \(line):\n  want: \(want)\n  got:  \(got)") }
+}
+expectReply(.reminderSet(hour: 9, minute: 30), .sorani, "باشە، کاتژمێر نۆ و نیو، بەیانی، بیرت دەخەمەوە.")
+expectReply(.reminderSet(hour: 13, minute: 0), .kurmanji, "Baş e, saet yek, piştî nîvro, ez ê bînim bîra te.")
+expectReply(.reminderSet(hour: 0, minute: 5), .sorani, "باشە، کاتژمێر دوازدە و پێنج خولەک، شەو، بیرت دەخەمەوە.")
+expectReply(.calling("کوڕەکەت"), .sorani, "ئێستا تەلەفۆن بۆ کوڕەکەت دەکەم.")
+
 print(failures == 0 ? "ALL PASS" : "\(failures) FAILED")
 if failures > 0 { exit(1) }
