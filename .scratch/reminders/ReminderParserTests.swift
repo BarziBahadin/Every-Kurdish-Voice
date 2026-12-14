@@ -143,7 +143,57 @@ struct ReminderParserTests {
             let got = ReminderCommand.matches(query, in: saved).map(\.title)
             if got != want { failures += 1; print("FAIL match \(query)\n  want \(want)\n  got  \(got)") }
         }
-        let total = cases.count + notReminders.count + replies.count + commands.count + lookups.count
+        // Self-grill (.scratch/reminders/grill.md): how older people say it, and what goes wrong
+        var grillChecks = 0
+        func expect(_ name: String, _ ok: Bool) { grillChecks += 1; if !ok { failures += 1; print("FAIL grill: \(name)") } }
+        func parse(_ text: String, at time: Date = now) -> ReminderRequest? { ReminderParser.parse(text, now: time, calendar: calendar) }
+        // 1 repeated trigger, 2 politeness words, 6 numbers in the title
+        expect("repeated trigger", parse("بیرم بخەرەوە بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم")?.title == "دەرمانەکەم بخۆم")
+        expect("polite words", parse("تکایە بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم گیان")?.title == "دەرمانەکەم بخۆم")
+        expect("polite Kurmanji", parse("Ji kerema xwe bîne bîra min saet 5 derman")?.title == "derman")
+        expect("polite Badini", parse("هیڤیە بینە بیرا من سەعەت پێنج دەرمان")?.title == "دەرمان")
+        expect("number in title", parse("بیرم بخەرەوە سەعات ٨ی بەیانی دوو حەب بخۆم") == ReminderRequest(title: "دوو حەب بخۆم", date: at(15, 8), frequency: .once))
+        // 3 part of the day only
+        expect("noon only", parse("بیرم بخەرەوە نیوەڕۆ دەرمانەکەم بخۆم") == ReminderRequest(title: "دەرمانەکەم بخۆم", date: at(14, 12), frequency: .once))
+        expect("evening only", parse("بیرم بخەرەوە ئێوارە ئاو بدەمە گوڵەکان")?.date == at(14, 18))
+        expect("night only", parse("شەو بیرم بخەرەوە حەبی خەو بخۆم")?.date == at(14, 21))
+        expect("evening only Kurmanji", parse("Êvarê bîne bîra min derman")?.date == at(14, 18))
+        // 4 and a half, 5 dot in the time
+        expect("hour and a half", parse("بیرم بخەرەوە دوای سەعاتێک و نیو چاکەکە بکوژێنمەوە") == ReminderRequest(title: "چاکەکە بکوژێنمەوە", date: now.addingTimeInterval(5400), frequency: .once))
+        expect("two and a half hours", parse("بیرم بخەرەوە دوو سەعات و نیوی تر نان بکڕم")?.date == now.addingTimeInterval(9000))
+        expect("dot time", parse("بیرم بخەرەوە سەعات ١٠.٣٠ بچم بۆ بانک") == ReminderRequest(title: "بچم بۆ بانک", date: at(14, 10, 30), frequency: .once))
+        // 11 midnight belongs to the next day, 12 «سبەی» after midnight, 13 twelve is noon
+        expect("tonight at 12", parse("ئەمشەو سەعات ١٢ بیرم بخەرەوە دەرگاکە دابخەم")?.date == at(15, 0))
+        expect("tonight at 2", parse("ئەمشەو سەعات ٢ی شەو بیرم بخەرەوە حەبەکەم بخۆم")?.date == at(15, 2))
+        expect("tomorrow night at 1", parse("سبەی شەو سەعات ١ بیرم بخەرەوە")?.date == at(16, 1))
+        expect("tomorrow said after midnight", parse("سبەی سەعات ٩ بیرم بخەرەوە بچم بۆ دکتۆر", at: at(15, 0, 30))?.date == at(15, 9))
+        expect("tomorrow said in the evening", parse("سبەی سەعات ٩ بیرم بخەرەوە بچم بۆ دکتۆر", at: at(14, 22))?.date == at(15, 9))
+        expect("twelve is noon", parse("بیرم بخەرەوە سەعات ١٢ دەرمان بخۆم", at: at(14, 13))?.date == at(15, 12))
+        expect("twelve at night", parse("بیرم بخەرەوە سەعات ١٢ی شەو دەرمان بخۆم", at: at(14, 13))?.date == at(15, 0))
+        // 7 "for N days" ends the repeat, 8 "every two days" isn't guessed, 15 bounded one-off notifications
+        let week = parse("بیرم بخەرەوە ڕۆژانە سەعات ٨ی بەیانی بۆ ماوەی حەوت ڕۆژ حەب بخۆم")
+        expect("for seven days", week == ReminderRequest(title: "حەب بخۆم", date: at(15, 8), frequency: .daily, end: at(22, 8)))
+        let course = parse("بیرم بخەرەوە سەعات ٩ی شەو بۆ ماوەی هەفتەیەک دەرمانەکەم بخۆم")
+        expect("for a week makes it daily", course == ReminderRequest(title: "دەرمانەکەم بخۆم", date: at(14, 21), frequency: .daily, end: at(21, 21)))
+        expect("for five days Kurmanji", parse("Her roj saet 8 heta 5 rojan bîne bîra min derman") == ReminderRequest(title: "derman", date: at(14, 20), frequency: .daily, end: at(19, 20)))
+        expect("every two days not guessed", parse("بیرم بخەرەوە هەموو دوو ڕۆژ جارێک سەعات ٨ دەرمان بخۆم")?.date == nil)
+        let seven = Reminder(title: "حەب بخۆم", date: at(15, 8), frequency: .daily, end: at(22, 8)).occurrences(calendar: calendar)
+        expect("seven one-off dates", seven == (15...21).map { at($0, 8) })
+        let month = parse("بیرم بخەرەوە ڕۆژانە سەعات ٨ بۆ ماوەی مانگێک حەب بخۆم")
+        expect("a month is 30 days", month.flatMap { r in r.end.map { Reminder(title: r.title, date: r.date!, frequency: r.frequency, end: $0).occurrences(calendar: calendar)?.count } } == 30)
+        let fridays = parse("هەموو هەینییەک سەعات دوازدە بیرم بخەرەوە بۆ ماوەی مانگێک نوێژ")
+        expect("weekly for a month", fridays.flatMap { r in r.end.map { Reminder(title: r.title, date: r.date!, frequency: r.frequency, end: $0).occurrences(calendar: calendar)?.count } } == 5)
+        expect("endless repeat has no list", Reminder(title: "x", date: at(15, 8), frequency: .daily).occurrences(calendar: calendar) == nil)
+        // 16 the same reminder said twice
+        let pills = Reminder(title: "دەرمانەکەم بخۆم", date: at(14, 17))
+        expect("same reminder twice", Reminder(title: " دەرمانەکەم  بخۆم", date: at(14, 17)).isSame(as: pills, calendar: calendar))
+        expect("Arabic letters still the same", Reminder(title: "دەرمانەكەم بخۆم", date: at(14, 17)).isSame(as: pills, calendar: calendar))
+        expect("other time is new", !Reminder(title: "دەرمانەکەم بخۆم", date: at(14, 18)).isSame(as: pills, calendar: calendar))
+        expect("other title is new", !Reminder(title: "نان بخۆم", date: at(14, 17)).isSame(as: pills, calendar: calendar))
+        expect("daily same time other day", Reminder(title: "حەب", date: at(15, 8), frequency: .daily).isSame(as: Reminder(title: "حەب", date: at(16, 8), frequency: .daily), calendar: calendar))
+        expect("daily vs once is new", !Reminder(title: "حەب", date: at(15, 8), frequency: .daily).isSame(as: Reminder(title: "حەب", date: at(15, 8)), calendar: calendar))
+        expect("weekly other weekday is new", !Reminder(title: "نوێژ", date: at(18, 12), frequency: .weekly).isSame(as: Reminder(title: "نوێژ", date: at(19, 12), frequency: .weekly), calendar: calendar))
+        let total = cases.count + notReminders.count + replies.count + commands.count + lookups.count + grillChecks
         print("\(total - failures)/\(total) passed")
         exit(failures == 0 ? 0 : 1)
     }

@@ -81,6 +81,18 @@ Every reply is Kurdish, in the dialect of the last sentence: Latin letters → K
 
 Tests: 20 command sentences and 6 title lookups in the same test file; 93/93 pass on the Mac. The cancel and list flow that touches the notification center isn't covered by Mac tests (it needs the phone).
 
+## Self-grill round (14 Dec 2026)
+
+Skills used: `grilling` (on myself; decisions in [grill.md](grill.md)), then `tdd` in 4 red → green slices: phrasing, wrong day and AM/PM, "for N days", duplicates. 22 new checks; 127/127 pass on the Mac.
+
+- Repeated trigger, «تکایە»/«گیان»/«ji kerema xwe» kept out of titles, «١٠.٣٠», «سەعاتێک و نیو».
+- Only a part of the day → 8 morning, 12 noon, 18 evening, 21 night.
+- «ئەمشەو سەعات ١٢» is after midnight; «سبەی» said before 04:00 means the same morning; «سەعات ١٢» alone is noon.
+- «بۆ ماوەی حەوت ڕۆژ», «بۆ ماوەی هەفتەیەک», «heta 5 rojan» → daily for N days, scheduled as one-off notifications (`<id>#<n>`, at most 30), so the repeat stops by itself. The confirmation adds «، ٧ جار».
+- «هەموو دوو ڕۆژ جارێک» → no guess; the editor opens.
+- The same title, repeat and time already scheduled → «ئەم بیرخستنەوەیەت پێشتر هەیە، دووبارەم نەکردەوە.», nothing added.
+- Cancel and update remove every notification of a reminder (ID prefix). Not testable on the Mac; needs a phone run.
+
 ## Rules worth knowing
 
 - A request needs a trigger phrase: بیرم بخەرەوە / بێنەوە / بهێنەرەوە, یادم بخەرەوە, ئاگادارم بکەرەوە, بیرخستنەوە; Kurmanji bîne bîra min, bîra min bîne; Badini بینە بیرا من.
