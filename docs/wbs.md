@@ -129,7 +129,7 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 | 3.2.1 | Plan and data list (docs/core-model.md) | LT, DS | ✅ | — |
 | 3.2.2 | Downloads 1–7 approved | O | ✅ | — |
 | 3.2.3 | Mac smoke test (train → ONNX → INT8) | LT | ✅ | — |
-| 3.2.4 | ~~Train the 20M 160 ms Zipformer (`ekv-live160`)~~ | LT | 🗑️ cancelled by the owner | new approach to be chosen |
+| 3.2.4 | Side experiment: 20M 160 ms Zipformer (`ekv-live160` v2), left running | LT | 🟡 result about 21:45 | not on the critical path |
 | 3.2.5 | Convert to INT8 ONNX, score with the challenge sheet | LT, QA | ⬜ | 3.2.4 |
 | 3.2.6 | App ready: `model.json` drop-in, partial every chunk | AB | ✅ | — |
 | 3.2.6b | Non-model delay cut (warm load, 10 ms mic) | AB | ✅ | phone check |
