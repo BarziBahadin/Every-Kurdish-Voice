@@ -29,6 +29,34 @@
         }
       }
     },
+    "Action Button": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوگمەی کردار"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bişkoka Çalakiyê"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دوگمەی کردار"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دوگمەی کردار"
+          }
+        }
+      }
+    },
     "Allow Contacts in Settings": {
       "localizations": {
         "ckb": {
@@ -1580,6 +1608,34 @@
       },
       "extractionState": "manual"
     },
+    "One press on the side button, even when the phone is locked, and the app listens for «برادەر».": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یەک جار دوگمەی لاتەنیشت دابگرە، تەنانەت کە مۆبایلەکە قفڵە، بەرنامەکە گوێ دەگرێت بۆ «برادەر»."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Carekê bişkoka kêlekê bitepîne, heta dema telefon girtî be, û sepan li «bradar» guhdarî dike."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "یەک جار دوگمەی لاتەنیشت دابگرە، تەنانەت کە مۆبایلەکە قفڵە، بەرنامەکە گوێ دەگرێت بۆ «برادەر»."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "یەک جار دوگمەی لاتەنیشت دابگرە، تەنانەت کە مۆبایلەکە قفڵە، بەرنامەکە گوێ دەگرێت بۆ «برادەر»."
+          }
+        }
+      }
+    },
     "Open Settings": {
       "localizations": {
         "ckb": {
@@ -1604,6 +1660,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "ڕێکخستنەکان بکەرەوە"
+          }
+        }
+      }
+    },
+    "Open the Settings app, then Action Button.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بەرنامەی Settings بکەرەوە، پاشان Action Button."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sepana Settings veke, paşê Action Button."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بەرنامەی Settings بکەرەوە، پاشان Action Button."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "بەرنامەی Settings بکەرەوە، پاشان Action Button."
           }
         }
       }
@@ -1716,6 +1800,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "کەمێک بێدەنگ بە، پاشان بە سروشتی قسە بکە. ئەمە هەستیاریی دەق و وەستان ڕێک دەخات. تەنها ئاستی بەرزیی دەنگ لەم مۆبایلەدا دەمێنێتەوە تا دەیسڕیتەوە. هیچ دەنگێک یان مۆرکی دەنگ پاشەکەوت ناکرێت."
+          }
+        }
+      }
+    },
+    "Press the Action Button. «گوێ دەگرم» shows on the Lock Screen. Say «برادەر» and your request.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوگمەی کردار دابگرە. «گوێ دەگرم» لەسەر شاشەی قفڵ دەردەکەوێت. بڵێ «برادەر» و داواکەت."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bişkoka Çalakiyê bitepîne. «گوێ دەگرم» li ser ekrana girtî xuya dike. Bêje «bradar» û daxwaza xwe."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دوگمەی کردار دابگرە. «گوێ دەگرم» لەسەر شاشەی قفڵ دەردەکەوێت. بڵێ «برادەر» و داواکەت."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دوگمەی کردار دابگرە. «گوێ دەگرم» لەسەر شاشەی قفڵ دەردەکەوێت. بڵێ «برادەر» و داواکەت."
           }
         }
       }
@@ -2110,6 +2222,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "کە بڵێیت «یارمەتی»، جارێک دەپرسێت و پاشان پەیوەندی بەم کەسە دەکات. ئەگەر کەس هەڵنەبژێردرابێت، پەیوەندی بە ١١٢ دەکات."
+          }
+        }
+      }
+    },
+    "Set up the Action Button": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕێکخستنی دوگمەی کردار"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bişkoka Çalakiyê saz bike"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێکخستنی دوگمەی کردار"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕێکخستنی دوگمەی کردار"
           }
         }
       }
@@ -2563,6 +2703,34 @@
       },
       "extractionState": "manual"
     },
+    "Swipe to Controls.": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڕابکێشە بۆ Controls."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bikişîne heta Controls."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕابکێشە بۆ Controls."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ڕابکێشە بۆ Controls."
+          }
+        }
+      }
+    },
     "Switch to the speaker’s dialect": {
       "localizations": {
         "ckb": {
@@ -2587,6 +2755,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "بگۆڕێت بۆ شێوەزاری قسەکەر"
+          }
+        }
+      }
+    },
+    "Tap Choose a Control, search Every Kurdish Voice, then choose «گوێ بگرە».": {
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دەست لە Choose a Control بدە، بگەڕێ بۆ Every Kurdish Voice، پاشان «گوێ بگرە» هەڵبژێرە."
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Li Choose a Control bitepîne, li Every Kurdish Voice bigere, paşê «گوێ بگرە» hilbijêre."
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەست لە Choose a Control بدە، بگەڕێ بۆ Every Kurdish Voice، پاشان «گوێ بگرە» هەڵبژێرە."
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "دەست لە Choose a Control بدە، بگەڕێ بۆ Every Kurdish Voice، پاشان «گوێ بگرە» هەڵبژێرە."
           }
         }
       }
