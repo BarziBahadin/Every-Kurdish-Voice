@@ -1,0 +1,101 @@
+source	row	speaker	seconds	reference
+hawrami-speech/test-00000-of-00001.parquet	0	SPEAKER_100	1.4	ئەی دنیاء
+hawrami-speech/test-00000-of-00001.parquet	3	SPEAKER_100	2.69	کورە حەیوانو چیْشی شەڵڵای حەیوان بیێ
+hawrami-speech/test-00000-of-00001.parquet	5	SPEAKER_100	1.5	ئا ڕسقە دما بڕیانە
+hawrami-speech/test-00000-of-00001.parquet	9	SPEAKER_100	4.53	خاڵانەو کابرای دما دایمە خەریکو عەمارەتان
+hawrami-speech/test-00000-of-00001.parquet	13	SPEAKER_100	1.17	پیْسە سموْرەی
+hawrami-speech/test-00000-of-00001.parquet	14	SPEAKER_100	2.75	کوْرە سموْرە چیْویْوتەرا برا
+hawrami-speech/test-00000-of-00001.parquet	15	SPEAKER_101	3.25	ویْش بە ڕەحەمتوو ویْش بەخشوْش بە بەعزە كەسێوە حیْكمەتوو دانایەتی
+hawrami-speech/test-00000-of-00001.parquet	18	SPEAKER_101	1.93	ئیْمە حیْكمەتما دا بە لوقمانی
+hawrami-speech/test-00000-of-00001.parquet	22	SPEAKER_101	1.41	چەنی دەسگیرش كەرمیْ
+hawrami-speech/test-00000-of-00001.parquet	24	SPEAKER_101	2.1	ئاننە زیاتەر خوا حیكمەتڎ پەنە عەتا كەروْ
+hawrami-speech/test-00000-of-00001.parquet	29	SPEAKER_101	1.43	ئەگەر جە خوای تەرسای
+hawrami-speech/test-00000-of-00001.parquet	30	SPEAKER_101	2.02	بە هیممەت بەرزی و بە ئازایەتی
+hawrami-speech/test-00000-of-00001.parquet	31	SPEAKER_101	2.58	ئی دڵەو تۆ پەڕ بییەن جە نوور و حیْكمەتی
+hawrami-speech/test-00000-of-00001.parquet	32	SPEAKER_101	5.13	ئیْتر نوور و حیْكمەتی دڵ كە پەڕبی مێ سەروو دەسا مێ سەروو زوانی مێ سەروو چەما مێ سەروو گوْشا
+hawrami-speech/test-00000-of-00001.parquet	33	SPEAKER_101	3.46	هەیئەت و هەیبەتڎ گرد بوْ بە هەیبەت و هەیئەتو حەكیما
+hawrami-speech/test-00000-of-00001.parquet	34	SPEAKER_101	3.4	دووەم چن ئیخڵاسڎ زیاتەر بوْ خوا زیاتەر حیْكمەتڎ مدوْ پەنە
+hawrami-speech/test-00000-of-00001.parquet	38	SPEAKER_106	1.86	سورەتوْ عادیاتی
+hawrami-speech/test-00000-of-00001.parquet	39	SPEAKER_106	2.32	قەسەم بە ئەسپە تیْژە حیلنەکا
+hawrami-speech/test-00000-of-00001.parquet	40	SPEAKER_106	3.11	وە پانیشا سمیْشا بزیسکیْ مشانا
+hawrami-speech/test-00000-of-00001.parquet	42	SPEAKER_106	2.12	جا چا توْزە هورمیْزنا
+hawrami-speech/test-00000-of-00001.parquet	43	SPEAKER_106	3.54	جا ویْشا مکەرانیْ دلیْ کوْڕنە و ڎوژمەنیرە
+hawrami-speech/test-00000-of-00001.parquet	44	SPEAKER_106	4.3	بەراسیی ئینسان حاسو پەروەرڎگاریشەنە فرە سفڵەن
+hawrami-speech/test-00000-of-00001.parquet	46	SPEAKER_106	3.19	من ئانیشا نمەپەرسوو شمە مپرسدیْشا
+hawrami-speech/test-00000-of-00001.parquet	47	SPEAKER_106	3.92	دیارەن شمەیچ ئانەی نمەپەرسدیْ من مپرسووش
+hawrami-speech/test-00000-of-00001.parquet	48	SPEAKER_106	2.93	منیچ ئانەی نمەپرسوو مپرسدیْش
+hawrami-speech/test-00000-of-00001.parquet	53	SPEAKER_106	2.73	بەڕاسیی ئیْمە فرەما پەنە دانی
+hawrami-speech/test-00000-of-00001.parquet	54	SPEAKER_106	4.34	دەی نما بکەرە پەی پەروەرڎگاریت و قوربانی بکەرە
+hawrami-speech/test-00000-of-00001.parquet	61	SPEAKER_106	3.12	بەڕاسیی حۆل و تەقەلاتا هەمەجوْریْنیْ
+hawrami-speech/test-00000-of-00001.parquet	62	SPEAKER_106	3.41	جا ئا کەسە ماڵ مبەخشوْ و پاریْز مکەروْ
+hawrami-speech/test-00000-of-00001.parquet	64	SPEAKER_106	3.94	ئانە کارئاسانییش ڕووەو ئاسانکاریی پەی مکەرمیْ
+hawrami-speech/test-00000-of-00001.parquet	65	SPEAKER_106	4.96	بەڵام ئا کەسیچە هەکە ڕژدیی مکەروْ و ویْش بەبیْ نیاز منیوْرە
+hawrami-speech/test-00000-of-00001.parquet	66	SPEAKER_108	1.34	چیْو مسانوو
+hawrami-speech/test-00000-of-00001.parquet	67	SPEAKER_108	3.18	دەفتەر و قەڵەم و چیْو مسانوو پێ مەكتەبی
+hawrami-speech/test-00000-of-00001.parquet	70	SPEAKER_109	3.95	‎پەتایێ تازە دلیْ زاوڵانە بڵاوە بییْنۆ
+hawrami-speech/test-00000-of-00001.parquet	71	SPEAKER_109	3.67	‎نەوەشێ دماو دویْ سەعاتا جە مەردەیش زیننە بوْوە
+hawrami-speech/test-00000-of-00001.parquet	72	SPEAKER_109	3.07	‎سناپچات نیمە و كارمەندەكاش بەركەروْ
+hawrami-speech/test-00000-of-00001.parquet	73	SPEAKER_109	3.38	ئاگادار و شێوازو واردەیتا بیدیْ
+hawrami-speech/test-00000-of-00001.parquet	76	SPEAKER_109	3.52	‎ویْ پاراستەی جە چارەسەركەردەی خاستەرا
+hawrami-speech/test-00000-of-00001.parquet	77	SPEAKER_109	4.38	‎دماو نوْ مانگا كەسێ بە كرۆنا گیانش جە دەس دا
+hawrami-speech/test-00000-of-00001.parquet	78	SPEAKER_109	3.98	‎جە هەورامان نەوەشخانێ سەد قەرەوێڵەیی كریاوە
+hawrami-speech/test-00000-of-00001.parquet	80	SPEAKER_109	2.87	‎ئایدز كوردستانەنە تەشەنەش كەردەن
+hawrami-speech/test-00000-of-00001.parquet	81	SPEAKER_109	5.09	‎زانیاری تازە سەروو قوربانییەكا ئاروْی بڵاوكریاوە
+hawrami-speech/test-00000-of-00001.parquet	82	SPEAKER_109	3.63	‎پەتاو كوْلیْرای هەڵەبجەنە بڵاوە بییْنۆ
+hawrami-speech/test-00000-of-00001.parquet	83	SPEAKER_109	3.21	‎دادوەرێ گشتی سلیْمانییەنە وەفاتش كەرد‎
+hawrami-speech/test-00000-of-00001.parquet	84	SPEAKER_112	3.85	ئیْمە چەنی ڕەفیْقەكام دویْ مانگیْ دەوامما كەرد
+hawrami-speech/test-00000-of-00001.parquet	86	SPEAKER_112	3.38	نامامێ یانەنە بنیشمیْرە دەسەوەسان
+hawrami-speech/test-00000-of-00001.parquet	88	SPEAKER_112	2.7	ویْ بەخت كەردەی چا بەشوو ویْمانە
+hawrami-speech/test-00000-of-00001.parquet	90	SPEAKER_112	3.28	سوپاس پێ خوای فرسەتیْو ئاما وەڵیْوە
+hawrami-speech/test-00000-of-00001.parquet	93	SPEAKER_112	2.77	ئانە چیْویْو بیْ كە كەس باوەڕ نەكەریْ
+hawrami-speech/test-00000-of-00001.parquet	96	SPEAKER_112	5.53	پۆكاتی هەرگیز شمێچ نائومێدیْ مەبیدیْ جە ڕەحمەتەكاو خوای گۆرەی
+hawrami-speech/test-00000-of-00001.parquet	101	SPEAKER_112	3.05	من بە خوایتا سپارنوو خواتا چەنی
+hawrami-speech/test-00000-of-00001.parquet	102	SPEAKER_113	2.41	ئاروْ سەعبیْ وەرمە ورستانی
+hawrami-speech/test-00000-of-00001.parquet	103	SPEAKER_113	1.99	لوانی پێ نانەوای
+hawrami-speech/test-00000-of-00001.parquet	104	SPEAKER_113	2.4	نانەواكە فرە قەرەباڵغ بیْ
+hawrami-speech/test-00000-of-00001.parquet	107	SPEAKER_113	1.72	پیێوی فرە زەریف
+hawrami-speech/test-00000-of-00001.parquet	109	SPEAKER_113	1.02	نوورانی بیْ
+hawrami-speech/test-00000-of-00001.parquet	110	SPEAKER_113	3.02	حەر ویْشۆ لوای لویْنە دلیْ دڵی
+hawrami-speech/test-00000-of-00001.parquet	111	SPEAKER_113	1.05	وەشەویس بیْ
+hawrami-speech/test-00000-of-00001.parquet	112	SPEAKER_115	3.34	‎پەتایێ تازیْ دلیْ زاوڵانە بڵاوە بییْنۆ
+hawrami-speech/test-00000-of-00001.parquet	117	SPEAKER_116	3.16	خەیاڵانیْ خام هاوردم بەردم
+hawrami-speech/test-00000-of-00001.parquet	121	SPEAKER_116	3.86	ڕەنگا ڕەنگ ڕەنگ ڕەنگ گوڵگوون هوونم
+hawrami-speech/test-00000-of-00001.parquet	122	SPEAKER_116	2.62	قرچەی برێشتەی کوورەی دەروونم
+hawrami-speech/test-00000-of-00001.parquet	124	SPEAKER_116	2.99	جە تاوی دووکەڵ جە شەرارەی نار
+hawrami-speech/test-00000-of-00001.parquet	127	SPEAKER_118	1.06	‎ساڵێنە چن جار
+hawrami-speech/test-00000-of-00001.parquet	128	SPEAKER_118	2.15	‎ئانە چی ئیْعتیْراف بە چیْوی مەكەردیْ
+hawrami-speech/test-00000-of-00001.parquet	130	SPEAKER_118	1.82	‎مشوْم حسابو ئانیشا گردی كەردیْ
+hawrami-speech/test-00000-of-00001.parquet	137	SPEAKER_118	1.71	‎هەر پەی سحەتیتا عالا
+hawrami-speech/test-00000-of-00001.parquet	138	SPEAKER_118	2.3	‎چیْوی ویْمانە و بەلاش قەدرش نیا
+hawrami-speech/test-00000-of-00001.parquet	140	SPEAKER_118	3.32	‎من نانم نەبوْ وەرو مەتاوو بلوو واچو زەڕم نیا
+hawrami-speech/test-00000-of-00001.parquet	144	SPEAKER_118	2.74	‎دویْ یەریْ نەفەریْ وەزوو سەرو خەت
+hawrami-speech/test-00000-of-00001.parquet	146	SPEAKER_119	1.73	من نامیْم چنیا سیروانا
+hawrami-speech/test-00000-of-00001.parquet	148	SPEAKER_119	2.3	بەڵام ئیْساڵ ورم مەگیْرا
+hawrami-speech/test-00000-of-00001.parquet	150	SPEAKER_120	12.89	پشتیوان بەخوای گۆرەی ئی ناوەشیەیە پیْوەرە بڕمیْ ئیتر محەممەد جە ڕەفیْقە خرابەکاش دوورکێتۆ و گرنگیش دا بە وانەکاش و گیْڵاوە پێ دۆخو جارانیش
+hawrami-speech/test-00000-of-00001.parquet	151	SPEAKER_121	1.46	من جلیْم ئەسێنیْ
+hawrami-speech/test-00000-of-00001.parquet	154	SPEAKER_122	2.28	جە دەوامێنە هەرمانوْ فرەما بیە
+hawrami-speech/test-00000-of-00001.parquet	155	SPEAKER_122	1.27	ئامایمێ پەی یانە
+hawrami-speech/test-00000-of-00001.parquet	157	SPEAKER_124	1.25	پێ دكتوْرای موانوْ
+hawrami-speech/test-00000-of-00001.parquet	161	SPEAKER_124	1.62	هیزی پیْوەرە بیْنمیْ
+hawrami-speech/test-00000-of-00001.parquet	162	SPEAKER_124	2.05	سەبای پێو كریوْ بلمیْ بازار
+hawrami-speech/test-00000-of-00001.parquet	167	SPEAKER_124	3.85	هەروەخت ئامایوْ بارەموْ چن ویْو
+hawrami-speech/test-00000-of-00001.parquet	169	SPEAKER_124	3.3	زمسانو هامن هەمنیگا بە چنیم
+hawrami-speech/test-00000-of-00001.parquet	170	SPEAKER_124	6.22	بارووم تا بارووم هامساییم كەرێ چنی نازارا هەمدەردی كەرێ
+hawrami-speech/test-00000-of-00001.parquet	171	SPEAKER_124	3.15	خرمۆو جوەكاو ئاژین و پووزا
+hawrami-speech/test-00000-of-00001.parquet	172	SPEAKER_124	2.96	مەڵهەم و منا دووری جە دوْسا
+hawrami-speech/test-00000-of-00001.parquet	173	SPEAKER_124	1.09	شیْعروْ قەڵەمی
+hawrami-speech/test-00000-of-00001.parquet	176	SPEAKER_124	3.57	جە دنیا عەجەب ئەمن دوْسیْم هەن
+hawrami-speech/test-00000-of-00001.parquet	177	SPEAKER_125	2.43	دێ چیْش كەرمیْ وەڵا ڕوْڵە حیچ مەكەرمیْ
+hawrami-speech/test-00000-of-00001.parquet	179	SPEAKER_125	4.32	ئەوسا لویْنمیْ باخەرە لویْنمیْ گیْڵایو لویْنمیْ وەشی
+hawrami-speech/test-00000-of-00001.parquet	181	SPEAKER_126	2.68	دەس و خامەت وەش ئازیزم کەسم
+hawrami-speech/test-00000-of-00001.parquet	182	SPEAKER_126	2.68	نوْبەرەی خامەی رەنگینت یاوا
+hawrami-speech/test-00000-of-00001.parquet	185	SPEAKER_126	2.47	ئسپارام بە دڵ پەسەننی دڵا
+hawrami-speech/test-00000-of-00001.parquet	189	SPEAKER_126	1.42	ئی کاو و ئەو کاو
+hawrami-speech/test-00000-of-00001.parquet	191	SPEAKER_126	1.5	هانەو هانەکڵە
+hawrami-speech/test-00000-of-00001.parquet	193	SPEAKER_126	2.59	کیەو هەسارەو قومەو قومەنتاو
+hawrami-speech/test-00000-of-00001.parquet	194	SPEAKER_126	2.35	هەر توولە ڕایێ لوێوە رایێ
+hawrami-speech/test-00000-of-00001.parquet	196	SPEAKER_126	2.86	قاقبەو ژەرەژا تەختە وەرواروْ
+hawrami-speech/test-00000-of-00001.parquet	197	SPEAKER_126	2.66	پێقەکەی نەچیر جە گوزەرگاوە
+hawrami-speech/test-00000-of-00001.parquet	198	SPEAKER_126	2.7	قیژەکەی قاژان جەوەروە جاڵی
+hawrami-speech/test-00000-of-00001.parquet	199	SPEAKER_126	2.56	هاژەو وەرواوا دەرە وەش ناڵیْ
+hawrami-speech/test-00000-of-00001.parquet	202	SPEAKER_126	3.07	خرمەو گوْراڵا لەنجەو ڕیْواویْ
