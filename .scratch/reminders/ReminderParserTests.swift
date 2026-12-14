@@ -102,7 +102,48 @@ struct ReminderParserTests {
             failures += 1
             print("FAIL reply\n  want \(want)\n  got  \(got)")
         }
-        let total = cases.count + notReminders.count + replies.count
+        // Voice commands about saved reminders
+        let commands: [(String, ReminderCommand?)] = [
+            ("بیرخستنەوەکانم چین", .list),
+            ("بیرخستنەوەکانم بخوێنەوە", .list),
+            ("چ بیرخستنەوەیەکم هەیە", .list),
+            ("ئۆڤانیا بیرخستنەوەکان", .list),
+            ("Bîranînên min çi ne", .list),
+            ("بیرئینانێن من چنە", .list),
+            ("بیرخستنەوەی دەرمانەکە هەڵبوەشێنەوە", .cancel("دەرمانەکە")),
+            ("بیرخستنەوەی دکتۆر بسڕەوە", .cancel("دکتۆر")),
+            ("تکایە بیرخستنەوەی نوێژ لابە", .cancel("نوێژ")),
+            ("هەموو بیرخستنەوەکان بسڕەوە", .cancelAll),
+            ("بیرخستنەوەکانم بسڕەوە", .cancelAll),
+            ("گشت بیرخستنەوەکانم هەڵبوەشێنەوە", .cancelAll),
+            ("Bîranîna dermên betal bike", .cancel("dermên")),
+            ("Hemû bîranînan jê bibe", .cancelAll),
+            ("بیرئینانا دەرمانی ژێ ببە", .cancel("دەرمانی")),
+            ("هەمی بیرئینانان ژێ ببە", .cancelAll),
+            // not commands
+            ("بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم", nil),
+            ("ئۆڤانیا بیرخستنەوە دەرمان ڕۆژانە کاتژمێر نۆ", nil),
+            ("بیرخستنەوەیەک دابنێ بۆ سبەی سەعات نۆ", nil),
+            ("ئەم نووسینە بسڕەوە", nil),
+        ]
+        for (text, want) in commands {
+            let got = ReminderCommand.parse(text)
+            if got != want { failures += 1; print("FAIL command \(text)\n  want \(String(describing: want))\n  got  \(String(describing: got))") }
+        }
+        let saved = [Reminder(title: "دەرمانەکەم بخۆم"), Reminder(title: "بچم بۆ لای دکتۆر"), Reminder(title: "حەبی شەکرەکەم بخۆم"), Reminder(title: "dermanê xwe vexwim")]
+        let lookups: [(String, [String])] = [
+            ("دەرمانەکە", ["دەرمانەکەم بخۆم"]),
+            ("دەرمانی", ["دەرمانەکەم بخۆم"]),
+            ("دکتۆر", ["بچم بۆ لای دکتۆر"]),
+            ("حەبەکە", ["حەبی شەکرەکەم بخۆم"]),
+            ("derman", ["dermanê xwe vexwim"]),
+            ("بازاڕ", []),
+        ]
+        for (query, want) in lookups {
+            let got = ReminderCommand.matches(query, in: saved).map(\.title)
+            if got != want { failures += 1; print("FAIL match \(query)\n  want \(want)\n  got  \(got)") }
+        }
+        let total = cases.count + notReminders.count + replies.count + commands.count + lookups.count
         print("\(total - failures)/\(total) passed")
         exit(failures == 0 ? 0 : 1)
     }

@@ -7,7 +7,7 @@ Owner need (2026-12-14): save a history of what people said.
 - Stored only in `Application Support/history.json` on the phone. No network. Excluded from iCloud backup. File protection: readable after first unlock, so it works with the phone locked.
 - API: `record(text:action:)`, `delete(_ id:)`, `deleteAll()`, `entries`.
 - A damaged file is moved aside (`history.json.damaged-<time>`), not overwritten.
-- No size limit yet. shortcut: fine for years of short sentences; add a cap if the file passes a few MB.
+- Keeps the newest 500 entries (`limit`, set in `init`); older ones drop off.
 
 ## Hook-up (for the integrator)
 
@@ -22,4 +22,4 @@ Owner need (2026-12-14): save a history of what people said.
 .scratch/history/run-tests.sh
 ```
 
-14 Dec 2026: 10/10 pass on the Mac (record, trim, skip blank, order, actions, reload, backup exclusion, delete one, delete all, damaged file). Also type-checks for iOS. Not run on the iPhone.
+14 Dec 2026: 13/13 pass on the Mac (record, trim, skip blank, order, actions, reload, backup exclusion, delete one, delete all, damaged file, 500 cap). Also type-checks for iOS. Not run on the iPhone.
