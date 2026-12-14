@@ -6,7 +6,7 @@
 
 The iPhone app transcribes Kurdish offline **after you press Stop**. It works in four varieties, and Hawrami is the strongest. Live text while speaking does **not** work yet. The reason is not the app code: no publicly released Kurdish model can stream in small steps under a licence we can use. Codex checked 88 model revisions and found none. Searching again will not change that. Live text needs **a model we train ourselves**, trained on free compute only: the owner will not spend money (D2, decided 14 Dec). The owner has entered the competition; the plan now targets all product requirements, in this order: live text, answering questions, reminders, calling, spoken replies, then everything else.
 
-## Task list (updated 14 Dec, evening)
+## Task list (updated 14 Dec, evening) · full WBS in [wbs.md](wbs.md)
 
 **A · Fix today**
 - [ ] A1 Find and fix the Russian text bug (app builder)
