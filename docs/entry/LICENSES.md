@@ -58,4 +58,4 @@ These spoken-reply voices are **CC BY-NC 4.0 (non-commercial)**, so they're left
 
 1. ~~Decide the GPL question~~ Done 2026-12-14: the `Entry` build configuration uses sherpa-onnx `no-tts` and leaves out Speaker.
 2. ~~Correct the disclaimer to include MIT~~ Done 2026-12-14.
-3. `SampleAttribution.txt` in the app still says ONNX Runtime 1.24.4 (now 1.27.0). It credits DOLMA to "Razhan Hameed and coauthors", but the card names no authors; use the card's suggested credit.
+3. ~~Fix `SampleAttribution.txt`~~ Done 2026-12-14: ONNX Runtime 1.27.0, the card's DOLMA credit, and the Amin-khattab and sherpa-onnx credits added. Was: it said ONNX Runtime 1.24.4 (now 1.27.0). It credits DOLMA to "Razhan Hameed and coauthors", but the card names no authors; use the card's suggested credit.
