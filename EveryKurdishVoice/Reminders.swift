@@ -172,7 +172,9 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
         }
         let utterance = AVSpeechUtterance(string: message)
         utterance.voice = voice
+#if os(iOS)
         speaker.usesApplicationAudioSession = false
+#endif
         speaker.speak(utterance)
     }
 
@@ -297,6 +299,13 @@ final class Reminders: NSObject, ObservableObject, UNUserNotificationCenterDeleg
             }
         }
         message = ""
+        if let request = ReminderParser.parse(text) {
+            var item = Reminder(title: request.title, frequency: request.frequency)
+            guard let date = request.date else { draft = item; return }
+            item.date = date
+            propose(item)
+            return
+        }
         if lastReminder != nil, ["next", "دواتر"].contains(words.joined(separator: " ")) {
             _ = await answer(words.joined(separator: " "))
             return
@@ -415,5 +424,254 @@ struct ReminderEditor: View {
             .navigationTitle("Reminder")
             .toolbar { Button("Back") { dismiss() } }
         }
+    }
+}
+
+// MARK: - Kurdish reminder sentences
+
+/// What a spoken reminder sentence asks for. `date` is nil when no usable time was heard.
+struct ReminderRequest: Equatable {
+    var title: String
+    var date: Date?
+    var frequency: Reminder.Frequency
+}
+
+/// Rule-based parser for sentences such as "بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم".
+/// Sorani first; Kurmanji in Latin and Badini spelling where the words are known.
+/// Examples and tests: .scratch/reminders/.
+enum ReminderParser {
+    private enum Period { case morning, noon, evening, night }
+
+    private static let triggers: [[String]] = [
+        ["بیرم", "بخەرەوە"], ["بیرم", "بخەوە"], ["بیرم", "بێنەوە"], ["بیرم", "بهێنەرەوە"], ["بیرم", "بهێنەوە"],
+        ["یادم", "بخەرەوە"], ["ئاگادارم", "بکەرەوە"], ["بیرخەرەوە"], ["بیرخستنەوە"],
+        ["bine", "bira", "min"], ["bira", "min", "bine"], ["bina", "min", "bine"], ["binin", "bira", "min"],
+        ["بینە", "بیرا", "من"], ["بیرا", "من", "بینە"], ["بینە", "بیرا", "من", "ڤە"],
+    ]
+    private static let wakeWords: Set = ["ئۆڤانیا", "ovanya", "برادەر", "bradar"]
+    private static let daily: [[String]] = [
+        ["ڕۆژانە"], ["هەموو", "ڕۆژێک"], ["هەموو", "ڕۆژێ"], ["هەموو", "ڕۆژ"], ["هەر", "ڕۆژێک"],
+        ["rojane"], ["her", "roj"], ["her", "roje"], ["هەر", "ڕۆژ"],
+    ]
+    private static let weekly: [[String]] = [
+        ["هەفتانە"], ["هەموو", "هەفتەیەک"], ["هەموو", "هەفتەیێک"], ["هەر", "هەفتەیەک"],
+        ["heftane"], ["her", "hefte"], ["her", "heftî"],
+    ]
+    /// Plural parts of the day mean "every morning", "every evening".
+    private static let dailyPeriods: [String: Period] = [
+        "بەیانیان": .morning, "ئێواران": .evening, "شەوان": .night, "sibehan": .morning, "evaran": .evening,
+    ]
+    private static let periodPhrases: [([String], Period)] = [
+        (["دوای", "نیوەڕۆ"], .evening), (["پاش", "نیوەڕۆ"], .evening), (["pisti", "nivro"], .evening),
+        (["sibe", "zu"], .morning),
+    ]
+    private static let periods: [String: Period] = [
+        "بەیانی": .morning, "بەیانیی": .morning, "سپێدێ": .morning, "sibehe": .morning, "sibeh": .morning,
+        "نیوەڕۆ": .noon, "نیوەڕۆی": .noon, "nivro": .noon,
+        "ئێوارە": .evening, "ئێوارێ": .evening, "ئێوارەی": .evening, "ئێڤارێ": .evening, "evare": .evening, "evar": .evening,
+        "شەو": .night, "شەوی": .night, "شەڤ": .night, "شەڤێ": .night, "sev": .night, "seve": .night,
+    ]
+    private static let days: [String: Int] = [
+        "ئەمڕۆ": 0, "iro": 0, "ئیرۆ": 0,
+        "سبەی": 1, "سبەینێ": 1, "سبەینی": 1, "sibe": 1, "سوبەهی": 1, "سبێ": 1,
+        "دووسبەی": 2, "dusibe": 2,
+    ]
+    private static let weekdays: [(String, Int)] = [  // Calendar weekday: 1 = Sunday
+        ("یەکشەممە", 1), ("دووشەممە", 2), ("سێشەممە", 3), ("چوارشەممە", 4), ("پێنجشەممە", 5), ("هەینی", 6), ("جومعە", 6), ("شەممە", 7),
+        ("yeksem", 1), ("dusem", 2), ("sesem", 3), ("carsem", 4), ("pencsem", 5), ("ini", 6), ("semi", 7),
+    ]
+    private static let clockMarkers: Set = [
+        "سەعات", "سەعاتی", "کاتژمێر", "کاتژمێری", "سەعەت", "ساعەت", "ساعەتا", "سەعەتا",
+        "saet", "saeta", "seet", "seeta", "demjimer", "demjimera",
+    ]
+    private static let relativePrepositions: Set = ["دوای", "پاش", "لەدوای", "لەپاش", "pisti", "pas", "di"]
+    private static let connectors: Set = ["کە", "بۆ", "لە", "و", "تا", "ku", "ji", "bo", "u", "de", "دا"]
+    private static let numberWords: [String: Int] = [
+        "سفر": 0, "یەک": 1, "دوو": 2, "دو": 2, "سێ": 3, "چوار": 4, "چار": 4, "پێنج": 5, "شەش": 6, "حەوت": 7, "حەفت": 7,
+        "هەشت": 8, "نۆ": 9, "نەه": 9, "دە": 10, "دەه": 10, "یازدە": 11, "دوازدە": 12, "سیازدە": 13, "چواردە": 14,
+        "پازدە": 15, "شازدە": 16, "حەڤدە": 17, "هەژدە": 18, "نۆزدە": 19, "بیست": 20, "سی": 30, "چل": 40, "پەنجا": 50,
+        "yek": 1, "du": 2, "se": 3, "car": 4, "penc": 5, "ses": 6, "heft": 7, "hest": 8, "neh": 9, "deh": 10,
+        "yazdeh": 11, "diwanzdeh": 12, "dwanzdeh": 12, "sezdeh": 13, "cardeh": 14, "panzdeh": 15, "sanzdeh": 16,
+        "hivdeh": 17, "hejdeh": 18, "nozdeh": 19, "bist": 20, "si": 30, "cil": 40, "penci": 50,
+    ]
+
+    /// Normalised words: Arabic letter forms mapped to Kurdish, Latin folded to plain letters (ê → e, ş → s).
+    static func words(_ text: String) -> (raw: [String], keys: [String]) {
+        var text = text.lowercased()
+        for (from, to) in ["ي": "ی", "ى": "ی", "ك": "ک", "ة": "ە", "\u{200C}": "", "\u{0640}": "", "٫": ":"] {
+            text = text.replacingOccurrences(of: from, with: to)
+        }
+        var raw = text.split { $0.isWhitespace || ($0.isPunctuation && $0 != ":") }.map(String.init)
+        // "یەک شەممە" → "یەکشەممە"
+        var i = 0
+        while i + 1 < raw.count {
+            if raw[i + 1].hasPrefix("شەممە"), ["یەک", "دوو", "سێ", "چوار", "پێنج"].contains(raw[i]) {
+                raw[i] += raw.remove(at: i + 1)
+            }
+            i += 1
+        }
+        let keys = raw.map { word in
+            word.unicodeScalars.first.map { $0.value < 0x0600 } == true
+                ? word.folding(options: .diacriticInsensitive, locale: nil) : word
+        }
+        return (raw, keys)
+    }
+
+    static func number(_ word: String) -> Int? {
+        var word = word
+        for _ in 0..<2 {
+            let digits = word.compactMap(\.wholeNumberValue)
+            if !word.isEmpty, digits.count == word.count, digits.count <= 2 { return digits.reduce(0) { $0 * 10 + $1 } }
+            if let value = numberWords[word] { return value }
+            // ezafe or case ending: "٥ی", "پێنجی", "pence"
+            guard word.count > 1, let last = word.last, "یێەea".contains(last) else { return nil }
+            word.removeLast()
+        }
+        return nil
+    }
+
+    private static func weekday(_ word: String) -> Int? {
+        weekdays.first { name, _ in
+            word == name || (word.hasPrefix(name) && ["یەک", "ێک", "ی", "ان", "e", "an"].contains(String(word.dropFirst(name.count))))
+        }?.1
+    }
+
+    private static func unitSeconds(_ word: String) -> TimeInterval? {
+        if ["خولەک", "دەقیقە", "دەقە", "deq"].contains(where: word.hasPrefix) { return 60 }
+        if ["سەعات", "کاتژمێر", "سەعەت", "ساعەت", "saet", "seet", "demjimer"].contains(where: word.hasPrefix) { return 3600 }
+        return nil
+    }
+
+    private static func clock(_ word: String) -> (Int, Int?)? {
+        let parts = word.split(separator: ":").map(String.init)
+        guard (1...2).contains(parts.count), let hour = number(parts[0]), (0...23).contains(hour) else { return nil }
+        if parts.count == 1 { return (hour, nil) }
+        guard let minute = number(parts[1]), (0...59).contains(minute) else { return nil }
+        return (hour, minute)
+    }
+
+    /// nil means the sentence isn't a reminder request.
+    static func parse(_ text: String, now: Date = .now, calendar: Calendar = .current) -> ReminderRequest? {
+        let (raw, w) = words(text)
+        var used = Set<Int>()
+        func free(_ i: Int) -> String? { w.indices.contains(i) && !used.contains(i) ? w[i] : nil }
+        func take(_ phrases: [[String]]) -> Bool {
+            for phrase in phrases where phrase.count <= w.count {
+                for i in 0...(w.count - phrase.count) where (i..<i + phrase.count).allSatisfy({ free($0) != nil })
+                    && Array(w[i..<i + phrase.count]) == phrase {
+                    used.formUnion(i..<i + phrase.count)
+                    return true
+                }
+            }
+            return false
+        }
+        guard take(triggers) else { return nil }
+        used.formUnion(w.indices.filter { wakeWords.contains(w[$0]) })
+
+        var frequency = Reminder.Frequency.once
+        if take(daily) { frequency = .daily } else if take(weekly) { frequency = .weekly }
+
+        var period: Period?
+        for (phrase, value) in periodPhrases where take([phrase]) { period = value }
+        for i in w.indices where free(i) != nil {
+            if let value = dailyPeriods[w[i]] { period = value; frequency = .daily; used.insert(i) }
+            else if let value = periods[w[i]] { period = value; used.insert(i) }
+        }
+
+        var dayOffset: Int?
+        if let i = w.indices.first(where: { free($0).flatMap { days[$0] } != nil }) { dayOffset = days[w[i]]; used.insert(i) }
+        var weekdayNumber: Int?
+        if let i = w.indices.first(where: { free($0).flatMap(weekday) != nil }) {
+            weekdayNumber = weekday(w[i])
+            used.insert(i)
+            if let before = free(i - 1), ["هەموو", "هەر", "her"].contains(before) { used.insert(i - 1); frequency = .weekly }
+        }
+
+        // "سەعات ٥", "کاتژمێر ٩:٣٠", "سەعات پێنج و نیو", "٥ی ئێوارە"
+        var hour: Int?, minute = 0
+        for i in w.indices where free(i) != nil {
+            let marker = clockMarkers.contains(w[i])
+            let j = marker ? i + 1 : i
+            guard let token = free(j), let (h, m) = clock(token) else { continue }
+            if !marker {
+                let next = w.indices.contains(j + 1) ? w[j + 1] : ""
+                guard token.contains(":") || periods[next] != nil || dailyPeriods[next] != nil else { continue }
+            }
+            hour = h
+            minute = m ?? 0
+            used.formUnion(i...j)
+            if marker, let before = free(i - 1), ["لە", "di"].contains(before) { used.insert(i - 1) }
+            var k = j + 1
+            if m == nil, let and = free(k), ["و", "u"].contains(and), let next = free(k + 1) {
+                if ["نیو", "niv", "نیڤ"].contains(next) { minute = 30; used.formUnion(k...k + 1); k += 2 }
+                else if ["چارەک", "caryek"].contains(next) { minute = 15; used.formUnion(k...k + 1); k += 2 }
+                else if var n = number(next), n < 60 {
+                    var end = k + 1
+                    if n % 10 == 0, let and2 = free(k + 2), ["و", "u"].contains(and2), let units = free(k + 3).flatMap(number), units < 10 {
+                        n += units
+                        end = k + 3
+                    }
+                    if let unit = free(end + 1), unitSeconds(unit) == 60 { end += 1 }
+                    minute = n
+                    used.formUnion(k...end)
+                    k = end + 1
+                }
+            }
+            if let after = free(k), ["دا", "de"].contains(after) { used.insert(k) }
+            break
+        }
+
+        // "دوای ١٠ خولەک", "دوو سەعاتی تر", "نیو سەعاتی تر", "piştî 10 deqeyan"
+        var interval: TimeInterval?
+        for i in w.indices where hour == nil && free(i) != nil {
+            guard let unit = unitSeconds(w[i]) else { continue }
+            var start = i, end = i, amount: Double
+            if let before = free(i - 1), let n = number(before) { amount = Double(n); start -= 1 }
+            else if let before = free(i - 1), ["نیو", "niv"].contains(before) { amount = 0.5; start -= 1 }
+            else if w[i].hasSuffix("ێک") { amount = 1 }
+            else { continue }
+            let preposition = free(start - 1).map(relativePrepositions.contains) == true
+            let later = free(i + 1).map(["تر", "دیکە", "تریش"].contains) == true
+            guard preposition || later || unit == 60 else { continue }
+            if preposition { start -= 1; if free(start - 1) == "لە" { start -= 1 } }
+            if later { end += 1 }
+            if let after = free(end + 1), ["دا", "de"].contains(after) { end += 1 }
+            interval = amount * unit
+            used.formUnion(start...end)
+            break
+        }
+
+        var words = w.indices.filter { !used.contains($0) }.map { raw[$0] }
+        while let first = words.first, connectors.contains(first) { words.removeFirst() }
+        while let last = words.last, connectors.contains(last) { words.removeLast() }
+        let title = words.isEmpty ? "بیرخستنەوە" : words.joined(separator: " ")
+
+        var date: Date?
+        if let interval {
+            date = now.addingTimeInterval(interval)
+        } else if let hour {
+            let hours: [Int]
+            switch period {
+            case .morning: hours = [hour == 12 ? 0 : hour]
+            case .noon: hours = [hour < 12 ? hour + 12 : hour]
+            case .evening: hours = [hour < 12 ? hour + 12 : hour]
+            case .night: hours = [hour == 12 ? 0 : (6..<12).contains(hour) ? hour + 12 : hour]
+            case nil where hour == 0 || hour > 12: hours = [hour]
+            case nil where dayOffset != nil || weekdayNumber != nil:
+                // shortcut: no part of the day on a named day means daytime (7–11 morning, 12–6 afternoon)
+                hours = [(7...12).contains(hour) ? hour : hour + 12]
+            case nil: hours = [hour % 12, hour % 12 + 12]  // soonest of the two
+            }
+            date = hours.compactMap { h -> Date? in
+                if let dayOffset {
+                    let day = calendar.date(byAdding: .day, value: dayOffset, to: calendar.startOfDay(for: now))!
+                    return calendar.date(bySettingHour: h, minute: minute, second: 0, of: day).flatMap { $0 > now ? $0 : nil }
+                }
+                var fields = DateComponents(hour: h, minute: minute)
+                fields.weekday = weekdayNumber
+                return calendar.nextDate(after: now, matching: fields, matchingPolicy: .nextTime)
+            }.min()
+        }
+        return ReminderRequest(title: title, date: date, frequency: frequency)
     }
 }
