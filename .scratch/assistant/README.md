@@ -118,6 +118,23 @@ Manager's decision: fixed answers only, no model for now. `QuickAnswer.answer(qu
 2. After the wake word, call `QuickAnswer.answer(text, place: lastLocation)` first. If it returns nil, say something like «ببورە، ئێستا ناتوانم وەڵامی ئەمە بدەمەوە.» ("Sorry, I can't answer that yet.").
 3. Location for prayer times (optional): `CLLocationManager` with "when in use" permission and an `NSLocationWhenInUseUsageDescription` in Info.plist (Kurdish text). Pass the `(latitude, longitude)` tuple. Without it, prayer times are given for Erbil and say so.
 
+## Phone commands · 2026-12-14 (Mac)
+
+Same path: `QuickAnswer.answer(text)` now returns a `Reply` (text to say, plus an optional `action`). Commands are understood in Sorani, Badini (Arabic script) and Kurmanji (Latin). The reply is in Sorani, or in Kurmanji for Latin input.
+
+| Command | Examples | Reply · action |
+| --- | --- | --- |
+| Torch on/off | چراکە هەڵکە · لایتێ ڤەمرینە · Çirayê veke | چراکە داگیرسا. · `.torch(on:)` |
+| Brighter/darker | شاشەکە ڕووناکتر بکە · روناهیێ کێم بکە · Ronahiyê zêde bike | شاشەکە ڕووناکتر کرا. · `.brightness(up:)`, ±25% |
+| Repeat that | دووبارەی بکەرەوە · چیت گوت؟ · جارەکا دی بێژە · Dubare bike | the last reply again (`QuickAnswer.lastReply`) |
+| Battery | پاتری چەندی ماوە؟ | پاترییەکەت لە سەدا ٨٧ی ماوە. (iPhone only) |
+| Stop | بوەستە · بەسە · Raweste | باشە. · `.stop` (only in short sentences, ≤ 3 words) |
+
+- `Action.perform()` (UIKit only, main thread) switches the torch and changes screen brightness. It returns a Kurdish error sentence if that fails. `.stop` is for the app: stop speaking and listening.
+- "Repeat" only triggers in short sentences (≤ 4 words), so «دووبارە بیرم بخەرەوە…» goes to reminders.
+- **Tests:** 31 command tests added to [tests/main.swift](tests/main.swift), including order-dependent "repeat" and two must-not-match sentences. **73/73 pass** on the Mac. Torch and brightness can only really be tried on the iPhone.
+- **Hook-up:** `if let reply = QuickAnswer.answer(text, place: loc) { speak(reply.text); if reply.action == .stop { stopSpeakingAndListening() } else if let error = reply.action?.perform() { speak(error) } }`. Set `QuickAnswer.lastReply` when other features speak, so "repeat" covers them too.
+
 ## Approvals needed (one list)
 
 1. Model: `qwen3.5-2b-sorani-q4_k_m.gguf`, from huggingface.co/SoftMaxRD/Qwen3.5-2B-Kurdish-Sorani, 1.29 GB.

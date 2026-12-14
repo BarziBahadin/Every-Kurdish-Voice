@@ -57,10 +57,53 @@ let cases: [(String, String?, Date, QuickAnswer.Place?)] = [
 
 var failed = 0
 for (question, expected, date, place) in cases {
-    let answer = QuickAnswer.answer(question, now: date, place: place, timeZone: baghdad)
+    let answer = QuickAnswer.answer(question, now: date, place: place, timeZone: baghdad)?.text
     let ok = expected.map { answer?.contains($0) ?? false } ?? (answer == nil)
     if !ok { failed += 1 }
     print(ok ? "✓" : "✗", question, "→", answer ?? "nil")
+}
+
+// Phone commands: (said, expected reply text, expected action). Order matters for "repeat".
+typealias A = QuickAnswer.Action
+QuickAnswer.lastReply = nil
+let commands: [(String, String, A?)] = [
+    ("دووبارەی بکەرەوە", "هێشتا هیچم نەگوتووە", nil),
+    ("چراکە هەڵکە", "چراکە داگیرسا", .torch(on: true)),
+    ("لایتەکە داگیرسێنە", "چراکە داگیرسا", .torch(on: true)),
+    ("فلاشەکە هەڵبکە", "چراکە داگیرسا", .torch(on: true)),
+    ("چراکە بکوژێنەوە", "چراکە کوژایەوە", .torch(on: false)),
+    ("لایتەکە دابخە", "چراکە کوژایەوە", .torch(on: false)),
+    ("چرایێ هەلکە", "چراکە داگیرسا", .torch(on: true)),          // Badini
+    ("لایتێ ڤەمرینە", "چراکە کوژایەوە", .torch(on: false)),        // Badini
+    ("Çirayê veke", "Çira hate vêxistin", .torch(on: true)),
+    ("Çirayê vemirîne", "Çira hate girtin", .torch(on: false)),
+    ("شاشەکە ڕووناکتر بکە", "ڕووناکتر کرا", .brightness(up: true)),
+    ("ڕووناکی زیاد بکە", "ڕووناکتر کرا", .brightness(up: true)),
+    ("ڕووناکی شاشەکە کەم بکەرەوە", "تاریکتر کرا", .brightness(up: false)),
+    ("روناهیێ زێدە بکە", "ڕووناکتر کرا", .brightness(up: true)),     // Badini
+    ("روناهیێ کێم بکە", "تاریکتر کرا", .brightness(up: false)),      // Badini
+    ("Ronahiyê zêde bike", "Ekran ronîtir bû", .brightness(up: true)),
+    ("Ekranê tarîtir bike", "Ekran tarîtir bû", .brightness(up: false)),
+    ("پاتری چەندی ماوە؟", "", nil),   // Mac has no battery reading: must not crash; iPhone answers
+    ("کاتژمێر چەندە؟", "ئێستا کاتژمێر", nil),
+    ("دووبارەی بکەرەوە", "ئێستا کاتژمێر", nil),
+    ("چیت گوت؟", "ئێستا کاتژمێر", nil),
+    ("جارەکا دی بێژە", "ئێستا کاتژمێر", nil),                       // Badini
+    ("Dubare bike", "ئێستا کاتژمێر", nil),
+    ("بوەستە", "باشە", .stop),
+    ("بەسە", "باشە", .stop),
+    ("ڕاوەستە", "باشە", .stop),
+    ("Raweste", "Baş e", .stop),
+    ("Bes e", "Baş e", .stop),
+    ("دووبارەی بکەرەوە", "ئێستا کاتژمێر", nil),                     // "stop" is not what gets repeated
+    ("دووبارە بیرم بخەرەوە کە دەرمانەکەم بخۆم", "", nil),          // a reminder, not "repeat": must not be fixed
+    ("ئەو پیاوە لە بەردەم دەرگاکە ڕاوەستا و ماوەیەکی زۆر چاوەڕێی کرد", "", nil), // long sentence, not "stop"
+]
+for (said, expected, action) in commands {
+    let reply = QuickAnswer.answer(said, now: now, timeZone: baghdad)
+    let ok = expected.isEmpty ? (said.contains("پاتری") || reply == nil) : (reply?.text.contains(expected) ?? false) && reply?.action == action
+    if !ok { failed += 1 }
+    print(ok ? "✓" : "✗", said, "→", reply.map { "\($0.text) \($0.action.map { "\($0)" } ?? "")" } ?? "nil")
 }
 
 // Prayer times for Erbil against an independent timetable (pray.zone, 18 Dec 2025: 05:37 12:02 14:34 16:52 18:19).
@@ -70,5 +113,5 @@ let computed = QuickAnswer.prayerTimes(on: ISO8601DateFormatter().date(from: "20
 for (r, c) in zip(reference, computed) where abs(r - c) * 60 > 2 { failed += 1; print("✗ prayer time off by \(Int(abs(r - c) * 60)) min") }
 print("Erbil 18 Dec 2025 computed:", computed.map { String(format: "%d:%02d", Int($0), Int((($0 - Double(Int($0))) * 60).rounded())) })
 
-print("\(cases.count + 5 - failed)/\(cases.count + 5) passed")
+print("\(cases.count + commands.count + 5 - failed)/\(cases.count + commands.count + 5) passed")
 exit(failed == 0 ? 0 : 1)
