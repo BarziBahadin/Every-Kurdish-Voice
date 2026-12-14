@@ -118,7 +118,7 @@ private struct DictationView: View {
                             if dictation.threshold != nil {
                                 Button("Delete voice level", role: .destructive) { dictation.threshold = nil }
                             }
-                            Toggle("Stop after 1.2 seconds of quiet", isOn: $dictation.stopOnPause)
+                            Toggle("Stop after 3 seconds of quiet", isOn: $dictation.stopOnPause)
                             Toggle("Keep recording when locked or in another app", isOn: $continueRecording)
                             Button("New conversation") { reminders.newConversation(); dictation.reset() }
                         } label: { Label("Reminders and conversation", systemImage: "bell") }
@@ -310,7 +310,7 @@ private struct DictationView: View {
                         .padding(.horizontal)
                 }
                 if dictation.stopOnPause {
-                    Text("Stops after 1.2 seconds of quiet.").foregroundStyle(.secondary)
+                    Text("Stops after 3 seconds of quiet.").foregroundStyle(.secondary)
                 }
                 Text("Speak for up to \(DictationSession.limit) seconds.")
                     .foregroundStyle(.secondary)

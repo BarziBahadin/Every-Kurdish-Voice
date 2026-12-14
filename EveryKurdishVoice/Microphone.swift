@@ -294,6 +294,9 @@ struct SpeechWindow {
             }
         }
         assert(audio.current.count < 96_000 || voiced < 2400)
-        return hasSpeech && quiet >= 19_200
+        return hasSpeech && quiet >= Self.endPause
     }
+
+    /// Silence that ends a recording: 3 s, so older speakers can pause to think (owner, 2026-12-14).
+    static let endPause = 3 * 16_000
 }

@@ -23,3 +23,24 @@ The model is [Amin-khattab/sorani-zipformer2-streaming](https://huggingface.co/A
   - The final text arrives ~45 ms after speech ends, well inside the 800 ms target.
   - [Log](iphone-live-replay-1.txt). There was **only 1 valid run:** reruns were killed with signal 9 or 15 right after launch, before any output. Another session may be using the phone. Rerun this once the phone is free.
 - **Not measured yet:** first-word latency against the reference, the live microphone path, and the 3 s pause before final text.
+
+## Accuracy gap, Mac (14 Dec)
+
+All rows are on the same 20 FLEURS Sorani dev clips, scored with `evals/asr/score.py`.
+
+| Setup | CER | WER | Speed (× real time) |
+| --- | ---: | ---: | ---: |
+| Live model, INT8, greedy | 10.65% | **36.98%** | 0.04–0.08 Mac, 0.12 iPhone |
+| Live model, INT8, beam 4 ([`mac-int8-beam4.json`](mac-int8-beam4.json)) | 10.58% | 35.52% | 0.18 Mac (4× slower) |
+| Live model, with Arabic ك/ي folded to Kurdish ک/ی | 10.42% | — | — |
+| OmniASR CTC, final only (iPhone, 2026-12-13) | **8.51%** | 47.20% | 1.6 s per 5.5 s clip, 1.5 GB peak |
+
+- **The two models win on different measures.** The live model gets about 10 fewer words wrong per 100 (37% vs 47%). The CTC model gets fewer characters wrong. So the "gap" is in spelling detail, not whole words.
+- **Beam search isn't worth it:** it improves CER by 0.07 points and is 4× slower.
+- **The letter mismatch isn't the cause:** folding ك/ي changes CER by only 0.2 points.
+- **Rejected: a CTC second pass for the final text.** It would add about 1.6 s and 1.5 GB to each final, against the 800 ms target and the 227 MB the live model uses.
+- **Remaining fix without training:** a Kurdish spelling pass on the final text. The app already has a `Spelling` dictionary for this. Measure it on these clips before shipping.
+
+## End-of-speech pause
+
+As of 14 Dec, a recording ends after **3 s** of quiet (`SpeechWindow.endPause`). It was 1.2 s. The owner asked for this so older speakers can pause. Live words still update during the pause. Final text therefore lands about 3 s after the last word, which is a deliberate trade against the 800 ms target.
