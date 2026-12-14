@@ -33,3 +33,11 @@ Keep every test clip out of training, and add noise and phone-band copies to the
 
 1. Download Common Voice Sorani and Kurmanji with a free Mozilla Data Collective account. Only the owner can sign in.
 2. Decide on spoken replies: keep the non-commercial voices for personal use only and leave them out of the entry, or turn them off.
+
+## Licence request (2026-12-14)
+
+The owner will ask Amin-khattab for an Apache-2.0 or MIT licence, in a discussion on https://huggingface.co/Amin-khattab/sorani-zipformer2-streaming. **Posted:** not yet, so add the date here once the owner confirms it. Until there's a reply, the model stays in use. If no reply arrives, the entry will say plainly:
+- the model page lists no licence;
+- we asked the developer and got no reply;
+- the model is used for research and the demo, with full credit;
+- every other part of the entry is Apache-2.0, CC BY or CC0.
