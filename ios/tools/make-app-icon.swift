@@ -1,3 +1,4 @@
+// Superseded 2026-12-14: the app icon is now F3 Three waves, made by docs/design/icons/src/appicon.py. Running this overwrites it.
 // Draws the app icon in code: a Kurdish sun behind a speech bubble with a voice wave.
 // Run on the Mac: swift tools/make-app-icon.swift
 // Writes light, dark and tinted 1024 px PNGs into the AppIcon set; Xcode makes every other size from them.
