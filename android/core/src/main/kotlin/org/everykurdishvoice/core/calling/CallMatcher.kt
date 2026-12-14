@@ -72,9 +72,32 @@ object CallMatcher {
     fun word(word: String, isRoot: String): Boolean =
         word.startsWith(isRoot) && word.removePrefix(isRoot) in endings
 
-    fun isCall(text: String) = words(text).any { w -> callWords.any { w.startsWith(normalize(it)) } }
+    fun isCall(text: String): Boolean {
+        if (isReminder(text)) return false
+        val said = words(text).filter { w -> callWords.any { w.startsWith(normalize(it)) } }
+        // «بانگ» is also the call to prayer («بانگی ئێوارە»): it counts only with a person or number.
+        if (said.isNotEmpty() && said.all { it.startsWith("بانگ") }) return role(text) != null || number(text) != null
+        return said.isNotEmpty()
+    }
 
-    fun isHelp(text: String) = words(text).any { w -> helpWords.any { w.startsWith(normalize(it)) } }
+    /** Words that mean "help" in general; «یارمەتی دایکم بدەم» ("help mum") is not an emergency. */
+    private val generalHelpWords = listOf("یارمەتی", "هاریکاری", "ئالیکاری", "alîkarî", "alikari", "arîkarî")
+
+    /** A reminder sentence belongs to Reminders, even if it mentions phoning or helping someone. */
+    private val reminderWords = listOf("بیرم بخەرەوە", "بیرم بێنەرەوە", "بیرم بهێنەرەوە", "ئاگادارم بکەرەوە", "bîne bîra", "bîra min", "بینە بیرا")
+
+    fun isReminder(text: String): Boolean {
+        val said = words(text).joinToString(" ")
+        return reminderWords.any { normalize(it) in said }
+    }
+
+    fun isHelp(text: String): Boolean {
+        if (isReminder(text)) return false
+        val help = words(text).filter { w -> helpWords.any { w.startsWith(normalize(it)) } }
+        if (help.isEmpty()) return false
+        val strong = help.any { w -> generalHelpWords.none { w.startsWith(normalize(it)) } }
+        return strong || role(text) == null
+    }
 
     fun isWhatsApp(text: String) = words(text).any { w -> whatsAppWords.any { w.startsWith(it) } }
 

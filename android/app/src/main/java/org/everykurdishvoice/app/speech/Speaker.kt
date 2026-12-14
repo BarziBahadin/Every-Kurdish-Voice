@@ -25,8 +25,9 @@ class Speaker(private val voicesDir: File, private val scope: CoroutineScope) {
     private val _speaking = MutableStateFlow(false)
     val speaking: StateFlow<Boolean> = _speaking
 
+    /** Starts speaking [text]; join the returned job to wait until it has been said (or stopped). */
     @Synchronized
-    fun speak(text: String) {
+    fun speak(text: String): Job {
         stop()
         _speaking.value = true
         lateinit var self: Job
@@ -44,6 +45,7 @@ class Speaker(private val voicesDir: File, private val scope: CoroutineScope) {
             }
         }
         job = self
+        return self
     }
 
     @Synchronized

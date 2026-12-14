@@ -26,21 +26,28 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
 
     /** null when the question is not a fixed one. [place] defaults to Erbil for prayer times. */
     fun answer(question: String, now: ZonedDateTime = ZonedDateTime.now(), place: Place? = null): Reply? {
-        val q = normalize(question)
-        val kurmanji = q.any { (it in 'a'..'z' && it != 'x') || it in "çêîşû" }
-        val has = { words: List<String> -> words.any { it in q } }
-        val wordCount = q.split(' ').count { it.isNotEmpty() }
-        if (wordCount <= 4 && has(listOf("دووبارە", "دوبارە", "چیت گوت", "چیت وت", "جارێکی تر بیڵێ", "جارەکا دی", "dubare", "careke din", "te çi got"))) {
-            return Reply(lastReply ?: if (kurmanji) "Min hîn tiştek negotiye." else "هێشتا هیچم نەگوتووە.")
-        }
-        val reply = command(q, wordCount, has, kurmanji) ?: fixedText(q, has, kurmanji, now, place)?.let { Reply(it) }
+        val reply = peek(question, now, place)
         if (reply != null && reply.action != Action.Stop) lastReply = reply.text
         return reply
     }
 
-    private fun command(q: String, wordCount: Int, has: (List<String>) -> Boolean, kurmanji: Boolean): Reply? {
+    /** The reply [answer] would give, without remembering it: for routing checks. */
+    fun peek(question: String, now: ZonedDateTime = ZonedDateTime.now(), place: Place? = null): Reply? {
+        val q = normalize(question)
+        val words = q.split(' ').filter { it.isNotEmpty() }.toSet()
+        // The Kurmanji recogniser writes Latin letters; a lone "x" is the times sign, not a letter.
+        val kurmanji = words.any { w -> w != "x" && w.any { it in 'a'..'z' || it in "çêîşû" } }
+        val has = { phrases: List<String> -> phrases.any { it in q } }
+        val hasWord = { list: List<String> -> list.any { it in words } }
+        if (has(REPEAT)) return Reply(lastReply ?: if (kurmanji) "Min hîn tiştek negotiye." else "هێشتا هیچم نەگوتووە.")
+        return command(words.size, has, hasWord, kurmanji) ?: fixedText(q, has, kurmanji, now, place)?.let { Reply(it) }
+    }
+
+    private fun command(wordCount: Int, has: (List<String>) -> Boolean, hasWord: (List<String>) -> Boolean, kurmanji: Boolean): Reply? {
         val ok = if (kurmanji) "Baş e." else "باشە."
-        if (wordCount <= 3 && has(listOf("بوەستە", "ڕاوەستە", "راوەستە", "وەستە", "بەسە", "بێدەنگ بە", "بێدەنگبە", "raweste", "bisekine", "bes e", "bêdeng be"))) {
+        if (wordCount <= 3 && (hasWord(listOf("بوەستە", "ڕاوەستە", "راوەستە", "وەستە", "بەسە", "بێدەنگبە", "raweste", "bisekine")) ||
+                has(listOf("بێدەنگ بە", "bes e", "bêdeng be")))
+        ) {
             return Reply(ok, Action.Stop)
         }
         if (has(listOf("چرا", "لایت", "فلاش", "گڵۆپ", "çira", "fener", "flaş", "lampe"))) {
@@ -52,10 +59,11 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
             }
         }
         if (has(listOf("ڕووناکی", "رووناکی", "روناکی", "روناهی", "ڕووناهی", "شاشە", "ronahî", "ronahiy", "ekran"))) {
-            if (has(listOf("زیاد", "ڕووناکتر", "روناکتر", "زێدە", "زیدە", "بەرز", "zêde", "ronîtir", "bilind"))) {
+            // "Brighter" first: «کەمێک زیاتر» (a bit more) contains «کەم» (less).
+            if (has(listOf("زیاد", "زیاتر", "ڕووناکتر", "روناکتر", "زێدە", "زیدە", "بەرز", "zêde", "ronîtir", "bilind"))) {
                 return Reply(if (kurmanji) "Ekran ronîtir bû." else "شاشەکە ڕووناکتر کرا.", Action.Brightness(true))
             }
-            if (has(listOf("کەم", "کێم", "تاریکتر", "نزم", "kêm", "tarîtir", "nizm"))) {
+            if (hasWord(listOf("کەم", "کێم", "kêm")) || has(listOf("کەمتر", "تاریکتر", "نزم", "tarîtir", "nizm"))) {
                 return Reply(if (kurmanji) "Ekran tarîtir bû." else "شاشەکە تاریکتر کرا.", Action.Brightness(false))
             }
         }
@@ -64,24 +72,30 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
 
     private fun fixedText(q: String, has: (List<String>) -> Boolean, kurmanji: Boolean, now: ZonedDateTime, place: Place?): String? {
         if (has(listOf("چی دەتوانیت", "چیت پێدەکرێت", "چی دەزانیت", "چ دەکەیت", "یارمەتیم بدە", "tu dikarî çi", "çi dikarî", "tu çi dizanî"))) {
-            return if (kurmanji) "Ez dikarim saet, dîrok, roj, demên nimêjê, bataryayê û hesabên hêsan ji te re bibêjim."
-            else "دەتوانم کاتژمێر، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم."
+            return if (kurmanji) "Ez dikarim saet, dîrok, roj, demên nimêjê, bataryayê û hesabên hêsan ji te re bibêjim. " +
+                "Herwiha çirayê vêxim, ekranê ronîtir an tarîtir bikim û gotina xwe dubare bikim."
+            else "دەتوانم کاتژمێر، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. " +
+                "هەروەها چرا هەڵدەکەم، شاشە ڕووناکتر یان تاریکتر دەکەم و قسەکەم دووبارە دەکەمەوە."
         }
-        if (has(listOf("بانگ", "نوێژ", "nimêj", "bang", "ezan"))) return prayerAnswer(q, kurmanji, now, place)
+        // «بانگ» / "bang" also means "call (someone)": only prayer times when asked when, or a prayer is named.
+        if (has(listOf("نوێژ", "nimêj", "ezan")) ||
+            has(listOf("بانگ", "bang")) && (has(listOf("کەی", "کات", "چەند", "kengî", "çend", "saet", "dem")) || prayerIndex(q) != null)
+        ) return prayerAnswer(q, kurmanji, now, place)
         if (has(listOf("پاتری", "باتری", "شەحن", "شارژ", "batarya", "şarj"))) {
             val level = battery() ?: return null
             return if (kurmanji) "Bataryaya te ji sedî $level e." else "پاترییەکەت لە سەدا ${digits(level)}ی ماوە."
         }
         arithmetic(q)?.let { result ->
-            if (result.isEmpty()) return if (kurmanji) "Li sifirê nayê parvekirin." else "بە سفر دابەش ناکرێت."
-            return if (kurmanji) "Dike $result." else "دەکاتە ${sorani(result)}."
+            if (!result.isFinite()) return if (kurmanji) "Li sifirê nayê parvekirin." else "بە سفر دابەش ناکرێت."
+            val text = BigDecimal(result).setScale(2, RoundingMode.HALF_EVEN).stripTrailingZeros().toPlainString()
+            return if (kurmanji) "Dike $text." else "دەکاتە ${sorani(text)}."
         }
-        if (has(listOf("کۆچی", "هیجری", "مانگی")) && has(listOf("بەروار", "چەندە", "چەندی")) || has(listOf("hicrî", "hîcrî"))) {
+        if (has(listOf("کۆچی", "هیجری", "hicrî", "hîcrî"))) {
             val (day, month, year) = hijri(now.toLocalDate())
             return if (kurmanji) "Îro bi hicrî $day ${HIJRI_MONTHS_KURMANJI[month - 1]} $year e."
             else "ئەمڕۆ بە کۆچی ${digits(day)}ی ${HIJRI_MONTHS[month - 1]}ی ${digits(year)}ە."
         }
-        if (has(listOf("کوردی")) && has(listOf("بەروار", "ساڵ", "چەندە", "چەندی")) || has(listOf("dîroka kurdî", "bi kurdî"))) {
+        if (has(listOf("کوردی")) && has(listOf("بەروار", "ساڵ")) || has(listOf("dîroka kurdî", "sala kurdî"))) {
             val day = KurdishDate.of(now.toLocalDate())
             val month = KURDISH_MONTHS[day.month - 1]
             return if (kurmanji) "Îro ${day.day} $month, sala kurdî ${day.year} e."
@@ -91,13 +105,13 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
         if (has(listOf("چ ڕۆژێکە", "چ ڕۆژە", "کام ڕۆژە", "چ ڕۆژێکی", "çi roj", "kîjan roj"))) {
             return if (kurmanji) "Îro ${KURMANJI_DAYS[weekday]} e." else "ئەمڕۆ ${SORANI_DAYS[weekday]}یە."
         }
-        if (has(listOf("بەروار", "چەندی مانگە", "ئەمڕۆ چەندە", "dîrok", "îro çend"))) {
+        if (has(listOf("بەروار", "چەندی مانگە", "مانگی چەندە", "مانگ چەندە", "ئەمڕۆ چەندە", "dîrok", "îro çend"))) {
             return if (kurmanji) "Îro ${KURMANJI_DAYS[weekday]}, ${now.dayOfMonth} ${KURMANJI_MONTHS[now.monthValue - 1]} ${now.year} e."
             else "ئەمڕۆ ${SORANI_DAYS[weekday]}، ${digits(now.dayOfMonth)} ${SORANI_MONTHS[now.monthValue - 1]} ${digits(now.year)}."
         }
         if (has(listOf("سەعات", "کاتژمێر", "کات چەندە", "saet", "seet", "dem çi"))) {
             val time = clock(now.hour, now.minute, kurmanji)
-            if (kurmanji) return "Niha saet $time e."
+            if (kurmanji) return "Niha saet $time e." // 24-hour: no morning/evening word needed
             val part = when (now.hour) {
                 in 5..11 -> "بەیانییە"
                 in 12..14 -> "نیوەڕۆیە"
@@ -116,13 +130,9 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
             clock(minutes / 60 % 24, minutes % 60, kurmanji)
         }
         val names = if (kurmanji) listOf("Sibê", "Nîvro", "Esr", "Êvar", "Şev") else listOf("بەیانی", "نیوەڕۆ", "عەسر", "ئێوارە", "خەوتنان")
-        val keys = listOf(
-            listOf("بەیانی", "فەجر", "sibê", "spêde"), listOf("نیوەڕۆ", "nîvro"), listOf("عەسر", "esr", "ikindî"),
-            listOf("ئێوارە", "مەغریب", "شێوان", "êvar", "mexrib"), listOf("خەوتنان", "عیشا", "şev", "eşa"),
-        )
         val suffix = if (place != null) "" else if (kurmanji) " (ji bo Hewlêrê)" else " (بۆ هەولێر)"
-        val i = keys.indexOfFirst { k -> k.any { it in q } }
-        if (i >= 0) {
+        val i = prayerIndex(q)
+        if (i != null) {
             return if (kurmanji) "Nimêja ${names[i]} saet ${at(times[i])} e$suffix." else "بانگی ${names[i]} کاتژمێر ${at(times[i])}ە$suffix."
         }
         val list = names.zip(times).joinToString(if (kurmanji) ", " else "، ") { (n, t) -> "$n ${at(t)}" }
@@ -130,6 +140,27 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
     }
 
     companion object {
+        private val REPEAT = listOf(
+            "دووبارەی بکە", "دووبارە بیڵێ", "دووبارە بکە", "دوبارە بکە", "دووبارە بێژە", "دوبارە بێژە", "چیت گوت", "چیت وت",
+            "جارێکی تر بیڵێ", "جارێکی تر بڵێ", "جارەکا دی", "dubare bike", "dubare bibêje", "careke din", "te çi got",
+        )
+
+        // Order everywhere: dawn, noon, afternoon, sunset, night.
+        private val PRAYER_KEYS = listOf(
+            listOf("بەیانی", "فەجر", "sibê", "spêde"), listOf("نیوەڕۆ", "nîvro"), listOf("عەسر", "esr", "ikindî"),
+            listOf("ئێوارە", "مەغریب", "شێوان", "êvar", "mexrib"), listOf("خەوتنان", "عیشا", "şev", "eşa"),
+        )
+        private fun prayerIndex(q: String) = PRAYER_KEYS.indexOfFirst { k -> k.any { it in q } }.takeIf { it >= 0 }
+
+        /** Said when the phone has no torch. */
+        fun torchFailed(kurmanji: Boolean) = if (kurmanji) "Bibore, çira naxebite." else "ببورە، چراکە کار ناکات."
+
+        /** Said when the screen brightness can't be changed (the app is not on screen). */
+        fun brightnessFailed(kurmanji: Boolean) = if (kurmanji) "Bibore, ez nikarim ronahiyê biguherim." else "ببورە، ناتوانم ڕووناکی بگۆڕم."
+
+        /** One step brighter or darker, kept within 5%…100% so the screen never goes black. */
+        fun nextBrightness(from: Double, up: Boolean) = (from + if (up) 0.25 else -0.25).coerceIn(0.05, 1.0)
+
         private val NUMBER_WORDS = mapOf(
             "سفر" to 0.0, "یەک" to 1.0, "دوو" to 2.0, "دو" to 2.0, "سێ" to 3.0, "چوار" to 4.0, "پێنج" to 5.0, "شەش" to 6.0,
             "حەوت" to 7.0, "هەشت" to 8.0, "نۆ" to 9.0, "دە" to 10.0, "یازدە" to 11.0, "دوازدە" to 12.0, "سیازدە" to 13.0,
@@ -150,8 +181,8 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
         )
         private val PLAIN_NUMBER = Regex("""\d+(\.\d+)?""")
 
-        /** «یەک و یەک چەندە؟», "12 × 4 çend e?". The result as text, null if not a sum, "" for division by zero. */
-        fun arithmetic(q: String): String? {
+        /** «یەک و یەک چەندە؟», "12 × 4 çend e?". Null if not a sum; division by zero gives a non-finite number. */
+        fun arithmetic(q: String): Double? {
             if (listOf("چەند", "çend", "=", "دەکات", "dike").none { it in q }) return null
             val spaced = buildString { for (ch in q) if (ch in "+-×*÷/=") append(" $ch ") else append(ch) }
             val numbers = mutableListOf<Double>()
@@ -185,18 +216,18 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
             for ((op, n) in ops.zip(numbers.drop(1))) {
                 when (op) {
                     '×' -> terms[terms.size - 1] *= n
-                    '÷' -> { if (n == 0.0) return ""; terms[terms.size - 1] /= n }
+                    '÷' -> terms[terms.size - 1] /= n
                     else -> { terms += n; signs += op }
                 }
             }
             var total = terms[0]
             for ((sign, n) in signs.zip(terms.drop(1))) total += if (sign == '+') n else -n
-            return BigDecimal(total).setScale(2, RoundingMode.HALF_EVEN).stripTrailingZeros().toPlainString()
+            return total
         }
 
         private val SORANI_DAYS = listOf("یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە")
         private val SORANI_MONTHS = listOf(
-            "کانوونی دووەم", "شوبات", "ئازار", "نیسان", "ئایار", "حوزەیران", "تەممووز", "ئاب", "ئەیلوول", "تشرینی یەکەم", "تشرینی دووەم", "کانوونی یەکەم",
+            "کانونی دووەم", "شوبات", "ئازار", "نیسان", "ئایار", "حوزەیران", "تەممووز", "ئاب", "ئەیلوول", "تشرینی یەکەم", "تشرینی دووەم", "کانونی یەکەم",
         )
         private val KURMANJI_DAYS = listOf("yekşem", "duşem", "sêşem", "çarşem", "pêncşem", "în", "şemî")
         private val KURMANJI_MONTHS = listOf("Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Kanûn")
@@ -217,16 +248,17 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
                 'ك' -> 'ک'
                 'ي', 'ى' -> 'ی'
                 'ة' -> 'ە'
-                '؟', '?', '،', ',', '.', '!' -> ' '
+                '٫' -> '.' // Kurdish decimal mark: «٢٫٥»
+                '؟', '?', '،', ',', '!' -> ' '
                 else -> ch
             }
         }.joinToString("")
 
-        /** "h:mm" in 12-hour time; Eastern digits for Sorani. */
+        /** Sorani: "h:mm" in 12-hour time with Eastern digits. Kurmanji: "HH:mm", 24-hour. */
         private fun clock(hour: Int, minute: Int, kurmanji: Boolean): String {
-            val h = if (hour % 12 == 0) 12 else hour % 12
-            val text = "$h:${minute.toString().padStart(2, '0')}"
-            return if (kurmanji) text else Text.easternDigits(text)
+            val mm = minute.toString().padStart(2, '0')
+            if (kurmanji) return "${hour.toString().padStart(2, '0')}:$mm"
+            return Text.easternDigits("${if (hour % 12 == 0) 12 else hour % 12}:$mm")
         }
 
         private fun digits(n: Int) = Text.easternDigits(n.toString())

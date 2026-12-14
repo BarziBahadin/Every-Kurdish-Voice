@@ -4,8 +4,8 @@ import org.everykurdishvoice.core.Text
 import java.time.Instant
 import java.time.ZonedDateTime
 
-/** What a spoken reminder sentence asks for. [date] is null when no usable time was heard. */
-data class ReminderRequest(val title: String, val date: Instant?, val frequency: Frequency)
+/** What a spoken reminder sentence asks for. [date] is null when no usable time was heard; repeats stop before [end]. */
+data class ReminderRequest(val title: String, val date: Instant?, val frequency: Frequency, val end: Instant? = null)
 
 /**
  * Rule-based parser for sentences such as «بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم».
@@ -26,6 +26,9 @@ object ReminderParser {
         listOf("بیرا", "من", "بینەڤە"), listOf("ئاگەهدارم", "بکە"), listOf("من", "ئاگەهدار", "بکە"),
     )
     private val wakeWords = setOf("ئۆڤانیا", "ovanya", "برادەر", "bradar")
+    /** Please, dear, my son…: never part of the title. */
+    private val polite = setOf("تکایە", "تکایا", "گیان", "بەقوربانت", "کوڕم", "کچم", "ئازیزم", "هیڤیە", "lutfen", "hiviye", "delalo", "kuro", "keco")
+    private val politePhrases = listOf(listOf("ji", "kerema", "xwe"), listOf("ئەگەر", "دەکرێت"), listOf("eger", "dibe"))
     private val daily = listOf(
         listOf("ڕۆژانە"), listOf("هەموو", "ڕۆژێک"), listOf("هەموو", "ڕۆژێ"), listOf("هەموو", "ڕۆژ"), listOf("هەر", "ڕۆژێک"),
         listOf("rojane"), listOf("her", "roj"), listOf("her", "roje"), listOf("هەر", "ڕۆژ"),
@@ -91,8 +94,11 @@ object ReminderParser {
     /** Normalised words: Arabic letter forms mapped to Kurdish; [keys] fold Latin to plain letters (ê → e, ş → s). */
     data class Words(val raw: List<String>, val keys: List<String>)
 
+    private val decimalTime = Regex("""(\d)[.،](\d)""")
+
     fun words(text: String): Words {
-        val raw = Text.words(Text.replaceAll(text.lowercase(), replacements)) { it == ':' }.toMutableList()
+        val normalised = Text.replaceAll(text.lowercase(), replacements).replace(decimalTime, "$1:$2") // «١٠.٣٠» → «١٠:٣٠»
+        val raw = Text.words(normalised) { it == ':' }.toMutableList()
         // «یەک شەممە» → «یەکشەممە»
         var i = 0
         while (i + 1 < raw.size) {
@@ -125,6 +131,13 @@ object ReminderParser {
         else -> null
     }
 
+    private fun dayUnit(word: String): Int? = when {
+        listOf("ڕۆژ", "roj").any { word.startsWith(it) } -> 1
+        listOf("هەفتە", "hefte").any { word.startsWith(it) } -> 7
+        listOf("مانگ", "meh", "heyv").any { word.startsWith(it) } -> 30
+        else -> null
+    }
+
     private fun clock(word: String): Pair<Int, Int?>? {
         val parts = word.split(':').filter { it.isNotEmpty() }
         if (parts.size !in 1..2) return null
@@ -153,6 +166,8 @@ object ReminderParser {
             return false
         }
         if (!take(triggers)) return null
+        while (take(triggers)) Unit
+        while (take(politePhrases)) Unit
         used += w.indices.filter { w[it] in wakeWords }
 
         var frequency = Frequency.ONCE
@@ -264,14 +279,18 @@ object ReminderParser {
             var start = i
             var end = i
             val beforeWord = free(i - 1)
-            val amount: Double = when {
+            var amount: Double = when {
                 beforeWord != null && number(beforeWord) != null -> { start -= 1; number(beforeWord)!!.toDouble() }
                 beforeWord != null && beforeWord in listOf("نیو", "niv") -> { start -= 1; 0.5 }
                 w[i].endsWith("ێک") || unit == 900L -> 1.0
                 else -> continue
             }
             val preposition = free(start - 1)?.let { it in relativePrepositions } == true
-            val later = free(i + 1)?.let { it in listOf("تر", "دیکە", "تریش") } == true
+            if (free(end + 1) in listOf("و", "u") && free(end + 2) in listOf("نیو", "نیوی", "نیوێکی", "niv", "nive")) { // «سەعاتێک و نیو»
+                amount += 0.5
+                end += 2
+            }
+            val later = free(end + 1)?.let { it in listOf("تر", "دیکە", "تریش") } == true
             if (!preposition && !later && unit != 60L) continue
             if (preposition) { start -= 1; if (free(start - 1) == "لە") start -= 1 }
             if (later) end += 1
@@ -281,10 +300,43 @@ object ReminderParser {
             break
         }
 
+        // «بۆ ماوەی حەوت ڕۆژ», «بۆ ماوەی هەفتەیەک», «heta 5 rojan»; «هەموو دوو ڕۆژ جارێک» can't be a calendar repeat
+        var days: Int? = null
+        var everyFew = false
+        for (i in w.indices) {
+            if (free(i) == null) continue
+            val unit = dayUnit(w[i]) ?: continue
+            var start = i
+            var count = 1
+            val before = free(i - 1)?.let(::number)
+            if (before != null) { count = before; start -= 1 }
+            else if (listOf("یەک", "ێک", "eke", "ek").none { w[i].endsWith(it) }) continue
+            if (free(start - 1) in listOf("هەموو", "هەر", "her")) {
+                everyFew = true
+                var end = i
+                if (free(i + 1) in listOf("جارێک", "جار", "careke", "care", "car")) end += 1
+                used += (start - 1)..end
+                break
+            }
+            if (free(start - 1) !in listOf("ماوەی", "تا", "هەتا", "حەتا", "heta", "ta", "bo", "بۆ")) continue
+            start -= 1
+            if (free(start - 1) in listOf("بۆ", "ji", "بە")) start -= 1
+            days = count * unit
+            used += start..i
+            break
+        }
+        if (days != null && frequency == Frequency.ONCE) frequency = Frequency.DAILY
+
         val titleWords = w.indices.filter { it !in used }.map { raw[it] }.toMutableList()
-        while (titleWords.firstOrNull() in connectors) titleWords.removeAt(0)
-        while (titleWords.lastOrNull() in connectors) titleWords.removeAt(titleWords.size - 1)
+        fun dropped(word: String?) = word != null && (word in connectors || word in polite)
+        while (dropped(titleWords.firstOrNull())) titleWords.removeAt(0)
+        while (dropped(titleWords.lastOrNull())) titleWords.removeAt(titleWords.size - 1)
         val title = if (titleWords.isEmpty()) "بیرخستنەوە" else titleWords.joinToString(" ")
+
+        // «ئێوارە بیرم بخەرەوە…»: a usual hour for that part of the day
+        if (hour == null && interval == null && period != null) {
+            hour = when (period) { Period.MORNING -> 8; Period.NOON -> 12; Period.EVENING -> 18; Period.NIGHT -> 21; null -> null }
+        }
 
         val date: Instant? = when {
             interval != null -> now.toInstant().plusMillis((interval * 1000).toLong())
@@ -294,21 +346,24 @@ object ReminderParser {
                     period == Period.MORNING -> listOf(if (h == 12) 0 else h)
                     period == Period.NOON || period == Period.EVENING -> listOf(if (h < 12) h + 12 else h)
                     period == Period.NIGHT -> listOf(if (h == 12) 0 else if (h in 6..11) h + 12 else h)
-                    h == 0 || h > 12 -> listOf(h)
+                    h == 0 || h >= 12 -> listOf(h) // twelve alone is noon
                     // shortcut: no part of the day on a named day means daytime (7–12 morning, 1–6 afternoon)
                     dayOffset != null || weekdayNumber != null -> listOf(if (h in 7..12) h else h + 12)
                     else -> listOf(h % 12, h % 12 + 12) // soonest of the two
                 }
                 hours.mapNotNull { hh ->
-                    val offset = dayOffset
+                    var offset = dayOffset
                     if (offset != null) {
+                        if (offset == 1 && now.hour < 4) offset = 0 // «سبەی» before sleeping
+                        if (period == Period.NIGHT && hh < 5) offset += 1 // «ئەمشەو سەعات ١٢» is after midnight
                         val day = now.toLocalDate().plusDays(offset.toLong())
                         ZonedDateTime.of(day, java.time.LocalTime.of(hh % 24, minute), now.zone).takeIf { it.isAfter(now) }
                     } else Clock.next(now, hh % 24, minute, weekdayNumber)
                 }.minOrNull()?.toInstant()
             }
             else -> null
-        }
-        return ReminderRequest(title, date, frequency)
+        }?.takeUnless { everyFew } // shortcut: "every two days" opens the editor; add interval repeats if people ask
+        val end = days?.let { d -> date?.atZone(now.zone)?.plusDays(d.toLong())?.toInstant() }
+        return ReminderRequest(title, date, frequency, end)
     }
 }

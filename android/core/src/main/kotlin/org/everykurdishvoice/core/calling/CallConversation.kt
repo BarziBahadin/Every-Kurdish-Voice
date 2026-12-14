@@ -106,6 +106,9 @@ class CallConversation(
 
     companion object {
         private const val TIMEOUT = 60_000L
+
+        /** Said when WhatsApp will not open: the user agreed to WhatsApp, not to a phone call. */
+        const val WHATSAPP_FAILED = "واتساپ نەکرایەوە، پەیوەندی نەکرا."
         private val EMERGENCY = Person("١١٢", EMERGENCY_NUMBER)
     }
 }

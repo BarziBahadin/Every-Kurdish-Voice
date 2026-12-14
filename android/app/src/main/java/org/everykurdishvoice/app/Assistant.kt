@@ -1,5 +1,6 @@
 package org.everykurdishvoice.app
 
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -10,7 +11,10 @@ import org.everykurdishvoice.app.speech.Speaker
 import org.everykurdishvoice.core.Outcome
 import org.everykurdishvoice.core.Router
 import org.everykurdishvoice.core.answers.Action
+import org.everykurdishvoice.core.calling.CallConversation
 import org.everykurdishvoice.core.calling.Person
+import org.everykurdishvoice.core.speech.SpokenText
+import org.everykurdishvoice.core.speech.Voice
 
 /** One exchange, shown on screen: what was heard and what the app said. */
 data class Exchange(val heard: String, val reply: String, val confirming: Boolean, val choices: List<Person>)
@@ -32,20 +36,33 @@ class Assistant(
 
     val waiting get() = router.waiting
 
-    suspend fun handle(text: String): Outcome = lock.withLock {
-        val outcome = router.handle(text)
-        history.record(text, outcome.history)
-        var reply = outcome.reply
-        outcome.dial?.let { dialer.dial(it) }
-        when (val action = outcome.action) {
-            is Action.Torch -> device.torch(action.on)?.let { reply = it }
-            is Action.Brightness -> device.brightness(action.up)?.let { reply = it }
-            Action.Stop -> speaker.stop()
-            null -> Unit
+    suspend fun handle(text: String): Outcome {
+        var speaking: Job? = null
+        val outcome = lock.withLock {
+            val outcome = router.handle(text)
+            history.record(text, outcome.history)
+            val kurmanji = SpokenText.voiceFor(text) == Voice.KURMANJI
+            var reply = outcome.reply
+            when (val action = outcome.action) {
+                is Action.Torch -> device.torch(action.on, kurmanji)?.let { reply = it }
+                is Action.Brightness -> device.brightness(action.up, kurmanji)?.let { reply = it }
+                Action.Stop -> speaker.stop()
+                null -> Unit
+            }
+            if (reply.isNotBlank()) speaking = speaker.speak(reply)
+            publish(text, reply)
+            outcome
         }
-        if (reply.isNotBlank()) speaker.speak(reply)
-        publish(text, reply)
-        outcome
+        // As on iOS: say the reply first, so the call doesn't cut it off. Clear or Stop meanwhile cancels the call.
+        outcome.dial?.let { dial ->
+            speaking?.join()
+            if (speaking?.isCancelled == true) return outcome
+            if (!dialer.dial(dial)) lock.withLock {
+                speaker.speak(CallConversation.WHATSAPP_FAILED)
+                publish(text, CallConversation.WHATSAPP_FAILED)
+            }
+        }
+        return outcome
     }
 
     /** About once a second: drops a question nobody answered within 60 s. */

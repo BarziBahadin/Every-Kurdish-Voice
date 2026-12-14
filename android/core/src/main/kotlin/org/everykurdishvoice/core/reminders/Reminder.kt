@@ -5,6 +5,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -18,20 +19,50 @@ data class Reminder(
     val title: String,
     val at: Long,
     val frequency: Frequency,
+    /** For "every day for a week": repeats stop before this time (epoch milliseconds). */
+    val end: Long? = null,
 ) {
-    /** The next time it rings after [now], or null when a one-off is in the past. Seconds are dropped. */
+    /** The next time it rings after [now], or null when a one-off is in the past or the repeats have ended. Seconds are dropped. */
     fun next(now: ZonedDateTime): ZonedDateTime? {
         val first = Instant.ofEpochMilli(at).atZone(now.zone).truncatedTo(ChronoUnit.MINUTES)
-        return when (frequency) {
+        val next = when (frequency) {
             Frequency.ONCE -> first.takeIf { it.isAfter(now) }
             Frequency.DAILY -> Clock.next(now, first.hour, first.minute, null)
             Frequency.WEEKLY -> Clock.next(now, first.hour, first.minute, first.dayOfWeek.value % 7 + 1)
         }
+        return next?.takeIf { end == null || it.toInstant().toEpochMilli() < end }
+    }
+
+    /** Same words, same repeat, same clock time (and weekday when weekly): saying it twice shouldn't make two. */
+    fun isSame(other: Reminder, zone: ZoneId = ZoneId.systemDefault()): Boolean {
+        val a = Instant.ofEpochMilli(at).atZone(zone)
+        val b = Instant.ofEpochMilli(other.at).atZone(zone)
+        val sameTime = a.hour == b.hour && a.minute == b.minute && when (frequency) {
+            Frequency.ONCE -> a.toLocalDate() == b.toLocalDate()
+            Frequency.DAILY -> true
+            Frequency.WEEKLY -> a.dayOfWeek == b.dayOfWeek
+        }
+        return frequency == other.frequency && sameTime && ReminderParser.words(title).keys == ReminderParser.words(other.title).keys
+    }
+
+    /** One-off times that replace an endless repeat when there's an end (at most 30); null means repeat forever or once. */
+    fun occurrences(zone: ZoneId = ZoneId.systemDefault()): List<Instant>? {
+        val end = end ?: return null
+        if (frequency == Frequency.ONCE) return null
+        val step = if (frequency == Frequency.DAILY) 1L else 7L
+        return generateSequence(Instant.ofEpochMilli(at).atZone(zone)) { it.plusDays(step) }
+            .map { it.toInstant() }.takeWhile { it.toEpochMilli() < end }.take(30).toList()
     }
 
     fun summary(dialect: Dialect, now: ZonedDateTime): String {
         val whenText = next(now)?.let { KurdishTime.`when`(it, frequency, dialect, now) } ?: Phrase.PAST_TIME.text(dialect)
-        return "«$title»، $whenText"
+        val count = occurrences(now.zone)?.size ?: return "«$title»، $whenText"
+        val times = KurdishTime.digits("$count", dialect)
+        return "«$title»، $whenText" + when (dialect) {
+            Dialect.SORANI -> "، $times جار"
+            Dialect.KURMANJI -> ", $times caran"
+            Dialect.BADINI -> "، $times جاران"
+        }
     }
 }
 

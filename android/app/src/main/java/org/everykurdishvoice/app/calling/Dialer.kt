@@ -15,15 +15,16 @@ import org.everykurdishvoice.core.calling.Dial
  * screen locked, where starting an activity is not allowed; without CALL_PHONE it opens the dial pad instead.
  */
 class Dialer(private val context: Context) {
-    fun dial(dial: Dial) {
-        // The user agreed to WhatsApp, not to a phone call: if it won't open, stop there.
-        if (dial.whatsApp) { openWhatsApp(dial.number); return }
+    /** False when WhatsApp would not open; the user agreed to WhatsApp, not to a phone call, so nothing is dialled. */
+    fun dial(dial: Dial): Boolean {
+        if (dial.whatsApp) return openWhatsApp(dial.number)
         val uri = Uri.fromParts("tel", dial.number, null)
         if (context.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
             context.getSystemService(TelecomManager::class.java).placeCall(uri, Bundle())
         } else {
             context.startActivity(Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
+        return true
     }
 
     /**

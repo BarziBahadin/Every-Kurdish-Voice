@@ -166,8 +166,12 @@ class CallMatcherTest {
         Flow(true, listOf("پەیوەندی بە کوڕەکەم بکە", "ئا"), "0750111"),
         Flow(true, listOf("یارمەتیم بدە پەیوەندی بە کوڕەکەم بکەم", "بەڵێ"), "0750111"),
         Flow(true, listOf("تەلەفۆنێ بۆ جیرانێ من بکە", "ئەرێ"), "0750444"),
-        Flow(true, listOf("یارمەتی", "نەخێر، ١١٢ مەکە"), null),            // "no" wins over 112
         Flow(true, listOf("پەیوەندی بە ٠٧٥٠١١٢١٢٣٤ بکە", "بەڵێ"), "07501121234"), // 112 inside a number is not 112
+        // Round 4 (iOS review fixes): "no" always wins over 112, and 112 must be the whole number.
+        Flow(true, listOf("یارمەتی", "نەخێر، ١١٢ مەکە"), null),
+        Flow(true, listOf("فریام کەون", "na, 112 neke"), null),
+        Flow(true, listOf("یارمەتی", "سفر حەوت پێنج سفر یەک یەک دوو سێ چوار پێنج شەش"), null),
+        Flow(true, listOf("یارمەتی", "١١٢"), "112"),
     ).map { flow ->
         DynamicTest.dynamicTest(flow.turns.joinToString(" → ")) {
             val calls = CallConversation(
@@ -178,6 +182,30 @@ class CallMatcherTest {
             runBlocking { flow.turns.forEach { turn -> calls.receive(turn).dial?.let { dialled = it } } }
             assertEquals(flow.dialled, dialled?.number)
         }
+    }
+
+    @Test
+    fun `112 inside a longer number is not 112`() {
+        assertFalse(CallMatcher.says112("07501121234"))
+    }
+
+    @Test
+    fun `prayer time and reminders are not calls or emergencies`() {
+        listOf(
+            "بانگی ئێوارە", "کەی بانگ دەدەن", "بیرم بخەرەوە یارمەتی دایکم بدەم",
+            "بیرم بخەرەوە سبەی تەلەفۆن بۆ دایکم بکەم", "bîne bîra min ku telefonî diya xwe bikim",
+        ).forEach { text -> assertFalse(runBlocking { CallConversation(contacts = { book }).receive(text) }.handled, text) }
+        listOf("بانگی دایکم بکە", "فریای دایکم کەون", "یارمەتی").forEach { text ->
+            assertTrue(runBlocking { CallConversation(book = family, contacts = { book }).receive(text) }.handled, text)
+        }
+    }
+
+    @Test
+    fun `WhatsApp that will not open places no phone call`() {
+        val calls = CallConversation(book = family, contacts = { book })
+        val dial = runBlocking { calls.receive("لە واتساپ پەیوەندی بە کوڕەکەم بکە"); calls.receive("بەڵێ") }.dial
+        assertEquals(Dial("0750111", whatsApp = true), dial)
+        assertTrue("واتساپ" in CallConversation.WHATSAPP_FAILED)
     }
 
     @Test

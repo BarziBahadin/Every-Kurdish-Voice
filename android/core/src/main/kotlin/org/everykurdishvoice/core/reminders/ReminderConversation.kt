@@ -99,11 +99,16 @@ class ReminderConversation(
         val request = ReminderParser.parse(text, clock()) ?: return false
         val date = request.date
         if (date == null) {
-            draft = Reminder(title = request.title, at = clock().plusHours(1).toInstant().toEpochMilli(), frequency = request.frequency)
+            draft = Reminder(title = request.title, at = clock().plusHours(1).toInstant().toEpochMilli(), frequency = request.frequency, end = request.end?.toEpochMilli())
             message = Phrase.TIME_UNCLEAR.text(dialect)
             return true
         }
-        propose(Reminder(title = request.title, at = date.toEpochMilli(), frequency = request.frequency))
+        val item = Reminder(title = request.title, at = date.toEpochMilli(), frequency = request.frequency, end = request.end?.toEpochMilli())
+        if (store.all().any { it.isSame(item, clock().zone) }) {
+            message = Phrase.DUPLICATE.text(dialect)
+            return true
+        }
+        propose(item)
         return true
     }
 

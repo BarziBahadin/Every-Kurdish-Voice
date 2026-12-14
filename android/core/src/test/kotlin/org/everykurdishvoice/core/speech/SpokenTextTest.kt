@@ -17,6 +17,8 @@ class SpokenTextTest {
 
     @Test
     fun `splits after sentence ends and drops empty pieces`() {
-        assertEquals(listOf("باشە.", "پەیوەندی بکەم؟"), SpokenText.sentences("باشە. پەیوەندی بکەم؟ ..."))
+        assertEquals(listOf("باشە، گوتت: دەرمان.", "ڕاستە؟"), SpokenText.sentences("باشە، گوتت: دەرمان. ڕاستە؟"))
+        assertEquals(listOf("Erê!", "Baş e"), SpokenText.sentences("Erê!\nBaş e"))
+        assertEquals(emptyList(), SpokenText.sentences("... ؟"))
     }
 }

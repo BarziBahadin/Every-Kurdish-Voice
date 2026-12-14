@@ -25,7 +25,7 @@ class QuickAnswerTest {
         Case("سەعات چەندە", "٨:٠٥", now),
         Case("ئێستا کات چەندە؟", "٨:٠٥", now),
         Case("كاتژمێر چەندە", "٩:٣٠ی بەیانییە", morning),
-        Case("Saet çend e?", "Niha saet 8:05 e", now),
+        Case("Saet çend e?", "Niha saet 20:05 e", now),
         Case("ئەمڕۆ چ ڕۆژێکە؟", "ئەمڕۆ دووشەممەیە", now),
         Case("ئەمڕۆ کام ڕۆژە؟", "دووشەممە", now),
         Case("Îro çi roj e?", "Îro duşem e", now),
@@ -106,6 +106,48 @@ class QuickAnswerTest {
         assertNull(answers.answer("پاتری چەندی ماوە؟", now))
         assertNull(answers.answer("دووبارە بیرم بخەرەوە کە دەرمانەکەم بخۆم", now))
         assertNull(answers.answer("ئەو پیاوە لە بەردەم دەرگاکە ڕاوەستا و ماوەیەکی زۆر چاوەڕێی کرد", now))
+    }
+
+    /** Tricky cases from the iOS code review (2026-12-14). Each was a real wrong answer before the fix. */
+    @Test
+    fun `tricky cases`() {
+        val answers = QuickAnswer()
+        val tricky: List<Triple<String, String?, Action?>> = listOf(
+            Triple("Dubare bike", "Min hîn tiştek negotiye", null),
+            Triple("دووبارەی بکەرەوە", "هێشتا هیچم نەگوتووە", null),
+            Triple("کاتژمێر چەندە؟", "ئێستا کاتژمێر", null),
+            Triple("گوێم لێ نەبوو، تکایە دووبارەی بکەرەوە", "ئێستا کاتژمێر", null),
+            Triple("Ji kerema xwe dubare bike", "ئێستا کاتژمێر", null),
+            Triple("٢ + ٣ چەندە؟", "دەکاتە ٥", null),
+            Triple("۵ × ۴ چەندە؟", "دەکاتە ٢٠", null),
+            Triple("٢٫٥ جار ٤ چەندە؟", "دەکاتە ١٠", null),
+            Triple("١٠٠ دابەش ٨ چەندە؟", "دەکاتە ١٢٫٥", null),
+            Triple("Demên nimêjê çi ne?", "(ji bo Hewlêrê)", null),
+            Triple("کاتی نوێژ چەندە؟", "(بۆ هەولێر)", null),
+            Triple("چی بەسەر هات؟", null, null),
+            Triple("بانگی دایکم بکە", null, null),
+            Triple("Bangî diya min bike", null, null),
+            Triple("ڕووناکی شاشەکە کەمێک زیاتر بکە", "ڕووناکتر", Action.Brightness(true)),
+            Triple("ئێستا مانگی چەندە؟", "کانونی یەکەم", null),
+            Triple("کاتژمێر بە کوردی چەندە؟", "ئێستا کاتژمێر", null),
+            Triple("Saet çend e?", "20:05", null),
+            Triple("چی دەتوانیت بکەیت؟", "چرا", null),
+        )
+        for ((said, expected, action) in tricky) {
+            val reply = answers.answer(said, now)
+            if (expected == null) assertNull(reply, said)
+            else assertTrue(reply?.text?.contains(expected) == true && reply.action == action, "$said → $reply")
+        }
+    }
+
+    @Test
+    fun `torch and brightness limits`() {
+        assertEquals("ببورە، چراکە کار ناکات.", QuickAnswer.torchFailed(kurmanji = false))
+        assertEquals("Bibore, çira naxebite.", QuickAnswer.torchFailed(kurmanji = true))
+        assertEquals(1.0, QuickAnswer.nextBrightness(0.9, up = true), 0.001)
+        assertEquals(1.0, QuickAnswer.nextBrightness(1.0, up = true), 0.001)
+        assertEquals(0.05, QuickAnswer.nextBrightness(0.1, up = false), 0.001)
+        assertEquals(0.25, QuickAnswer.nextBrightness(0.5, up = false), 0.001)
     }
 
     @Test

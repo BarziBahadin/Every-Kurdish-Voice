@@ -55,7 +55,8 @@ enum class Phrase(private val sorani: String, private val kurmanji: String, priv
         "Hemû bîranînên te jê bibim? %s hene. Bêje erê.",
         "هەمی بیرئینانێن تە ژێ ببەم؟ %s دانەنە. بێژە ئەرێ.",
     ),
-    CANCELLED_ALL("باشە، هەموو بیرخستنەوەکان سڕانەوە.", "Baş e, hemû bîranîn hatin jêbirin.", "باشە، هەمی بیرئینان هاتنە ژێبرن.");
+    CANCELLED_ALL("باشە، هەموو بیرخستنەوەکان سڕانەوە.", "Baş e, hemû bîranîn hatin jêbirin.", "باشە، هەمی بیرئینان هاتنە ژێبرن."),
+    DUPLICATE("ئەم بیرخستنەوەیەت پێشتر هەیە، دووبارەم نەکردەوە.", "Ev bîranîn jixwe heye, min dubare nekir.", "ئەڤ بیرئینانە یا هەی، من دووبارە نەکر.");
 
     fun text(dialect: Dialect): String = when (dialect) {
         Dialect.SORANI -> sorani

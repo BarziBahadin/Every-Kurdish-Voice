@@ -63,6 +63,16 @@ class ReminderConversationTest {
     }
 
     @Test
+    fun `the same reminder twice is not saved twice`() {
+        talk.receive("بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم")
+        talk.receive("بەڵێ")
+        talk.receive("بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم")
+        assertEquals("ئەم بیرخستنەوەیەت پێشتر هەیە، دووبارەم نەکردەوە.", talk.message)
+        assertFalse(talk.waiting)
+        assertEquals(1, store.all().size)
+    }
+
+    @Test
     fun `not a reminder is not handled`() {
         assertFalse(talk.receive("کاتژمێر چەندە"))
     }
