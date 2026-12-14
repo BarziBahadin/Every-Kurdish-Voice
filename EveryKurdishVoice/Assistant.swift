@@ -75,7 +75,7 @@ enum QuickAnswer {
         formatter.locale = Locale(identifier: kurmanji ? "en_US_POSIX" : "ckb")
         formatter.timeZone = timeZone
 
-        if has(["چی دەتوانیت", "چیت پێدەکرێت", "چی دەزانیت", "چ دەکەیت", "یارمەتیم بدە", "tu dikarî çi", "çi dikarî", "tu çi dizanî"]) {
+        if has(["چی دەتوانیت", "چیت پێدەکرێت", "چی دەزانیت", "چ دەکەیت", "tu dikarî çi", "çi dikarî", "tu çi dizanî"]) {
             return kurmanji
                 ? "Ez dikarim saet, dîrok, roj, demên nimêjê, bataryayê û hesabên hêsan ji te re bibêjim. Herwiha çirayê vêxim, ekranê ronîtir an tarîtir bikim û gotina xwe dubare bikim."
                 : "دەتوانم کاتژمێر، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. هەروەها چرا هەڵدەکەم، شاشە ڕووناکتر یان تاریکتر دەکەم و قسەکەم دووبارە دەکەمەوە."
@@ -109,17 +109,16 @@ enum QuickAnswer {
         }
         let weekday = calendar.component(.weekday, from: now) // 1 = Sunday
         if has(["چ ڕۆژێکە", "چ ڕۆژە", "کام ڕۆژە", "چ ڕۆژێکی", "çi roj", "kîjan roj"]) {
-            if kurmanji { return "Îro \(kurmanjiDays[weekday - 1]) e." }
-            formatter.dateFormat = "EEEE"
-            return "ئەمڕۆ \(formatter.string(from: now))یە."
+            return kurmanji ? "Îro \(kurmanjiDays[weekday - 1]) e." : "ئەمڕۆ \(soraniDays[weekday - 1])یە."
         }
         if has(["بەروار", "چەندی مانگە", "مانگی چەندە", "مانگ چەندە", "ئەمڕۆ چەندە", "dîrok", "îro çend"]) {
             if kurmanji {
                 let date = calendar.dateComponents([.day, .month, .year], from: now)
                 return "Îro \(kurmanjiDays[weekday - 1]), \(date.day!) \(kurmanjiMonths[date.month! - 1]) \(date.year!) e."
             }
-            formatter.dateFormat = "EEEE، d MMMM yyyy"
-            return "ئەمڕۆ \(formatter.string(from: now))."
+            // Own names, not iOS's ckb ones: CLDR writes «کانونی یەکەم» and «ھەینی»; standard Sorani and Reminders.swift don't.
+            let date = calendar.dateComponents([.day, .month, .year], from: now)
+            return "ئەمڕۆ \(soraniDays[weekday - 1])، \(kurdishDigits(String(date.day!)))ی \(soraniMonths[date.month! - 1])ی \(kurdishDigits(String(date.year!)))."
         }
         if has(["سەعات", "کاتژمێر", "کات چەندە", "saet", "seet", "dem çi"]) {
             if kurmanji {
@@ -136,7 +135,7 @@ enum QuickAnswer {
         switch hour {
         case 5..<12: return "بەیانییە"
         case 12..<15: return "نیوەڕۆیە"
-        case 15..<19: return "ئێوارەیە"
+        case 15..<20: return "ئێوارەیە" // same hours as KurdishTime.clock in Reminders.swift
         default: return "شەوە"
         }
     }
@@ -262,6 +261,9 @@ enum QuickAnswer {
 
     private static let kurmanjiDays = ["yekşem", "duşem", "sêşem", "çarşem", "pêncşem", "în", "şemî"]
     private static let kurmanjiMonths = ["Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Kanûn"]
+    private static let soraniDays = ["یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە"]
+    private static let soraniMonths = ["کانوونی دووەم", "شوبات", "ئازار", "نیسان", "ئایار", "حوزەیران",
+                                       "تەممووز", "ئاب", "ئەیلوول", "تشرینی یەکەم", "تشرینی دووەم", "کانوونی یەکەم"]
     private static let hijriMonths = ["موحەڕەم", "سەفەر", "ڕەبیعی یەکەم", "ڕەبیعی دووەم", "جەمادی یەکەم", "جەمادی دووەم",
                                       "ڕەجەب", "شەعبان", "ڕەمەزان", "شەوال", "زولقەعدە", "زولحیججە"]
     private static let hijriMonthsKurmanji = ["Muherem", "Sefer", "Rebîulewel", "Rebîulaxir", "Cemaziyelewel", "Cemaziyelaxir",

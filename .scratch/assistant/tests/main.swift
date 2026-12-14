@@ -4,6 +4,7 @@ import Foundation
 
 let now = ISO8601DateFormatter().date(from: "2026-12-14T17:05:00Z")!
 let morning = ISO8601DateFormatter().date(from: "2026-12-14T06:30:00Z")!
+let half7pm = ISO8601DateFormatter().date(from: "2026-12-14T16:30:00Z")!
 let baghdad = TimeZone(identifier: "Asia/Baghdad")!
 let suli: QuickAnswer.Place = (35.56, 45.44)
 
@@ -15,12 +16,15 @@ let cases: [(String, String?, Date, QuickAnswer.Place?)] = [
     ("ئێستا کات چەندە؟", "٨:٠٥", now, nil),
     ("كاتژمێر چەندە", "٩:٣٠ی بەیانییە", morning, nil),
     ("Saet çend e?", "Niha saet 20:05 e", now, nil),
+    ("کاتژمێر چەندە؟", "٧:٣٠ی ئێوارەیە", half7pm, nil),   // 19:30 is evening, as in reminders
     // Weekday
     ("ئەمڕۆ چ ڕۆژێکە؟", "ئەمڕۆ دووشەممەیە", now, nil),
     ("ئەمڕۆ کام ڕۆژە؟", "دووشەممە", now, nil),
+    ("ئەمڕۆ چ ڕۆژێکە؟", "ئەمڕۆ هەینییە", ISO8601DateFormatter().date(from: "2026-12-18T09:00:00Z")!, nil), // ه, not CLDR's ھ
     ("Îro çi roj e?", "Îro duşem e", now, nil),
     // Dates
-    ("ئەمڕۆ بەروار چەندە؟", "١٤", now, nil),
+    ("ئەمڕۆ بەروار چەندە؟", "ئەمڕۆ دووشەممە، ١٤ی کانوونی یەکەمی ٢٠٢٦.", now, nil),
+    ("یارمەتیم بدە", nil, now, nil),   // emergency help belongs to Calling, never "what can you do"
     ("ئەمڕۆ چەندی مانگە؟", "٢٠٢٦", now, nil),
     ("بەرواری کۆچی چەندە؟", "ئەمڕۆ بە کۆچی ٥ی ڕەجەبی ١٤٤٨ە", now, nil),
     ("Dîroka hicrî çi ye?", "Îro bi hicrî 5 Receb 1448 e", now, nil),
@@ -130,7 +134,7 @@ let tricky: [(String, String?, A?)] = [
     ("Bangî diya min bike", nil, nil),
     // wrong intent before the fix
     ("ڕووناکی شاشەکە کەمێک زیاتر بکە", "ڕووناکتر", .brightness(up: true)),
-    ("ئێستا مانگی چەندە؟", "کانونی یەکەم", nil),       // Gregorian month, not Hijri
+    ("ئێستا مانگی چەندە؟", "کانوونی یەکەم", nil),       // Gregorian month, not Hijri
     ("کاتژمێر بە کوردی چەندە؟", "ئێستا کاتژمێر", nil),  // time, not the Kurdish calendar
     ("Saet çend e?", "20:05", nil),                     // Kurmanji: 24-hour, no AM/PM ambiguity
     ("چی دەتوانیت بکەیت؟", "چرا", nil),                 // help lists the phone commands too

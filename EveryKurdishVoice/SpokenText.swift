@@ -134,7 +134,7 @@ enum Reply {
                           : "Bibore, min fêm nekir. Ji kerema xwe dîsa bêje."
         case .notFound: return sorani ? "ببورە، ئەو ناوەم نەدۆزییەوە." : "Bibore, min ew nav nedît."
         case .confirm(let request): return sorani ? "باشە، گوتت: \(request). ڕاستە؟" : "Baş e, te got: \(request). Rast e?"
-        case .calling(let name): return sorani ? "ئێستا تەلەفۆن بۆ \(name) دەکەم." : "Niha ez li \(name) digerim."
+        case .calling(let name): return sorani ? "ئێستا پەیوەندی بە \(name) دەکەم." : "Niha ez li \(name) digerim."
         case .reminderSet(let hour, let minute):
             let time = Self.time(hour, minute, variety)
             return sorani ? "باشە، کاتژمێر \(time)، بیرت دەخەمەوە." : "Baş e, saet \(time), ez ê bînim bîra te."
