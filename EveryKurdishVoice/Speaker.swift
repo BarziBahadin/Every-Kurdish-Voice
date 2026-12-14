@@ -132,7 +132,8 @@ actor Speaker {
         return buffer
     }
 
-    /// Character voices read letters, not digits or Arabic-keyboard look-alikes.
+    /// Character voices read letters, not digits (dropped for now) or Arabic-keyboard look-alikes.
+    /// The Sorani voice knows Arabic punctuation (؟ ، ؛), so Latin marks become Arabic ones.
     static func normalised(_ text: String, _ variety: Variety) -> String {
         switch variety {
         case .kurmanji:
@@ -140,7 +141,7 @@ actor Speaker {
         case .sorani:
             var text = text
             for (from, to) in [("ي", "ی"), ("ى", "ی"), ("ك", "ک"), ("ة", "ە"), ("ه\u{200C}", "ە"),
-                               ("\u{200C}", ""), ("ـ", ""), ("؟", "?"), ("،", ","), ("؛", ",")] {
+                               ("\u{200C}", ""), ("ـ", ""), ("?", "؟"), (",", "،"), (";", "؛")] {
                 text = text.replacingOccurrences(of: from, with: to)
             }
             return text
@@ -149,7 +150,7 @@ actor Speaker {
 
     /// Splits at sentence ends so long answers start playing quickly.
     static func sentences(_ text: String) -> [String] {
-        text.split(whereSeparator: { ".!?\n".contains($0) })
+        text.split(whereSeparator: { ".!?؟\n".contains($0) })
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { $0.contains(where: \.isLetter) }
     }

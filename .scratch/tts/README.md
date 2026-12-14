@@ -7,7 +7,13 @@ Agent 5 of the [parallel plan](../../briefs/2026-12-14-parallel-plan.md). Goal: 
 - **Sorani pick:** RevgeAI **Vekol** (`RevgeAI/vekol-tts-ckb-edge`). Piper VITS, 22.05 kHz, 77 MB ONNX. Reads Arabic-script letters directly, so it needs no espeak.
 - **Kurmanji pick:** **berfin_renas** (`vits-piper-ku_TR-berfin_renas-medium-int8`). Piper VITS with espeak `ku`, 2 voices, 23.6 MB. Already packaged for sherpa-onnx.
 - **Code:** `EveryKurdishVoice/Speaker.swift` typechecks and links for iOS arm64 against the app's current sherpa-onnx 1.13.4 and ONNX Runtime 1.27.
-- **Not done:** no model has been downloaded, listened to or run on the phone. That waits for owner approval (see below).
+- **Update, 14 Dec 2026:** the owner approved non-commercial voices and the three downloads; the manager downloaded them (checksums OK). Done in this worktree:
+  - `LocalAssets/sherpa-onnx.xcframework` is now the **TTS build** v1.13.4. The old no-tts build is kept as `LocalAssets/sherpa-onnx-no-tts.xcframework.backup`. `c-api.h` is identical, so the streaming API is unchanged.
+  - The app **builds for iPhone** (Debug, generic iOS device) with the new library. `Speaker.swift` links against it, with the real TTS code (espeak inside, no "not enabled" stub).
+  - Vekol converted with `convert_vekol.py`: `LocalAssets/tts/sorani/` (`model.onnx` 77 MB with sherpa-onnx metadata, `tokens.txt` with 47 letters, `NOTICE`).
+  - Kurmanji ready: `LocalAssets/tts/kurmanji/` (`model.onnx` 22 MB int8, `tokens.txt`, `espeak-ng-data/`, `MODEL_CARD`).
+- **Not done:** nothing has been heard yet. sherpa-onnx can't run on this Mac (iOS-only library), so the first sound will be on the iPhone, when the manager says it's free.
+- **Main risk:** Vekol is a Piper voice that reads letters. sherpa-onnx normally uses that mode for MMS voices, and Piper voices for espeak. If Sorani sounds wrong or doesn't load, the fix is in the metadata (`convert_vekol.py`), not the app.
 
 ## Candidates (checked on Hugging Face and GitHub, nothing downloaded)
 
@@ -35,7 +41,7 @@ Options:
 1. **Swap in the TTS build of the same version (recommended).** `sherpa-onnx-v1.13.4-ios.xcframework.zip`, 17.0 MB, from the k2-fsa/sherpa-onnx GitHub release v1.13.4. Same C API, so `StreamingTranscriber.swift` keeps working. It adds espeak-ng and piper-phonemize code, so the app grows a few MB.
 2. ONNX Runtime directly: possible for the Sorani character voice (look up each letter in the id map, run one model), but Kurmanji needs espeak phonemes, which means building espeak-ng ourselves. More code, no gain.
 
-## Approvals needed from the owner
+## Approvals (given 14 Dec 2026: NC voices OK for now, all three downloads)
 
 1. **Licence.** All the picks are **non-commercial** (CC-BY-NC-4.0). `brain/projects/assistant.md` says MMS voices were excluded for that reason; today's decision says to use the best public models for research and testing. Is NC fine for now?
 2. **Downloads:**
@@ -47,13 +53,14 @@ Options:
 
 - Add `Speaker.swift` to the app target in `project.pbxproj`.
 - Replace `LocalAssets/sherpa-onnx.xcframework` with the TTS build (after approval).
-- Put voices in `Documents/tts/sorani/` (`model.onnx`, `tokens.txt`) and `Documents/tts/kurmanji/` (`model.onnx`, `tokens.txt`, `espeak-ng-data/`).
+- Copy `LocalAssets/tts/sorani` and `LocalAssets/tts/kurmanji` from this worktree to the app's `Documents/tts/` on the phone (Files app or Xcode's Devices window). The folders are ready to copy.
+- Sorani clean-up: Latin `? , ;` become `؟ ، ؛` (the voice knows only Arabic marks). Digits are dropped for now; numbers need words before speaking.
 - Locked screen: add `audio` to `UIBackgroundModes` in `Info.plist`.
 - Use: `let speaker = try Speaker(.sorani)` once (loading takes time), then `try await speaker.speak(answer)`. Cancel the task to stop. `speaker.save(text, to:)` writes a WAV for tests.
 - If the microphone is running, `Speaker` keeps its play-and-record session; otherwise it sets `.playback` with `.spokenAudio`.
 
 ## Next steps (after approval)
 
-1. Convert Vekol: write `tokens.txt` from `phoneme_id_map` and add sherpa-onnx metadata (`frontend=characters`, `add_blank`, `sample_rate`) to the ONNX file.
-2. On the Mac, run sherpa-onnx's TTS on public Kurdish sentences, save WAVs and listen.
+1. ~~Convert Vekol~~ done 14 Dec 2026.
+2. On the iPhone, call `save(_:to:)` on a few public Kurdish sentences, pull the WAVs and listen.
 3. On the iPhone (after the manager queues it), log `EKV_TTS_COST` (render time per sentence) and check the voice is warm enough.

@@ -17,6 +17,8 @@ config = json.loads((src / "model.onnx.json").read_text(encoding="utf-8"))
 # Piper maps each character to a list of ids; sherpa-onnx wants "char id" per line.
 lines = []
 for char, ids in config["phoneme_id_map"].items():
+    if char == "\n":
+        continue
     lines.append(f"{' ' if char == ' ' else char} {ids[0]}")
 (out / "tokens.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -25,7 +27,13 @@ meta = {
     "model_type": "vits",
     "comment": "piper",
     "frontend": "characters",
-    "add_blank": "1",  # Piper puts the pad id 0 between characters
+    # Piper input is ^ _ c _ c _ ... $ : pad 0 between characters, bos 1, eos 2.
+    "add_blank": "1",
+    "blank_id": "0",
+    "pad_id": "0",
+    "use_eos_bos": "1",
+    "bos_id": str(config["phoneme_id_map"]["^"][0]),
+    "eos_id": str(config["phoneme_id_map"]["$"][0]),
     "language": "Central Kurdish",
     "n_speakers": str(config.get("num_speakers", 1)),
     "sample_rate": str(config["audio"]["sample_rate"]),
