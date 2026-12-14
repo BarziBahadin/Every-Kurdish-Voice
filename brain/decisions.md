@@ -39,3 +39,4 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | Core-model downloads approved: items 1–7 in docs/core-model.md (desh2608 base 83 MB to the Mac; on Kaggle FLEURS ckb, FLEURS-Kobani, DOLMA Southern and Hawrami, hawrami_speech, icefall, about 5.8 GB). Common Voice skipped (its terms forbid re-hosting). Training on free Kaggle approved. | Owner: "Yes, approve". |
 | 2026-12-14 | Milestone M1 (competition entry) removed. Target dates removed from the WBS; the owner manages time. Work on M2 now, and do every step that needs only development without asking. | Owner. |
 | 2026-12-14 | UI design: v5 indigo with a gold accent (premium, restrained). Replaces Design A. | Owner: "Indigo". |
+| 2026-12-14 | UI design changed: v5 **deep teal** with a gold accent, not indigo. | Owner: "I like the deep teal colour more, not the indigo". |
