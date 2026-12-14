@@ -1,0 +1,25 @@
+EKV_TTS_LOAD variety=sorani ms=436
+EKV_TTS_COST chars=16 audioMs=1741 renderMs=113
+EKV_TTS_COST chars=44 audioMs=3680 renderMs=253
+EKV_TTS_COST chars=18 audioMs=1962 renderMs=142
+EKV_TTS_COST chars=23 audioMs=1474 renderMs=80
+EKV_TTS_COST chars=67 audioMs=3947 renderMs=206
+EKV_TTS_COST chars=16 audioMs=1776 renderMs=102
+EKV_TTS_PLAYED variety=sorani ms=2040
+EKV_TTS_COST chars=44 audioMs=3169 renderMs=170
+EKV_TTS_PLAYED variety=sorani ms=3380
+EKV_TTS_LOAD variety=kurmanji ms=568
+EKV_TTS_COST chars=25 audioMs=1808 renderMs=321
+EKV_TTS_COST chars=48 audioMs=3468 renderMs=493
+EKV_TTS_COST chars=22 audioMs=1476 renderMs=255
+EKV_TTS_COST chars=24 audioMs=1995 renderMs=281
+EKV_TTS_COST chars=21 audioMs=1448 renderMs=244
+EKV_TTS_COST chars=25 audioMs=1692 renderMs=292
+EKV_TTS_PLAYED variety=kurmanji ms=2220
+EKV_TTS_COST chars=48 audioMs=3561 renderMs=500
+EKV_TTS_PLAYED variety=kurmanji ms=4106
+EKV_TTS_DONE
+Launched application with com.barzy.everykurdishvoice bundle identifier.
+Waiting for the application to terminate...
+App terminated due to signal 15.
+WARNING: Failed to forward Continued: 19 to remote process: Failed to send signal 19 to process 1,581.
