@@ -1,6 +1,7 @@
 import ActivityKit
 import AVFoundation
 import SwiftUI
+import UIKit
 #if DEBUG
 import CryptoKit
 #endif
@@ -23,14 +24,28 @@ struct EveryKurdishVoiceApp: App {
            let variety = KurdishVariety.allCases.first(where: { $0.code == code }) {
             settings.choose(variety)
         }
+        Self.applyInterfaceLanguage(UserDefaults.standard.string(forKey: "interfaceLanguage") ?? "ckb")
+    }
+
+    /// SwiftUI follows the environment below, but system parts (navigation bars, alerts, menus, swipe actions,
+    /// text fields) follow UIKit, which follows the iPhone's language. Point both at the person's choice.
+    private static func applyInterfaceLanguage(_ code: String) {
+        // Strings looked up outside views, and UIKit's own language from the next launch.
+        UserDefaults.standard.set([InterfaceLanguage.bundleCode(code)], forKey: "AppleLanguages")
+        let direction: UISemanticContentAttribute = InterfaceLanguage.isRightToLeft(code) ? .forceRightToLeft : .forceLeftToRight
+        UIView.appearance().semanticContentAttribute = direction
+        UINavigationBar.appearance().semanticContentAttribute = direction
+        UISearchBar.appearance().semanticContentAttribute = direction
     }
 
     var body: some Scene {
         WindowGroup {
             DictationView()
                 // Xcode stores Kurmanji strings as ku.lproj; the app's own code for it is kmr.
-                .environment(\.locale, Locale(identifier: language == "kmr" ? "ku" : language))
-                .environment(\.layoutDirection, ["kmr", "en"].contains(language) ? .leftToRight : .rightToLeft)
+                .environment(\.locale, Locale(identifier: InterfaceLanguage.bundleCode(language)))
+                .environment(\.layoutDirection, InterfaceLanguage.isRightToLeft(language) ? .rightToLeft : .leftToRight)
+                // New sheets and alerts follow at once; the main navigation bar after the next launch.
+                .onChange(of: language) { _, code in Self.applyInterfaceLanguage(code) }
                 .preferredColorScheme(appearance.scheme)
                 .highContrast(highContrast)
         }
