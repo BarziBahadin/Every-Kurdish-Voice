@@ -129,6 +129,11 @@ struct LanguageSettings {
         else { store.set(Array(declined.union([variety.rawValue])), forKey: Self.declinedKey) }
     }
 
+    /// Neither yes nor no (another request came instead): forget the question without remembering a "no".
+    mutating func dropSwitch() {
+        pendingSwitch = nil
+    }
+
     /// Asked in the dialect just heard. Kurmanji and Badini wording not yet checked by a native speaker.
     static func switchQuestion(to variety: KurdishVariety) -> String {
         switch variety.replyDialect {

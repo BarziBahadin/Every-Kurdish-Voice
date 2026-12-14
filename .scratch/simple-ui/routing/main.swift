@@ -1,5 +1,5 @@
 // Self-check for Routing and the speak-then-dial order. Run from the repo root:
-// swiftc EveryKurdishVoice/{Routing,Calling,Reminders,Assistant,KurdishText}.swift .scratch/reminders/MacTheme.swift EveryKurdishVoice/KurdishText.swift .scratch/simple-ui/routing/main.swift -o /tmp/routing-check && /tmp/routing-check
+// swiftc EveryKurdishVoice/{Routing,Calling,Reminders,Assistant,KurdishText,LanguageSettings}.swift .scratch/reminders/MacTheme.swift EveryKurdishVoice/KurdishText.swift .scratch/simple-ui/routing/main.swift -o /tmp/routing-check && /tmp/routing-check
 import Foundation
 var failed = 0
 func check(_ ok: Bool, _ what: String) { if !ok { failed += 1; print("FAIL", what) } }
@@ -103,5 +103,19 @@ check(queue.take(at: t0.addingTimeInterval(5)) == "سەعات چەندە", "queu
 check(queue.take(at: t0.addingTimeInterval(6)) == nil, "queued wake runs once")
 queue.hold("پەیوەندی بە دایکم بکە", at: t0)
 check(queue.take(at: t0.addingTimeInterval(31)) == nil, "stale wake dropped")
+
+// The switch question: an answer that isn't yes or no drops it without remembering a "no".
+let languageStore = UserDefaults(suiteName: "routing-check-language")!
+languageStore.removePersistentDomain(forName: "routing-check-language")
+var language = LanguageSettings(store: languageStore)
+_ = language.heard(.hawrami)
+check(language.heard(.hawrami) == .ask(.hawrami), "asks after two Hawrami sentences")
+check(Routing.switchAnswer("سەعات چەندە؟") == nil && Routing.switchAnswer("بەڵێ") == true && Routing.switchAnswer("na") == false, "switch answers")
+language.dropSwitch()
+check(language.pendingSwitch == nil, "dropped")
+_ = language.heard(.hawrami)
+check(language.heard(.hawrami) == .ask(.hawrami), "a dropped question can come back; only «نەخێر» is remembered")
+// The status shown in Settings and on first launch, for each choice.
+check(KurdishVariety.allCases.map(\.code) == ["ckb", "kmr", "kmr", "sdh", "hac"], "interface codes")
 
 print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")

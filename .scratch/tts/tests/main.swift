@@ -77,7 +77,7 @@ func expectReply(_ reply: Reply, _ variety: VoiceVariety, _ want: String, line: 
 expectReply(.reminderSet(hour: 9, minute: 30), .sorani, "باشە، کاتژمێر نۆ و نیو، بەیانی، بیرت دەخەمەوە.")
 expectReply(.reminderSet(hour: 13, minute: 0), .kurmanji, "Baş e, saet yek, piştî nîvro, ez ê bînim bîra te.")
 expectReply(.reminderSet(hour: 0, minute: 5), .sorani, "باشە، کاتژمێر دوازدە و پێنج خولەک، شەو، بیرت دەخەمەوە.")
-expectReply(.calling("کوڕەکەت"), .sorani, "ئێستا تەلەفۆن بۆ کوڕەکەت دەکەم.")
+expectReply(.calling("کوڕەکەت"), .sorani, "ئێستا پەیوەندی بە کوڕەکەت دەکەم.")
 
 print(failures == 0 ? "ALL PASS" : "\(failures) FAILED")
 if failures > 0 { exit(1) }

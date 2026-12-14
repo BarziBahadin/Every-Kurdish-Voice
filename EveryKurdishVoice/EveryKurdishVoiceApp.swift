@@ -15,6 +15,12 @@ struct EveryKurdishVoiceApp: App {
         // Set at launch, not in a view: the Action Button can start the app in the background, locked.
         Listening.shared.start = { try await AppObjects.dictation.startWakeListening() }
         Listening.shared.stop = { AppObjects.dictation.stopWakeListening() }
+        // Phones set up before the five-variety picker: keep the interface language they already chose.
+        var settings = LanguageSettings()
+        if settings.needsFirstChoice, let code = UserDefaults.standard.string(forKey: "interfaceLanguage"),
+           let variety = KurdishVariety.allCases.first(where: { $0.code == code }) {
+            settings.choose(variety)
+        }
     }
 
     var body: some Scene {
@@ -30,10 +36,11 @@ struct EveryKurdishVoiceApp: App {
 }
 
 // Each name is written in its own variety, so it reads correctly whatever the interface language.
-private let interfaceLanguages: [(code: String, name: String)] = {
-    var list = [("ckb", "کوردیی ناوەندی · سۆرانی"), ("kmr", "Kurmancî"), ("sdh", "کوردیی خوارین"), ("hac", "هەورامی")]
+/// The five Kurdish varieties (Sorani first, the default), plus English in Debug builds. nil is English.
+private let interfaceLanguages: [KurdishVariety?] = {
+    var list: [KurdishVariety?] = KurdishVariety.allCases
 #if DEBUG
-    list.append(("en", "English · debug"))
+    list.append(nil)
 #endif
     return list
 }()
@@ -85,7 +92,6 @@ private struct DictationView: View {
     @AppStorage("continueRecordingInBackground") private var continueRecording = false
     @AppStorage("setupDone") private var setupDone = false
     @AppStorage("interfaceLanguage") private var language = "ckb"
-    @AppStorage("followSpeakerDialect") private var followSpeaker = true
     @State private var confirmClear = false
     @State private var showSetup = false
     @State private var showSettings = false
@@ -227,12 +233,6 @@ private struct DictationView: View {
         .task(id: dictation.model) { await dictation.preloadCTC() }
         .sensoryFeedback(trigger: dictation.isRecording) { _, recording in recording ? .start : .stop }
         .onChange(of: dictation.isRecording) { _, recording in if !recording { Chime.stop() } }
-        .onChange(of: dictation.transcript) {
-            // Follow the detected dialect only when detection chose it, never a fixed model.
-            guard followSpeaker, language != "en", dictation.model == .automatic, hasResult else { return }
-            let code = dictation.resultModel.language
-            if !code.isEmpty { language = code }
-        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             if (!continueRecording || dictation.calibrating) && dictation.isRecording {
                 dictation.interruptRecording()
@@ -715,18 +715,28 @@ private struct SetupView: View {
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("highContrast") private var highContrast = false
     @AppStorage(Calling.whatsAppKey) private var allowWhatsApp = false
+    /// Sorani until the family member picks another variety here.
+    @State private var variety = LanguageSettings().current
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    ForEach(interfaceLanguages, id: \.code) { item in
-                        Button { language = item.code } label: {
+                    ForEach(interfaceLanguages, id: \.self) { item in
+                        let selected = item.map { language != "en" && variety == $0 } ?? (language == "en")
+                        Button {
+                            if let item {
+                                var settings = LanguageSettings()
+                                settings.choose(item)
+                                variety = item
+                            }
+                            language = item?.code ?? "en"
+                        } label: {
                             HStack {
-                                Text(verbatim: item.name).font(.title3)
+                                Text(verbatim: item?.name ?? "English · debug").font(.title3)
                                 Spacer()
-                                if language == item.code {
+                                if selected {
                                     Image(systemName: "checkmark").font(.title3.weight(.semibold)).foregroundStyle(.tint)
                                 }
                             }
@@ -734,7 +744,7 @@ private struct SetupView: View {
                             .contentShape(Rectangle())
                         }
                         .foregroundStyle(.primary)
-                        .accessibilityAddTraits(language == item.code ? .isSelected : [])
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                     Toggle("Switch to the speaker’s dialect", isOn: $followSpeaker)
                         .frame(minHeight: 44)
@@ -1227,6 +1237,7 @@ private final class DictationSession: NSObject, ObservableObject {
     @Published private(set) var isRecording = false { didSet { runPendingWake() } }
     /// A wake command heard while recording or transcribing runs once the app is free.
     private var pendingWake = PendingWake()
+    private var languageSettings = LanguageSettings()
     static let limit = 29
     @Published private(set) var microphoneDenied = false
     @Published private var isRequestingPermission = false
@@ -1595,6 +1606,18 @@ private final class DictationSession: NSObject, ObservableObject {
     /// prayer time skip calling (see `Routing`). Every final transcript is saved to history.
     private func handle(_ text: String) async {
         answer = ""
+        if let variety = languageSettings.pendingSwitch {
+            if let yes = Routing.switchAnswer(text) {
+                languageSettings.answerSwitch(yes: yes)
+                if yes { UserDefaults.standard.set(variety.code, forKey: "interfaceLanguage") }
+                history?.record(text: text)
+                let voice: Speaker.Variety = (yes ? variety : languageSettings.current).voice == "kurmanji" ? .kurmanji : .sorani
+                answer = (yes ? Reply.done : Reply.cancelled).text(voice)
+                speak(answer)
+                return
+            }
+            languageSettings.dropSwitch()  // another request instead of yes or no
+        }
         // A yes/no question gets a reply that isn't yes or no: it is dropped and the sentence routed anew.
         let asked = calling?.waiting == true || reminders?.waiting == true
         if let calling, Routing.callingFirst(text, callWaiting: calling.waiting), await calling.receive(text) {
@@ -1632,6 +1655,22 @@ private final class DictationSession: NSObject, ObservableObject {
                 answer = dropped.isEmpty ? Phrase.nothingChanged.text(reminders?.dialect ?? .sorani) : dropped
                 speak(answer)
             }
+        }
+        askLanguageSwitch(text)
+    }
+
+    /// After two sentences in another dialect, asks once, in that dialect, whether to switch (`LanguageSettings`).
+    /// Only when detection chose the model, and when Settings → "Switch to the speaker's dialect" is on.
+    private func askLanguageSwitch(_ text: String) {
+        guard model == .automatic, UserDefaults.standard.object(forKey: "followSpeakerDialect") as? Bool ?? true,
+              case .ask(let variety) = languageSettings.heard(KurdishVariety.heard(recognizer: String(describing: resultModel), text: text))
+        else { return }
+        let question = LanguageSettings.switchQuestion(to: variety)
+        answer = answer.isEmpty ? question : answer + "\n\n" + question
+        let reply = speakTask
+        Task {
+            await reply?.value  // after the answer, not over it
+            speak(question)
         }
     }
 

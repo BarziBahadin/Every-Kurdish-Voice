@@ -3,6 +3,9 @@ import Foundation
 enum Routing {
     /// Calling is asked first unless the sentence is a reminder ("remind me to phone mum") or a fixed
     /// question such as prayer time («بانگی ئێوارە»), which share words with call requests.
+    /// Yes or no to «switch language?», in any dialect (بەڵێ، erê، ئەرێ …); nil for anything else.
+    static func switchAnswer(_ text: String) -> Bool? { CallMatcher.answer(text) }
+
     static func callingFirst(_ text: String, callWaiting: Bool) -> Bool {
         if callWaiting { return true }
         if ReminderParser.parse(text) != nil || ReminderCommand.parse(text) != nil { return false }
