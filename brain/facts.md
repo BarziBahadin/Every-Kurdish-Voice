@@ -37,6 +37,7 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 
 - **2026-12-14** · Interface (branch `claude/simple-ui-daeb16`): one big Speak button, auto-stop on by default, model picker and samples moved to Settings (samples Debug-only), first-launch family setup for the interface language. Strings live in `EveryKurdishVoice/Localizable.xcstrings`: Sorani done; Kurmanji, Southern and Hawrami need a fluent reviewer (Southern and Hawrami are Sorani placeholders). English shows only in Debug builds. Xcode stores Kurmanji as `ku.lproj`.
 - **2026-12-14** · The auto-stop pause is 1.2 s, set by `quiet >= 19_200` in `Microphone.swift` (`SpeechWindow.append`). The owner wants about 3 s (`48_000`); not yet changed.
+- **2026-12-14** · Local branch `integration` (not pushed) joins main + iOS-native UI + reminders + calling. Calling is asked first on every transcript, then reminders; a call needs a spoken or tapped «بەڵێ». Spoken replies and answers are not merged yet.
 
 ## Measured results (development clips, not independent)
 
