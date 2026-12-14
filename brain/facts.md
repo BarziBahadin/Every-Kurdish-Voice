@@ -58,3 +58,4 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-13** · Hawrami Whisper on Mac: 6.30% CER, 37.68% WER, 10 clips. No phone benchmark yet.
 - Score with [engine/evals/asr](../evals/asr/README.md), using the rules in [release-status.md](../docs/release-status.md#reporting-rules-for-the-pilot).
 - **2026-12-14** · Latency bench (Mac, busy, 20 FLEURS ckb test clips): final text 73 ms median ✅, RTF 0.175 (2 threads) / 0.309 (1 thread), first word 672 ms median ❌ (target 300). The 320 ms model is the limit; iPhone run pending. `engine/evals/asr/results/2026-12-14-latency-mac.md`.
+- **2026-12-14** · iPhone latency bench (1 run per variant): first word 569 ms median ❌, final 38–48 ms ✅, RTF 0.112 (2 threads) / 0.127 (1 thread) ✅, 177 MB. The 320 ms model limits the first word. `engine/evals/asr/results/2026-12-14-latency-iphone.md`.
