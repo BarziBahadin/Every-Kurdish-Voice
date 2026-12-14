@@ -27,6 +27,8 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - **2026-12-14** · Today the app shows text only after Stop. No public Kurdish model streams in 160 ms steps under a usable licence (88 model revisions checked). Live text needs a model we train ourselves.
 - **2026-12-14** · Targets: first word on screen ≤ 300 ms, final text ≤ 800 ms after speech ends, processing ≤ 0.3× real time. These are competition targets, not pass/fail rules.
 
+- **2026-12-14** · Sorani spelling for app text: ی (not ي/ى), ک (not ك), ە for the vowel, ه (not ھ) for /h/, no ZWNJ, digits ٠–٩. iOS's `ckb` locale (CLDR) misspells some names («کانونی یەکەم», «ھەینی»), so the app uses its own month and weekday lists. Sources: `.scratch/kurdish-qa/spelling-sources.md`.
+
 ## Code and tools
 
 - **2026-12-14** · Public GitHub repo: https://github.com/BarziBahadin/Every-Kurdish-Voice (branch `main`). Anyone can read it.
