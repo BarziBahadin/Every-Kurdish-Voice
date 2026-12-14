@@ -6,40 +6,28 @@ import UIKit
 import AppKit  // the Mac renders the real screens for review (.scratch/ui-v2/render-screens.sh)
 #endif
 
-/// Deep teal with a warm gold accent, chosen by the owner on 2026-12-14 (v5 "deep teal"; indigo was picked first, then swapped).
+/// Deep teal with one warm gold accent on the orb: the owner chose v5 "deep teal" on 2026-12-14 (after indigo); gold was cut back
+/// to the orb alone in the "de-AI" pass the same day.
 /// Every text colour is measured against its background (WCAG AA) in `.scratch/ui-v2/check/`.
 enum Palette {
     // Light
     static let lightBackground: UInt32 = 0xF2F6F5, lightCard: UInt32 = 0xFFFFFF
     static let lightInk: UInt32 = 0x111114, lightInk2: UInt32 = 0x52615F, lightInk2High: UInt32 = 0x34413F
     static let lightBrand: UInt32 = 0x0F5E59, lightBrandHigh: UInt32 = 0x0A4541
-    static let lightGold: UInt32 = 0x8A6312, lightGoldHigh: UInt32 = 0x6E4E0A
     static let lightRed: UInt32 = 0xC4281C
-    /// The header panel's second line on the teal panel.
-    static let panelInk2: UInt32 = 0xC6E2DF
     // Dark
     static let darkBackground: UInt32 = 0x061A19, darkCard: UInt32 = 0x0C2826
     static let darkInk: UInt32 = 0xFFFFFF, darkInk2: UInt32 = 0xAFC8C5, darkInk2High: UInt32 = 0xD6E6E4
     /// Light enough to read on the dark card (filled buttons use `brandFill`).
     static let darkBrand: UInt32 = 0x31A196
-    static let darkGold: UInt32 = 0xE3B661, darkGoldHigh: UInt32 = 0xF0CB85
     static let darkRed: UInt32 = 0xFF6961
     // Either mode
-    /// The orb: deep teal with a gold mic, the same in light and dark.
-    static let orbTop: UInt32 = 0x14665F, orbDeep: UInt32 = 0x082C2B, orbGold: UInt32 = 0xE3B661
+    /// The orb's gold mic and glow: the app's one accent, on the flat teal orb in both modes.
+    static let orbGold: UInt32 = 0xE3B661
     static let callGreen: UInt32 = 0x1E7B3A
     /// The call icon in dark mode (the fixed green is too dark on the dark card).
     static let darkGreen: UInt32 = 0x3DBE6A
     static let white: UInt32 = 0xFFFFFF
-
-    /// `fg` drawn at `alpha` over `bg`, as the eye sees it (for tinted squares behind icons).
-    static func blend(_ fg: UInt32, over bg: UInt32, _ alpha: Double) -> UInt32 {
-        func mix(_ shift: UInt32) -> UInt32 {
-            let f = Double(fg >> shift & 0xFF), b = Double(bg >> shift & 0xFF)
-            return UInt32((f * alpha + b * (1 - alpha)).rounded()) << shift
-        }
-        return mix(16) | mix(8) | mix(0)
-    }
 
     /// WCAG 2 contrast ratio between two sRGB colours, 1 to 21.
     static func contrast(_ a: UInt32, _ b: UInt32) -> Double {
@@ -63,18 +51,13 @@ enum Palette {
         ("light high-contrast grey on background", lightInk2High, lightBackground, 7),
         ("light teal text on card", lightBrand, lightCard, 4.5),
         ("light teal text on background", lightBrand, lightBackground, 4.5),
-        ("light gold text on card", lightGold, lightCard, 4.5),
-        ("light gold text on background", lightGold, lightBackground, 4.5),
-        ("light high-contrast gold on card", lightGoldHigh, lightCard, 7),
         ("light high-contrast teal on card", lightBrandHigh, lightCard, 7),
         ("white on the teal panel and buttons", white, lightBrand, 4.5),
-        ("panel second line on teal", panelInk2, lightBrand, 4.5),
         ("light red Help label on background", lightRed, lightBackground, 4.5),
         ("white SOS on the Help circle", white, lightRed, 3),
-        ("light teal icon on its tinted square", lightBrand, blend(lightBrand, over: lightCard, 0.14), 3),
-        ("light gold icon on its tinted square", lightGold, blend(lightGold, over: lightCard, 0.14), 3),
-        ("light grey icon on its tinted square", lightInk2, blend(lightInk2, over: lightCard, 0.14), 3),
-        ("light green call icon on its tinted square", callGreen, blend(callGreen, over: lightCard, 0.14), 3),
+        ("light teal icon on card", lightBrand, lightCard, 3),
+        ("light grey icon on card", lightInk2, lightCard, 3),
+        ("light green call icon on card", callGreen, lightCard, 3),
         ("dark text on background", darkInk, darkBackground, 4.5),
         ("dark text on card", darkInk, darkCard, 4.5),
         ("dark grey text on background", darkInk2, darkBackground, 4.5),
@@ -83,16 +66,11 @@ enum Palette {
         ("dark teal text on card", darkBrand, darkCard, 4.5),
         ("dark teal text on background", darkBrand, darkBackground, 4.5),
         ("white on filled buttons (both modes)", white, lightBrand, 4.5),
-        ("dark gold text on card", darkGold, darkCard, 4.5),
-        ("dark gold text on background", darkGold, darkBackground, 4.5),
-        ("dark high-contrast gold on card", darkGoldHigh, darkCard, 7),
         ("dark red Help label on background", darkRed, darkBackground, 4.5),
-        ("dark teal icon on its tinted square", darkBrand, blend(darkBrand, over: darkCard, 0.14), 3),
-        ("dark gold icon on its tinted square", darkGold, blend(darkGold, over: darkCard, 0.14), 3),
-        ("dark grey icon on its tinted square", darkInk2, blend(darkInk2, over: darkCard, 0.14), 3),
-        ("dark green call icon on its tinted square", darkGreen, blend(darkGreen, over: darkCard, 0.14), 3),
-        ("gold mic and stop on the orb", orbGold, orbDeep, 3),
-        ("gold mic on the orb's light edge", orbGold, orbTop, 3),
+        ("dark teal icon on card", darkBrand, darkCard, 3),
+        ("dark grey icon on card", darkInk2, darkCard, 3),
+        ("dark green call icon on card", darkGreen, darkCard, 3),
+        ("gold mic and stop on the orb", orbGold, lightBrand, 3),
         ("white on the green call button", white, callGreen, 3),
     ]
 }
@@ -104,9 +82,6 @@ extension Color {
     /// The in-app high-contrast switch's tint.
     static let brandStrong = dynamic(light: Palette.lightBrandHigh, dark: Palette.darkBrand,
                                      lightHigh: Palette.lightBrandHigh, darkHigh: Palette.darkBrand)
-    /// The one accent: reminders, the newest word, small labels.
-    static let gold = dynamic(light: Palette.lightGold, dark: Palette.darkGold,
-                              lightHigh: Palette.lightGoldHigh, darkHigh: Palette.darkGoldHigh)
     /// Grey hint text, AA on both background and card.
     static let ink2 = dynamic(light: Palette.lightInk2, dark: Palette.darkInk2,
                               lightHigh: Palette.lightInk2High, darkHigh: Palette.darkInk2High)
@@ -120,9 +95,6 @@ extension Color {
     static let brandFill = fixed(Palette.lightBrand)
     static let helpFill = fixed(Palette.lightRed)
     static let orbGold = fixed(Palette.orbGold)
-    static let orbTop = fixed(Palette.orbTop)
-    static let orbDeep = fixed(Palette.orbDeep)
-    static let panelInk2 = fixed(Palette.panelInk2)
 
     static func fixed(_ v: UInt32) -> Color {
         Color(red: Double(v >> 16 & 0xFF) / 255, green: Double(v >> 8 & 0xFF) / 255, blue: Double(v & 0xFF) / 255)

@@ -102,13 +102,13 @@ MainActor.assumeIsolated {
         }, "3-call", l, dark: dark)
         }
         save(screen(l, bar: Text("Speak")) {
-            CalmMessageCard(icon: "bell.fill", tint: .gold, message: Text(verbatim: l.reminder)) {
+            CalmMessageCard(message: Text(verbatim: l.reminder)) {
                 Button {} label: { Label("Read reply", systemImage: "speaker.wave.2.fill").kurdish(.title3) }
                     .buttonStyle(.bordered).controlSize(.large)
             }
         }, "4-reminder", l)
         save(screen(l, bar: Text("Speak")) {
-            CalmMessageCard(icon: "bubble.left.fill", tint: .brand, message: Text(verbatim: l.answer)) { EmptyView() }
+            CalmMessageCard(message: Text(verbatim: l.answer)) { EmptyView() }
         }, "5-answer", l)
     }
 }
