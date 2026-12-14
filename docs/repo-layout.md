@@ -1,6 +1,6 @@
 # Repository layout plan
 
-**14 December 2026 · Owner asked for clear top-level folders: `web`, `ios`, `android`, `engine`.**
+**14 December 2026 · Owner asked for clear top-level folders: `web`, `ios`, `android`, `engine`. Done in commit 5a82666 (`ios/`, `engine/evals/`, `docs/design.md`); `android/` arrives when its branch merges; training scripts move into `engine/` after the Kaggle runs finish.**
 
 ## Target
 
