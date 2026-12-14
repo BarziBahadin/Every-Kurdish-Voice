@@ -86,6 +86,9 @@ final class StreamingTranscriber {
         return text
     }
 
+    /// Mean token log-probability of the last `transcribe`, for `DialectDetector`.
+    private(set) var confidence: Double?
+
     /// Decodes a whole recording through the same streaming path.
     func transcribe(_ buffer: AVAudioPCMBuffer) throws -> String {
         guard let samples = buffer.floatChannelData?[0] else { throw HawramiTranscriber.Failure.invalidAudio }
@@ -93,6 +96,10 @@ final class StreamingTranscriber {
         defer { SherpaOnnxDestroyOnlineStream(stream) }
         accept(Array(UnsafeBufferPointer(start: samples, count: Int(buffer.frameLength))), stream)
         let text = finish(stream)
+        confidence = SherpaOnnxGetOnlineStreamResult(recognizer, stream).flatMap { result in
+            defer { SherpaOnnxDestroyOnlineRecognizerResult(result) }
+            return result.pointee.json.flatMap { DialectDetector.meanLogProb(sherpaJSON: String(cString: $0)) }
+        }
         guard !text.isEmpty else { throw HawramiTranscriber.Failure.emptyTranscript }
         return text
     }

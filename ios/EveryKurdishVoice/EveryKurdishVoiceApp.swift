@@ -1205,6 +1205,16 @@ private struct TranscriptReview<Top: View>: View {
 }
 
 private enum SpeechModel: String {
+    /// The Whisper specialist for a chosen variety; nil for Sorani, which keeps the default model.
+    init?(chosen variety: KurdishVariety) {
+        switch variety {
+        case .sorani: return nil
+        case .kurmanji, .badini: self = .kurmanji
+        case .southern: self = .southern
+        case .hawrami: self = .hawrami
+        }
+    }
+
     var language: String {
         switch self {
         case .automatic: return ""
@@ -1249,6 +1259,7 @@ private final class DictationSession: NSObject, ObservableObject {
     /// A wake command heard while recording or transcribing runs once the app is free.
     private var pendingWake = PendingWake()
     private var languageSettings = LanguageSettings()
+    private let dialectCheck = DialectCheck()
     static let limit = 29
     @Published private(set) var microphoneDenied = false
     @Published private var isRequestingPermission = false { didSet { runPendingWake() } }
@@ -1450,6 +1461,10 @@ private final class DictationSession: NSObject, ObservableObject {
         guard !isBusy, !isRecording else { return }
         speakTask?.cancel()
         stopWakeListening()  // one microphone user at a time
+        // The chosen variety picks its Whisper model, unless a specialist was picked by hand.
+        if model == .automatic || model == .soraniLive, let chosen = SpeechModel(chosen: languageSettings.current) {
+            model = chosen
+        }
         reset()
         reminders?.stopSpeaking()
         isRequestingPermission = true
@@ -1594,11 +1609,18 @@ private final class DictationSession: NSObject, ObservableObject {
             else { errorMessage = "Couldn’t separate your voice from the room. Pause, then speak for a few seconds." }
             return
         }
-        if let live { finishLive(live, url: url) } else { transcribe(url, temporaryRecording: true) }
+        // The decode deletes the recording, so dialect detection gets its own copy.
+        var probe: URL?
+        if dialectCheck.needed, model == .automatic || model == .soraniLive,
+           UserDefaults.standard.object(forKey: "followSpeakerDialect") as? Bool ?? true {
+            let copy = url.deletingPathExtension().appendingPathExtension("dialect.wav")
+            probe = (try? FileManager.default.copyItem(at: url, to: copy)).map { copy }
+        }
+        if let live { finishLive(live, url: url, probe: probe) } else { transcribe(url, temporaryRecording: true, probe: probe) }
     }
 
     /// The streaming pass already heard every sample, so its flushed result is the final text.
-    private func finishLive(_ live: Task<String, Error>, url: URL) {
+    private func finishLive(_ live: Task<String, Error>, url: URL, probe: URL? = nil) {
         isTranscribing = true
         transcriptionTask = Task {
             defer {
@@ -1617,7 +1639,9 @@ private final class DictationSession: NSObject, ObservableObject {
                 resultModel = .soraniLive
                 transcript = text
                 await handle(text)
+                detectDialect(probe)
             } catch {
+                if let probe { try? FileManager.default.removeItem(at: probe) }
                 guard !Task.isCancelled else { return }
                 cancelQuestions()
                 errorMessage = error.localizedDescription
@@ -1681,15 +1705,16 @@ private final class DictationSession: NSObject, ObservableObject {
                 speak(answer)
             }
         }
-        if !wake { askLanguageSwitch(text) }  // wake commands always use the Sorani live model: not a dialect signal
+        // Wake commands always use the Sorani live model: not a dialect signal. While `DialectCheck` runs, it decides.
+        if !wake, !dialectCheck.needed { askLanguageSwitch(KurdishVariety.heard(recognizer: String(describing: resultModel), text: text)) }
     }
 
     /// After two sentences in another dialect, asks once, in that dialect, whether to switch (`LanguageSettings`).
     /// Only when detection chose the model, and when Settings → "Switch to the speaker's dialect" is on.
-    private func askLanguageSwitch(_ text: String) {
-        guard model == .automatic, calling?.waiting != true, reminders?.waiting != true,
+    private func askLanguageSwitch(_ heard: KurdishVariety?) {
+        guard model == .automatic || model == .soraniLive, calling?.waiting != true, reminders?.waiting != true,
               UserDefaults.standard.object(forKey: "followSpeakerDialect") as? Bool ?? true,
-              case .ask(let variety) = languageSettings.heard(KurdishVariety.heard(recognizer: String(describing: resultModel), text: text))
+              case .ask(let variety) = languageSettings.heard(heard)
         else { return }
         let question = LanguageSettings.switchQuestion(to: variety)
         answer = answer.isEmpty ? question : answer + "\n\n" + question
@@ -1700,7 +1725,18 @@ private final class DictationSession: NSObject, ObservableObject {
         }
     }
 
-    private func transcribe(_ url: URL, temporaryRecording: Bool) {
+    /// After the reply: runs `DialectDetector` on the first sentences (`DialectCheck`) and feeds the ask-once switch.
+    private func detectDialect(_ probe: URL?) {
+        guard let probe else { return }
+        Task { [recognizer] in
+            defer { try? FileManager.default.removeItem(at: probe) }
+            guard let variety = await recognizer.detect(probe) else { return }
+            dialectCheck.done()
+            askLanguageSwitch(variety)
+        }
+    }
+
+    private func transcribe(_ url: URL, temporaryRecording: Bool, probe: URL? = nil) {
         let model = model
         isTranscribing = true
         transcriptionTask = Task {
@@ -1721,7 +1757,9 @@ private final class DictationSession: NSObject, ObservableObject {
                 resultModel = used
                 transcript = text
                 if temporaryRecording { await handle(text) }
+                detectDialect(probe)
             } catch {
+                if let probe { try? FileManager.default.removeItem(at: probe) }
                 guard !Task.isCancelled else { return }
                 cancelQuestions()
                 errorMessage = error.localizedDescription
@@ -2154,6 +2192,27 @@ private actor LocalRecognizer {
 
     func release(_ url: URL) {
         if whisper?.url == url { whisper = nil }
+    }
+
+    private static let dialects: DialectDetector? = Bundle.main.url(forResource: "Spelling", withExtension: "json")
+        .flatMap { try? Data(contentsOf: $0) }
+        .flatMap { try? JSONDecoder().decode([String: [String]].self, from: $0) }
+        .map(DialectDetector.init)
+
+    /// The live Sorani model and the three Whisper specialists on the same recording; nil without the Sorani model.
+    func detect(_ url: URL) -> KurdishVariety? {
+        guard let detector = Self.dialects, let buffer = try? HawramiTranscriber.loadPCM(url),
+              let sorani = try? streamingDecoder(), let text = try? sorani.transcribe(buffer),
+              let confidence = sorani.confidence else { return nil }
+        var heard: [DialectDetector.Variety: DialectDetector.Heard] = [.sorani: .init(text: text, confidence: confidence)]
+        let specialists: [(DialectDetector.Variety, HawramiTranscriber.Model)] = [(.kurmanji, .kurmanji), (.southern, .southern), (.hawrami, .hawrami)]
+        for (variety, model) in specialists {
+            guard !Task.isCancelled else { return nil }
+            guard let decoder = try? HawramiTranscriber(model: model), let text = try? decoder.transcribe(buffer, isDraft: false),
+                  let confidence = decoder.confidence else { continue }
+            heard[variety] = .init(text: text, confidence: confidence)
+        }
+        return detector.pick(heard).kurdish
     }
 
     func preview(_ samples: [Int16], model: SpeechModel, url: URL) throws -> String {

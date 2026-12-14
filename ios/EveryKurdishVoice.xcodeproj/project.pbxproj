@@ -38,6 +38,7 @@
 		E1000000000000000000AA05 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA06 /* History.swift */; };
 		E1000000000000000000AA07 /* Assistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA08 /* Assistant.swift */; };
 		E1000000000000000000AA09 /* WakeWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0A /* WakeWord.swift */; };
+		E1000000000000000000AA30 /* DialectDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA31 /* DialectDetector.swift */; };
 		E1000000000000000000AA0B /* ListenIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0C /* ListenIntent.swift */; };
 		E1000000000000000000AA22 /* SpokenText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA23 /* SpokenText.swift */; };
 		E1000000000000000000AA24 /* KurdishText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA25 /* KurdishText.swift */; };
@@ -83,6 +84,7 @@
 /* Begin PBXFileReference section */
 		E1000000000000000000AA10 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0A /* WakeWord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeWord.swift; sourceTree = "<group>"; };
+		E1000000000000000000AA31 /* DialectDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialectDetector.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0C /* ListenIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenIntent.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA23 /* SpokenText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenText.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA25 /* KurdishText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KurdishText.swift; sourceTree = "<group>"; };
@@ -200,6 +202,7 @@
 				E1000000000000000000AA0E /* WakeListener.swift */,
 				E1000000000000000000AA0C /* ListenIntent.swift */,
 				E1000000000000000000AA0A /* WakeWord.swift */,
+				E1000000000000000000AA31 /* DialectDetector.swift */,
 				E10000000000000000000011 /* HawramiTranscriber.swift */,
 				E100000000000000000005A1 /* SilenceGate.swift */,
 				E10000000000000000000033 /* Spelling.json */,
@@ -376,6 +379,7 @@
 				E1000000000000000000AA0D /* WakeListener.swift in Sources */,
 				E1000000000000000000AA0B /* ListenIntent.swift in Sources */,
 				E1000000000000000000AA09 /* WakeWord.swift in Sources */,
+				E1000000000000000000AA30 /* DialectDetector.swift in Sources */,
 				E10000000000000000000012 /* HawramiTranscriber.swift in Sources */,
 				E100000000000000000005A2 /* SilenceGate.swift in Sources */,
 				E10000000000000000000025 /* OmniASRTranscriber.swift in Sources */,
