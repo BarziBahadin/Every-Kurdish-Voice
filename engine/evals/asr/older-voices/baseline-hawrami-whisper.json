@@ -1,0 +1,127 @@
+{
+ "model": "hawrami-base.bin (app), whisper.cpp, greedy",
+ "set": "20 hawrami_speech test clips, 2.5-6 s, 11 speakers, ages not given",
+ "device": "M1 Mac, CPU",
+ "clips": [
+  {
+   "id": "hawrami_speech/test/voice__24776.wav",
+   "speaker": "SPEAKER_100",
+   "reference": "کورە حەیوانو چیْشی شەڵڵای حەیوان بیێ",
+   "prediction": "کۊرەحەیوان و چیشی شەڵای حەیوان بیە"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24789.wav",
+   "speaker": "SPEAKER_101",
+   "reference": "خوا ویْش مەیلش بە هەركەسی بوْ حیْكمەتدارش كەروْ",
+   "prediction": "خواوش مەیلش بەار کەسی وەحکمە دارش کەرۆ"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24805.wav",
+   "speaker": "SPEAKER_101",
+   "reference": "ئیْتر نوور و حیْكمەتی دڵ كە پەڕبی مێ سەروو دەسا مێ سەروو زوانی مێ سەروو چەما مێ سەروو گوْشا",
+   "prediction": "ئیت نوروە حەکمەتی دڵکە پەڕ بېمېسەرو دەسا مېسەرو زوانېمېسەرو چەمامېسەرو گۆشا"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24813.wav",
+   "speaker": "SPEAKER_106",
+   "reference": "وە پانیشا سمیْشا بزیسکیْ مشانا ",
+   "prediction": "وەپانیشا سمێشا بزیزکێ مشانا"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24820.wav",
+   "speaker": "SPEAKER_106",
+   "reference": "دیارەن شمەیچ ئانەی نمەپەرسدیْ من مپرسووش",
+   "prediction": "دیارەن شمەیچ ئانەی نەکەرزدەی من مەکرسوش"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24827.wav",
+   "speaker": "SPEAKER_106",
+   "reference": "دەی نما بکەرە پەی پەروەرڎگاریت و قوربانی بکەرە",
+   "prediction": "دەی نەما بکەرە پەی پەر وەڕڎەگاریتو قۆرۋانی بکەرە"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24834.wav",
+   "speaker": "SPEAKER_106",
+   "reference": "بەڕاسیی حۆل و تەقەلاتا هەمەجوْریْنیْ",
+   "prediction": "بە ڕاسی حۆل و تەقەلاتا هەمەجۊرێنۍ"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24840.wav",
+   "speaker": "SPEAKER_108",
+   "reference": "دەفتەر و قەڵەم و چیْو مسانوو پێ مەكتەبی ",
+   "prediction": "دەفتارو خەڵەم وچەن سانۊ گەامەختەبۍ"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24846.wav",
+   "speaker": "SPEAKER_109",
+   "reference": "ئاگادار و شێوازو واردەیتا بیدیْ",
+   "prediction": "ئاگادار و شێوازو واردەیتا بیدێ"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24851.wav",
+   "speaker": "SPEAKER_109",
+   "reference": "‎جە هەورامان نەوەشخانێ سەد قەرەوێڵەیی كریاوە",
+   "prediction": "جە هەورامان نەوەشخانێ سەڎقەرەۋەڵەیی کریاوە"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24856.wav",
+   "speaker": "SPEAKER_109",
+   "reference": "‎دادوەرێ گشتی سلیْمانییەنە وەفاتش كەرد‎",
+   "prediction": "دادوەرە گشتی سلێمانیەنە وەفاتش کەارد"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24862.wav",
+   "speaker": "SPEAKER_112",
+   "reference": "پێ ماوە و دویْ ساڵا ئیْمە هەرمانەمە كەردە گڕویْ لویْنمیْ",
+   "prediction": "پێماۆ دوێ ساڵای مەهەرمانەما کەتە کە ڕوێلوێنم"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24869.wav",
+   "speaker": "SPEAKER_112",
+   "reference": "پۆكاتی هەرگیز شمێچ نائومێدیْ مەبیدیْ جە ڕەحمەتەكاو خوای گۆرەی",
+   "prediction": "پۆکاتۍ ھەرکیشمێچ ناقومێدی مەبېدۍ جە ڕەحمەتەکا و خوایگۊرەی"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24878.wav",
+   "speaker": "SPEAKER_113",
+   "reference": "من مدرانی تەماهار بیْنا نان ورگیْروو",
+   "prediction": "من مدرانی ئەمەارمێنا نانوڵیرو"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24887.wav",
+   "speaker": "SPEAKER_115",
+   "reference": "‎سناپچات نیمە و كارمەندەكاش بەركەروْ",
+   "prediction": "سناپچات نیمەو کارمەندەکاش بەرکەرۆ"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24892.wav",
+   "speaker": "SPEAKER_116",
+   "reference": "زووخاو گێج مەدا دیگ دەرووندا",
+   "prediction": "زوحاو جێز مەداو دیگ دەروو زداوە"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24897.wav",
+   "speaker": "SPEAKER_116",
+   "reference": "جە تاوی دووکەڵ جە شەرارەی نار",
+   "prediction": "جە تاویەو کەڵو جە شەرارەی ناڎۆ"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24913.wav",
+   "speaker": "SPEAKER_118",
+   "reference": "‎من نانم نەبوْ وەرو مەتاوو بلوو واچو زەڕم نیا",
+   "prediction": "من نانم نەبەو وەرو مەتاو بلوو واچو زەڕمنییا"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24938.wav",
+   "speaker": "SPEAKER_124",
+   "reference": "ژەنەكیْم دیێ بە ئەسپایی ئێ پێ ئیْگەیە",
+   "prediction": "ژەنەکیم دیێ بە ئەسپایی ئێو پێ ئێگەی"
+  },
+  {
+   "id": "hawrami_speech/test/voice__24945.wav",
+   "speaker": "SPEAKER_124",
+   "reference": "مەڵهەم و منا دووری جە دوْسا",
+   "prediction": "ماوه هەمو منا دوری جە دۆسا"
+  }
+ ]
+}

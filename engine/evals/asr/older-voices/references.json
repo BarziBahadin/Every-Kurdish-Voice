@@ -1,0 +1,226 @@
+{
+ "about": "20 short segments of 4 older Hewramî narrators, Corpus of Hewramî recordings (Zenodo 15419952, CC BY 4.0). 'latin' is the corpus transcription; 'reference' is our hand transliteration to Kurdish Arabic script (rules in README). Audio is not stored here; cut_segments.py rebuilds it.",
+ "rules": "a ا, e ە, ê ێ, i unwritten, î ی, o ۆ, u و, û وو, ř ڕ, ɫ ڵ, đ ڎ, ʕ ع, ḥ/ħ ح, x خ, ç چ, c ج, j ژ, ş ش, q ق, v ڤ; a word that starts with a vowel gets ئ",
+ "segments": [
+  {
+   "id": "ZB-1",
+   "recording": "ZB-001-speaker4",
+   "narrator": "Salihaw Rahimi, man, about 80",
+   "start_ms": 21222,
+   "end_ms": 24258,
+   "latin": "ginmê dewrû haminî weharî temam bîyo",
+   "words_per_second": 1.98,
+   "reference": "گنمێ دەوروو هامنی وەهاری تەمام بییۆ",
+   "unsure": ""
+  },
+  {
+   "id": "ZB-2",
+   "recording": "ZB-001-speaker4",
+   "narrator": "Salihaw Rahimi, man, about 80",
+   "start_ms": 67055,
+   "end_ms": 71579,
+   "latin": "wextê wîyowe lawaw aman çewire peře bîe awî",
+   "words_per_second": 1.77,
+   "reference": "وەختێ وییۆوە لاواو ئامان چەورە پەڕە بیە ئاوی",
+   "unsure": ""
+  },
+  {
+   "id": "ZB-3",
+   "recording": "ZB-001-speaker4",
+   "narrator": "Salihaw Rahimi, man, about 80",
+   "start_ms": 108594,
+   "end_ms": 111491,
+   "latin": "ḥeywanê miya wer gel wizaş weɫê",
+   "words_per_second": 2.07,
+   "reference": "حەیوانێ میا وەر گەل وزاش وەڵێ",
+   "unsure": ""
+  },
+  {
+   "id": "ZB-4",
+   "recording": "ZB-001-speaker4",
+   "narrator": "Salihaw Rahimi, man, about 80",
+   "start_ms": 150120,
+   "end_ms": 155746,
+   "latin": "çî mege xwawinû ʕalemîyanî pase  îrađeşa bizêw menêne cîay sayqekewê",
+   "words_per_second": 1.78,
+   "reference": "چی مەگە خواونوو عالەمییانی پاسە ئیراڎەشا بزێو مەنێنە جیای سایقەکەوێ",
+   "unsure": "unsure: long segment with rare words (îrađe, sayqe)"
+  },
+  {
+   "id": "ZB-5",
+   "recording": "ZB-001-speaker4",
+   "narrator": "Salihaw Rahimi, man, about 80",
+   "start_ms": 195286,
+   "end_ms": 199555,
+   "latin": "hinû dilû qiřolû nerekê şis kîloê çêwîş zîya bo",
+   "words_per_second": 2.11,
+   "reference": "هنوو دلوو قڕۆلوو نەرەکێ شس کیلۆێ چێویش زییا بۆ",
+   "unsure": ""
+  },
+  {
+   "id": "JSH-1",
+   "recording": "JSH-001-speaker5",
+   "narrator": "Say (Sey) Muhammad, man, about 85",
+   "start_ms": 39666,
+   "end_ms": 42308,
+   "latin": "tifengiş henû îneş henû aneş henû!",
+   "words_per_second": 2.27,
+   "reference": "تفەنگش هەنوو ئینەش هەنوو ئانەش هەنوو",
+   "unsure": ""
+  },
+  {
+   "id": "JSH-2",
+   "recording": "JSH-001-speaker5",
+   "narrator": "Say (Sey) Muhammad, man, about 85",
+   "start_ms": 122295,
+   "end_ms": 125102,
+   "latin": "maço qurban! be xwa xuřyeymêş venî",
+   "words_per_second": 2.14,
+   "reference": "ماچۆ قوربان بە خوا خوڕیەیمێش ڤەنی",
+   "unsure": ""
+  },
+  {
+   "id": "JSH-3",
+   "recording": "JSH-001-speaker5",
+   "narrator": "Say (Sey) Muhammad, man, about 85",
+   "start_ms": 171520,
+   "end_ms": 174502,
+   "latin": "maço berem piştû berew wiɫaxeka",
+   "words_per_second": 1.68,
+   "reference": "ماچۆ بەرەم پشتوو بەرەو وڵاخەکا",
+   "unsure": ""
+  },
+  {
+   "id": "JSH-4",
+   "recording": "JSH-001-speaker5",
+   "narrator": "Say (Sey) Muhammad, man, about 85",
+   "start_ms": 233124,
+   "end_ms": 236277,
+   "latin": "ta cimore milo bîyarê ça",
+   "words_per_second": 1.59,
+   "reference": "تا جمۆرە ملۆ بییارێ چا",
+   "unsure": ""
+  },
+  {
+   "id": "JSH-5",
+   "recording": "JSH-001-speaker5",
+   "narrator": "Say (Sey) Muhammad, man, about 85",
+   "start_ms": 293208,
+   "end_ms": 297029,
+   "latin": "eitr bo welhasil bo muxlîsû ađî cafirsanû luhonî",
+   "words_per_second": 2.09,
+   "reference": "ئەیتر بۆ وەلهاسل بۆ موخلیسوو ئاڎی جافرسانوو لوهۆنی",
+   "unsure": "unsure: 'eitr' and the Arabic loan welhasil (والحاصل)"
+  },
+  {
+   "id": "HB-1",
+   "recording": "HB-001-speaker1",
+   "narrator": "Amin, man, about 75",
+   "start_ms": 44024,
+   "end_ms": 48556,
+   "latin": "fermawo, ‘da lodê waçdê be fiɫane kesî bilo herekey bero",
+   "words_per_second": 2.21,
+   "reference": "فەرماوۆ دا لۆدێ واچدێ بە فڵانە کەسی بلۆ هەرەکەی بەرۆ",
+   "unsure": ""
+  },
+  {
+   "id": "HB-2",
+   "recording": "HB-001-speaker1",
+   "narrator": "Amin, man, about 75",
+   "start_ms": 79686,
+   "end_ms": 82783,
+   "latin": "newatim qurban min bilû yanew kê harđî barû",
+   "words_per_second": 2.58,
+   "reference": "نەواتم قوربان من بلوو یانەو کێ هارڎی باروو",
+   "unsure": ""
+  },
+  {
+   "id": "HB-3",
+   "recording": "HB-001-speaker1",
+   "narrator": "Amin, man, about 75",
+   "start_ms": 123417,
+   "end_ms": 127000,
+   "latin": "çowe neferêwe mê, pêwaymawe",
+   "words_per_second": 1.12,
+   "reference": "چۆوە نەفەرێوە مێ پێوایماوە",
+   "unsure": ""
+  },
+  {
+   "id": "HB-4",
+   "recording": "HB-001-speaker1",
+   "narrator": "Amin, man, about 75",
+   "start_ms": 171312,
+   "end_ms": 174135,
+   "latin": "hêɫeřuenîşa kerde pey sahêbû hereyû pey herbenew hereyû",
+   "words_per_second": 2.83,
+   "reference": "هێڵەڕوەنیشا کەردە پەی ساهێبوو هەرەیوو پەی هەربەنەو هەرەیوو",
+   "unsure": "unsure: 'hêɫeřuenîşa' word split, and sahêb (صاحب) spelled as transcribed"
+  },
+  {
+   "id": "HB-5",
+   "recording": "HB-001-speaker1",
+   "narrator": "Amin, man, about 75",
+   "start_ms": 230373,
+   "end_ms": 232983,
+   "latin": "milowew barû herey wizorew",
+   "words_per_second": 1.53,
+   "reference": "ملۆوەو باروو هەرەی وزۆرەو",
+   "unsure": ""
+  },
+  {
+   "id": "ZHA-1",
+   "recording": "ZHA-001-speaker",
+   "narrator": "woman, age not given (her grandson was present)",
+   "start_ms": 30369,
+   "end_ms": 34194,
+   "latin": "ʕaɫfiş pêtenû ta koçşa kerden ta ʕaɫifşa ardeno",
+   "words_per_second": 2.09,
+   "reference": "عاڵفش پێتەنوو تا کۆچشا کەردەن تا عاڵفشا ئاردەنۆ",
+   "unsure": ""
+  },
+  {
+   "id": "ZHA-2",
+   "recording": "ZHA-001-speaker",
+   "narrator": "woman, age not given (her grandson was present)",
+   "start_ms": 56190,
+   "end_ms": 61364,
+   "latin": "çêgeç awî her nebîyene bînder",
+   "words_per_second": 0.97,
+   "reference": "چێگەچ ئاوی هەر نەبییەنە بیندەر",
+   "unsure": ""
+  },
+  {
+   "id": "ZHA-3",
+   "recording": "ZHA-001-speaker",
+   "narrator": "woman, age not given (her grandson was present)",
+   "start_ms": 90466,
+   "end_ms": 93354,
+   "latin": "be hesere hêzmîşa ardênê pey zimsanî",
+   "words_per_second": 2.08,
+   "reference": "بە هەسەرە هێزمیشا ئاردێنێ پەی زمسانی",
+   "unsure": ""
+  },
+  {
+   "id": "ZHA-4",
+   "recording": "ZHA-001-speaker",
+   "narrator": "woman, age not given (her grandson was present)",
+   "start_ms": 128912,
+   "end_ms": 131813,
+   "latin": "denîwley yane bîyen ħewt kiɫfetêş bîyêne",
+   "words_per_second": 2.07,
+   "reference": "دەنیولەی یانە بییەن حەوت کڵفەتێش بییێنە",
+   "unsure": ""
+  },
+  {
+   "id": "ZHA-5",
+   "recording": "ZHA-001-speaker",
+   "narrator": "woman, age not given (her grandson was present)",
+   "start_ms": 202314,
+   "end_ms": 205102,
+   "latin": "waçê, ‘weɫa ba kinaçekê donmê’",
+   "words_per_second": 1.79,
+   "reference": "واچێ وەڵا با کناچەکێ دۆنمێ",
+   "unsure": ""
+  }
+ ]
+}

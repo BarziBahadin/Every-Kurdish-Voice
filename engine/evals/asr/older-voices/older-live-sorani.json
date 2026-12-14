@@ -1,0 +1,167 @@
+{
+ "model": "Amin-khattab Sorani streaming, ONNX int8, greedy",
+ "set": "20 segments, 4 older Hewramî narrators (75-85), Corpus of Hewramî recordings, our transliteration",
+ "device": "M1 Mac, CPU",
+ "clips": [
+  {
+   "id": "ZB-1",
+   "reference": "گنمێ دەوروو هامنی وەهاری تەمام بییۆ",
+   "unsure": "",
+   "words_per_second": 1.98,
+   "prediction": "بۆ گەنمی گەورە و هامنی وەهالی کەماندی و",
+   "seconds": 1.62
+  },
+  {
+   "id": "ZB-2",
+   "reference": "وەختێ وییۆوە لاواو ئامان چەورە پەڕە بیە ئاوی",
+   "unsure": "",
+   "words_per_second": 1.77,
+   "prediction": "تەوەی یۆناوە مان چارە پڕ بێ ئاوی",
+   "seconds": 2.05
+  },
+  {
+   "id": "ZB-3",
+   "reference": "حەیوانێ میا وەر گەل وزاش وەڵێ",
+   "unsure": "",
+   "words_per_second": 2.07,
+   "prediction": "حەیوانێ مراوگرم زاڵم",
+   "seconds": 1.39
+  },
+  {
+   "id": "ZB-4",
+   "reference": "چی مەگە خواونوو عالەمییانی پاسە ئیراڎەشا بزێو مەنێنە جیای سایقەکەوێ",
+   "unsure": "unsure: long segment with rare words (îrađe, sayqe)",
+   "words_per_second": 1.78,
+   "prediction": "چی مەدەخوا و ناڵەمیان پاترتەی گیرایە ژاپ بدێ و مەلای نەگیا ساخەکەوە",
+   "seconds": 1.86
+  },
+  {
+   "id": "ZB-5",
+   "reference": "هنوو دلوو قڕۆلوو نەرەکێ شس کیلۆێ چێویش زییا بۆ",
+   "unsure": "",
+   "words_per_second": 2.11,
+   "prediction": "ئەلیۆ قەول ودارەکەشیش کیلۆیەکی زیاد",
+   "seconds": 1.12
+  },
+  {
+   "id": "JSH-1",
+   "reference": "تفەنگش هەنوو ئینەش هەنوو ئانەش هەنوو",
+   "unsure": "",
+   "words_per_second": 2.27,
+   "prediction": "تفەنگی نەشن و ئانە شلمف",
+   "seconds": 0.6
+  },
+  {
+   "id": "JSH-2",
+   "reference": "ماچۆ قوربان بە خوا خوڕیەیمێش ڤەنی",
+   "unsure": "",
+   "words_per_second": 2.14,
+   "prediction": "مازوو قوربان بە خوا فڕییەک مێش وەنی",
+   "seconds": 0.94
+  },
+  {
+   "id": "JSH-3",
+   "reference": "ماچۆ بەرەم پشتوو بەرەو وڵاخەکا",
+   "unsure": "",
+   "words_per_second": 1.68,
+   "prediction": "ماچ بووم بەرام پشت و بەرەو وەڵا ئەکا",
+   "seconds": 0.76
+  },
+  {
+   "id": "JSH-4",
+   "reference": "تا جمۆرە ملۆ بییارێ چا",
+   "unsure": "",
+   "words_per_second": 1.59,
+   "prediction": "تا جمورە مرۆڤ دیارێس",
+   "seconds": 0.94
+  },
+  {
+   "id": "JSH-5",
+   "reference": "ئەیتر بۆ وەلهاسل بۆ موخلیسوو ئاڎی جافرسانوو لوهۆنی",
+   "unsure": "unsure: 'eitr' and the Arabic loan welhasil (والحاصل)",
+   "words_per_second": 2.09,
+   "prediction": "بۆر حازر بۆ موخریس و ئای جا پرسان هۆی",
+   "seconds": 1.46
+  },
+  {
+   "id": "HB-1",
+   "reference": "فەرماوۆ دا لۆدێ واچدێ بە فڵانە کەسی بلۆ هەرەکەی بەرۆ",
+   "unsure": "",
+   "words_per_second": 2.21,
+   "prediction": "فەرمان و دالوودێ واش دێ بەفرانەکەشی بلۆ هەرەکەی بەرەو",
+   "seconds": 2.01
+  },
+  {
+   "id": "HB-2",
+   "reference": "نەواتم قوربان من بلوو یانەو کێ هارڎی باروو",
+   "unsure": "",
+   "words_per_second": 2.58,
+   "prediction": "اتم قوربان من بلویانە و کێ هاردی باب",
+   "seconds": 0.65
+  },
+  {
+   "id": "HB-3",
+   "reference": "چۆوە نەفەرێوە مێ پێوایماوە",
+   "unsure": "",
+   "words_per_second": 1.12,
+   "prediction": "چۆن دەڤەرە و مێ پێم وایە ماوێ",
+   "seconds": 0.62
+  },
+  {
+   "id": "HB-4",
+   "reference": "هێڵەڕوەنیشا کەردە پەی ساهێبوو هەرەیوو پەی هەربەنەو هەرەیوو",
+   "unsure": "unsure: 'hêɫeřuenîşa' word split, and sahêb (صاحب) spelled as transcribed",
+   "words_per_second": 2.83,
+   "prediction": "ژاکەر لە پەیژاهیوایە و فێربان و عەرەب",
+   "seconds": 0.95
+  },
+  {
+   "id": "HB-5",
+   "reference": "ملۆوەو باروو هەرەی وزۆرەو",
+   "unsure": "",
+   "words_per_second": 1.53,
+   "prediction": "من و بار و هەرێم زوورە و هات",
+   "seconds": 0.57
+  },
+  {
+   "id": "ZHA-1",
+   "reference": "عاڵفش پێتەنوو تا کۆچشا کەردەن تا عاڵفشا ئاردەنۆ",
+   "unsure": "",
+   "words_per_second": 2.09,
+   "prediction": "ئاپشک بێت تەن و تەع کورد چاک ئەنتە ئاوەم ساردانم",
+   "seconds": 0.86
+  },
+  {
+   "id": "ZHA-2",
+   "reference": "چێگەچ ئاوی هەر نەبییەنە بیندەر",
+   "unsure": "",
+   "words_per_second": 0.97,
+   "prediction": "هەواڵی غیزبچێ گۆچ ئاوی حەنەبێ نەبین دەر",
+   "seconds": 1.3
+  },
+  {
+   "id": "ZHA-3",
+   "reference": "بە هەسەرە هێزمیشا ئاردێنێ پەی زمسانی",
+   "unsure": "",
+   "words_per_second": 2.08,
+   "prediction": "بە هەر سا حیزبی شاردینی پەیجەم سانی",
+   "seconds": 0.67
+  },
+  {
+   "id": "ZHA-4",
+   "reference": "دەنیولەی یانە بییەن حەوت کڵفەتێش بییێنە",
+   "unsure": "",
+   "words_per_second": 2.07,
+   "prediction": "دەندیلەی یا نەبێت حەوت کڵفەتی زگێنێ",
+   "seconds": 0.8
+  },
+  {
+   "id": "ZHA-5",
+   "reference": "واچێ وەڵا با کناچەکێ دۆنمێ",
+   "unsure": "",
+   "words_per_second": 1.79,
+   "prediction": "هەرچی وەڵا بە ئلەن چەکی دۆلمی",
+   "seconds": 0.61
+  }
+ ]
+}
