@@ -11,7 +11,7 @@ let suli: QuickAnswer.Place = (35.56, 45.44)
 // (question, expected text in the answer; nil = must NOT be a fixed answer)
 let cases: [(String, String?, Date, QuickAnswer.Place?)] = [
     // Time
-    ("کاتژمێر چەندە؟", "ئێستا کاتژمێر ٨:٠٥ی شەوە", now, nil),
+    ("کاتژمێر چەندە؟", "ئێستا سەعات ٨:٠٥ی شەوە", now, nil),
     ("سەعات چەندە", "٨:٠٥", now, nil),
     ("ئێستا کات چەندە؟", "٨:٠٥", now, nil),
     ("كاتژمێر چەندە", "٩:٣٠ی بەیانییە", morning, nil),
@@ -46,12 +46,12 @@ let cases: [(String, String?, Date, QuickAnswer.Place?)] = [
     ("پێنج دابەش سفر چەندە؟", "بە سفر دابەش ناکرێت", now, nil),
     // Prayer times (Erbil by default, or the phone's place)
     ("کاتی بانگ کەیە؟", "کاتی بانگی ئەمڕۆ (بۆ هەولێر): بەیانی", now, nil),
-    ("بانگی نیوەڕۆ کەیە؟", "بانگی نیوەڕۆ کاتژمێر", now, nil),
+    ("بانگی نیوەڕۆ کەیە؟", "بانگی نیوەڕۆ سەعات", now, nil),
     ("بانگی ئێوارە کاتژمێر چەندە؟", "بانگی ئێوارە", now, nil),
     ("نوێژی بەیانی کەیە؟", "بانگی بەیانی", now, suli),
     ("Nimêja nîvro kengî ye?", "Nimêja Nîvro saet", now, nil),
     // Help
-    ("چی دەتوانیت بکەیت؟", "دەتوانم کاتژمێر", now, nil),
+    ("چی دەتوانیت بکەیت؟", "دەتوانم سەعات", now, nil),
     ("Tu dikarî çi bikî?", "Ez dikarim", now, nil),
     // Not fixed: must go elsewhere
     ("پایتەختی کوردستان کوێیە؟", nil, now, nil),
@@ -89,17 +89,17 @@ let commands: [(String, String, A?)] = [
     ("Ronahiyê zêde bike", "Ekran ronîtir bû", .brightness(up: true)),
     ("Ekranê tarîtir bike", "Ekran tarîtir bû", .brightness(up: false)),
     ("پاتری چەندی ماوە؟", "", nil),   // Mac has no battery reading: must not crash; iPhone answers
-    ("کاتژمێر چەندە؟", "ئێستا کاتژمێر", nil),
-    ("دووبارەی بکەرەوە", "ئێستا کاتژمێر", nil),
-    ("چیت گوت؟", "ئێستا کاتژمێر", nil),
-    ("جارەکا دی بێژە", "ئێستا کاتژمێر", nil),                       // Badini
-    ("Dubare bike", "ئێستا کاتژمێر", nil),
+    ("کاتژمێر چەندە؟", "ئێستا سەعات", nil),
+    ("دووبارەی بکەرەوە", "ئێستا سەعات", nil),
+    ("چیت گوت؟", "ئێستا سەعات", nil),
+    ("جارەکا دی بێژە", "ئێستا سەعات", nil),                       // Badini
+    ("Dubare bike", "ئێستا سەعات", nil),
     ("بوەستە", "باشە", .stop),
     ("بەسە", "باشە", .stop),
     ("ڕاوەستە", "باشە", .stop),
     ("Raweste", "Baş e", .stop),
     ("Bes e", "Baş e", .stop),
-    ("دووبارەی بکەرەوە", "ئێستا کاتژمێر", nil),                     // "stop" is not what gets repeated
+    ("دووبارەی بکەرەوە", "ئێستا سەعات", nil),                     // "stop" is not what gets repeated
     ("دووبارە بیرم بخەرەوە کە دەرمانەکەم بخۆم", "", nil),          // a reminder, not "repeat": must not be fixed
     ("ئەو پیاوە لە بەردەم دەرگاکە ڕاوەستا و ماوەیەکی زۆر چاوەڕێی کرد", "", nil), // long sentence, not "stop"
 ]
@@ -117,9 +117,9 @@ let tricky: [(String, String?, A?)] = [
     ("Dubare bike", "Min hîn tiştek negotiye", nil),
     ("دووبارەی بکەرەوە", "هێشتا هیچم نەگوتووە", nil),
     // polite or longer "repeat"
-    ("کاتژمێر چەندە؟", "ئێستا کاتژمێر", nil),
-    ("گوێم لێ نەبوو، تکایە دووبارەی بکەرەوە", "ئێستا کاتژمێر", nil),
-    ("Ji kerema xwe dubare bike", "ئێستا کاتژمێر", nil),
+    ("کاتژمێر چەندە؟", "ئێستا سەعات", nil),
+    ("گوێم لێ نەبوو، تکایە دووبارەی بکەرەوە", "ئێستا سەعات", nil),
+    ("Ji kerema xwe dubare bike", "ئێستا سەعات", nil),
     // maths with Kurdish and Persian digits, Kurdish decimal mark
     ("٢ + ٣ چەندە؟", "دەکاتە ٥", nil),
     ("۵ × ۴ چەندە؟", "دەکاتە ٢٠", nil),
@@ -135,7 +135,7 @@ let tricky: [(String, String?, A?)] = [
     // wrong intent before the fix
     ("ڕووناکی شاشەکە کەمێک زیاتر بکە", "ڕووناکتر", .brightness(up: true)),
     ("ئێستا مانگی چەندە؟", "کانوونی یەکەم", nil),       // Gregorian month, not Hijri
-    ("کاتژمێر بە کوردی چەندە؟", "ئێستا کاتژمێر", nil),  // time, not the Kurdish calendar
+    ("کاتژمێر بە کوردی چەندە؟", "ئێستا سەعات", nil),  // time, not the Kurdish calendar
     ("Saet çend e?", "20:05", nil),                     // Kurmanji: 24-hour, no AM/PM ambiguity
     ("چی دەتوانیت بکەیت؟", "چرا", nil),                 // help lists the phone commands too
 ]
@@ -145,6 +145,14 @@ for (said, expected, action) in tricky {
     if !ok { failed += 1 }
     print(ok ? "✓" : "✗", said, "→", reply.map { "\($0.text) \($0.action.map { "\($0)" } ?? "")" } ?? "nil")
 }
+
+var extraChecks = 0
+func check(_ name: String, _ ok: Bool) { extraChecks += 1; if !ok { failed += 1; print("✗", name) } }
+// Routing asks "is this a fixed question?" before calling; asking must not change what "repeat" says.
+QuickAnswer.lastReply = "ئێستا پەیوەندی بە دایکت دەکەم."
+check("knows() is true for a fixed question", QuickAnswer.knows("کاتژمێر چەندە؟"))
+check("knows() is false for a call", !QuickAnswer.knows("پەیوەندی بە دایکم بکە"))
+check("knows() leaves repeat memory alone", QuickAnswer.lastReply == "ئێستا پەیوەندی بە دایکت دەکەم.")
 
 // Torch with no camera, both languages; brightness stays within 5%…100%.
 let torchChecks: [(String?, String?)] = [
@@ -167,6 +175,6 @@ let computed = QuickAnswer.prayerTimes(on: ISO8601DateFormatter().date(from: "20
 for (r, c) in zip(reference, computed) where abs(r - c) * 60 > 2 { failed += 1; print("✗ prayer time off by \(Int(abs(r - c) * 60)) min") }
 print("Erbil 18 Dec 2025 computed:", computed.map { String(format: "%d:%02d", Int($0), Int((($0 - Double(Int($0))) * 60).rounded())) })
 
-let total = cases.count + commands.count + tricky.count + torchChecks.count + brightnessChecks.count + 5
+let total = cases.count + commands.count + tricky.count + torchChecks.count + brightnessChecks.count + extraChecks + 5
 print("\(total - failed)/\(total) passed")
 exit(failed == 0 ? 0 : 1)
