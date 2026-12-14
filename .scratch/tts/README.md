@@ -107,4 +107,4 @@ Build: branch `claude/spoken-replies-b2cdef` at d67f2dc plus a temporary test ho
 - Kurmanji "Erê, ez guhdarî te dikim." → "Ere ez guhdariy tedîkim"; "Wexta dermanê te hat." → "Waxta dermane tehat". Clear.
 - Spoken times are weaker ("nine and a half" was partly misheard by both recognisers), possibly the recogniser, not the voice. The owner should listen to `sorani-1.wav` / `kurmanji-1.wav`.
 
-Run 2 failed: the phone was locked ("device was not, or could not be, unlocked").
+Run 2 failed: the phone was locked ("device was not, or could not be, unlocked"). The manager accepted run 1 alone; the temporary test hook was removed.
