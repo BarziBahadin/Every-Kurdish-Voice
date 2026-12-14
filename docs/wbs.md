@@ -47,8 +47,8 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
 - 3.2 Our own fast model (160 ms)
   - 3.2.1 Plan and data list: ✅ LT, DS
   - 3.2.2 Downloads approved (no Common Voice): ✅ O
-  - 3.2.3 Mac smoke test: 🟡 LT
-  - 3.2.4 Train Sorani on Kaggle: ⬜ LT, after 3.2.3
+  - 3.2.3 Mac smoke test: ✅ LT
+  - 3.2.4 Train Sorani on Kaggle: 🟡 LT (`ekv-live160`, T4, 10 h; GPU 26.5 h left until 19 Dec)
   - 3.2.5 Convert to INT8 ONNX: ⬜ LT
   - 3.2.6 Put it in the app: ⬜ AB
   - 3.2.7 iPhone speed test: ≤ 300 / ≤ 800 ms, RTF ≤ 0.3: ⬜ AB
@@ -89,7 +89,7 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
 
 ### 7.0 Closing
 - 7.1 Set iPhone Auto-Lock back: 👤 **O**
-- 7.2 Move the training scripts into `engine/`: ⬜ LT
+- 7.2 Move the training scripts into `engine/`: ✅ LT (engine/training/)
 - 7.3 Lessons learned in `brain/`: ⬜ PM
 
 ## Critical path
