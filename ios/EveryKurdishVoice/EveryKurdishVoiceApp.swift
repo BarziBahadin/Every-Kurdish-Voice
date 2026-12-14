@@ -34,7 +34,7 @@ struct EveryKurdishVoiceApp: App {
     /// text fields) follow UIKit, which follows the iPhone's language. Point both at the person's choice.
     private static func applyInterfaceLanguage(_ code: String) {
         // Strings looked up outside views, and UIKit's own language from the next launch.
-        UserDefaults.standard.set([InterfaceLanguage.bundleCode(code)], forKey: "AppleLanguages")
+        UserDefaults.standard.set(InterfaceLanguage.preferredLanguages(code), forKey: "AppleLanguages")
         let direction: UISemanticContentAttribute = InterfaceLanguage.isRightToLeft(code) ? .forceRightToLeft : .forceLeftToRight
         UIView.appearance().semanticContentAttribute = direction
         UINavigationBar.appearance().semanticContentAttribute = direction

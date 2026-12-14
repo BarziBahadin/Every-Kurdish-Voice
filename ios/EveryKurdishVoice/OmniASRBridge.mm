@@ -29,7 +29,9 @@ Ort::Session &modelSession(NSURL *folder) {
     return session;
 }
 
-NSArray<NSNumber *> *decode(const Ort::Value &logits) {
+// `allowed` has one byte per token: OmniASR is multilingual, so without it Kurdish speech it is unsure of
+// can come out in another script (Cyrillic «срачепа», 2026-12-14). Only Kurdish-writable tokens can win.
+NSArray<NSNumber *> *decode(const Ort::Value &logits, const uint8_t *allowed) {
     const auto info = logits.GetTensorTypeAndShapeInfo();
     const auto shape = info.GetShape();
     if (info.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
@@ -40,7 +42,10 @@ NSArray<NSNumber *> *decode(const Ort::Value &logits) {
     NSMutableArray<NSNumber *> *tokens = [NSMutableArray array];
     int64_t previous = 0;
     for (int64_t frame = 0; frame < shape[1]; ++frame, row += vocabularySize) {
-        const int64_t token = std::max_element(row, row + vocabularySize) - row;
+        int64_t token = 0;
+        for (int64_t index = 1; index < vocabularySize; ++index) {
+            if (allowed[index] && row[index] > row[token]) token = index;
+        }
         if (!std::isfinite(row[token])) throw std::runtime_error("Invalid OmniASR scores");
         // Collapse repeats before removing blank frames. A blank separates repeated letters.
         if (token != 0 && token != previous) [tokens addObject:@(token)];
@@ -65,8 +70,10 @@ NSArray<NSNumber *> *decode(const Ort::Value &logits) {
 }
 
 + (NSArray<NSNumber *> *)transcribeSamples:(NSData *)samples modelFolder:(NSURL *)folder
+                            allowedTokens:(NSData *)allowed
                               isCancelled:(BOOL (^)(void))isCancelled error:(NSError **)error {
     try {
+        if (allowed.length != vocabularySize) throw std::runtime_error("OmniASR token mask does not match the model");
         const NSUInteger sampleCount = samples.length / sizeof(float);
         if (sampleCount < 400 || sampleCount > 464000 || samples.length % sizeof(float) != 0) {
             throw std::runtime_error("Use a mono 16 kHz recording between 25 ms and 29 seconds");
@@ -91,7 +98,7 @@ NSArray<NSNumber *> *decode(const Ort::Value &logits) {
         const char *inputs[] = {"audio"};
         const char *outputs[] = {"logits"};
         auto result = session.Run(Ort::RunOptions{nullptr}, inputs, &waveform, 1, outputs, 1);
-        return decode(result.front());
+        return decode(result.front(), static_cast<const uint8_t *>(allowed.bytes));
     } catch (const std::exception &failure) {
         if (error) {
             *error = [NSError errorWithDomain:@"EveryKurdishVoice.OmniASR" code:1

@@ -8,4 +8,10 @@ enum InterfaceLanguage {
 
     /// The .lproj that holds the strings: Xcode stores Kurmanji (kmr) as ku.
     static func bundleCode(_ code: String) -> String { code == "kmr" ? "ku" : code }
+
+    /// For `AppleLanguages`: the person's language, then English. With only an unsupported code, iOS picks
+    /// its own fallback for system text; English as the explicit second choice rules out any other language.
+    static func preferredLanguages(_ code: String) -> [String] {
+        code == "en" ? ["en"] : [bundleCode(code), "en"]
+    }
 }
