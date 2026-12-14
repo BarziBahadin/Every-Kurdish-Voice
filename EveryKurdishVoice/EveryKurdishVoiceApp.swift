@@ -79,6 +79,7 @@ private struct DictationView: View {
     @StateObject private var family = FamilyPhotos()
     @State private var showHistory = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.strongContrast) private var strongContrast
     @Environment(\.openURL) private var openURL
     @AppStorage("continueRecordingInBackground") private var continueRecording = false
     @AppStorage("setupDone") private var setupDone = false
@@ -213,7 +214,7 @@ private struct DictationView: View {
             Button("Start 5-second setup") {
                 reminders.clear()
                 calling.clear()
-                dictation.startRecording(calibrate: true)
+                Chime.start { dictation.startRecording(calibrate: true) }
             }
             Button("Skip", role: .cancel) {}
         } message: {
@@ -421,6 +422,7 @@ private struct DictationView: View {
             } description: {
                 Text(dictation.stopOnPause ? "It stops by itself when you finish." : "Tap again when you finish.")
                     .font(.title3)
+                    .secondaryText()
             }
         }
     }
@@ -437,7 +439,7 @@ private struct DictationView: View {
             .disabled(dictation.isBusy)
             Text(dictation.isRecording ? "Stop" : reminders.confirming || calling.confirming ? "Say yes or no" : reminders.waiting || calling.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak")
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(dictation.isBusy ? .secondary : .primary)
+                .foregroundStyle(dictation.isBusy && !strongContrast ? .secondary : .primary)
                 .accessibilityHidden(true)
             if (reminders.waiting || calling.waiting) && !dictation.isRecording && !dictation.isBusy {
                 Text(reminders.confirming || calling.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
@@ -478,6 +480,7 @@ private struct RecordButton: View {
             }
             .frame(width: size, height: size)
             .contentShape(Circle())
+            .padding(size * 0.16)  // room for the listening ring, which grows to 1.3×
             .animation(.snappy(duration: 0.2), value: recording)
         }
         .buttonStyle(.plain)
@@ -495,7 +498,7 @@ private struct ListeningRing: View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { _ in
             let swell = reduceMotion ? 0 : smoother.next(level())
             Circle()
-                .stroke(Color.kurdishGreen, lineWidth: 4)
+                .stroke(.tint, lineWidth: 4)
                 .scaleEffect(1.12 + swell * 0.18)
                 .opacity(0.55 + swell * 0.45)
         }

@@ -11,14 +11,17 @@ struct FamilyMember: Identifiable {
 
 /// Up to six family members, only on this iPhone. First the roles a family member linked at setup
 /// (`FamilyBook`), labelled with the family word and shown with their Contacts photo when allowed.
-/// With no roles linked: contacts whose name or nickname is a family word, else contacts with a photo.
+/// With no roles linked: contacts whose name or nickname is a family word (`FamilyPicker`), never strangers.
 /// iOS gives apps no access to Phone favourites.
 @MainActor
 final class FamilyPhotos: ObservableObject {
     @Published private(set) var members: [FamilyMember] = []
     @Published private(set) var status = CNContactStore.authorizationStatus(for: .contacts)
 
+    private(set) var loadedBook: FamilyBook?
+
     func load(book: FamilyBook) async {
+        loadedBook = book
         status = CNContactStore.authorizationStatus(for: .contacts)
         var allowed = status == .authorized
         if #available(iOS 18, *) { allowed = allowed || status == .limited }
@@ -60,8 +63,7 @@ final class FamilyPhotos: ObservableObject {
     private nonisolated static func fetch() -> [FamilyMember] {
         let keys = [CNContactIdentifierKey, CNContactGivenNameKey, CNContactFamilyNameKey, CNContactNicknameKey,
                     CNContactPhoneNumbersKey, CNContactThumbnailImageDataKey] as [CNKeyDescriptor]
-        var family: [(rank: Int, member: FamilyMember)] = []
-        var withPhoto: [FamilyMember] = []
+        var all: [(words: String, member: FamilyMember)] = []
         try? CNContactStore().enumerateContacts(with: CNContactFetchRequest(keysToFetch: keys)) { contact, _ in
             guard let phone = contact.phoneNumbers.first?.value.stringValue else { return }
             let name = [contact.givenName, contact.familyName].filter { !$0.isEmpty }.joined(separator: " ")
@@ -70,15 +72,9 @@ final class FamilyPhotos: ObservableObject {
             guard !label.isEmpty else { return }
             let member = FamilyMember(id: contact.identifier, person: Person(name: label, phone: phone),
                                       photo: contact.thumbnailImageData.flatMap(UIImage.init(data:)))
-            if let forms = CallMatcher.relation(in: [contact.nickname, name].joined(separator: " ")),
-               let rank = CallMatcher.relations.firstIndex(of: forms) {
-                family.append((rank, member))
-            } else if member.photo != nil {
-                withPhoto.append(member)
-            }
+            all.append(([contact.nickname, name].joined(separator: " "), member))
         }
-        let picked = family.isEmpty ? withPhoto : family.sorted { $0.rank < $1.rank }.map(\.member)
-        return Array(picked.prefix(6))
+        return FamilyPicker.pick(all) { $0.words }.map(\.member)
     }
 }
 
@@ -116,7 +112,10 @@ struct FamilyGrid: View {
             }
         }
         .padding(.horizontal)
-        .task(id: book) { await family.load(book: book) }
+        .task(id: book) { if family.loadedBook != book { await family.load(book: book) } }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            Task { await family.load(book: book) }  // contacts or photos may have changed meanwhile
+        }
     }
 
     private func tile(_ member: FamilyMember) -> some View {
@@ -130,7 +129,8 @@ struct FamilyGrid: View {
                         .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color.kurdishGreen.gradient)
+                        // A fixed dark green: white stays readable (about 7:1) in light, dark and high contrast.
+                        .background(Color(red: 0x14 / 255, green: 0x5A / 255, blue: 0x26 / 255).gradient)
                 }
             }
             .frame(width: size, height: size)
@@ -138,7 +138,6 @@ struct FamilyGrid: View {
             .overlay(Circle().strokeBorder(Color(.separator), lineWidth: 1))
             Text(verbatim: member.person.name)
                 .font(.title3.weight(.medium))
-                .lineLimit(2)
                 .multilineTextAlignment(.center)
         }
         .contentShape(Rectangle())
