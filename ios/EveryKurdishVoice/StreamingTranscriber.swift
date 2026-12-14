@@ -89,6 +89,13 @@ final class StreamingTranscriber {
     /// Mean token log-probability of the last `transcribe`, for `DialectDetector`.
     private(set) var confidence: Double?
 
+    /// Runs two chunks of silence once, so the first real chunk does not pay ONNX Runtime's first-run setup.
+    func warmUp() {
+        let stream = SherpaOnnxCreateOnlineStream(recognizer)
+        defer { SherpaOnnxDestroyOnlineStream(stream) }
+        accept([Float](repeating: 0, count: model.chunkSamples * 2), stream)
+    }
+
     /// Decodes a whole recording through the same streaming path.
     func transcribe(_ buffer: AVAudioPCMBuffer) throws -> String {
         guard let samples = buffer.floatChannelData?[0] else { throw HawramiTranscriber.Failure.invalidAudio }

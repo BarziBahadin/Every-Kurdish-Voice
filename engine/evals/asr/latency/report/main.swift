@@ -20,8 +20,8 @@ for clip in raw["clips"] as! [[String: Any]] {
                                      firstTextNs: ns("firstTextNs"), inputEndNs: ns("inputEndNs")!, finalNs: ns("finalNs")!,
                                      busyNs: ns("busyNs")!, peakBytes: (clip["peakBytes"] as! NSNumber).int64Value,
                                      text: clip["text"] as! String,
-                                     firstPartialNs: (clip["chunkNs"] as? [NSNumber]).flatMap {
-                                         LatencyBench.firstPartial(chunkNs: $0.map(\.uint64Value),
+                                     firstPartialNs: (clip["chunkNs"] as? [Any]).flatMap {
+                                         LatencyBench.firstPartial(chunkNs: $0.compactMap { ($0 as? NSNumber)?.uint64Value },
                                                                    speechStartsNs: ns("feedStartNs")! + UInt64(bounds.start * 1e9))
                                      })
     results.append(result)
