@@ -39,7 +39,10 @@ All rows are on the same 20 FLEURS Sorani dev clips, scored with `evals/asr/scor
 - **Beam search isn't worth it:** it improves CER by 0.07 points and is 4× slower.
 - **The letter mismatch isn't the cause:** folding ك/ي changes CER by only 0.2 points.
 - **Rejected: a CTC second pass for the final text.** It would add about 1.6 s and 1.5 GB to each final, against the 800 ms target and the 227 MB the live model uses.
-- **Remaining fix without training:** a Kurdish spelling pass on the final text. The app already has a `Spelling` dictionary for this. Measure it on these clips before shipping.
+- **Spelling pass: no gain, not kept** ([`spell_check.py`](spell_check.py), 14 Dec):
+  - The app's `Spelling.normalize` leaves CER at 10.65%. It only maps ي/ك to ی/ک, and the model already writes Kurdish letters.
+  - Replacing an unknown word with the single dictionary word one edit away makes it worse: 11.07%. The Sorani dictionary has only 1,423 words.
+  - With no training, the rest of the gap is the model itself on FLEURS news-style speech.
 
 ## End-of-speech pause
 
