@@ -98,7 +98,7 @@ Phase 2 dates assume D2 is approved by 18 December. Every day of delay moves Pha
 
 ## Phase 4 · Assistant (February onward)
 
-Reminders by voice already exist in draft form ([Reminders.swift](../EveryKurdishVoice/Reminders.swift)) but are untested. Answers and spoken replies need models that we have not found yet.
+Reminders by voice already exist in draft form ([Reminders.swift](../ios/EveryKurdishVoice/Reminders.swift)) but are untested. Answers and spoken replies need models that we have not found yet.
 
 1. **Test and finish reminders** on top of live text: create, view, edit and cancel, with a spoken yes.
 2. **Spoken replies:** find a Kurdish text-to-speech voice we're allowed to use. Many existing ones (for example Meta MMS) are non-commercial, which excludes them. This may need its own training project. Budget for it in D6.

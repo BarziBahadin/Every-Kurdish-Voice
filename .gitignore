@@ -11,3 +11,6 @@ node_modules/
 *.onnx.data
 *.safetensors
 *.pt
+
+# Temporary link for agent worktrees that still point at the old path (2026-12-14)
+/EveryKurdishVoice

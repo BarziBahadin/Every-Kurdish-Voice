@@ -34,7 +34,7 @@ Use only the owner's physical iPhone, public recordings and simulated interrupti
 | 22–24 · Independent accuracy | Freeze versions, permissions and test inputs. Score unseen speakers, including older voices, spontaneous speech, noise and code-switching. Review errors without tuning on the release set. |
 | 25–28 · Private pilot | The [guide](handoff/README.md), [notices](handoff/Notices.md) and [figures](handoff/Results.md) are ready for review. Stress, recovery, independent installation and the release decision remain open. |
 
-The [assistant goals](../desine.md#confirmed-requirements) follow the dictation pilot. They include Kurdish conversation and spoken replies, memory, confirmed reminder changes, optional voice setup, a wake phrase and locked-screen feasibility.
+The [assistant goals](design.md#confirmed-requirements) follow the dictation pilot. They include Kurdish conversation and spoken replies, memory, confirmed reminder changes, optional voice setup, a wake phrase and locked-screen feasibility.
 
 ## Week 1
 

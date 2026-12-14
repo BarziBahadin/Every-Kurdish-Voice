@@ -5,7 +5,7 @@ Tests for the project's own skills (`add-dependency`, `ship-to-github`, `score-t
 ## Layout
 
 ```
-evals/skills/<skill>/
+engine/evals/skills/<skill>/
   cases/<date>/input.md    what was asked, plus the state of the repo
   cases/<date>/great.md    what a great result looked like
   cases/<date>/notes.md    why, and what went wrong if it failed
@@ -42,7 +42,7 @@ Repeat up to 20 times:
 2. Read the failures and pick the most common one.
 3. Make one small change to the skill that should fix it.
 4. Run the eval again. If the pass rate went up, commit. If not, undo.
-5. Add a line to evals/skills/<skill>/log.md: what you tried, what happened.
+5. Add a line to engine/evals/skills/<skill>/log.md: what you tried, what happened.
 
 Stop early at 95%. Then run the held-back cases once and report.
 ```

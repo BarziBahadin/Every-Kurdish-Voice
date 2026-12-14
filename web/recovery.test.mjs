@@ -25,7 +25,7 @@ function post(model, body, signal) {
 const silence = wav(new Float32Array(maxSeconds * sampleRate));
 const oversized = new Blob([silence, new Uint8Array(2)]);
 for (const [model, path] of [
-  ['hawrami-whisper', '../EveryKurdishVoice/hawrami-comparison.wav'],
+  ['hawrami-whisper', '../ios/EveryKurdishVoice/hawrami-comparison.wav'],
   ['omni-300m', '../.scratch/omniasr-evaluation/local/sorani-dev/10874470591371837692.wav'],
 ]) {
   const audio = await readFile(new URL(path, import.meta.url));

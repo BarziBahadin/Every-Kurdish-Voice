@@ -5,8 +5,8 @@ The test every model change must pass. Change one thing (model, quantization, de
 ## Run it
 
 ```bash
-python3 evals/asr/score.py <results.json>
-python3 evals/asr/score.py .scratch/omniasr-evaluation/iphone-ctc.json --check 8.51% 47.20%   # self-check
+python3 engine/evals/asr/score.py <results.json>
+python3 engine/evals/asr/score.py .scratch/omniasr-evaluation/iphone-ctc.json --check 8.51% 47.20%   # self-check
 ```
 
 `score.py` uses the project's rules (NFC, punctuation removed, spaces collapsed, case and script kept, total edits ÷ total units, missing output = all deletions). See the [score-transcripts skill](../../.agents/skills/score-transcripts/SKILL.md) for how to report results.

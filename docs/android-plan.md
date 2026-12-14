@@ -10,7 +10,7 @@
 | Sorani CTC model | ONNX Runtime 1.27 | ONNX Runtime Android package (MIT); same `.onnx` files |
 | Streaming Kurdish model (when trained) | sherpa-onnx | sherpa-onnx has an official Android/Kotlin API; same `encoder/decoder/joiner.onnx` + `tokens.txt` |
 | Kurdish wording, spelling lists, command phrases | `Spelling.json`, Swift code | Move phrases into shared JSON files both apps read |
-| Accuracy eval | `evals/asr/score.py` | Same script, same clips |
+| Accuracy eval | `engine/evals/asr/score.py` | Same script, same clips |
 
 ## What has to be rebuilt
 

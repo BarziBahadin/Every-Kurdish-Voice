@@ -79,8 +79,8 @@ Measured on an **iPhone 17 Pro Max** (iOS 27.2.1) using public recordings. Lower
 
 ### Build and run
 
-1. Clone the repository and open `EveryKurdishVoice.xcodeproj`.
-2. Get the model files. **They are not in Git** because they are too large. They are delivered separately, with a `SHA256SUMS` file for checking them. Put the contents of the supplied `LocalAssets` folder into `EveryKurdishVoice/LocalAssets/`: `whisper.xcframework`, `onnxruntime.xcframework`, the ONNX Runtime headers, `hawrami-base.bin` and `hawrami-sample.wav`.
+1. Clone the repository and open `ios/EveryKurdishVoice.xcodeproj`.
+2. Get the model files. **They are not in Git** because they are too large. They are delivered separately, with a `SHA256SUMS` file for checking them. Put the contents of the supplied `LocalAssets` folder into `ios/EveryKurdishVoice/LocalAssets/`: `whisper.xcframework`, `onnxruntime.xcframework`, the ONNX Runtime headers, `hawrami-base.bin` and `hawrami-sample.wav`.
 3. In the **EveryKurdishVoice** target, set your own development team and bundle identifier.
 4. Choose your iPhone as the destination and press **Run**.
 5. On the phone, copy the extra model files into **Files → On My iPhone → Every Kurdish Voice**:
@@ -125,7 +125,7 @@ Microphone ─► 10 ms audio blocks ─► 16 kHz mono WAV (max 29 s)
 
 | Path | What's inside |
 | --- | --- |
-| [`EveryKurdishVoice/`](EveryKurdishVoice) | The iPhone app: recording, recognizers, transcript review, reminders |
+| [`ios/EveryKurdishVoice/`](EveryKurdishVoice) | The iPhone app: recording, recognizers, transcript review, reminders |
 | [`web/`](web) | A local browser studio on the Mac for comparing models on recordings (a developer tool) |
 | [`docs/roadmap.md`](docs/roadmap.md) | **The current plan**: phases, decisions and targets |
 | [`docs/`](docs) | Benchmarks, research notes, design and handoff guides |

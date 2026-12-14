@@ -11,10 +11,10 @@ description: Add or upgrade a library, runtime or model file in the Every Kurdis
 4. **Ask before downloading.** Show a table with the file name, source URL and size, and wait for a yes. Prefer the official publisher (Microsoft NuGet for ONNX Runtime) over third-party repacks, because licence records stay simple.
 5. **Download into `.scratch/<feature>/local/`** (git-ignored). Check hashes against any earlier record.
 6. **Back up before replacing.** Move the old copy into `.scratch/<feature>/local/<name>-<version>-backup/`. `LocalAssets/` is not in Git, so this backup is the only way back.
-7. **Install** into `EveryKurdishVoice/LocalAssets/`. Static libraries go in the Frameworks build phase only. Dynamic frameworks (whisper) are also embedded.
+7. **Install** into `ios/EveryKurdishVoice/LocalAssets/`. Static libraries go in the Frameworks build phase only. Dynamic frameworks (whisper) are also embedded.
 8. **Compile before writing code against it.** It must build with no signing:
    ```bash
-   xcodebuild -project EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath <scratchpad>/dd CODE_SIGNING_ALLOWED=NO build
+   xcodebuild -project ios/EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath <scratchpad>/dd CODE_SIGNING_ALLOWED=NO build
    ```
 9. **Record it:** licence text in `LocalAssets/`, a row in `docs/handoff/Notices.md`, and a line in `brain/decisions.md` saying why.
 

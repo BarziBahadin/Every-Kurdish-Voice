@@ -14,8 +14,8 @@ const files = new Map([
   ['/studio.css', ['studio.css', 'text/css']],
   ['/studio.mjs', ['studio.mjs', 'text/javascript']],
   ['/audio.mjs', ['audio.mjs', 'text/javascript']],
-  ['/hawrami-comparison.wav', ['../EveryKurdishVoice/hawrami-comparison.wav', 'audio/wav']],
-  ['/hawrami-sample.wav', ['../EveryKurdishVoice/LocalAssets/hawrami-sample.wav', 'audio/wav']],
+  ['/hawrami-comparison.wav', ['../ios/EveryKurdishVoice/hawrami-comparison.wav', 'audio/wav']],
+  ['/hawrami-sample.wav', ['../ios/EveryKurdishVoice/LocalAssets/hawrami-sample.wav', 'audio/wav']],
 ]);
 
 const read = path => readFile(new URL(path, import.meta.url));

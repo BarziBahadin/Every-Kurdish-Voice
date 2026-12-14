@@ -17,7 +17,7 @@ For voluntary dictation, tap **Start recording**, allow microphone access and ta
 
 This folder contains source and local models. An authorized developer must sign the app. Judge access and the permitted distribution route are still open. This snapshot has not had an independent clean install.
 
-1. Work from a copy. In `Source`, keep `EveryKurdishVoice.xcodeproj` beside `EveryKurdishVoice`. The latter includes `LocalAssets`, which Git normally ignores. It contains both runtimes, headers, notices, a bundled Hawrami model and a sample. A checkout alone can omit those files.
+1. Work from a copy. In `Source`, keep `ios/EveryKurdishVoice.xcodeproj` beside `EveryKurdishVoice`. The latter includes `LocalAssets`, which Git normally ignores. It contains both runtimes, headers, notices, a bundled Hawrami model and a sample. A checkout alone can omit those files.
 2. Open the project in Xcode. Select the **EveryKurdishVoice** target, the authorized development team and a provisioned bundle identifier. The original development setup used Xcode 27.2, automatic signing and a physical iPhone 17 Pro Max on iOS 27.2.1. The project deployment target is iOS 16.4. Older devices remain unverified.
 3. Choose the connected physical iPhone as the destination. Install the signed build without benchmark launch arguments. Keep the existing working app and its data intact when preparing another installation.
 4. In **Files → On My iPhone → Every Kurdish Voice**, copy the **contents** of the supplied `Documents` folder. Keep the two weights at the top level and both Sorani files together in the subfolder shown below. Close and reopen the app after changing weights.

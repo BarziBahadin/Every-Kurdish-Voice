@@ -27,6 +27,6 @@
 
 ## Files that matter
 
-`EveryKurdishVoice/StreamingTranscriber.swift` · `EveryKurdishVoice/Microphone.swift` (SpeechWindow) · [streaming research](../../docs/streaming-research.md) · [candidate search](../../.scratch/ovanya/licensing/candidate-search.md)
+`ios/EveryKurdishVoice/StreamingTranscriber.swift` · `ios/EveryKurdishVoice/Microphone.swift` (SpeechWindow) · [streaming research](../../docs/streaming-research.md) · [candidate search](../../.scratch/ovanya/licensing/candidate-search.md)
 
 - **2026-12-14** · Locked-screen wake word «برادەر» prototyped (branch `claude/calling-420690`, `.scratch/wake-word/`): Action Button → `AudioRecordingIntent` (iOS 18, must start a Live Activity) → `audio` background mode → energy gate → live Sorani model → `WakeWord` text match. Mac: 6/6 synthetic wake sentences, 0 false wakes on 20 FLEURS clips, gating ~3× less CPU. Needs a widget extension and an iPhone battery test. Not wired in.

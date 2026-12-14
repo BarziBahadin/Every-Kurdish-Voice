@@ -8,7 +8,7 @@
 
 Lead with the bundled Hawrami example. Present the other varieties as experimental and explain the speaker limits. The simplest proposed route for in-person judging is a prepared phone. Confirm the judges can use it and that the models are eligible first. Even a Hawrami-only demonstration uses pretrained weights.
 
-The [supplied 8 December FAQ](../desine.md#organiser-participant-q-and-a-reviewed-on-11-december) gives a **15 December 2026, 23:59 Erbil** deadline. The internal review is 14 December at noon. The handoff target is 15 December at 18:00. The [public organizer page](https://aiolympiad.krd/) lists December. I could not verify an updated participant FAQ or a resolution to Q10 there.
+The [supplied 8 December FAQ](design.md#organiser-participant-q-and-a-reviewed-on-11-december) gives a **15 December 2026, 23:59 Erbil** deadline. The internal review is 14 December at noon. The handoff target is 15 December at 18:00. The [public organizer page](https://aiolympiad.krd/) lists December. I could not verify an updated participant FAQ or a resolution to Q10 there.
 
 | Pending | Evidence needed |
 | --- | --- |

@@ -6,9 +6,9 @@
 
 The [Ovanya challenge](../.scratch/ovanya/spec.md) calls for words to appear during speech. The current iPhone demo displays final text after Stop. Closing this gap is the highest engineering priority. Accuracy has the highest weight in the supplied FAQ. Judges need a running demonstration and private team repository access. The planned readiness review is **14 December at noon**. The supplied submission deadline is **15 December at 23:59**. The four-week pilot runs through **8 January 2027**. [Implementation plan](implementation-plan.md)
 
-The first platform is iPhone. We considered a hosted API, then chose offline inference. The iPhone runs its own recognizer. The Mac browser studio is a local test tool for recording or importing audio and comparing model output. Xcode, the source project and the local models are set up. [Engine decisions](../desine.md) · [Startup checklist](startup-checklist.md)
+The first platform is iPhone. We considered a hosted API, then chose offline inference. The iPhone runs its own recognizer. The Mac browser studio is a local test tool for recording or importing audio and comparing model output. Xcode, the source project and the local models are set up. [Engine decisions](design.md) · [Startup checklist](startup-checklist.md)
 
-The eventual product covers Sorani, Hawrami, Southern Kurdish and Kurmanji including Badini. It should recognize the variety automatically, handle Kurdish-English mixing and let people start speaking without voice enrollment. Later assistant work includes Kurdish spoken replies, follow-up questions and recurring reminders with spoken confirmation. Background listening and wake-phrase activation still require iOS feasibility tests. [Assistant requirements](../desine.md#confirmed-requirements)
+The eventual product covers Sorani, Hawrami, Southern Kurdish and Kurmanji including Badini. It should recognize the variety automatically, handle Kurdish-English mixing and let people start speaking without voice enrollment. Later assistant work includes Kurdish spoken replies, follow-up questions and recurring reminders with spoken confirmation. Background listening and wake-phrase activation still require iOS feasibility tests. [Assistant requirements](design.md#confirmed-requirements)
 
 ## What we built and measured
 

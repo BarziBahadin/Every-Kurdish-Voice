@@ -8,12 +8,12 @@ description: Score speech recognition output (CER and WER) for Every Kurdish Voi
 1. **Get a results file** with a `clips` list, each holding `reference` and `prediction` (the format of `.scratch/omniasr-evaluation/iphone-ctc.json`). Results must come from the owner's iPhone; say so if they came from the Mac.
 2. **Score it:**
    ```bash
-   python3 evals/asr/score.py <results.json>
+   python3 engine/evals/asr/score.py <results.json>
    ```
    It applies the project's rules: NFC, remove punctuation, collapse spaces, keep case and script. CER counts Unicode code points including spaces; WER counts space-separated words. Total edits ÷ total reference units, never an average of per-clip rates. Missing output counts as all deletions.
 3. **Report each variety separately.** Badini, Bakur and Kobani are shown under Kurmanji. Report the four-variety mean and the weakest variety only when all four have comparable, independent data.
 4. **Say what the clips are.** Development or independent? How many speakers? Were the speakers in the model's training data? A number without this is misleading.
-5. **Save** the scores in `evals/asr/results/<date>-<model>.md` and add a dated line to `brain/facts.md` if it's a new headline number.
+5. **Save** the scores in `engine/evals/asr/results/<date>-<model>.md` and add a dated line to `brain/facts.md` if it's a new headline number.
 
 ## Before you finish
 

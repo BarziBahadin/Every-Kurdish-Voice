@@ -9,11 +9,11 @@ The owner's iPhone 17 Pro Max (UDID `00008150-000C0D9E3621401C`, bundle `com.bar
 
 1. **Compile first, unsigned.** It's faster, and it finds errors before signing gets involved.
    ```bash
-   xcodebuild -project EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath <scratchpad>/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error|BUILD (SUCCEEDED|FAILED)'
+   xcodebuild -project ios/EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath <scratchpad>/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error|BUILD (SUCCEEDED|FAILED)'
    ```
 2. **Build signed for the phone.** Team `26VZ5SFQ34` is in the project; `-allowProvisioningUpdates` lets Xcode refresh the profile.
    ```bash
-   xcodebuild -project EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Debug -destination 'id=00008150-000C0D9E3621401C' -derivedDataPath <scratchpad>/dd -allowProvisioningUpdates build
+   xcodebuild -project ios/EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Debug -destination 'id=00008150-000C0D9E3621401C' -derivedDataPath <scratchpad>/dd -allowProvisioningUpdates build
    ```
 3. **Install over the existing app.** That keeps its Documents folder (models, fixtures). Read the output: a silent failure means the old build is still running.
    ```bash
