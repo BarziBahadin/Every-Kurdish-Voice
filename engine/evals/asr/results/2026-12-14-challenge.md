@@ -34,3 +34,20 @@ Weakest variety: Hawrami (24.77% CER)
 - Weakest variety: **Hawrami, 24.77% CER**, about twice the others.
 - Speed fails: live Sorani shows its **first word ~930 ms** after speech starts (target 300 ms); Southern's final text takes **1.1 s** (target 800 ms).
 - Still to measure on the phone: first-word latency for the three Whisper varieties and all Hawrami speed.
+
+## Southern on unseen speakers (added 14 Dec)
+
+All 8 DOLMA Southern test speakers are among the 14 in DOLMA's Southern train split, so no unseen-speaker subset exists there. The nearest honest set is [`sets/southern-unseen.tsv`](../sets/southern-unseen.tsv): 60 DOLMA **Laki** test clips, 4 speaker IDs, none in the Southern train split, at most 30 per speaker. DOLMA numbers speakers across the whole dataset.
+
+```bash
+python3 challenge.py results/challenge-2026-12-14/outputs-southern-unseen.json
+```
+
+| Set | Clips | Speakers | CER | WER |
+| --- | ---: | ---: | ---: | ---: |
+| Southern, training speakers (above) | 100 | 4 | 13.03% | 49.64% |
+| Southern-unseen (Laki) | 60 | 4 (30 + 28 + 1 + 1) | **13.69%** | 52.92% |
+
+- The error rate barely moves on new voices: training-speaker overlap did not inflate the Southern number much.
+- Limits: Laki is a Southern sub-variety, not Bijar/Kermanshahi Southern. whisper-small-me declares no training data, so it may have seen DOLMA's Laki train split. The set is effectively 2 speakers.
+- Truly independent Southern speech exists in WOWA Bijar (`.scratch/test-audio/wowa`, Bamberg field recordings). Its transcripts are paragraph-level linguistic Latin with no timestamps, so using it needs hand cutting and transliteration, as was done for older Hewramî voices.

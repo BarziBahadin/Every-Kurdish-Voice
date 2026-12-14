@@ -13,6 +13,7 @@ import soundfile as sf
 AUDIO = Path(".scratch/test-audio")
 OUT = Path(__file__).resolve().parent
 N = 100
+PER_SPEAKER = {"Southern-unseen": 30}  # one Laki speaker has 283 of 313 clips
 DIGITS = re.compile(r"[0-9٠-٩۰-۹]")
 
 def parquet_rows(files, text_col):
@@ -34,6 +35,9 @@ SOURCES = {
     "Kurmanji": lambda: parquet_rows(["fleurs-kobani/test-00000-of-00002.parquet",
                                       "fleurs-kobani/test-00001-of-00002.parquet"], "kurdish"),
     "Southern": lambda: parquet_rows(["dolma-speech/southern_kurdish_test-00000-of-00001.parquet"], "sentence"),
+    # Southern speakers outside the Southern model's known training data: DOLMA Laki test.
+    # Its 4 speaker IDs are not among the 14 in DOLMA southern_kurdish train (5,912 rows).
+    "Southern-unseen": lambda: parquet_rows(["dolma-speech/laki_kurdish_test-00000-of-00001.parquet"], "sentence"),
     "Hawrami": lambda: parquet_rows(["hawrami-speech/test-00000-of-00001.parquet"], "sentence"),
 }
 
@@ -45,7 +49,8 @@ def freeze(variety):
             continue
         seen.add(text)
         keep.append((hashlib.sha256(f"{src}:{row}".encode()).hexdigest(), src, row, spk, round(secs, 2), text))
-    keep = sorted(keep)[:N]
+    cap, per = PER_SPEAKER.get(variety, N), {}
+    keep = [k for k in sorted(keep) if per.setdefault(k[3], []).append(k) or len(per[k[3]]) <= cap][:N]
     with open(OUT / f"{variety.lower()}.tsv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(["source", "row", "speaker", "seconds", "reference"])

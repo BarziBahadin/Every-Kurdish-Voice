@@ -1,0 +1,61 @@
+source	row	speaker	seconds	reference
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	11	SPEAKER_35	3.29	ئیمەیچ گام ئەر گام ڤە شوون ئەوا مەچیمن
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	50	SPEAKER_35	3.27	هاڵی پڕتاڵەلەێ نەگوەڕانۊویتێ
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	62	SPEAKER_35	4.25	مەری ئەژ شنەفتن دەنگ‌ وژان زیێلەوانە مەچیا
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	66	SPEAKER_35	5.85	لێوەل سوێر و سوێڵ نازکێ داشتێ و دوڵنگلەێ فرە ڕازریاوییەورە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	92	SPEAKER_35	5.09	ئیگلیژ هەوڵ داویتێ نووا ئەواکان بگرێ تا کەیکە نەهوەرن
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	94	SPEAKER_35	2.41	من هومه فره دووس دێرم
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	102	SPEAKER_35	2.09	هەر یە ئەڕا هوومە بەسە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	107	SPEAKER_35	4.13	ئیمە جارێ هایمن ئەر ئە جاێ گ هووسیاویمن
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	113	SPEAKER_35	2.93	چیە پانسییون و ناهارەکەێ وارد
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	119	SPEAKER_35	2.13	ئەو کیشانێ ڤرێ ماڵ
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	120	SPEAKER_35	3.69	فنجان شیر و پێشقاو نانە داێ ئەو لا
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	125	SPEAKER_35	4.45	پا شکیا دتە، ڤە ڕۊئەورۊ ئەوئەێرە ڤە گەچێر بی
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	128	SPEAKER_35	2.93	هەر کارێترک گ ئێ گرەکە بکە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	147	SPEAKER_35	4.65	مەسەڵەن جوور مەراسم ڕەخس ک ئەڕانم شێتانە بی
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	154	SPEAKER_35	3.45	چاوڕاوە کیشریا ئێ بازی کریکت
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	156	SPEAKER_35	2.61	ئاهانە بیس و شەش جلد نۊساویتێ
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	159	SPEAKER_35	7.17	ئە پییا ڤەگەرد شێڤە ئارام و چۊ کوچک سەخت و بێجم وژە جواو داێا
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	175	SPEAKER_35	4.97	ڤەناکاو ڤە لەهجە قسەخوەشێکا دەس کردێ ئەر ڤڕداێن
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	189	SPEAKER_35	6.61	ئەڕا یە گ دی دتەکە نەونێ، شوونە تەسمیم گرتێ ئەژ ڤەتەن بچووئەڕیا
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	191	SPEAKER_35	2.93	گرینگ نەوی گ دا و باوەت چۊنن
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	194	SPEAKER_35	3.45	چۊناگ ئاڵبر دیتێ دەس ئەو گرتێیەسێ
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	202	SPEAKER_35	3.17	چۊنا فرە ڤەخت بی ئاگادار نەوی
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	205	SPEAKER_35	2.29	بگر ژان هن ئەوە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	216	SPEAKER_60	11.31	کەتۊمێ نام زەمین ئڵاجەوی، ئێ ڕۊ ڤێرژی و سرەژە پایمەر دەور ڤەر وژم
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	217	SPEAKER_60	3.95	من مشۏرەتێ کردم
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	218	SPEAKER_60	5.35	وژتان ئەڕا گشت جوورە پێشهاتێ گورج ئەور کەن
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	219	SPEAKER_60	6.03	هایتێر ئەڕا هەمۊشە ئێ دت نازارە ئەێ دەس بچوو
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	220	SPEAKER_60	3.87	بێ ئەڤە گ بپایم ئەر یەک
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	221	SPEAKER_60	6.11	یە چات پیا خاسەکە، ئەڕا نیات ئەێ چووارە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	222	SPEAKER_60	2.33	خۏیەتیش هامدەنگە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	223	SPEAKER_60	5.67	دومارێ ئە جەلتمە ئاوردەێر
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	224	SPEAKER_60	3.25	تاهەێ ئەژ هەنێکرا ئایل بیم
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	225	SPEAKER_60	3.95	ئەهەمیت فرەی ئەڕای داشت شنەفت
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	226	SPEAKER_60	4.59	دوما هامە هەتمە ئێ مەیخانەوا
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	227	SPEAKER_60	8.55	دەرجا ئێ فکرەلە ڤە نام زەێنمەێرە گێرداننم و شعرم سازی
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	228	SPEAKER_60	6.83	ئیلە دەنگ ئاژاژکی ئایمک هیز گرت ک ڤە نام خاو و ڤە خەڤەر بین تەخەلا مەکرد
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	229	SPEAKER_60	4.17	ئەر سەکوو ئیسگاکە چەمەڕێ ئیمە بین
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	238	SPEAKER_39	4.97	نزیک دوێس هەزار دولار پۊل ڤە لا منا کوو بییە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	241	SPEAKER_35	4.61	تا هەنێگ چەرمیی چەمەلان دیاریا ناو گێچەڵێ نەێریم
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	248	SPEAKER_35	4.13	خوەشم نماێ ئاهانە ڤیر بکەینان گ م ئاێم بێزەڵەێکم
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	249	SPEAKER_35	2.29	بگر هۊچ ڤەختێ نەچۊوی.
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	259	SPEAKER_35	2.89	تا ڕەسیمنە ماڵ ئەو ژارە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	261	SPEAKER_30	5.11	ئەو ئافرەتە ئشتها وژ ئەژ دەس داویتێ
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	268	SPEAKER_60	7.49	ئەڕا یە گ ئەو ئەخنکە هار بۊ گ دی هەر قسەێ ئەژ ڤیر بردۊتێ
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	269	SPEAKER_60	6.87	من بایس ڕۏبەنەم هیزا بەم ئەر گەرمم بی
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	270	SPEAKER_60	14.67	دەس فروێ وژ داێە دتە لەڕکڵە و ئەڕا یە بڕەستێ ئەو بن هەنگڵ دەسێ فرە ئاوردێ ڤە هوار
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	271	SPEAKER_60	6.97	ناخوەشتر ئەژ ئەڤە بییە گ خوەکەێ دووس بەورێ
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	272	SPEAKER_60	5.33	دەرجا زانستم گ ئێ کلیلە هن کوو بی
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	273	SPEAKER_60	6.25	ئەمانێ گشت کارلە وژئەڕاوژ ئەنجام بی
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	274	SPEAKER_60	11.55	هەنێ ئەڕا دوهم گل ئەو چفت پشت دەرە ئایشتێ ڤە یەی گەێن و پووخێکا چێیە بان جاکەێا.
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	275	SPEAKER_60	6.79	تەنیا دڵنیام گ هالیم مەگەێ فرە بژینان
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	278	SPEAKER_35	2.41	چەن گۆم ئەلاترێک هووسیا.
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	283	SPEAKER_35	3.89	ئاهانە ناهەڵمانە چێیە نام ئووتاقەوا
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	298	SPEAKER_35	3.61	ئە پێا ئە تەنێا ئەر ورەلە ڤل کردێ
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	306	SPEAKER_60	5.43	کولتان مەێ بتۊنینان نام ئەڤە بۊنینان
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	307	SPEAKER_60	11.85	ئەڤە چیەسێ ژێرێ ک نەخشەکە وژێ ڤەگەرد چەند کەس ئەژ هامڕێەلێ ڤازگفت کردێیە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	308	SPEAKER_60	7.45	چۊنا ناچار بی یەێسرە بچوو ڤرێ ئی لا و ئە لا
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	309	SPEAKER_60	7.55	دووارەیش نیشان بەێ ک ئاگادار نیە بکی ها ورەلە
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	310	SPEAKER_60	7.09	ئەمانێ ئێ مەوزووە ئەهەمێیەتێ نیاشتێ
+dolma-speech/laki_kurdish_test-00000-of-00001.parquet	311	SPEAKER_60	8.89	تو ڤە لا وژتا فکرت کردۊ شەڕەگوجەرە ڤەگەرد م بکەین

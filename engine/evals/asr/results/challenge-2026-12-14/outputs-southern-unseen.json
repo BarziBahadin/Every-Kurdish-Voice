@@ -1,0 +1,430 @@
+{
+ "device": "M1 Mac, CPU (accuracy only)",
+ "varieties": {
+  "Southern-unseen": {
+   "model": "whisper-small-me q5_1, whisper.cpp greedy",
+   "clips": [
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "11",
+     "speaker": "SPEAKER_35",
+     "reference": "ئیمەیچ گام ئەر گام ڤە شوون ئەوا مەچیمن",
+     "prediction": "ئیمەیش گام ئەرگام ڤە شوون ئەوامەچیمن"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "50",
+     "speaker": "SPEAKER_35",
+     "reference": "هاڵی پڕتاڵەلەێ نەگوەڕانۊویتێ",
+     "prediction": "حاڵی پڕتاڵەی نەگ وە ڕانوتەی"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "62",
+     "speaker": "SPEAKER_35",
+     "reference": "مەری ئەژ شنەفتن دەنگ‌ وژان زیێلەوانە مەچیا",
+     "prediction": "مەری ئەژ شنەفتن دەنگ وژان زڵاوانە مەچیا"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "66",
+     "speaker": "SPEAKER_35",
+     "reference": "لێوەل سوێر و سوێڵ نازکێ داشتێ و دوڵنگلەێ فرە ڕازریاوییەورە",
+     "prediction": "لۊەل سۊر و سۊڵ نازۆکێ داشتێ و دووڵەیلەی فرە ڕازریاو یەورە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "92",
+     "speaker": "SPEAKER_35",
+     "reference": "ئیگلیژ هەوڵ داویتێ نووا ئەواکان بگرێ تا کەیکە نەهوەرن",
+     "prediction": "ئیگەلیش هڵ داویتێ نوا ئەواکان بگەرێ تا کەیکەن نەوەرن"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "94",
+     "speaker": "SPEAKER_35",
+     "reference": "من هومه فره دووس دێرم",
+     "prediction": "من هۆمە فرە دووستیرم"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "102",
+     "speaker": "SPEAKER_35",
+     "reference": "هەر یە ئەڕا هوومە بەسە",
+     "prediction": "هەر یە ئەرا هۆمە بەسە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "107",
+     "speaker": "SPEAKER_35",
+     "reference": "ئیمە جارێ هایمن ئەر ئە جاێ گ هووسیاویمن",
+     "prediction": "ئیمە جارێ هایمن ئەر ئەر جای گ هووساویمن"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "113",
+     "speaker": "SPEAKER_35",
+     "reference": "چیە پانسییون و ناهارەکەێ وارد",
+     "prediction": "چیە پانسریۆن و ناارەکەی وارد"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "119",
+     "speaker": "SPEAKER_35",
+     "reference": "ئەو کیشانێ ڤرێ ماڵ",
+     "prediction": "ئەو کیشانێ ڤەرێ ماڵ"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "120",
+     "speaker": "SPEAKER_35",
+     "reference": "فنجان شیر و پێشقاو نانە داێ ئەو لا",
+     "prediction": "فنجان شیرە و پشخاو نانە داۊ لا"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "125",
+     "speaker": "SPEAKER_35",
+     "reference": "پا شکیا دتە، ڤە ڕۊئەورۊ ئەوئەێرە ڤە گەچێر بی",
+     "prediction": "پاسش کیا دتە ڤە ڕۊیەڕۊ ئەڤەرە ڤە گەچێر بی"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "128",
+     "speaker": "SPEAKER_35",
+     "reference": "هەر کارێترک گ ئێ گرەکە بکە",
+     "prediction": "ئەر کارێ ترک گرەکە بکە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "147",
+     "speaker": "SPEAKER_35",
+     "reference": "مەسەڵەن جوور مەراسم ڕەخس ک ئەڕانم شێتانە بی",
+     "prediction": "مەسەڵەن جوورمەراسم ڕەخس ک ئەرانم شێتانە بی"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "154",
+     "speaker": "SPEAKER_35",
+     "reference": "چاوڕاوە کیشریا ئێ بازی کریکت",
+     "prediction": "چاوڕا وە کێشریا ئەباسی کریکت"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "156",
+     "speaker": "SPEAKER_35",
+     "reference": "ئاهانە بیس و شەش جلد نۊساویتێ",
+     "prediction": "ئا هانە بیس و شەش جرد نۊسەویتێ"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "159",
+     "speaker": "SPEAKER_35",
+     "reference": "ئە پییا ڤەگەرد شێڤە ئارام و چۊ کوچک سەخت و بێجم وژە جواو داێا",
+     "prediction": "ئە پێیا ڤەگەرد شێڤە ئارام و چۊ کوچک سەخت و بێجم وژە جواو دایا"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "175",
+     "speaker": "SPEAKER_35",
+     "reference": "ڤەناکاو ڤە لەهجە قسەخوەشێکا دەس کردێ ئەر ڤڕداێن",
+     "prediction": "ڤەناکاو ڤە لەهجە قسە خوەشێکا دەس کردێ ئەر ڤەر داین"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "189",
+     "speaker": "SPEAKER_35",
+     "reference": "ئەڕا یە گ دی دتەکە نەونێ، شوونە تەسمیم گرتێ ئەژ ڤەتەن بچووئەڕیا",
+     "prediction": "ئەرای یە گ دی دەتەکەنۊنێ شوونە تەسپیم گرتێ ئەژ ڤەتەن بچوەڕیا"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "191",
+     "speaker": "SPEAKER_35",
+     "reference": "گرینگ نەوی گ دا و باوەت چۊنن",
+     "prediction": "گرینگ نەۊی ک داو باوەت چۊنن"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "194",
+     "speaker": "SPEAKER_35",
+     "reference": "چۊناگ ئاڵبر دیتێ دەس ئەو گرتێیەسێ",
+     "prediction": "چۊناک ئاڵبەر دیتێ دەس ئەو گرتەیەسێ"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "202",
+     "speaker": "SPEAKER_35",
+     "reference": "چۊنا فرە ڤەخت بی ئاگادار نەوی",
+     "prediction": "چۊنا فرە ڤەخت بی ئاگادار نەوی"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "205",
+     "speaker": "SPEAKER_35",
+     "reference": "بگر ژان هن ئەوە",
+     "prediction": "بەگەر ژان هن ئەوە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "216",
+     "speaker": "SPEAKER_60",
+     "reference": "کەتۊمێ نام زەمین ئڵاجەوی، ئێ ڕۊ ڤێرژی و سرەژە پایمەر دەور ڤەر وژم",
+     "prediction": "کەتۊمە نام زەمین ئڵاجەۊی ئێڕۊ ڤێڕژی و سەرەجە پای مەرددەۊر ڤەر وەژم"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "217",
+     "speaker": "SPEAKER_60",
+     "reference": "من مشۏرەتێ کردم",
+     "prediction": "من مشۊرەتێ کردم"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "218",
+     "speaker": "SPEAKER_60",
+     "reference": "وژتان ئەڕا گشت جوورە پێشهاتێ گورج ئەور کەن",
+     "prediction": "وەیشتان ئەڕا گشت جوور پێش هاتێ گوردۊرکەن"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "219",
+     "speaker": "SPEAKER_60",
+     "reference": "هایتێر ئەڕا هەمۊشە ئێ دت نازارە ئەێ دەس بچوو",
+     "prediction": "های تر ئەڕا هەمۊشە ئێ دت نازارە ئێ دەس بچوو"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "220",
+     "speaker": "SPEAKER_60",
+     "reference": "بێ ئەڤە گ بپایم ئەر یەک",
+     "prediction": "دێ ئەڤە گ بپایمەیر یەک"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "221",
+     "speaker": "SPEAKER_60",
+     "reference": "یە چات پیا خاسەکە، ئەڕا نیات ئەێ چووارە",
+     "prediction": "دیە چات پێ خاسە کە ئەڕا نیات ئێ چوارە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "222",
+     "speaker": "SPEAKER_60",
+     "reference": "خۏیەتیش هامدەنگە",
+     "prediction": "خوەیەتیش هام دەنگە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "223",
+     "speaker": "SPEAKER_60",
+     "reference": "دومارێ ئە جەلتمە ئاوردەێر",
+     "prediction": "دومارێ ئەجەلتمە ئاوردێ"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "224",
+     "speaker": "SPEAKER_60",
+     "reference": "تاهەێ ئەژ هەنێکرا ئایل بیم",
+     "prediction": "تا هە ئەژ هەنێ کرا ئایل بیم"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "225",
+     "speaker": "SPEAKER_60",
+     "reference": "ئەهەمیت فرەی ئەڕای داشت شنەفت",
+     "prediction": "هەمەیەت فرەی ئەڕا داشت شنەفت"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "226",
+     "speaker": "SPEAKER_60",
+     "reference": "دوما هامە هەتمە ئێ مەیخانەوا",
+     "prediction": "دوما هامە هەتمە ئێ مێ خانەوا"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "227",
+     "speaker": "SPEAKER_60",
+     "reference": "دەرجا ئێ فکرەلە ڤە نام زەێنمەێرە گێرداننم و شعرم سازی",
+     "prediction": "دەرجا ئێ فکرە لە ڤە نام زێنمێرە گێرداننم و شێرمسازی"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "228",
+     "speaker": "SPEAKER_60",
+     "reference": "ئیلە دەنگ ئاژاژکی ئایمک هیز گرت ک ڤە نام خاو و ڤە خەڤەر بین تەخەلا مەکرد",
+     "prediction": "ئیلە دەنگ ئاژاشگی ئایمێگ هیزگرت کە ڤە نام خاوو وە خەۋەر بین تەخەلا مەکەرد"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "229",
+     "speaker": "SPEAKER_60",
+     "reference": "ئەر سەکوو ئیسگاکە چەمەڕێ ئیمە بین",
+     "prediction": "ئەر سەک و ئیسگاکە چەمەڕێ ئیمە بیم"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "238",
+     "speaker": "SPEAKER_39",
+     "reference": "نزیک دوێس هەزار دولار پۊل ڤە لا منا کوو بییە",
+     "prediction": "نزیک دوێز هزار دڵار پۊل ڤەلەمەن و کوو بیە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "241",
+     "speaker": "SPEAKER_35",
+     "reference": "تا هەنێگ چەرمیی چەمەلان دیاریا ناو گێچەڵێ نەێریم",
+     "prediction": "تا هەنێگ چەرمێ چەمەدان دیاری یا ناو گێچەڵێ نەیرێم"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "248",
+     "speaker": "SPEAKER_35",
+     "reference": "خوەشم نماێ ئاهانە ڤیر بکەینان گ م ئاێم بێزەڵەێکم",
+     "prediction": "خوەشم نەمایا هانە ۋیل بکەینان گ مە ئایەم بێ زەڵەیەکم"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "249",
+     "speaker": "SPEAKER_35",
+     "reference": "بگر هۊچ ڤەختێ نەچۊوی.",
+     "prediction": "بگر هۊش ڤەختێ نەشۊ"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "259",
+     "speaker": "SPEAKER_35",
+     "reference": "تا ڕەسیمنە ماڵ ئەو ژارە",
+     "prediction": "تا ڕەسیمنە ماڵ ئەو ژارە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "261",
+     "speaker": "SPEAKER_30",
+     "reference": "ئەو ئافرەتە ئشتها وژ ئەژ دەس داویتێ",
+     "prediction": "ئەۊ ئافرەتە ئشتەها وە ئەژ دەس دەویتێ"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "268",
+     "speaker": "SPEAKER_60",
+     "reference": "ئەڕا یە گ ئەو ئەخنکە هار بۊ گ دی هەر قسەێ ئەژ ڤیر بردۊتێ",
+     "prediction": "ئەڕای یە گ ئەو ئەخنگە هار بۊ ک دی هەر قسەێ ئەژ ڤیر بردۊتێ"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "269",
+     "speaker": "SPEAKER_60",
+     "reference": "من بایس ڕۏبەنەم هیزا بەم ئەر گەرمم بی",
+     "prediction": "من بایس ڕۊبەنم هیزابەم ئەر گەرمم بی"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "270",
+     "speaker": "SPEAKER_60",
+     "reference": "دەس فروێ وژ داێە دتە لەڕکڵە و ئەڕا یە بڕەستێ ئەو بن هەنگڵ دەسێ فرە ئاوردێ ڤە هوار",
+     "prediction": "دەس فروو وش دای دتە لەرکڵە ڤە ئەڕا یە بڕەستێ ئەو بن هەنگەڵ دەسێ فرە ئاوردێ ڤە هوار"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "271",
+     "speaker": "SPEAKER_60",
+     "reference": "ناخوەشتر ئەژ ئەڤە بییە گ خوەکەێ دووس بەورێ",
+     "prediction": "ناخوەشترەش ئەڤە بیا ک خوەیەکەی دووس بەۊرەی"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "272",
+     "speaker": "SPEAKER_60",
+     "reference": "دەرجا زانستم گ ئێ کلیلە هن کوو بی",
+     "prediction": "دەرجا زانستم ک ئێ کلیلە هن کوو بی"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "273",
+     "speaker": "SPEAKER_60",
+     "reference": "ئەمانێ گشت کارلە وژئەڕاوژ ئەنجام بی",
+     "prediction": "ئەمانێ گژت کارەلە وژە ڕاو وژ ئەنجام بی"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "274",
+     "speaker": "SPEAKER_60",
+     "reference": "هەنێ ئەڕا دوهم گل ئەو چفت پشت دەرە ئایشتێ ڤە یەی گەێن و پووخێکا چێیە بان جاکەێا.",
+     "prediction": "هەنێ ئەڕا دو هەم گل ئەۊ چفت پشت دەرە ئایشتێ ڤە یەێ گەین ڤە پوخێکا چیە بان جاکەیا"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "275",
+     "speaker": "SPEAKER_60",
+     "reference": "تەنیا دڵنیام گ هالیم مەگەێ فرە بژینان",
+     "prediction": "تەنیا دڵنیام ک هالیم مەکەی فرە بژینان"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "278",
+     "speaker": "SPEAKER_35",
+     "reference": "چەن گۆم ئەلاترێک هووسیا.",
+     "prediction": "چەن گۆم ئەڵاترێگ هووسیا"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "283",
+     "speaker": "SPEAKER_35",
+     "reference": "ئاهانە ناهەڵمانە چێیە نام ئووتاقەوا",
+     "prediction": "ئا هانە نا هەڵمانە چێە نام ئوتاقەوە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "298",
+     "speaker": "SPEAKER_35",
+     "reference": "ئە پێا ئە تەنێا ئەر ورەلە ڤل کردێ",
+     "prediction": "ئە پێیا ئەتەنیا ئەر وەرەلە ڤەڵ کردێ"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "306",
+     "speaker": "SPEAKER_60",
+     "reference": "کولتان مەێ بتۊنینان نام ئەڤە بۊنینان",
+     "prediction": "کوەلتان مەێ بتۊنینان نام ئەڤە بۊنینان"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "307",
+     "speaker": "SPEAKER_60",
+     "reference": "ئەڤە چیەسێ ژێرێ ک نەخشەکە وژێ ڤەگەرد چەند کەس ئەژ هامڕێەلێ ڤازگفت کردێیە",
+     "prediction": "ئەڤە چیەسە ژێرێ ک نەخشەکە وژێ ڤە گەرد چەن کەس ئەژ هۆمڕیەلێ باز گفت کردێیە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "308",
+     "speaker": "SPEAKER_60",
+     "reference": "چۊنا ناچار بی یەێسرە بچوو ڤرێ ئی لا و ئە لا",
+     "prediction": "چۊنا ناچار بی یەێ سەرە بچ و ڤەرێ ئیلەو ئەلا"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "309",
+     "speaker": "SPEAKER_60",
+     "reference": "دووارەیش نیشان بەێ ک ئاگادار نیە بکی ها ورەلە",
+     "prediction": "دوارەیش نیشان بێ ک ئاگادار نیە بکی ها ورە لە"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "310",
+     "speaker": "SPEAKER_60",
+     "reference": "ئەمانێ ئێ مەوزووە ئەهەمێیەتێ نیاشتێ",
+     "prediction": "ئەمانی ئێمەوزوو ئە هەمیەتێ نێاشتەێ"
+    },
+    {
+     "source": "dolma-speech/laki_kurdish_test-00000-of-00001.parquet",
+     "row": "311",
+     "speaker": "SPEAKER_60",
+     "reference": "تو ڤە لا وژتا فکرت کردۊ شەڕەگوجەرە ڤەگەرد م بکەین",
+     "prediction": "تەوە لا وەچ دا فکرد کردۊ شەڕەگ وەجرە وەگەردم بکین"
+    }
+   ]
+  }
+ }
+}
