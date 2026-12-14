@@ -2,6 +2,7 @@
 
 Updated 14 Dec 2026 (evening), following PMI/PMBOK practice. This file combines `roadmap.md` (the plan) and its task list (the tasks).
 Status: ✅ done · 🟡 in progress · ⬜ to do · 🔴 blocked · 👤 needs the owner · 🗑️ removed
+By milestone: [wbs-milestones.md](wbs-milestones.md)
 Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-text lead · **AB** = app builder · **UI** = UI agent · **DS** = data agent (calling) · **QA** = scoring agent (spoken-replies) · **AN** = Android agent
 
 ## Project charter (one paragraph)
