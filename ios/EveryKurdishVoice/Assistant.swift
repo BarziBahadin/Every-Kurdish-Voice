@@ -26,6 +26,18 @@ enum QuickAnswer {
     /// Returns nil when the question or command is not one of the fixed ones. Call on the main thread (battery uses UIDevice).
     /// `place` is the phone's last known location; without it prayer times are given for Erbil.
     static func answer(_ question: String, now: Date = .now, place: Place? = nil, timeZone: TimeZone = .current) -> Reply? {
+        guard let (reply, remember) = reply(to: question, now: now, place: place, timeZone: timeZone) else { return nil }
+        if remember { lastReply = reply.text }
+        return reply
+    }
+
+    /// True when `answer` would reply. Unlike `answer`, it leaves "repeat that" memory alone (for Routing).
+    static func knows(_ question: String) -> Bool {
+        reply(to: question, now: .now, place: nil, timeZone: .current) != nil
+    }
+
+    /// `remember` is false for "repeat" and "stop": "repeat" after them still says the answer before.
+    private static func reply(to question: String, now: Date, place: Place?, timeZone: TimeZone) -> (Reply, remember: Bool)? {
         let q = normalize(question)
         let words = Set(q.split(separator: " ").map(String.init))
         // The Kurmanji recogniser writes Latin letters; a lone "x" is the times sign, not a letter.
@@ -35,12 +47,11 @@ enum QuickAnswer {
 
         if has(["دووبارەی بکە", "دووبارە بیڵێ", "دووبارە بکە", "دوبارە بکە", "دووبارە بێژە", "دوبارە بێژە", "چیت گوت", "چیت وت",
                 "جارێکی تر بیڵێ", "جارێکی تر بڵێ", "جارەکا دی", "dubare bike", "dubare bibêje", "careke din", "te çi got"]) {
-            return Reply(text: lastReply ?? (kurmanji ? "Min hîn tiştek negotiye." : "هێشتا هیچم نەگوتووە."))
+            return (Reply(text: lastReply ?? (kurmanji ? "Min hîn tiştek negotiye." : "هێشتا هیچم نەگوتووە.")), false)
         }
         let reply = command(q, words: words, has: has, hasWord: hasWord, kurmanji: kurmanji)
             ?? fixedText(q, has: has, kurmanji: kurmanji, now: now, place: place, timeZone: timeZone).map { Reply(text: $0) }
-        if let reply, reply.action != .stop { lastReply = reply.text }
-        return reply
+        return reply.map { ($0, $0.action != .stop) }
     }
 
     private static func command(_ q: String, words: Set<String>, has: ([String]) -> Bool, hasWord: ([String]) -> Bool, kurmanji: Bool) -> Reply? {
@@ -78,7 +89,7 @@ enum QuickAnswer {
         if has(["چی دەتوانیت", "چیت پێدەکرێت", "چی دەزانیت", "چ دەکەیت", "tu dikarî çi", "çi dikarî", "tu çi dizanî"]) {
             return kurmanji
                 ? "Ez dikarim saet, dîrok, roj, demên nimêjê, bataryayê û hesabên hêsan ji te re bibêjim. Herwiha çirayê vêxim, ekranê ronîtir an tarîtir bikim û gotina xwe dubare bikim."
-                : "دەتوانم کاتژمێر، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. هەروەها چرا هەڵدەکەم، شاشە ڕووناکتر یان تاریکتر دەکەم و قسەکەم دووبارە دەکەمەوە."
+                : "دەتوانم سەعات، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. هەروەها چرا هەڵدەکەم، شاشە ڕووناکتر یان تاریکتر دەکەم و قسەکەم دووبارە دەکەمەوە."
         }
         // «بانگ» / "bang" also means "call (someone)": only prayer times when asked when, or a prayer is named.
         if has(["نوێژ", "nimêj", "ezan"]) || has(["بانگ", "bang"]) && (has(["کەی", "کات", "چەند", "kengî", "çend", "saet", "dem"]) || prayerIndex(q) != nil) {
@@ -126,18 +137,15 @@ enum QuickAnswer {
                 return "Niha saet \(formatter.string(from: now)) e."
             }
             formatter.dateFormat = "h:mm"
-            return "ئێستا کاتژمێر \(formatter.string(from: now))ی \(partOfDay(calendar.component(.hour, from: now)))."
+            return "ئێستا سەعات \(formatter.string(from: now))ی \(partOfDay(calendar.component(.hour, from: now)))."
         }
         return nil
     }
 
+    /// «بەیانییە», «ئێوارەیە», «شەوە»: the shared table plus "it is".
     private static func partOfDay(_ hour: Int) -> String {
-        switch hour {
-        case 5..<12: return "بەیانییە"
-        case 12..<15: return "نیوەڕۆیە"
-        case 15..<20: return "ئێوارەیە" // same hours as KurdishTime.clock in Reminders.swift
-        default: return "شەوە"
-        }
+        let word = KurdishText.partOfDay(hour).sorani
+        return word + (word.hasSuffix("و") ? "ە" : "یە")
     }
 
     // MARK: Prayer times
@@ -155,7 +163,7 @@ enum QuickAnswer {
         let names = kurmanji ? ["Sibê", "Nîvro", "Esr", "Êvar", "Şev"] : ["بەیانی", "نیوەڕۆ", "عەسر", "ئێوارە", "خەوتنان"]
         let suffix = place == nil ? (kurmanji ? " (ji bo Hewlêrê)" : " (بۆ هەولێر)") : ""
         if let i = prayerIndex(q) {
-            return kurmanji ? "Nimêja \(names[i]) saet \(clock(times[i])) e\(suffix)." : "بانگی \(names[i]) کاتژمێر \(clock(times[i]))ە\(suffix)."
+            return kurmanji ? "Nimêja \(names[i]) saet \(clock(times[i])) e\(suffix)." : "بانگی \(names[i]) سەعات \(clock(times[i]))ە\(suffix)."
         }
         let list = zip(names, times).map { "\($0) \(clock($1))" }.joined(separator: kurmanji ? ", " : "، ")
         return kurmanji ? "Demên nimêjê îro\(suffix): \(list)." : "کاتی بانگی ئەمڕۆ\(suffix): \(list)."

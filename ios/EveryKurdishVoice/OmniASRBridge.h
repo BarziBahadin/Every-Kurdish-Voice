@@ -7,9 +7,10 @@ NS_ASSUME_NONNULL_BEGIN
     NS_SWIFT_NAME(prepare(folder:));
 + (nullable NSArray<NSNumber *> *)transcribeSamples:(NSData *)samples
                                       modelFolder:(NSURL *)folder
+                                    allowedTokens:(NSData *)allowed
                                       isCancelled:(BOOL (^)(void))isCancelled
                                              error:(NSError **)error
-    NS_SWIFT_NAME(transcribe(samples:folder:isCancelled:));
+    NS_SWIFT_NAME(transcribe(samples:folder:allowed:isCancelled:));
 @end
 
 NS_ASSUME_NONNULL_END

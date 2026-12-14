@@ -77,11 +77,13 @@ func expectReply(_ reply: Reply, _ variety: VoiceVariety, _ want: String, line: 
     let got = reply.text(variety)
     if got != want { failures += 1; print("FAIL line \(line):\n  want: \(want)\n  got:  \(got)") }
 }
-expectReply(.reminderSet(hour: 9, minute: 30), .sorani, "باشە، نیو سەعات دوای نۆ، بەیانی، بیرت دەخەمەوە.")
+expectReply(.reminderSet(hour: 9, minute: 30), .sorani, "باشە، نیو سەعات دوای نۆ، بەیانی، بیرت دەخەمەوە.") // round trip: «نۆ و نیو» lost the hour
 expectReply(.done, .sorani, "باشە، تەواو بوو.")
 expectReply(.cancelled, .sorani, "باشە، هیچ ناکەم.")
-expectReply(.reminderSet(hour: 13, minute: 0), .kurmanji, "Baş e, saet yek, piştî nîvro, ez ê bînim bîra te.")
-expectReply(.reminderSet(hour: 0, minute: 5), .sorani, "باشە، کاتژمێر دوازدە و پێنج خولەک، شەو، بیرت دەخەمەوە.")
+expectReply(.reminderSet(hour: 13, minute: 0), .kurmanji, "Baş e, saet yek, nîvro, ez ê bînim bîra te.")
+expectReply(.reminderSet(hour: 0, minute: 5), .sorani, "باشە، سەعات دوازدە و پێنج خولەک، شەو، بیرت دەخەمەوە.")
+expectReply(.reminderSet(hour: 16, minute: 0), .sorani, "باشە، سەعات چوار، ئێوارە، بیرت دەخەمەوە.") // same table as shown reminders (KurdishTime)
+expectReply(.reminderSet(hour: 20, minute: 0), .sorani, "باشە، سەعات هەشت، شەو، بیرت دەخەمەوە.")
 expectReply(.calling("کوڕەکەت"), .sorani, "ئێستا پەیوەندی بە کوڕەکەت دەکەم.")
 
 print(failures == 0 ? "ALL PASS" : "\(failures) FAILED")

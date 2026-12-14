@@ -10,6 +10,6 @@ struct ListeningShortcuts: AppShortcutsProvider {
         AppShortcut(intent: StartListeningIntent(), phrases: ["گوێ بگرە لە \(.applicationName)", "Start listening in \(.applicationName)"],
                     shortTitle: "گوێ بگرە", systemImageName: "ear")
         AppShortcut(intent: StopListeningIntent(), phrases: ["گوێ مەگرە لە \(.applicationName)", "Stop listening in \(.applicationName)"],
-                    shortTitle: "گوێ مەگرە", systemImageName: "ear.trianglebadge.exclamationmark")
+                    shortTitle: "گوێگرتن بوەستێنە", systemImageName: "ear.trianglebadge.exclamationmark")
     }
 }

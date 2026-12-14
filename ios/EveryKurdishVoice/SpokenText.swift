@@ -138,7 +138,7 @@ enum Reply {
         case .calling(let name): return sorani ? "ئێستا پەیوەندی بە \(name) دەکەم." : "Niha ez li \(name) digerim."
         case .reminderSet(let hour, let minute):
             let time = Self.time(hour, minute, variety)
-            let clock = Self.minutesAfter(hour, minute, variety) ? "" : "کاتژمێر "
+            let clock = Self.minutesAfter(hour, minute, variety) ? "" : "سەعات "
             return sorani ? "باشە، \(clock)\(time)، بیرت دەخەمەوە." : "Baş e, saet \(time), ez ê bînim bîra te."
         case .reminderDue(let item): return sorani ? "کاتی \(item) هات." : "Wexta \(item) hat."
         }
@@ -157,13 +157,7 @@ enum Reply {
             ? (minute == 30 ? "نیو سەعات" : words(minute, variety) + " خولەک") + " دوای " + words(twelve, variety)
             : words(twelve, variety) + minutes
         guard withPart else { return clock }
-        let part: String
-        switch hour {
-        case 5..<12: part = sorani ? "بەیانی" : "sibehê"
-        case 12..<17: part = sorani ? "دوای نیوەڕۆ" : "piştî nîvro"
-        case 17..<21: part = sorani ? "ئێوارە" : "êvarê"
-        default: part = sorani ? "شەو" : "şevê"
-        }
+        let part = sorani ? KurdishText.partOfDay(hour).sorani : KurdishText.partOfDay(hour).kurmanji
         return clock + (sorani ? "، " : ", ") + part
     }
 

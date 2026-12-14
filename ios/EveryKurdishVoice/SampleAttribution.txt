@@ -1,4 +1,4 @@
-Speech sample: DOLMA-speech by Razhan Hameed and coauthors.
+Speech sample: DOLMA-speech, https://huggingface.co/datasets/razhan/DOLMA-speech, licensed under CC BY 4.0.
 Hawrami test row 0, sample ID 5381. Converted to a mono 16 kHz WAV.
 Comparison clip: Hawrami test row 968, revision 43d6ebcb40d354dc2e152355b61f8882584ae19b. Converted to a mono 16 kHz WAV.
 Source: https://huggingface.co/datasets/razhan/DOLMA-speech
@@ -43,13 +43,20 @@ Revision: 6c1096d65763f1d268a7ed61fe8874596f0a4eb8.
 Source: https://huggingface.co/EmreAkgul/omniASR-CTC-300M-v2-ONNX
 License: Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0
 
-Runtime: Microsoft ONNX Runtime 1.24.4, MIT. See onnxruntime-LICENSE.txt.
+Runtime: Microsoft ONNX Runtime 1.27.0, MIT. See onnxruntime-LICENSE.txt.
+
+Live Sorani model: Amin-khattab/sorani-zipformer2-streaming, revision 020d828.
+Source: https://huggingface.co/Amin-khattab/sorani-zipformer2-streaming
+No licence was listed by the developer; used for research and demo, full credit to Amin-khattab.
+
+Runtime: sherpa-onnx v1.13.4 (no-tts build, no voices), Apache-2.0, k2-fsa.
+https://www.apache.org/licenses/LICENSE-2.0
 
 Spelling.json: repeated words and adjacent word pairs extracted from distinct training transcripts,
 with Arabic kaf and yeh normalized. No evaluation transcripts are included.
 Sorani: Google FLEURS, Conneau et al., ckb_iq.
 https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd
-Hawrami and Southern Kurdish: DOLMA-speech, Razhan Hameed and coauthors.
+Hawrami and Southern Kurdish: DOLMA-speech, licensed under CC BY 4.0.
 https://huggingface.co/datasets/razhan/DOLMA-speech/tree/43d6ebcb40d354dc2e152355b61f8882584ae19b
 Both sources list Creative Commons Attribution 4.0 International.
 https://creativecommons.org/licenses/by/4.0/
