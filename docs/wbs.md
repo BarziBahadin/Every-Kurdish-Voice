@@ -1,6 +1,6 @@
 # Every Kurdish Voice · Work Breakdown Structure (WBS)
 
-Updated 14 Dec 2026, following PMI/PMBOK practice. This file combines `roadmap.md` (the plan) and its task list (the tasks).
+Updated 14 Dec 2026 (evening), following PMI/PMBOK practice. This file combines `roadmap.md` (the plan) and its task list (the tasks).
 Status: ✅ done · 🟡 in progress · ⬜ to do · 🔴 blocked · 👤 needs the owner · 🗑️ removed
 Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-text lead · **AB** = app builder · **UI** = UI agent · **DS** = data agent (calling) · **QA** = scoring agent (spoken-replies) · **AN** = Android agent
 
@@ -43,33 +43,36 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
   - 3.1.1 Live Sorani (Amin-khattab), CER 12.5%: ✅
   - 3.1.2 Whisper for Kurmanji, Southern and Hawrami (after speech ends): ✅
   - 3.1.3 No made-up text in silence: ✅
-  - 3.1.4 Kaggle fine-tune run 1 → fetch and score: 🟡 LT
+  - 3.1.4 Kaggle fine-tune run 1: ✅ LT, 12.31% CER (was 12.50%); on the phone as a model.json drop-in
 - 3.2 Our own fast model (160 ms)
   - 3.2.1 Plan and data list: ✅ LT, DS
   - 3.2.2 Downloads approved (no Common Voice): ✅ O
   - 3.2.3 Mac smoke test: ✅ LT
-  - 3.2.4 Train Sorani on Kaggle: 🟡 LT (`ekv-live160`, T4, 10 h; GPU 26.5 h left until 19 Dec)
+  - 3.2.4 Train Sorani on Kaggle: 🟡 LT, `ekv-live160` **queued** for a free T4 (about 10.5 h once it starts; GPU 26.5 h left until 19 Dec). Later runs: 5 h sessions
   - 3.2.5 Convert to INT8 ONNX: ⬜ LT
-  - 3.2.6 Put it in the app: ⬜ AB
+  - 3.2.6 Put it in the app: ✅ AB, `model.json` drop-in plus a partial every chunk (the model itself still to come)
+  - 3.2.6b Non-model delay cut: ✅ AB, model warm at launch, 10 ms mic buffer (iPhone check pending). The late first word comes from the model itself (up to 2 s of empty output)
   - 3.2.7 iPhone speed test: ≤ 300 / ≤ 800 ms, RTF ≤ 0.3: ⬜ AB
   - 3.2.8 Tune the delay setting and retrain if too slow: ⬜ LT
 - 3.3 All 4 varieties
   - 3.3.1 Add Kurmanji, Southern and Hawrami data: ⬜ LT
-  - 3.3.2 Extra datasets list → owner approval: 👤 DS → **O**
-  - 3.3.3 More Southern audio (only 8 h): ⬜ DS
-  - 3.3.4 Dialect detection (built; wire into the app): 🟡 DS
+  - 3.3.2 Extra datasets: 👤 **O**. KOSAR (about 300 h, owner: HF terms plus HF_TOKEN in Kaggle), Zainab (29 h, owner: download and upload), #12 email the authors. The notebook is ready, with both off
+  - 3.3.3 More Southern audio: ✅ DS searched; no more open audio (7.8 h). Only route: #12 email the authors (👤)
+  - 3.3.4 Dialect detection in the app: ✅ DS (iPhone check pending)
+  - 3.3.5 Hawrami error analysis: ✅ DS, 24.8% → 18.4% CER (spelling and encoding fold, beam 5). The rest needs Hawrami training
 - 3.4 Measurement
-  - 3.4.1 Challenge score sheet (per variety, weakest, speed): 🟡 QA
+  - 3.4.1 Challenge score sheet: ✅ QA. CER: Sorani 10.7, Kurmanji 13.2, Southern 13.7 (unseen speakers), Hawrami 18.4 (weakest). First word ❌ 569 ms median on the iPhone
   - 3.4.2 Speed bench on Mac and iPhone: ✅ AB
   - 3.4.3 Older-voice test (37% vs 18%): ✅ QA
 
 ### 4.0 iPhone app
 - 4.1 Core screens, right-to-left, Kurdish wording: ✅
-- 4.2 **Fix the Russian text bug:** 🟡 AB (A1)
-- 4.3 New colourful design
-  - 4.3.1 4 bold styles: 🟡 UI
-  - 4.3.2 Owner picks one: 👤 **O**
-  - 4.3.3 Build it, review it, install it: ⬜ UI → AB
+- 4.2 Russian text bug: ✅ AB, CTC mask plus a Kurdish-only check on every path (iOS and Android); 20 clips, 0 non-Kurdish characters on the iPhone
+- 4.3 New design
+  - 4.3.1 Styles (A, v3, v4, v5): ✅ UI
+  - 4.3.2 Owner pick: ✅ **v5 deep teal + gold**
+  - 4.3.3 Build, review, install: ✅ UI → AB (74 Mac checks, WCAG AA); on the phone
+  - 4.3.4 Install the latest main (a5e991f): 👤 plug the phone in
 - 4.4 Action Button with the phone locked
   - 4.4.1 Fix (shortcut registration, setup guide): ✅
   - 4.4.2 Owner test: 👤 **O**
@@ -83,8 +86,8 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
 - 5.5 Final 12-step rehearsal with a second tester: 👤 **O**
 
 ### 6.0 Android
-- 6.1 Native Kotlin code, Design A, 366 tests: ✅ AN (paused)
-- 6.2 Update to the new design: ⬜ AN, after 4.3.2
+- 6.1 Native Kotlin code, Design A, 370 tests, Kurdish-only check: ✅ AN (paused)
+- 6.2 Update to the teal design: ⬜ AN (unblocked)
 - 6.3 Test on a real Android phone: 🔴 no phone
 
 ### 7.0 Closing
@@ -102,7 +105,8 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
 | Risk | Likelihood | Impact | Response |
 | --- | --- | --- | --- |
 | The 160 ms model still misses 300 ms | Medium | High | Delay penalty; smaller chunks; show partial words sooner |
-| Southern has too little data (8 h) | High | High | Find more CC audio; transfer from Sorani; state the limits honestly |
+| Southern has too little data (7.8 h) | High | High | Transfer from Sorani; email the authors (#12); state the limits honestly |
+| Too little Sorani data for 160 ms to beat 12.5% (LT: about a 10% chance) | High | High | KOSAR and Zainab (👤 owner); fall back to the 66M Zipformer2 base |
 | The free Kaggle quota runs out | Medium | Medium | Short runs; checkpoints; one run at a time |
 | Licence of the live Sorani model | Medium | High | Replace it with our own model (M2) |
 | The Mac's memory or disk runs out | Medium | Medium | Max 2 heavy jobs; ≥ 15 GB free; clean caches |
