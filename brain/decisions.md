@@ -41,3 +41,4 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | UI design: v5 indigo with a gold accent (premium, restrained). Replaces Design A. | Owner: "Indigo". |
 | 2026-12-14 | UI design changed: v5 **deep teal** with a gold accent, not indigo. | Owner: "I like the deep teal colour more, not the indigo". |
 | 2026-12-14 | UI design: v5 "deep teal" with a warm gold accent (premium, restrained; teal orb with a gold glow). Indigo was picked first, then swapped. | Owner: "Indigo", then "I like the deep teal colour more, not the indigo". |
+| 2026-12-14 | Cancelled the 20M desh2608 160 ms Kaggle run (ekv-live160) and removed it from the plan. A better approach for M2 is to be chosen. | Owner: "cancel that and remove it in the plan, we will move to a better solution". |

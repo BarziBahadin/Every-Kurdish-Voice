@@ -49,7 +49,7 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
   - 3.2.1 Plan and data list: ✅ LT, DS
   - 3.2.2 Downloads approved (no Common Voice): ✅ O
   - 3.2.3 Mac smoke test: ✅ LT
-  - 3.2.4 Train Sorani on Kaggle: 🟡 LT, `ekv-live160` **queued** for a free T4 (about 10.5 h once it starts; GPU 26.5 h left until 19 Dec). Later runs: 5 h sessions
+  - 3.2.4 ~~Train the 20M desh2608 160 ms model on Kaggle (`ekv-live160`)~~: 🗑️ cancelled by the owner (14 Dec); a better approach is being chosen
   - 3.2.5 Convert to INT8 ONNX: ⬜ LT
   - 3.2.6 Put it in the app: ✅ AB, `model.json` drop-in plus a partial every chunk (the model itself still to come)
   - 3.2.6b Non-model delay cut: ✅ AB, model warm at launch, 10 ms mic buffer (iPhone check pending). The late first word comes from the model itself (up to 2 s of empty output)
@@ -129,7 +129,7 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 | 3.2.1 | Plan and data list (docs/core-model.md) | LT, DS | ✅ | — |
 | 3.2.2 | Downloads 1–7 approved | O | ✅ | — |
 | 3.2.3 | Mac smoke test (train → ONNX → INT8) | LT | ✅ | — |
-| 3.2.4 | Train the 160 ms Zipformer on Kaggle (`ekv-live160` v2, 5 h session) | LT | 🟡 running, result about 21:45 | — |
+| 3.2.4 | ~~Train the 20M 160 ms Zipformer (`ekv-live160`)~~ | LT | 🗑️ cancelled by the owner | new approach to be chosen |
 | 3.2.5 | Convert to INT8 ONNX, score with the challenge sheet | LT, QA | ⬜ | 3.2.4 |
 | 3.2.6 | App ready: `model.json` drop-in, partial every chunk | AB | ✅ | — |
 | 3.2.6b | Non-model delay cut (warm load, 10 ms mic) | AB | ✅ | phone check |
@@ -140,7 +140,7 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 | 3.4.1 | Challenge score sheet | QA | ✅ | — |
 
 **Fallback if CER is too high:** switch the base to the 66M Zipformer2 (docs/research/streaming-base-models.md).
-**Critical path:** 3.2.4 → 3.2.5 → 3.2.7 → (3.2.8) → **M2**
+**Critical path:** choose the new approach → train → 3.2.5 → 3.2.7 → **M2**
 
 ---
 
