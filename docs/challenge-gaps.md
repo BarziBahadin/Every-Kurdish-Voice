@@ -10,7 +10,7 @@
 | RTF ≤ 0.3 on a mid-range phone | 0.12 on an iPhone 17 Pro Max (high-end) | No mid-range phone. Approximate by limiting to 1–2 CPU threads and report that |
 | 4 varieties | Sorani live; the other three after Stop | Live for all four |
 | Weakest dialect reaches a minimum | Southern and Hawrami are weakest, with little data | Measure on public test audio (running), then improve the weakest |
-| **Allowed licences only** | ❌ The live Sorani model (Amin-khattab) has **no licence**. ❌ The spoken-reply voices (Vekol, berfin_renas) are **non-commercial**. ✅ OmniASR CTC is Apache-2.0 | **Blocker.** Train our own live model from an Apache-2.0 base on CC0 and CC BY data. Keep the non-commercial voices out of the entry |
+| **Allowed licences only** | ❌ The live Sorani model (Amin-khattab) has **no licence**. ❌ The spoken-reply voices (Vekol, berfin_renas) are **non-commercial**. ✅ OmniASR CTC is Apache-2.0 | **Owner decision 2026-12-14:** accept the risk and keep the Amin-khattab model; not treated as a blocker. Lower priority: train our own live model from an Apache-2.0 base on CC0 and CC BY data. Keep the non-commercial voices out of the entry |
 | Older voices, street noise, phone calls, mixed English | Not tested yet | Test with older-speaker audio (Hewramî over 60, MacKenzie), add noise, and add phone-band (8 kHz) copies of the test clips |
 | Open data with consent | CV (CC0), FLEURS (CC BY), DOLMA and hawrami_speech (CC BY) | Owner chose no volunteer recordings, so the community donations are skipped |
 
@@ -27,7 +27,7 @@ Train one streaming Zipformer at **160 ms**, INT8, starting from the Apache-2.0 
 
 Keep every test clip out of training, and add noise and phone-band copies to the training audio. Kaggle's free GPU gives about 30 hours a week; the estimate is about 5–15 A100-hours, so 1–2 weeks of free sessions. The result is fully licensed, steps 160 ms, and covers all four varieties in one model.
 
-**The current Kaggle run** fine-tunes the unlicensed Amin-khattab model, so its result can't go in the entry. Keep it for research comparison only.
+**The current Kaggle run** fine-tunes the Amin-khattab model. The owner decided (2026-12-14) to keep using it despite the missing licence, knowing the disqualification risk. Our own licensed model continues in the background at lower priority.
 
 ## Owner steps
 
