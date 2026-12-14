@@ -1,0 +1,59 @@
+# Spoken replies (text-to-speech) · 14 December 2026
+
+Agent 5 of the [parallel plan](../../briefs/2026-12-14-parallel-plan.md). Goal: the app reads Kurdish text aloud, offline.
+
+## Result
+
+- **Sorani pick:** RevgeAI **Vekol** (`RevgeAI/vekol-tts-ckb-edge`). Piper VITS, 22.05 kHz, 77 MB ONNX. Reads Arabic-script letters directly, so it needs no espeak.
+- **Kurmanji pick:** **berfin_renas** (`vits-piper-ku_TR-berfin_renas-medium-int8`). Piper VITS with espeak `ku`, 2 voices, 23.6 MB. Already packaged for sherpa-onnx.
+- **Code:** `EveryKurdishVoice/Speaker.swift` typechecks and links for iOS arm64 against the app's current sherpa-onnx 1.13.4 and ONNX Runtime 1.27.
+- **Not done:** no model has been downloaded, listened to or run on the phone. That waits for owner approval (see below).
+
+## Candidates (checked on Hugging Face and GitHub, nothing downloaded)
+
+| Model | Variety | Type | Size | Licence | sherpa-onnx ready | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| **RevgeAI/vekol-tts-ckb-edge** | Sorani | Piper VITS, characters | 77 MB | CC-BY-NC-4.0 | convert: make `tokens.txt` and metadata from `model.onnx.json` | 27 h Sorani base plus voice fine-tune. Only small Sorani model trained on real Sorani data. No MOS. |
+| razhan/mms-tts-ckb | Sorani | MMS VITS | 145 MB | none stated (MMS base is NC) | convert (`vits-mms.py`) | Empty model card. Fallback. |
+| roshna-omer/mms-vits-ckb | Sorani | MMS VITS | 145 MB | says MIT, base is NC | convert | Hobby fine-tune, no evaluation. |
+| PawanKrd/tts-ckb | Sorani | MMS VITS | 145 MB | gated | convert | Needs login; not checked. |
+| VITS-OpenBible-Central-Kurdish | Sorani | Coqui VITS | ~1 GB .pth | CC-BY-SA-4.0 | export effort unknown | The only Sorani voice with a commercial-use licence. Bible-reading style. |
+| aranemini/central-kurdish-tts | Sorani | F5-TTS | 5.4 GB | CC-BY-NC-ND | no | Too big for the phone. |
+| Sorani SpeechT5 / LLM-TTS models | Sorani | various | 0.6–2.5 GB | mixed | no | Too big, or need a vocoder. |
+| **vits-piper-ku_TR-berfin_renas-medium-int8** | Kurmanji | Piper + espeak `ku` | 23.6 MB (fp32 80 MB) | CC-BY-NC-4.0 | **yes** | 2.7 h studio data, 2 speakers. |
+| atenax/kurmanci-tts-piper | Kurmanji | Piper + espeak `ku`, 90 speakers | 77 MB | MIT (Common Voice CC0 data) | convert (add metadata) | DNSMOS ~3.4 for the best speakers. Best licence for Kurmanji. |
+| facebook/mms-tts-kmr-script_latin | Kurmanji | MMS VITS, 16 kHz | 145 MB | CC-BY-NC-4.0 | convert | Bible voice. No uroman needed. |
+
+Facts: Meta MMS has **no Sorani voice** (`facebook/mms-tts-ckb` does not exist). espeak-ng has Kurdish only in Latin script (Kurmanji), so Sorani voices must read characters. No Badini, Southern Kurdish or Hawrami voice was found.
+
+## What the "no-tts" build means
+
+The app links `sherpa-onnx v1.13.4 ios-no-tts`. Its TTS functions exist but are stubs: `SherpaOnnxCreateOfflineTts` logs "TTS is not enabled. Please rebuild sherpa-onnx" and returns nil. So `Speaker.swift` compiles and links today, and `Speaker(...)` throws `.modelLoad` at run time.
+
+Options:
+
+1. **Swap in the TTS build of the same version (recommended).** `sherpa-onnx-v1.13.4-ios.xcframework.zip`, 17.0 MB, from the k2-fsa/sherpa-onnx GitHub release v1.13.4. Same C API, so `StreamingTranscriber.swift` keeps working. It adds espeak-ng and piper-phonemize code, so the app grows a few MB.
+2. ONNX Runtime directly: possible for the Sorani character voice (look up each letter in the id map, run one model), but Kurmanji needs espeak phonemes, which means building espeak-ng ourselves. More code, no gain.
+
+## Approvals needed from the owner
+
+1. **Licence.** All the picks are **non-commercial** (CC-BY-NC-4.0). `brain/projects/assistant.md` says MMS voices were excluded for that reason; today's decision says to use the best public models for research and testing. Is NC fine for now?
+2. **Downloads:**
+   - `sherpa-onnx-v1.13.4-ios.xcframework.zip`, 17.0 MB, github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.4 (replaces the no-tts xcframework in `LocalAssets/`).
+   - Vekol `model.onnx` (77.1 MB) and `model.onnx.json` (2 KB), huggingface.co/RevgeAI/vekol-tts-ckb-edge.
+   - `vits-piper-ku_TR-berfin_renas-medium-int8.tar.bz2`, 23.6 MB, github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models.
+
+## Hook-up the manager needs to do
+
+- Add `Speaker.swift` to the app target in `project.pbxproj`.
+- Replace `LocalAssets/sherpa-onnx.xcframework` with the TTS build (after approval).
+- Put voices in `Documents/tts/sorani/` (`model.onnx`, `tokens.txt`) and `Documents/tts/kurmanji/` (`model.onnx`, `tokens.txt`, `espeak-ng-data/`).
+- Locked screen: add `audio` to `UIBackgroundModes` in `Info.plist`.
+- Use: `let speaker = try Speaker(.sorani)` once (loading takes time), then `try await speaker.speak(answer)`. Cancel the task to stop. `speaker.save(text, to:)` writes a WAV for tests.
+- If the microphone is running, `Speaker` keeps its play-and-record session; otherwise it sets `.playback` with `.spokenAudio`.
+
+## Next steps (after approval)
+
+1. Convert Vekol: write `tokens.txt` from `phoneme_id_map` and add sherpa-onnx metadata (`frontend=characters`, `add_blank`, `sample_rate`) to the ONNX file.
+2. On the Mac, run sherpa-onnx's TTS on public Kurdish sentences, save WAVs and listen.
+3. On the iPhone (after the manager queues it), log `EKV_TTS_COST` (render time per sentence) and check the voice is warm enough.
