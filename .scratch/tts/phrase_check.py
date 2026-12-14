@@ -6,7 +6,7 @@ A phrase PASSES when its character error rate, spaces ignored, averaged over 3 t
 a phone number's digits, a date's day and month) are heard in at least 2 of the 3 takes (more takes: optional 4th argument).
 
 Usage, from the repo root:
-  xcrun swiftc EveryKurdishVoice/SpokenText.swift .scratch/tts/tests/phrases/main.swift -o <tmp>/phrases
+  xcrun swiftc ios/EveryKurdishVoice/SpokenText.swift ios/EveryKurdishVoice/KurdishText.swift .scratch/tts/tests/phrases/main.swift -o <tmp>/phrases
   <tmp>/phrases > <tmp>/phrases.jsonl
   .scratch/live-sorani/local/venv/bin/python -I .scratch/tts/phrase_check.py <vekol dir> <tmp>/phrases.jsonl <out.json>
 """

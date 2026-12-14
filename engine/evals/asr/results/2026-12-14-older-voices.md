@@ -39,8 +39,8 @@ Without the 3 unsure references, Hawrami Whisper on older voices is 36.86% toler
 ## Reproduce
 
 ```bash
-<venv python> -I evals/asr/older-voices/cut_segments.py <unzipped Hewramî corpus> <segments dir>
-<venv python> -I evals/asr/older-voices/run.py <segments dir> evals/asr/older-voices <scratch dir>   # from the main checkout root
-python3 evals/asr/score.py evals/asr/older-voices/older-hawrami-whisper.json
-python3 evals/asr/older-voices/tolerant.py evals/asr/older-voices/older-hawrami-whisper.json
+<venv python> -I engine/evals/asr/older-voices/cut_segments.py <unzipped Hewramî corpus> <segments dir>
+<venv python> -I engine/evals/asr/older-voices/run.py <segments dir> engine/evals/asr/older-voices <scratch dir>   # from the main checkout root
+python3 engine/evals/asr/score.py engine/evals/asr/older-voices/older-hawrami-whisper.json
+python3 engine/evals/asr/older-voices/tolerant.py engine/evals/asr/older-voices/older-hawrami-whisper.json
 ```

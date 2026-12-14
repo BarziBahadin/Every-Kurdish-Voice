@@ -1,7 +1,7 @@
 """Run the app's models on older Hewramî voices and on a younger Hewramî baseline. One process.
 
 Usage, from the main checkout's root:
-  <venv python> -I <this file> <segments dir from cut_segments.py> <worktree evals/asr/older-voices> <scratch dir>
+  <venv python> -I <this file> <segments dir from cut_segments.py> <worktree engine/evals/asr/older-voices> <scratch dir>
 """
 import io
 import json
@@ -19,7 +19,7 @@ from run import recognise  # noqa: E402  the live Sorani model, as in the robust
 
 ROOT = Path.cwd()
 WHISPER = ROOT / ".scratch/offline-whisper/local/build/bin/whisper-cli"
-HAWRAMI = ROOT / "EveryKurdishVoice/LocalAssets/hawrami-base.bin"  # the app's Hawrami model; "fa" token as in the app
+HAWRAMI = ROOT / "ios/EveryKurdishVoice/LocalAssets/hawrami-base.bin"  # the app's Hawrami model; "fa" token as in the app
 segments_dir, out, scratch = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 
 
