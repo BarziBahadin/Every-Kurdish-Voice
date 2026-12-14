@@ -13,7 +13,8 @@
 - **2026-12-14** · New need from the owner: older people should be able to say "call my son / brother / neighbour / grandson" and have the phone call that person. Not yet in the requirements list in desine.md; needs contacts access and family-word matching (son, grandson…) in all four varieties. iOS shows its own confirmation before an app places a call.
 
 - **2026-12-14** · Reminders are drafted in `EveryKurdishVoice/Reminders.swift` but untested. They work only after Stop, triggered by "Every Kurdish Voice", "Ovanya" or "ئۆڤانیا" at the start of a transcript.
-- **2026-12-14** · No answer model or Kurdish voice has been chosen. Meta MMS voices are non-commercial, so they're excluded.
+- ~~**2026-12-14** · No answer model or Kurdish voice has been chosen.~~ (struck 2026-12-14: answer model chosen, below)
+- **2026-12-14** · Answer model chosen: SoftMaxRD/Qwen3.5-2B-Kurdish-Sorani Q4_K_M (1.29 GB, Apache-2.0) on llama.cpp. Code in `EveryKurdishVoice/Assistant.swift`, comparison in `.scratch/assistant/README.md`. Sorani only; no small model exists for the other three varieties. Not yet run: download needs owner approval. Meta MMS voices are non-commercial, so they're excluded.
 - **2026-12-14** · Locked-screen listening and the wake phrase need a scope decision (D5): iOS doesn't let a third-party app wake on its own name while it isn't running.
 - Waits on reliable live text. See [roadmap Phase 4](../../docs/roadmap.md#phase-4--assistant-february-onward).
 
