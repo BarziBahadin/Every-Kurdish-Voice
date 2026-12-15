@@ -29,7 +29,7 @@ Measured 14 December 2026. Accuracy on the M1 Mac with the app's models and deco
 | Live Sorani on the iPhone (160 ms model, 20 clips) | Result | Target |
 |---|---:|---|
 | First word on screen (median) | 394 ms ❌ | ≤ 300 ms |
-| Final text after speech ends (median) | 54 ms ✅ | ≤ 800 ms |
+| Final text after speech ends (median) | 53 ms ✅ | ≤ 800 ms |
 | Real-time factor | 0.19 ✅ | ≤ 0.3 |
 | Peak memory | 181 MB | — |
 
