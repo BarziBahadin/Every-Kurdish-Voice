@@ -46,3 +46,5 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | Let ekv-live160 (20M, 160 ms) finish on Kaggle as a side experiment; it isn't on the critical path. | Owner: "let the Kaggle run, it won't bother me". |
 | 2026-12-14 | UI "de-AI" pass on v5 teal: flat grouped cards (no shadows or gradients), gold only on the orb, plain text rows, leading alignment, system type sizes (title3/body/footnote) and default margins. The orb glow stays. | Owner on the phone: "better than before… it looks heavily AI-generated". |
 | 2026-12-14 | App icon: F3 Three waves, owner pick: a gilded gold ribbon wave over three faint background waves on teal. It replaces the green sun + speech-bubble icon. Dark variant uses the deeper F5 teal; tinted is the same in greys on black. Made by `docs/design/icons/src/appicon.py` (5 rounds in `docs/design/icons/`). | Owner picked D, then E2, then F3. |
+
+- **2026-12-15** · Owner: forget the submission and its deadline; there is no information on how to submit. Don't ask for the rules again. Work continues on the app and models. The tag `entry-v1` stays.
