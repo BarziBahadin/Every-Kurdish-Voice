@@ -168,7 +168,7 @@ def main():
     p.add_argument("--cache", default="/tmp/cv")
     p.add_argument("--hours", type=float, default=5.0, help="training time, without data loading")
     p.add_argument("--lr", type=float, default=1e-5)
-    p.add_argument("--batch", type=int, default=16, help="per GPU")
+    p.add_argument("--batch", type=int, default=8, help="per GPU; 16 runs out of memory on a T4")
     p.add_argument("--speaker-minutes", type=float, default=45)
     p.add_argument("--eval-minutes", type=float, default=25)
     p.add_argument("--smoke", action="store_true", help="dev tar only, a few steps: checks every stage")
