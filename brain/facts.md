@@ -112,3 +112,4 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - Kaggle `ekv-sorani-160` (accuracy fine-tune, approved) was still QUEUED at 23:30; fetch and score when COMPLETE.
 - Open for owner: yes/no on a second Kaggle run with delay penalty (wire `--delay-penalty` into `ekv_finetune.py`, only path to ≤300 ms first word); Lock Screen Stop test; check profile sheet.
 - Tomorrow: freeze (`engine/tools/freeze-entry.sh`, use the model files from the phone), code review, push, owner submits.
+- 2026-12-15: Kaggle `ekv-sorani-160` finished with no gain (dev CER 11.97% before and after 1 epoch; best epoch 0). Keep the 160 ms model on the phone; remaining option for first word ≤300 ms is a delay-penalty run.
