@@ -54,7 +54,7 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
   - 3.2.6 Put it in the app: ✅ AB, `model.json` drop-in plus a partial every chunk (the model itself still to come)
   - 3.2.6b Non-model delay cut: ✅ AB, model warm at launch, 10 ms mic buffer (iPhone check pending). The late first word comes from the model itself (up to 2 s of empty output)
   - 3.2.7 iPhone speed test: 🟡 AB, run 1 (14 Dec): first word 439 ms median (p95 1940) ❌, final 54 ms ✅, RTF 0.186 ✅, 181 MB
-  - 3.2.8 Tune the delay setting and retrain if too slow: 🟡 LT, 2.2 h fine-tune at 160 ms on Kaggle (`ekv-sorani-160`) queued to recover accuracy; result pending
+  - 3.2.8 Fine-tune at 160 ms (`ekv-sorani-160`): ✅ LT, finished 15 Dec, no gain; model unchanged. Retraining with a delay penalty: ⬜
 - 3.3 All 4 varieties
   - 3.3.1 Add Kurmanji, Southern and Hawrami data: ⬜ LT
   - 3.3.2 Extra datasets: 👤 **O**. KOSAR (about 300 h, owner: HF terms plus HF_TOKEN in Kaggle), Zainab (29 h, owner: download and upload), #12 email the authors. The notebook is ready, with both off

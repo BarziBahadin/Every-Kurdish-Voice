@@ -19,7 +19,7 @@ Measured 14 December 2026. Accuracy on the M1 Mac with the app's models and deco
 
 | Variety | Model | Test set | Character error |
 |---|---|---|---:|
-| Sorani, live, 160 ms (on the phone) | Amin-khattab Zipformer2, fine-tuned, INT8 | FLEURS ckb test, 922 clips | 12.86% |
+| Sorani, live, 160 ms (on the phone) | Amin-khattab Zipformer2, fine-tuned, INT8 | FLEURS ckb test, 922 clips | 12.69% |
 | Sorani, live, 320 ms (backup) | same, 320 ms chunks | same, same scorer | 12.03% |
 | Kurmanji | Whisper Small Kurmanji, Q5_1 | FLEURS-Kobani test, 100 clips | 13.2% |
 | Kurmanji (unseen speaker) | same | WOWA Muş, 207 utterances | 22.8% |
@@ -33,7 +33,7 @@ Measured 14 December 2026. Accuracy on the M1 Mac with the app's models and deco
 | Real-time factor | 0.19 ✅ | ≤ 0.3 |
 | Peak memory | 181 MB | — |
 
-The first word is still too slow on some clips. A 160 ms fine-tune on Kaggle's free GPU is queued to improve accuracy. Full numbers, sources and what doesn't work yet: [docs/entry/RESULTS.md](docs/entry/RESULTS.md).
+The first word is still too slow on some clips. A further 160 ms fine-tune brought no gain. Full numbers, sources and what doesn't work yet: [docs/entry/RESULTS.md](docs/entry/RESULTS.md).
 
 ## Build
 

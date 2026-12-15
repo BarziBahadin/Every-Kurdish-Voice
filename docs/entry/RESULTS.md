@@ -7,30 +7,30 @@ Numbers from 14 December 2026. Accuracy ran on the M1 Mac with the same models a
 | Variety | Model in the app | Test set | CER |
 |---|---|---|---:|
 | Sorani, live | Amin-khattab Zipformer2, **fine-tuned** on FLEURS ckb train, INT8, 320 ms | FLEURS ckb test, all 922 clips | **12.31%** (was 12.50%) |
-| Sorani, live, **160 ms** (active on the phone) | The same fine-tuned model, re-exported with 160 ms chunks, INT8 | FLEURS ckb test, all 922 clips | **12.86%** |
+| Sorani, live, **160 ms** (active on the phone) | The same fine-tuned model, re-exported with 160 ms chunks, INT8 | FLEURS ckb test, all 922 clips | **12.69%** |
 | Kurmanji | Whisper Small Kurmanji, Q5_1 | FLEURS-Kobani test, 100 clips, 20 speakers | **13.2%** |
 | Kurmanji, unseen speaker | same | WOWA Muş folk tale, 207 utterances, 1 speaker (CC BY 4.0) | **22.8%** |
 | Southern Kurdish | Whisper Small ME, Q5_1 | DOLMA Laki test, 60 clips, **speakers unseen in training** | **13.7%** |
 | Hawrami | Whisper Base Hawrami | hawrami_speech test, 100 clips, 17 speakers | **18.4%** |
 
 - **Weakest variety: Hawrami.** Its 18.4% uses the documented normalisation ([`normalise.py`](../../engine/evals/asr/hawrami/normalise.py)): Arabic ك and invisible marks are folded, and the test set's sukun spelling of Hawrami vowels is matched to the model's. Without it the score is 24.8%. The 18.4% also uses beam 5; the app decodes greedily, which gives **19.1%**.
-- **Sorani 160 ms vs 320 ms, same scorer** (Arabic ك/ي folded, greedy, INT8, 922 clips): 160 ms **12.86% CER, 40.38% WER**; 320 ms **12.03% CER, 38.35% WER**. Halving the chunk costs 0.8 points of CER and 2.0 of WER. The 12.31% above was scored before the letter folding. A 2.2-hour fine-tune at 160 ms on Kaggle's free GPU (`ekv-sorani-160`) is queued to win the accuracy back; result pending.
+- **Sorani 160 ms vs 320 ms, same scorer** (Arabic ك/ي folded, greedy, INT8, 922 clips): 160 ms **12.69% CER, 40.91% WER** with the app's current decoder (12.86% / 40.38% with plain greedy); 320 ms **12.03% CER, 38.35% WER**. Halving the chunk costs 0.7 points of CER and 2.6 of WER. The 12.31% above was scored before the letter folding. A 2.2-hour fine-tune at 160 ms on Kaggle (`ekv-sorani-160`, 15 Dec) brought no gain, so the model is unchanged.
 - **Sorani fine-tune:** a small but real gain on 922 clips that were never used to pick models. FLEURS gives no speaker IDs, so the training and test speakers may overlap a little.
 - **Southern on unseen speakers:** 13.7%, against 13.0% on speakers the model trained on, so training overlap hardly inflated the number. The set is small (effectively 2 speakers).
 - **None of these sets is fully independent,** and Kurmanji's model doesn't publish its training data.
 
 ## Speed on the iPhone (live Sorani)
 
-20 FLEURS test clips played into the app at real-time pace, 2 threads, one run per model. Sources: [320 ms](../../engine/evals/asr/results/2026-12-14-latency-iphone.md), [160 ms](../../engine/evals/asr/results/2026-12-14-latency-iphone-160ms-run1.txt).
+20 FLEURS test clips played into the app at real-time pace, 2 threads, one run for 320 ms, two for 160 ms. Sources: [320 ms](../../engine/evals/asr/results/2026-12-14-latency-iphone.md), [160 ms](../../engine/evals/asr/results/2026-12-14-first-word.md).
 
 | Measure | 320 ms model | 160 ms model | Target |
 |---|---:|---:|---|
 | First word on screen after speech starts (median) | **569 ms** ❌ | **394 ms** ❌ (p95 1851 ms; 333 ms on clips with a quiet start) | ≤ 300 ms |
-| Final text after the audio ends (median) | **38 ms** ✅ | **54 ms** ✅ | ≤ 800 ms |
+| Final text after the audio ends (median) | **38 ms** ✅ | **53 ms** ✅ | ≤ 800 ms |
 | Processing speed (real-time factor) | **0.11** ✅ | **0.19** ✅ | ≤ 0.3 |
-| Peak memory | 177 MB | 181 MB | — |
+| Peak memory | 177 MB | 180 MB | — |
 
-- **The first word is still slow.** 160 ms chunks cut the median from 569 to 439 ms, and a decoder fix (14 Dec night) to 394 ms (333 ms when the clip starts quiet; CER on 922 clips 12.86 → 12.69%). The model itself needs about 300 ms (encoder right context + one chunk), so ≤300 ms needs retraining with a delay penalty. Before that fix, 2 of 20 clips met 300 ms, but on some clips the model returns nothing for up to 2 s (worst 2099 ms). The partial text itself starts early (median 94 ms); the delay is the model waiting before it commits a word.
+- **The first word is still slow.** 160 ms chunks cut the median from 569 to 439 ms, and a decoder fix (14 Dec night) to 394 ms (333 ms when the clip starts quiet; CER on 922 clips 12.86 → 12.69%). The model itself needs about 300 ms (encoder right context + one chunk), so ≤300 ms needs retraining with a delay penalty. 4 of 20 clips met all the targets. The worst clip took 2091 ms; the slowest clips open with noise before the speaker starts, which inflates their times.
 - In real use the app waits for **3 seconds of quiet** before finishing, because older speakers pause. That was the owner's choice.
 
 ## Features tested
