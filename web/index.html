@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Every Kurdish Voice · Studio</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="studio.css">
   <script type="module" src="studio.mjs"></script>
 </head>
@@ -26,11 +26,11 @@
     <symbol id="loop" viewBox="0 0 24 24"><path d="M2 16C2 10 5 6 8 6s7 12 11 12c5 0 2-12-3-12S8 18 5 18q-3 0-3-2Z"/></symbol>
   </svg>
   <header><div class="wrap top">
-    <span class="brand"><b><svg><use href="#wave"/></svg></b>Every Kurdish Voice</span>
+    <span class="brand"><img src="icon.svg" alt="">Every Kurdish Voice</span>
     <nav>
       <button data-page="studio" aria-current="page"><svg><use href="#wave"/></svg>Studio</button>
       <button data-page="clips"><svg><use href="#library"/></svg>Clips</button>
-      <button data-page="benchmarks"><svg><use href="#chart"/></svg>Benchmarks</button>
+      <button data-page="results"><svg><use href="#chart"/></svg>Results</button>
     </nav>
     <span class="local">Local only</span>
     <button id="helpButton" class="icon" aria-label="Help and data sources"><svg><use href="#help"/></svg></button>
@@ -103,13 +103,39 @@
       <div class="panel" id="list"></div>
       <button class="button" id="export">Export clip details · JSON</button>
     </section>
-    <section id="benchmarks" hidden>
-      <p>Saved sample results. Character and word error rates use normalized text. Lower is better.</p>
-      <div class="panel table"><table>
-        <thead><tr><th>Clip</th><th>Model</th><th>CER</th><th>WER</th><th>Inference</th></tr></thead>
-        <tbody></tbody>
+    <section id="results" hidden>
+      <p>The iPhone app as entered (<a href="https://github.com/BarziBahadin/Every-Kurdish-Voice/tree/entry-v1" target="_blank" rel="noopener">entry-v1</a>), measured 14 December 2026. Source: <a href="https://github.com/BarziBahadin/Every-Kurdish-Voice/blob/entry-v1/docs/entry/RESULTS.md" target="_blank" rel="noopener">full results</a>.</p>
+      <h2>Letters wrong, by variety</h2>
+      <p>Character error rate. Lower is better.</p>
+      <div class="panel table"><table class="card-table">
+        <thead><tr><th>Variety</th><th>Test set</th><th class="bar" aria-hidden="true"></th><th class="num">Errors</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sorani<small>Live text while you speak</small></th><td><small>FLEURS, 922 clips</small></td><td class="bar" aria-hidden="true"><i style="width:50.8%"></i></td><td class="num"><strong>12.7%</strong></td></tr>
+          <tr><th scope="row">Kurmanji<small>Text after you stop</small></th><td><small>FLEURS-Kobani, 100 clips</small></td><td class="bar" aria-hidden="true"><i style="width:52.8%"></i></td><td class="num"><strong>13.2%</strong></td></tr>
+          <tr><th scope="row">Kurmanji, new speaker<small>One person the model very likely never heard</small></th><td><small>WOWA Muş, 207 utterances</small></td><td class="bar" aria-hidden="true"><i style="width:91.2%"></i></td><td class="num"><strong>22.8%</strong></td></tr>
+          <tr><th scope="row">Southern Kurdish<small>Text after you stop</small></th><td><small>DOLMA Laki, 60 clips</small></td><td class="bar" aria-hidden="true"><i style="width:54.8%"></i></td><td class="num"><strong>13.7%</strong></td></tr>
+          <tr><th scope="row">Hawrami<small>Text after you stop</small></th><td><small>hawrami_speech, 100 clips</small></td><td class="bar" aria-hidden="true"><i style="width:73.6%"></i></td><td class="num"><strong>18.4%</strong></td></tr>
+        </tbody>
       </table></div>
-      <p>Whisper ran in the iPhone simulator and OmniASR on the Mac GPU. Times exclude model loading. A dash indicates missing timing data.</p>
+      <p>Run on a Mac with the app's models. Each variety has its own test set, so the rows aren't a strict ranking. Hawrami uses a slower, more thorough search than the app, which scores 19.1%.</p>
+      <h2>Speed on the iPhone</h2>
+      <p>Live Sorani on an iPhone 17 Pro Max. Medians over 20 clips played into the app.</p>
+      <div class="panel table"><table class="card-table">
+        <thead><tr><th>Measure</th><th class="num">Result</th><th>Target</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">First word on screen</th><td class="num"><strong>394 ms</strong></td><td>300 ms or less</td><td class="miss">✕ Missed</td></tr>
+          <tr><th scope="row">Final text after speech ends</th><td class="num"><strong>53 ms</strong></td><td>800 ms or less</td><td class="met">✓ Met</td></tr>
+          <tr><th scope="row">Processing time per second of audio</th><td class="num"><strong>0.19 s</strong></td><td>0.3 s or less</td><td class="met">✓ Met</td></tr>
+          <tr><th scope="row">Works offline</th><td class="num"><strong>Yes</strong></td><td>Required</td><td class="met">✓ Met</td></tr>
+        </tbody>
+      </table></div>
+      <h2>Sample clips in this studio</h2>
+      <p>Two early Hawrami examples. They show single mistakes, not overall accuracy.</p>
+      <div class="panel table"><table>
+        <thead><tr><th>Clip</th><th>Model</th><th>Character error</th><th>Word error</th><th>Time</th></tr></thead>
+        <tbody id="samples"></tbody>
+      </table></div>
+      <p>Whisper ran in the iPhone simulator and OmniASR on the Mac GPU. Times exclude model loading. A dash means no timing was saved.</p>
     </section>
   </main>
   <dialog id="recorder" aria-labelledby="recordTitle">
@@ -132,7 +158,7 @@
     <p>Record or import up to 29 seconds of audio. Open Clips to switch recordings. Download new clips before closing this tab. The studio creates 16 kHz mono PCM WAV files locally.</p>
     <p>Choose Both models and Transcribe locally to run Whisper first, then Meta OmniASR on the same recording. The times include model loading. Meta can take a minute or more. Your audio stays on this Mac and each temporary WAV is removed after processing.</p>
     <p>For your own recording, use Edit details to enter what you said. Both results will show character and word error rates against your reference.</p>
-    <p>Benchmarks compare each prediction with its reference after Unicode NFC normalization, punctuation removal and whitespace cleanup. These two examples show individual errors, not overall model accuracy.</p>
+    <p>The sample table in Results compares each prediction with its reference after Unicode NFC normalization, punctuation removal and whitespace cleanup. The studio runs these two models only. The app's live Sorani, Kurmanji and Southern Kurdish models aren't in it.</p>
     <p>Samples from <a href="https://huggingface.co/datasets/razhan/DOLMA-speech" target="_blank" rel="noopener">DOLMA speech</a> by Razhan Hameed and coauthors, Hawrami test rows 968 and 0. Converted from MP3 to WAV under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
     <form method="dialog"><button class="button primary">Close</button></form>
   </dialog>

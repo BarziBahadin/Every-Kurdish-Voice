@@ -113,3 +113,5 @@ True things agents may rely on and repeat. Add new facts with the date. If a fac
 - Open for owner: yes/no on a second Kaggle run with delay penalty (wire `--delay-penalty` into `ekv_finetune.py`, only path to ≤300 ms first word); Lock Screen Stop test; check profile sheet.
 - Tomorrow: freeze (`engine/tools/freeze-entry.sh`, use the model files from the phone), code review, push, owner submits.
 - 2026-12-15: Kaggle `ekv-sorani-160` finished with no gain (dev CER 11.97% before and after 1 epoch; best epoch 0). Keep the 160 ms model on the phone; remaining option for first word ≤300 ms is a delay-penalty run.
+- **2026-12-15** · Entry frozen as tag `entry-v1` (15a7b49) and pushed with main. Later commits on main are not part of the entry.
+- **2026-12-15** · `web/` (Mac-only studio, `node web/server.mjs`, port 4173) uses the app's teal palette and F3 icon; its Results page holds the final numbers by hand, copied from `docs/entry/RESULTS.md`, so update both. OmniASR can't run there: its 6.5 GB checkpoint is no longer on the Mac (page shows this). Only the Hawrami model transcribes.

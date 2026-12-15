@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { readFile, writeFile, unlink } from 'node:fs/promises';
+import { access, readFile, writeFile, unlink } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -12,6 +12,7 @@ import { maxSeconds, sampleRate } from './audio.mjs';
 const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/studio.css', ['studio.css', 'text/css']],
+  ['/icon.svg', ['../docs/design/icons/F3-three-waves.svg', 'image/svg+xml']],
   ['/studio.mjs', ['studio.mjs', 'text/javascript']],
   ['/audio.mjs', ['audio.mjs', 'text/javascript']],
   ['/hawrami-comparison.wav', ['../ios/EveryKurdishVoice/hawrami-comparison.wav', 'audio/wav']],
@@ -53,6 +54,16 @@ const whisperDecoder = fileURLToPath(new URL(
 const omniRoot = fileURLToPath(new URL('../.scratch/omniasr-evaluation/', import.meta.url));
 const venv = join(omniRoot, 'local/venv');
 let decoding = false;
+
+// Offer only the models whose files are on this Mac.
+async function availableModels() {
+  const needs = { 'hawrami-whisper': whisperDecoder, 'omni-300m': join(omniRoot, 'local/omniASR-LLM-300M.pt') };
+  const ids = [];
+  for (const [id, path] of Object.entries(needs)) {
+    if (await access(path).then(() => true, () => false)) ids.push(id);
+  }
+  return ids;
+}
 
 function runOmni(file) {
   // Release the model's GPU memory after each recording on the 8 GB Mac.
@@ -184,6 +195,9 @@ createServer(async (req, res) => {
   if (req.method !== 'GET') return res.writeHead(405).end();
   if (req.url === '/samples.json') {
     return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(clips));
+  }
+  if (req.url === '/models.json') {
+    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(await availableModels()));
   }
   const file = files.get(req.url);
   if (!file) return res.writeHead(404).end();

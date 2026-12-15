@@ -4,8 +4,9 @@ const $ = selector => document.querySelector(selector);
 const audio = $('#audio');
 const canvas = $('canvas');
 const models = { 'hawrami-whisper': 'Hawrami Whisper', 'omni-300m': 'Meta OmniASR' };
-const titles = { studio: 'Dictation studio', clips: 'Clips', benchmarks: 'Benchmarks' };
+const titles = { studio: 'Dictation studio', clips: 'Clips', results: 'Results' };
 const clips = [];
+let available = Object.keys(models);
 let current;
 let loading = false;
 
@@ -33,13 +34,13 @@ function navigate(page) {
       $('#list').append(button);
     }
   }
-  if (page === 'benchmarks') {
-    $('tbody').replaceChildren();
+  if (page === 'results') {
+    $('#samples').replaceChildren();
     for (const clip of clips) {
       for (const [id, text] of Object.entries(clip.predictions)) {
         const result = scores(clip.reference, text);
         const timing = id === 'omni-300m' && clip.omniSeconds ? clip.omniSeconds.toFixed(2) + ' s' : '—';
-        const row = $('tbody').insertRow();
+        const row = $('#samples').insertRow();
         for (const value of [clip.name, models[id], percent(result.cer), percent(result.wer), timing]) {
           row.insertCell().textContent = value;
         }
@@ -61,7 +62,8 @@ function showResults() {
     const source = card.querySelector('small');
     if (local?.message) source.textContent = local.message;
     else if (local) source.textContent = 'This Mac · ' + (local.server_ms / 1000).toFixed(2) + ' s';
-    else source.textContent = prediction ? 'Saved sample result' : 'Ready on this Mac';
+    else source.textContent = (prediction ? 'Saved sample result' : '') +
+      (available.includes(id) ? (prediction ? '' : 'Ready on this Mac') : (prediction ? ' · ' : '') + 'Model file not on this Mac');
     const output = card.querySelector('p');
     const metrics = card.querySelector('.metrics');
     metrics.replaceChildren();
@@ -72,7 +74,7 @@ function showResults() {
     if (prediction) output.textContent = prediction;
     else if (local?.message) output.textContent = '';
     else if (local?.status === 'no_speech') output.textContent = 'No speech detected. Try another recording.';
-    else output.textContent = 'Choose Transcribe locally to generate text.';
+    else output.textContent = available.includes(id) ? 'Choose Transcribe locally to generate text.' : 'This model can’t run here. Saved results still show on the first sample.';
     if (!result) continue;
     for (const [name, value] of [['Character error', result.cer], ['Word error', result.wer]]) {
       const label = document.createElement('span');
@@ -119,7 +121,7 @@ async function transcribeModel(id, body, signal) {
 $('#transcribe').onclick = async () => {
   if (loading || !current) return;
   const choice = $('#modelChoice').value;
-  const ids = choice === 'both' ? Object.keys(models) : [choice];
+  const ids = choice === 'both' ? available : [choice];
   const body = wav(current.samples);
   const run = new AbortController();
   activeRun = run;
@@ -222,16 +224,12 @@ function draw() {
   context.setTransform(scale, 0, 0, scale, 0, 0);
   context.clearRect(0, 0, width, height);
   const cursor = width * audio.currentTime / current.duration;
-  const gradient = context.createLinearGradient(0, 0, width, 0);
-  gradient.addColorStop(0, '#aa92ff');
-  gradient.addColorStop(0.5, '#d2b7ff');
-  gradient.addColorStop(1, '#938bff');
   context.lineWidth = 3;
   context.lineCap = 'round';
   peaks.forEach((peak, index) => {
     const x = (index + 0.5) * width / peaks.length;
     const half = Math.max(0.7, peak * (height / 2 - 6));
-    context.strokeStyle = x < cursor ? '#fff' : gradient;
+    context.strokeStyle = x < cursor ? '#e3b661' : '#ffffff99';
     context.beginPath();
     context.moveTo(x, height / 2 - half);
     context.lineTo(x, height / 2 + half);
@@ -424,6 +422,12 @@ try {
   const response = await fetch('/samples.json');
   if (!response.ok) throw new Error();
   for (const item of await response.json()) clips.push({ ...item, filename: item.file });
+  available = await (await fetch('/models.json')).json();
+  for (const option of $('#modelChoice').options) {
+    option.disabled = option.value === 'both' ? available.length < 2 : !available.includes(option.value);
+  }
+  $('#modelChoice').value = available.length > 1 ? 'both' : available[0] ?? '';
+  $('#transcribe').hidden = !available.length;
 } catch {
   $('#message').textContent = 'Unable to load saved examples. Start the studio with node web/server.mjs.';
 }

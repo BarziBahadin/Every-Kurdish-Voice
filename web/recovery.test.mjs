@@ -22,12 +22,17 @@ function post(model, body, signal) {
   });
 }
 
+const available = await (await fetch(base + '/models.json')).json();
 const silence = wav(new Float32Array(maxSeconds * sampleRate));
 const oversized = new Blob([silence, new Uint8Array(2)]);
 for (const [model, path] of [
   ['hawrami-whisper', '../ios/EveryKurdishVoice/hawrami-comparison.wav'],
   ['omni-300m', '../.scratch/omniasr-evaluation/local/sorani-dev/10874470591371837692.wav'],
 ]) {
+  if (!available.includes(model)) {
+    console.log(model, 'skipped: model file not on this Mac');
+    continue;
+  }
   const audio = await readFile(new URL(path, import.meta.url));
   assert.equal((await (await post(model, silence)).json()).status, 'no_speech');
   assert.equal((await post(model, oversized)).status, 413);

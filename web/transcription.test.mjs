@@ -21,6 +21,7 @@ assert.equal(quiet.status, 'no_speech');
 assert.equal(quiet.model, 'omni-300m');
 assert.equal((await transcribe(silence.slice(0, 50, 'audio/wav'), 400)).code, 'invalid_audio');
 
+const available = await (await fetch(studio + '/models.json')).json();
 const clips = await (await fetch(studio + '/samples.json')).json();
 assert.equal(clips.length, 2);
 for (const clip of clips) {
@@ -32,7 +33,7 @@ for (const clip of clips) {
   assert.equal(result.text, clip.predictions[result.model]);
   console.log(clip.name, result.server_ms, 'ms', result.text);
   // Use the clip without a saved Meta prediction to exercise fresh inference.
-  if (!clip.predictions['omni-300m']) {
+  if (!clip.predictions['omni-300m'] && available.includes('omni-300m')) {
     const meta = await transcribe(audio, 200, 'omni-300m');
     assert.equal(meta.model, 'omni-300m');
     assert.equal(meta.status, 'final');
