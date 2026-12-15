@@ -48,3 +48,4 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 | 2026-12-14 | App icon: F3 Three waves, owner pick: a gilded gold ribbon wave over three faint background waves on teal. It replaces the green sun + speech-bubble icon. Dark variant uses the deeper F5 teal; tinted is the same in greys on black. Made by `docs/design/icons/src/appicon.py` (5 rounds in `docs/design/icons/`). | Owner picked D, then E2, then F3. |
 
 - **2026-12-15** · Owner: forget the submission and its deadline; there is no information on how to submit. Don't ask for the rules again. Work continues on the app and models. The tag `entry-v1` stays.
+- **2026-12-15** · Train Kurmanji on free Kaggle with the open Common Voice 15 copy (no Mozilla account). Owner: "Yes, start it".
