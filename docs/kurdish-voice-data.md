@@ -176,3 +176,15 @@ FLEURS Sorani, WOWA Sanandaj (66.9 min) and MacKenzie are already in use or on d
 - **Pangloss** lists one Central Kurdish recording with one annotation; its page blocked me. **ELRA's** search page returned an error. **OLAC and PARADISEC** lookups returned nothing readable, and web searches for **ELAR** showed no Kurdish deposit. These four are **not ruled out**.
 - **Lang\*Reg** ([Zenodo](https://zenodo.org/records/13889198)) has Kurdish conversations, CC BY-NC-ND 3.0; the variety and whether audio is included were not confirmed. The [RUEG Kurmanji subcorpus](https://zenodo.org/records/10810768) (CC0) is 2 MB; I did not open it.
 - **Not searched in depth:** MMS-ulab (non-commercial) and Global Recordings Network (licence unclear).
+
+## Kurmanji without a Mozilla account (added 15 December 2026)
+
+Mozilla's current site forbids storing its data on another platform, so a private Kaggle dataset is out. Checked instead, reading only metadata and a few subtitle files:
+
+| Source | What we found | Verdict |
+| --- | --- | --- |
+| [Common Voice 15 copy on Hugging Face](https://huggingface.co/datasets/fsicoli/common_voice_15_0) | Validated: 52,890 clips, 62.1 h, 465 speakers, one 1.08 GB file. About 53 h after removing dev (4.3 h) and test (4.5 h). Open, no login. The card gives CC-0 / public domain | **Best option.** It is still Mozilla's data, from an older release, re-posted by a third party |
+| [VOA in the deng set](https://huggingface.co/datasets/deng-kurdi/kurmanji-open-audio) | 983 videos (75 h) have "human subtitles", but in all 9 we sampled they are on-screen headlines, not transcripts | **Not usable as transcripts.** Over 2,100 h of audio in the whole set could be machine-labelled later |
+
+- VOA's [terms](https://www.voanews.com/p/5338.html): material "produced exclusively by the Voice of America is in the public domain"; AP, AFP and Reuters clips inside it are not.
+- Our Kurmanji model may already have seen Common Voice; its maker does not publish the training data. So the gain is uncertain. Test any new model on [WOWA Ankara](../engine/evals/asr/results/2026-12-15-kurmanji-ankara.md), and keep our Common Voice fixtures out of training.
