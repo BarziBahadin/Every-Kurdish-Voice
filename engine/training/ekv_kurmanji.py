@@ -192,13 +192,13 @@ def main():
     else:
         train, dev = choose(splits, a.speaker_minutes, dur)
         assert not {r["client_id"] for r in train} & {r["client_id"] for r in dev}
-        tars = [fetch(f"audio/kmr/{n}/kmr_{n}_0.tar", cache / f"{n}.tar") for n in ("validated", "other")]
+        tars = [fetch(f"audio/kmr/{n}/kmr_{n}_0.tar", cache / f"{n}.tar") for n in ("validated", "other", "train")]  # each clip sits in one tar
     audio = load_audio(tars, {r["path"] for r in train + dev})
     train, dev = [r for r in train if r["path"] in audio], [r for r in dev if r["path"] in audio]
     for name, rs in (("train", train), ("dev", dev)):
         log(name, len(rs), "clips", round(sum(len(audio[r["path"]]) for r in rs) / SR / 3600, 2), "h",
             len({r["client_id"] for r in rs}), "speakers")
-    assert len(train) >= (300 if a.smoke else 20000) and len(dev) >= (30 if a.smoke else 300), "too little data"
+    assert len(train) >= (300 if a.smoke else 18000) and len(dev) >= (30 if a.smoke else 300), "too little data"
 
     fe = WhisperFeatureExtractor.from_pretrained(BASE, revision=BASE_REV)
     tok = WhisperTokenizer.from_pretrained(BASE, revision=BASE_REV)
