@@ -60,8 +60,10 @@ struct StartListeningIntent: AudioRecordingIntent {
     }
 }
 
+/// A `LiveActivityIntent`, so iOS runs it in the app's process, where the microphone is. In the widget's process
+/// `Listening.shared.stop` is nil: the Live Activity would go away and the microphone would stay on.
 @available(iOS 18.0, *)
-struct StopListeningIntent: AudioRecordingIntent {
+struct StopListeningIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "گوێ مەگرە"  // "Stop listening"
     static let openAppWhenRun = false
     static let authenticationPolicy = IntentAuthenticationPolicy.alwaysAllowed

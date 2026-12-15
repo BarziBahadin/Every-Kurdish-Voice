@@ -308,6 +308,7 @@ private struct DictationView: View {
                 dictation.transcribeSample("hawrami-sample")
             }
             if arguments.contains("--route-test") { Task { await dictation.checkRouting() } }
+            if arguments.contains("--stop-check"), #available(iOS 18.0, *) { Task { await dictation.checkStop() } }
             if arguments.contains("--speak-test") { Task { await Speaker.phoneTest() } }
             if arguments.contains("--show-history") { showHistory = true }
             if arguments.contains("--show-settings") { showSettings = true }
@@ -1344,6 +1345,8 @@ private final class DictationSession: NSObject, ObservableObject {
     private let wakeMicrophone = WakeMicrophone()
     private var wakeTask: Task<Void, Never>?
     @Published private(set) var isWakeListening = false
+    /// Set while a start waits for the model; Stop clears it, so that start never opens the microphone.
+    private var pendingWakeStart: UUID?
 #if !ENTRY
     private var speakers: [VoiceVariety: Speaker] = [:]
 #endif
@@ -1408,7 +1411,15 @@ private final class DictationSession: NSObject, ObservableObject {
         if isRecording { stopRecording() }
         // Load the live model first: if it can't load, the intent ends the Live Activity as failed
         // instead of showing "listening" while nothing can answer.
-        do { try await recognizer.prepareLive() } catch { throw LiveModelUnavailable() }
+        let start = UUID()
+        pendingWakeStart = start
+        do { try await recognizer.prepareLive() } catch {
+            guard pendingWakeStart == start else { return }  // already stopped: nothing to report
+            pendingWakeStart = nil
+            throw LiveModelUnavailable()
+        }
+        guard pendingWakeStart == start else { return }  // stopped, or started again, while the model loaded
+        pendingWakeStart = nil
         let audioSession = AVAudioSession.sharedInstance()
         try audioSession.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
         try? audioSession.setPreferredIOBufferDuration(0.01)  // 10 ms buffers: less speech held back from the model
@@ -1443,14 +1454,35 @@ private final class DictationSession: NSObject, ObservableObject {
         }
     }
 
+#if DEBUG
+    /// Phone check (--stop-check): after the Lock Screen's Stop, the microphone must be off, also when Stop came
+    /// while the model was still loading.
+    @available(iOS 18.0, *)
+    func checkStop() async {
+        let starting = Task { try await startWakeListening() }
+        try? await Task.sleep(for: .milliseconds(50))
+        _ = try? await StopListeningIntent().perform()
+        _ = try? await starting.value
+        print("EKV_STOP while=loading mic=\(isWakeListening) \(isWakeListening ? "FAIL" : "PASS")")
+        stopWakeListening()
+        try? await startWakeListening()
+        let started = isWakeListening
+        _ = try? await StopListeningIntent().perform()
+        print("EKV_STOP while=listening started=\(started) mic=\(isWakeListening) \(started && !isWakeListening ? "PASS" : "FAIL")")
+    }
+#endif
+
     /// `failed` leaves "microphone not working" on the Lock Screen for a minute instead of "listening".
     func stopWakeListening(failed: Bool = false) {
-        guard isWakeListening else { return }
-        wakeTask?.cancel()
-        wakeTask = nil
-        wakeMicrophone.stop()
-        isWakeListening = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        guard isWakeListening || pendingWakeStart != nil else { return }
+        pendingWakeStart = nil
+        if isWakeListening {
+            wakeTask?.cancel()
+            wakeTask = nil
+            wakeMicrophone.stop()
+            isWakeListening = false
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
         Task {
             for activity in Activity<ListeningActivity>.activities {
                 if failed {
