@@ -1,65 +1,88 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="112" alt="Every Kurdish Voice app icon">
+
 # Every Kurdish Voice
 
-**Offline Kurdish speech-to-text for iPhone, with a simple voice assistant, built for older speakers.**
-AI Olympiad 2026 · Problem 03: Every Kurdish Voice · Challenge partner: Ovanya
+**Offline Kurdish speech-to-text for iPhone, built for older speakers.**
 
-**Team:** Visions  
+![Platform: iOS](https://img.shields.io/badge/platform-iOS-0F5E59) ![Swift and SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-0F5E59) ![Dialects: 4](https://img.shields.io/badge/Kurdish_dialects-4-E3B661) ![Runs fully offline](https://img.shields.io/badge/network-none-0F5E59)
+
+[How to run](#how-to-run) · [Architecture](#architecture) · [Results](#results) · [Limitations](#limitations) · [Documentation](docs/README.md)
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/live-demo.gif" width="216" alt="iPhone screen recording: Sorani words appear as a test recording plays"><br><sub>Live Sorani, recorded on an iPhone</sub></td>
+<td align="center"><img src="docs/images/home.png" width="216" alt="Main screen in Sorani with family shortcuts and a large speak button"><br><sub>Main screen*</sub></td>
+<td align="center"><img src="docs/images/call.png" width="216" alt="The app asks in Sorani whether to call mother, with large yes and no buttons"><br><sub>Asks before it calls*</sub></td>
+</tr>
+</table>
+
+<sub>* Drawn from the app's own code, with made-up family names.</sub>
+
+</div>
+
+**Competition:** AI Olympiad 2026, Problem 03: Every Kurdish Voice (challenge partner: Ovanya)\
+**Team:** Visions\
 **Members:** Barzy Bahadin, Barham Khalid
 
 ## Problem
 
-Phones understand Kurdish speech poorly, and Kurdish isn't one uniform language: Sorani, Kurmanji, Southern Kurdish and Hawrami differ in words, sounds and script. Older people, who often find typing hard, lose out most. The challenge asks for Kurdish speech to become text almost instantly, across dialects, on an ordinary phone.
+Phones understand Kurdish speech poorly, and Kurdish isn't one uniform language: Sorani, Kurmanji, Southern Kurdish and Hawrami differ in words, sounds and script. Older people, who often find typing hard, lose out most.
+
+The challenge asks for Kurdish speech to become text almost instantly, across dialects, on an ordinary phone.
 
 ## Solution
 
-An iPhone app that turns Kurdish speech into text on the phone itself. Nothing is uploaded, there is no server to pay for, and it works in airplane mode.
+An iPhone app that recognises Kurdish on the phone itself. There is no server and no upload, and it works in airplane mode.
 
-| Live text while speaking | Interface language and dialect settings |
-| --- | --- |
-| <img src="docs/images/live-text.jpg" width="240" alt="Live Sorani text on the iPhone"> | <img src="docs/images/dialects.jpg" width="240" alt="Settings with the Kurdish languages"> |
+| Feature | Sorani | Kurmanji | Southern | Hawrami |
+|---|:---:|:---:|:---:|:---:|
+| Speech to text, offline | ✅ | ✅ | ✅ | ✅ |
+| Words appear while speaking | ✅ | After Stop | After Stop | After Stop |
+| Output script | Arabic-based | Latin | Arabic-based | Arabic-based |
 
-### What the app does
-
-- **Live text for Sorani:** words appear while you speak. The other varieties show their text after you stop.
-- **Stops by itself** after 3 seconds of quiet, because older speakers pause.
-- **Kurdish only:** the app never shows another language's letters, even on unclear speech. It turns Arabic ي / ك into Kurdish ی / ک and suggests spelling fixes. Edit, copy and share the text.
-- **Voice requests:** reminders and calls to family are repeated back and wait for «بەڵێ» (yes). It also answers the time and date, prayer times, battery and simple sums, and controls the torch and screen brightness.
-- **Built for older eyes:** large type, a Kurdish interface (Sorani by default), contrast checked to WCAG AA. A family member does the setup.
-- **Four dialects,** each in its usual script: Arabic-based for Sorani, Southern Kurdish and Hawrami, Latin for Kurmanji. Pick the dialect by hand, or try automatic detection (experimental).
-
-More: [user guide](docs/user-guide.md) · [how it works inside](docs/architecture.md) · [privacy](docs/privacy.md) · [all documentation](docs/README.md)
+- **Kurdish letters only.** Other languages' letters are blocked, and Arabic ي / ك become Kurdish ی / ک.
+- **Made for older people.** One large button, large text, and 3 seconds of quiet before it stops.
+- **Simple requests.** Reminders and family calls wait for a «بەڵێ» (yes). It also answers the time, date, prayer times, battery and simple sums.
+- **Dialect detection (experimental).** The app asks before it switches.
 
 ## How to run
 
-### On an iPhone
+**You need** a Mac with Xcode 27, an iPhone, and an Apple signing team.
 
-You need a Mac with Xcode 27, an iPhone and your own Apple signing team.
+1. Clone the repository.
 
-1. **Get the models** (about 1.6 GB, too large for GitHub): [Google Drive folder](https://drive.google.com/drive/folders/1u89209gPYvIdlmsh09krjLevxtMxlnyZ). To check them, run `shasum -a 256 -c CHECKSUMS.txt` inside the downloaded folder.
-2. Copy the downloaded `LocalAssets` folder to `ios/EveryKurdishVoice/LocalAssets`.
-3. Open `ios/EveryKurdishVoice.xcodeproj`, choose your signing team and your iPhone, set the build configuration to **Entry**, and press Run.
-4. Copy everything inside the downloaded `Documents` folder into the app's folder on the phone (on the Mac: Finder › your iPhone › Files › Every Kurdish Voice).
-5. Reopen the app, tap the round button and speak. It stops after 3 seconds of quiet.
+   ```bash
+   git clone https://github.com/BarziBahadin/Every-Kurdish-Voice.git
+   ```
 
-To check that it compiles without a phone:
+2. Download the models, about 1.6 GB, from [Google Drive](https://drive.google.com/drive/folders/1u89209gPYvIdlmsh09krjLevxtMxlnyZ). Check them from inside the downloaded folder.
+
+   ```bash
+   shasum -a 256 -c CHECKSUMS.txt
+   ```
+
+3. Copy the downloaded `LocalAssets` folder to `ios/EveryKurdishVoice/LocalAssets`.
+4. Open `ios/EveryKurdishVoice.xcodeproj`. Choose your signing team and iPhone, set the build configuration to **Entry**, and press **Run**.
+5. In Finder, select the iPhone, open **Files**, and copy everything *inside* the downloaded `Documents` folder into **Every Kurdish Voice**.
+6. Reopen the app, tap the large button and speak.
+
+Next: [what to say](docs/entry/README.md#try-saying) · [sample recordings](samples/README.md) · [troubleshooting](docs/testing.md#fix-a-problem)
+
+<details>
+<summary><b>Compile without a phone</b></summary>
+
+Needs `LocalAssets` from step 3.
 
 ```bash
 xcodebuild -project ios/EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Entry -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
-What to tap and what to say: [docs/entry/README.md](docs/entry/README.md). Something not working: [troubleshooting](docs/testing.md#fix-a-problem). Sample recordings in all four dialects: [samples/](samples/README.md).
+</details>
 
-### Check our scores
-
-```bash
-cd engine && python3 evals/asr/score.py evals/asr/results/kurmanji-ankara-2026-12-15/outputs.json --check 23.90% 61.50%
-```
-
-### Android
-
-An early version is in [android/](android/README.md). It builds and its 366 logic tests pass, but it hasn't been run on a phone yet.
-
-### Files on Google Drive
+<details>
+<summary><b>Files on Google Drive</b></summary>
 
 [Open the folder](https://drive.google.com/drive/folders/1u89209gPYvIdlmsh09krjLevxtMxlnyZ). These files are too large for GitHub or are needed to build the app.
 
@@ -76,6 +99,84 @@ An early version is in [android/](android/README.md). It builds and its 366 logi
 | `Documents/southern-q5_1.bin` | 181 MB | Southern Kurdish model |
 | `Documents/OmniASR-CTC/` | 647 MB | Meta OmniASR: Sorani after Stop, and automatic mode |
 
+</details>
+
+<details>
+<summary><b>Android (early version)</b></summary>
+
+It builds and its 366 logic tests pass, but it hasn't been run on a phone. Build steps: [android/](android/README.md).
+
+</details>
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A["Microphone<br/>16 kHz"] --> B{"Dialect"}
+  B -->|Sorani| C["Zipformer2, live<br/>sherpa-onnx"]
+  B -->|"Kurmanji, Southern, Hawrami"| D["Whisper, after Stop<br/>whisper.cpp"]
+  C --> E["Kurdish letters only"]
+  D --> E
+  E --> F["Text on screen"]
+  F --> G["Calls, reminders,<br/>quick answers"]
+```
+
+Everything runs on the phone. The live model is described by a `model.json`, so a better one can replace it without changing code. Design choices, storage and code map: [docs/architecture.md](docs/architecture.md).
+
+| Path | Contents |
+|---|---|
+| [`ios/`](ios/README.md) | iPhone app |
+| [`android/`](android/README.md) | Early Android app |
+| [`engine/`](engine/README.md) | Evaluation, scoring and training |
+| [`web/`](web/README.md) | Mac tool for comparing models on recordings |
+| [`samples/`](samples/README.md) | One recording per dialect |
+| [`docs/`](docs/README.md) | Guides, architecture, privacy, research and entry documents |
+
+## Results
+
+Measured 14–15 December 2026. Lower is better.
+
+### Accuracy
+
+| Dialect | Test set | Character error |
+|---|---|---:|
+| Sorani, live | FLEURS, 922 clips | **12.69%** |
+| Southern Kurdish | DOLMA Laki, 60 clips, unseen speakers | **13.7%** |
+| Hawrami | hawrami_speech, 100 clips | **18.4%** |
+| Kurmanji, read sentences | FLEURS-Kobani, 100 clips | **13.2%** |
+| Kurmanji, natural speech | WOWA Ankara, 30 new speakers | **23.9%** |
+
+Run on an M1 Mac with the app's models. The test sets differ, so compare dialects with care. Hawrami was scored with a wider search than the app uses; with the app's own setting it is 19.1%.
+
+### Speed
+
+Live Sorani on an iPhone 17 Pro Max, 20 recorded clips.
+
+| Measure | Result | Target | |
+|---|---:|---:|:---:|
+| First word on screen (median) | 394 ms | ≤ 300 ms | ❌ |
+| Final text after speech ends (median) | 53 ms | ≤ 800 ms | ✅ |
+| Real-time factor | 0.19 | ≤ 0.3 | ✅ |
+| Peak memory | 181 MB | none set | |
+
+**Hardware and cost:** one iPhone, no server and no paid AI service. Training ran on free Kaggle GPUs (2× T4).
+
+Reproduce the natural-Kurmanji score:
+
+```bash
+cd engine && python3 evals/asr/score.py evals/asr/results/kurmanji-ankara-2026-12-15/outputs.json --check 23.90% 61.50%
+```
+
+Every number, with its source: [docs/entry/RESULTS.md](docs/entry/RESULTS.md).
+
+## Limitations
+
+- Live text is Sorani only.
+- The first word is slower than our 300 ms target.
+- Natural, fast Kurmanji is the weakest case.
+- Only the iPhone 17 Pro Max has been tested, and we have no test with people over 60 yet.
+- The live Sorani model has no published licence. See [Licences](#licences).
+
 ## Work steps
 
 1. **Compared open models** for each dialect on public recordings, and chose ones small enough for a phone.
@@ -89,52 +190,21 @@ An early version is in [android/](android/README.md). It builds and its 366 logi
 
 AI coding assistants (Claude Code and Codex) were used heavily to write the code, run the tests and write the documents. Barzy Bahadin set the goals, made the product, design and licence decisions, and tested on the iPhone.
 
-## Results
-
-Measured 14–15 December 2026. Accuracy on the M1 Mac with the app's models and decoding; speed on an iPhone 17 Pro Max (iOS 27.2.1). Lower is better.
-
-| Variety | Model | Test set | Character error |
-|---|---|---|---:|
-| Sorani, live, 160 ms (on the phone) | Amin-khattab Zipformer2, fine-tuned, INT8 | FLEURS ckb test, 922 clips | 12.69% |
-| Sorani, live, 320 ms (backup) | same, 320 ms chunks | same, same scorer | 12.03% |
-| Kurmanji | Whisper Small Kurmanji, Q5_1 | FLEURS-Kobani test, 100 clips | 13.2% |
-| Kurmanji (unseen speaker) | same | WOWA Muş, 207 utterances | 22.8% |
-| Kurmanji (30 new speakers) | same | WOWA Ankara, natural speech, 33.9 min | 23.9% |
-| Southern Kurdish | Whisper Small ME, Q5_1 | DOLMA Laki test, 60 clips, unseen speakers | 13.7% |
-| Hawrami | Whisper Base Hawrami | hawrami_speech test, 100 clips | 18.4% |
-
-| Live Sorani on the iPhone (160 ms model, 20 clips) | Result | Target |
-|---|---:|---|
-| First word on screen (median) | 394 ms ❌ | ≤ 300 ms |
-| Final text after speech ends (median) | 53 ms ✅ | ≤ 800 ms |
-| Real-time factor | 0.19 ✅ | ≤ 0.3 |
-| Peak memory | 181 MB | — |
-
-The first word is still too slow on some clips. A further 160 ms fine-tune brought no gain. Full numbers, sources and what doesn't work yet: [docs/entry/RESULTS.md](docs/entry/RESULTS.md).
-
-**Hardware and cost:** runs on the phone alone, measured on an iPhone 17 Pro Max; no mid-range phone has been tested. No server and no paid AI service. Training used free Kaggle GPUs (2× T4), so computing cost nothing.
-
 ## Tools and technologies
 
-- **App:** Swift, SwiftUI, App Intents and Live Activities. Android: Kotlin and Jetpack Compose.
-- **Speech:** sherpa-onnx (live Zipformer2), whisper.cpp (Whisper models), ONNX Runtime (Meta OmniASR).
-- **Training and testing:** Python, PyTorch, icefall, Hugging Face Transformers, Kaggle.
-- **Data:** FLEURS, FLEURS-Kobani, DOLMA-speech, hawrami_speech, Common Voice, WOWA and others, credited in [LICENSES.md](docs/entry/LICENSES.md).
-- **AI assistants:** Claude Code and Codex.
+| Area | Used |
+|---|---|
+| iPhone app | Swift, SwiftUI, App Intents, Live Activities |
+| Android app | Kotlin, Jetpack Compose |
+| Speech on the phone | sherpa-onnx (Zipformer2), whisper.cpp (Whisper), ONNX Runtime (Meta OmniASR) |
+| Training and evaluation | Python, PyTorch, icefall, Hugging Face Transformers, Kaggle |
+| Data | FLEURS, FLEURS-Kobani, DOLMA-speech, hawrami_speech, Common Voice, WOWA and others |
+| AI assistants | Claude Code, Codex |
 
 ## Licences
 
-The live Sorani model (Amin-khattab): no licence was listed by the developer; used for research and demo, full credit to Amin-khattab. Everything else is Apache-2.0, MIT, CC BY or CC0.
+- **Live Sorani model:** no licence was listed by the developer; used for research and demo, full credit to [Amin-khattab](https://huggingface.co/Amin-khattab/sorani-zipformer2-streaming).
+- **Everything else we build on:** Apache-2.0, MIT, CC BY or CC0.
+- **This repository's code:** no open-source licence has been chosen yet.
 
-Models, runtimes and data, with versions and credits: [docs/entry/LICENSES.md](docs/entry/LICENSES.md). Model files are not redistributed in this repository.
-
-## Repository
-
-| Path | What's inside |
-|---|---|
-| `ios/` | The iPhone app |
-| `web/` | A Mac tool for comparing models on recordings |
-| `engine/` | Evaluations, scoring and tools |
-| `android/` | The early Android app |
-| `samples/` | One recording per dialect |
-| `docs/` | [All documentation](docs/README.md): guides, architecture, plan, research and the entry documents |
+Versions and credits: [docs/entry/LICENSES.md](docs/entry/LICENSES.md). Model files are not stored in this repository.
