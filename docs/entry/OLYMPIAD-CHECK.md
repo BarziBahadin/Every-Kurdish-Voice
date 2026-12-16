@@ -10,19 +10,32 @@ Source: "AI Olympiad 2026 - Participant QA Answers", issued 8 December, all 12 p
 | Code in the team's repository inside the AI Olympiad GitHub organisation (Q16, Q17) | ❌ The owner's GitHub account is in no organisation and has no open invitation |
 | Repository private, judges only (Q18) | ❌ Ours is public |
 | Judges can test it themselves: code plus a running version (Q16) | ❌ The app runs only on the owner's iPhone; the models aren't in the repository |
-| Demo video and slides, welcome but optional (Q16) | ❌ None found in the project |
+| Demo video and slides, welcome but optional (Q16) | ❌ None found in the project; the README has screenshots |
 | Commit history from the beginning (Q19) | 🟡 About 290 commits, but the history starts on 14 December |
 
 The code was on GitHub (our own repository) before the deadline: tag `entry-v1`, and `main` at dc3da85, pushed on the afternoon of 15 December.
+
+### Update, same day: the organisers' submission message
+
+The owner forwarded it and is sorting out the GitHub access. Each team already has one private repository in the `AI-Olympiad-2026` organisation, joined by an email invitation. The last version on `main` before the deadline counts.
+
+| They ask for | Us |
+| --- | --- |
+| README: title, team, members, problem, solution, how to run, work steps, results, tools | 🟡 All written except the team name, members and advisers (TODO) |
+| Screenshots or a demo link | ✅ `docs/images/` |
+| Data samples | ✅ `samples/`, one clip per dialect |
+| No secrets | ✅ The whole Git history was searched for common key formats; none found |
+| No file over 100 MB | ✅ Largest in history is 7.6 MB |
+| Big files on Google Drive, linked in the README | ❌ Ready in `.scratch/submission/every-kurdish-voice-models` (1.6 GB, checksums pass); needs uploading |
 
 ## What to declare
 
 | Rule | Us |
 | --- | --- |
-| Hardware and cost (Q6, Q34) | 🟡 Phone and speed are in RESULTS.md; there is no line on cost (no server, free Kaggle training) |
+| Hardware and cost (Q6, Q34) | ✅ In the README, "Results" |
 | Data sources and licences (principle 5, Q11) | ✅ LICENSES.md |
 | Advisers' names and why (Q2) | ❌ Not written; only the owner knows if there were any |
-| How AI assistants were used and what the team did (Q1) | ❌ Not written |
+| How AI assistants were used and what the team did (Q1) | ✅ In the README, "Work steps" |
 
 ## Speech engine
 
