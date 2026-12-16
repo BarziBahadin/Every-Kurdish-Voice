@@ -6,7 +6,7 @@ A spoken sentence such as «بیرم بخەرەوە سەعات ٥ دەرمانە
 
 ## Code
 
-- `ReminderParser.parse(_:now:calendar:)` in [Reminders.swift](../../EveryKurdishVoice/Reminders.swift) returns a `ReminderRequest` (title, date, repeat), or nil when the sentence asks for no reminder.
+- `ReminderParser.parse(_:now:calendar:)` in [Reminders.swift](../../ios/EveryKurdishVoice/Reminders.swift) returns a `ReminderRequest` (title, date, repeat), or nil when the sentence asks for no reminder.
 - `Reminders.receive(_:)` tries the parser first. With a time it calls `propose` (the existing spoken-yes confirmation); without one it opens the editor with the title filled in.
 
 ## Hook-up

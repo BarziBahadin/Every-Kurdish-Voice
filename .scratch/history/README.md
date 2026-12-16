@@ -2,7 +2,7 @@
 
 Owner need (2026-12-14): save a history of what people said.
 
-[History.swift](../../EveryKurdishVoice/History.swift) keeps each final transcript with the action taken (`none`, `reminder`, `call`, `answer`) and a time stamp. Newest first.
+[History.swift](../../ios/EveryKurdishVoice/History.swift) keeps each final transcript with the action taken (`none`, `reminder`, `call`, `answer`) and a time stamp. Newest first.
 
 - Stored only in `Application Support/history.json` on the phone. No network. Excluded from iCloud backup. File protection: readable after first unlock, so it works with the phone locked.
 - API: `record(text:action:)`, `delete(_ id:)`, `deleteAll()`, `entries`.

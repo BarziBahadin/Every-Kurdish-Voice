@@ -1,5 +1,7 @@
 # Offline Kurdish streaming on iPhone
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **13 December 2026 · Proposal only.** I found no verified 160 ms streaming checkpoint under the project's licences covering all four varieties. Preserve the [measured final-only build](handoff/Results.md). The strongest candidate for a shared recogniser is an adapted 20M Icefall Zipformer transducer. It needs Kurdish training, a new export and phone measurements. No model or app was run for this review.
 
 ## First decode and the 300 ms target

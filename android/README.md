@@ -4,7 +4,7 @@ Native Android app: Kotlin, Jetpack Compose, Material 3. Same rules as the iPhon
 interface with large text, at most two taps, «بەڵێ» before any action, 3 s pause, history stays on the phone.
 
 **Status (14 Dec 2026): builds on the Mac (`assembleDebug`, arm64 APK with sherpa-onnx 1.13.4) and all 366 `core` tests pass. Not yet run on a phone.**
-The first build in Android Studio will likely show a few small compile errors to fix.
+How it fits with the iPhone app: [architecture](../docs/architecture.md).
 
 ## Build on the Mac (no Android Studio)
 

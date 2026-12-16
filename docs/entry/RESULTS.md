@@ -1,6 +1,6 @@
 # Results
 
-Numbers from 14 December 2026. Accuracy ran on the M1 Mac with the same models and decoding as the app; speed ran on the owner's **iPhone 17 Pro Max (iOS 27.2.1)**. Lower is better. Sources: [challenge card](../../engine/evals/asr/results/2026-12-14-challenge.md), [Sorani fine-tune](../../engine/evals/asr/results/2026-12-14-sorani-finetune.md), [Hawrami errors](../../engine/evals/asr/results/2026-12-14-hawrami-errors.md) and [iPhone latency](../../engine/evals/asr/results/2026-12-14-latency-iphone.md).
+Numbers from 14–16 December 2026. Accuracy ran on the M1 Mac with the same models and decoding as the app; speed ran on the owner's **iPhone 17 Pro Max (iOS 27.2.1)**. Lower is better. Sources: [challenge card](../../engine/evals/asr/results/2026-12-14-challenge.md), [Sorani fine-tune](../../engine/evals/asr/results/2026-12-14-sorani-finetune.md), [Hawrami errors](../../engine/evals/asr/results/2026-12-14-hawrami-errors.md) and [iPhone latency](../../engine/evals/asr/results/2026-12-14-latency-iphone.md).
 
 ## Accuracy (character error rate, CER)
 
@@ -10,10 +10,12 @@ Numbers from 14 December 2026. Accuracy ran on the M1 Mac with the same models a
 | Sorani, live, **160 ms** (active on the phone) | The same fine-tuned model, re-exported with 160 ms chunks, INT8 | FLEURS ckb test, all 922 clips | **12.69%** |
 | Kurmanji | Whisper Small Kurmanji, Q5_1 | FLEURS-Kobani test, 100 clips, 20 speakers | **13.2%** |
 | Kurmanji, unseen speaker | same | WOWA Muş folk tale, 207 utterances, 1 speaker (CC BY 4.0) | **22.8%** |
+| Kurmanji, 30 new speakers | same | WOWA Ankara, natural speech, 33.9 minutes (CC BY 4.0) | **23.9%** |
 | Southern Kurdish | Whisper Small ME, Q5_1 | DOLMA Laki test, 60 clips, **speakers unseen in training** | **13.7%** |
 | Hawrami | Whisper Base Hawrami | hawrami_speech test, 100 clips, 17 speakers | **18.4%** |
 
-- **Weakest variety: Hawrami.** Its 18.4% uses the documented normalisation ([`normalise.py`](../../engine/evals/asr/hawrami/normalise.py)): Arabic ك and invisible marks are folded, and the test set's sukun spelling of Hawrami vowels is matched to the model's. Without it the score is 24.8%. The 18.4% also uses beam 5; the app decodes greedily, which gives **19.1%**.
+- **Hardest: natural Kurmanji.** On 30 new speakers telling stories it makes 23.9% character errors, against 13.2% on read sentences ([details](../../engine/evals/asr/results/2026-12-15-kurmanji-ankara.md)). Fine-tuning on 24 hours of Common Voice made it worse (26.1%), so the app keeps the earlier model ([details](../../engine/evals/asr/results/2026-12-16-kurmanji-finetune.md)).
+- **Hawrami:** its 18.4% uses the documented normalisation ([`normalise.py`](../../engine/evals/asr/hawrami/normalise.py)): Arabic ك and invisible marks are folded, and the test set's sukun spelling of Hawrami vowels is matched to the model's. Without it the score is 24.8%. The 18.4% also uses beam 5; the app decodes greedily, which gives **19.1%**.
 - **Sorani 160 ms vs 320 ms, same scorer** (Arabic ك/ي folded, greedy, INT8, 922 clips): 160 ms **12.69% CER, 40.91% WER** with the app's current decoder (12.86% / 40.38% with plain greedy); 320 ms **12.03% CER, 38.35% WER**. Halving the chunk costs 0.7 points of CER and 2.6 of WER. The 12.31% above was scored before the letter folding. A 2.2-hour fine-tune at 160 ms on Kaggle (`ekv-sorani-160`, 15 Dec) brought no gain, so the model is unchanged.
 - **Sorani fine-tune:** a small but real gain on 922 clips that were never used to pick models. FLEURS gives no speaker IDs, so the training and test speakers may overlap a little.
 - **Southern on unseen speakers:** 13.7%, against 13.0% on speakers the model trained on, so training overlap hardly inflated the number. The set is small (effectively 2 speakers).

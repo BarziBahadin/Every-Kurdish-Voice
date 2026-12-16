@@ -1,5 +1,7 @@
 # Repository layout plan
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **14 December 2026 · Owner asked for clear top-level folders: `web`, `ios`, `android`, `engine`. Done in commit 5a82666 (`ios/`, `engine/evals/`, `docs/design.md`); `android/` arrives when its branch merges; training scripts move into `engine/` after the Kaggle runs finish.**
 
 ## Target

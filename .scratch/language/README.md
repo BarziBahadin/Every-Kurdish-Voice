@@ -2,7 +2,7 @@
 
 Owner (2026-12-14): Sorani by default; a choice at first launch (Sorani, Kurmanji, Badini, Southern, Hawrami), changeable later; switch automatically when another dialect is heard, asking once first.
 
-[LanguageSettings.swift](../../EveryKurdishVoice/LanguageSettings.swift) is pure logic, built with `tdd` in 4 red → green slices. 42/42 Mac tests: `.scratch/language/run-tests.sh`.
+[LanguageSettings.swift](../../ios/EveryKurdishVoice/LanguageSettings.swift) is pure logic, built with `tdd` in 4 red → green slices. 42/42 Mac tests: `.scratch/language/run-tests.sh`.
 
 ## What each variety uses
 

@@ -1,5 +1,7 @@
 # Week 1 · Offline dictation and competition rehearsal
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **12–18 December 2026, Erbil time.** The first two local prototype tasks ran early on December 12. The [Sorani benchmark](sorani-benchmark.md) ran early on December 12. The language review and competition readiness checks remain open.
 
 [Four-week plan](implementation-plan.md) · [Startup checklist](startup-checklist.md) · [Week 2](daily-prompt-plan.md#week-2)

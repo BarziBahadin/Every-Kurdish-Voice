@@ -1,5 +1,7 @@
 # Private preview readiness
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **13 December 2026 · Keep the package local.** The working iPhone has a development build. This source snapshot contains dependencies and models. It has no signed installer or confirmed judge access. Nothing has been submitted.
 
 [Setup and demo](handoff/README.md) · [Measured results](handoff/Results.md) · [Licences](handoff/Notices.md) · [Private folder](../.scratch/kurdish-dictation/handoff-local/EveryKurdishVoice-0.1.0-1/)

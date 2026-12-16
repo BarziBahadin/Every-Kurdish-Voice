@@ -23,9 +23,11 @@ An iPhone app that turns Kurdish speech into text on the phone itself. Nothing i
 - **Live text for Sorani:** words appear while you speak. The other varieties show their text after you stop.
 - **Stops by itself** after 3 seconds of quiet, because older speakers pause.
 - **Kurdish only:** the app never shows another language's letters, even on unclear speech. It turns Arabic ي / ك into Kurdish ی / ک and suggests spelling fixes. Edit, copy and share the text.
-- **Voice requests,** always repeated back and confirmed with «بەڵێ» first: reminders, calling family members, the time and date, prayer times, battery, simple sums, torch and screen brightness.
+- **Voice requests:** reminders and calls to family are repeated back and wait for «بەڵێ» (yes). It also answers the time and date, prayer times, battery and simple sums, and controls the torch and screen brightness.
 - **Built for older eyes:** large type, a Kurdish interface (Sorani by default), contrast checked to WCAG AA. A family member does the setup.
 - **Four dialects,** each in its usual script: Arabic-based for Sorani, Southern Kurdish and Hawrami, Latin for Kurmanji. Pick the dialect by hand, or try automatic detection (experimental).
+
+More: [user guide](docs/user-guide.md) · [how it works inside](docs/architecture.md) · [privacy](docs/privacy.md) · [all documentation](docs/README.md)
 
 ## How to run
 
@@ -45,7 +47,7 @@ To check that it compiles without a phone:
 xcodebuild -project ios/EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Entry -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
-What to tap and what to say: [docs/entry/README.md](docs/entry/README.md). Sample recordings in all four dialects: [samples/](samples/README.md).
+What to tap and what to say: [docs/entry/README.md](docs/entry/README.md). Something not working: [troubleshooting](docs/testing.md#fix-a-problem). Sample recordings in all four dialects: [samples/](samples/README.md).
 
 ### Check our scores
 
@@ -83,7 +85,7 @@ An early version is in [android/](android/README.md). It builds and its 366 logi
 5. **Made the output Kurdish only,** after one multilingual model wrote Cyrillic on unclear speech.
 6. **Tested on harder speech:** speakers outside the known training data, natural storytelling, older voices and noise. This showed Kurmanji at 23.9% on 30 new speakers, not the 13.2% of the standard test.
 7. **Tried to improve Kurmanji** with 24 hours of Common Voice. It got worse on those speakers (26.1%), so we kept the earlier model. [Details](engine/evals/asr/results/2026-12-16-kurmanji-finetune.md)
-8. **Added simple voice actions,** each confirmed with «بەڵێ», and redesigned the app for older eyes.
+8. **Added simple voice actions,** with calls and reminders confirmed by «بەڵێ», and redesigned the app for older eyes.
 
 AI coding assistants (Claude Code and Codex) were used heavily to write the code, run the tests and write the documents. Barzy Bahadin set the goals, made the product, design and licence decisions, and tested on the iPhone.
 
@@ -135,4 +137,4 @@ Models, runtimes and data, with versions and credits: [docs/entry/LICENSES.md](d
 | `engine/` | Evaluations, scoring and tools |
 | `android/` | The early Android app |
 | `samples/` | One recording per dialect |
-| `docs/` | Plan ([roadmap](docs/roadmap.md)), design, research and the entry documents |
+| `docs/` | [All documentation](docs/README.md): guides, architecture, plan, research and the entry documents |

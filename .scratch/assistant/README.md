@@ -30,7 +30,7 @@ All scores are the publisher's own, on its own 200-question Sorani set ([sorani_
 
 > **2026-12-14 update:** the llama.cpp `Assistant` class below was removed after the owner chose "no model for now". It is in git history (commit `805a276`). `Assistant.swift` now holds only `QuickAnswer`.
 
-[`EveryKurdishVoice/Assistant.swift`](../../EveryKurdishVoice/Assistant.swift)
+[`EveryKurdishVoice/Assistant.swift`](../../ios/EveryKurdishVoice/Assistant.swift)
 
 ```swift
 let assistant = try Assistant()               // loads Documents/qwen3.5-2b-sorani-q4_k_m.gguf

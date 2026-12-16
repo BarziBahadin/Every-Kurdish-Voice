@@ -1,5 +1,7 @@
 # Every Kurdish Voice startup checklist
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 Updated 13 December 2026. **Current target is offline dictation on iPhone.** [Week 2 phone results](week-two-review.md) · [Five Sorani examples for review](sorani-benchmark.md#five-clips-for-a-fluent-sorani-reviewer)
 
 [Private handoff status](release-status.md) · [Four-week plan](implementation-plan.md) · [Daily prompts](daily-prompt-plan.md) · [Week 2](daily-prompt-plan.md#week-2)

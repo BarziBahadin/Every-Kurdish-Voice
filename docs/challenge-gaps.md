@@ -1,5 +1,7 @@
 # Challenge check: what we meet and what we don't
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **14 December 2026.** This compares the app against the Ovanya challenge text the owner pasted today. The challenge is about Kurdish speech recognition: live words, all four varieties, offline, on an ordinary phone, and only Apache-2.0, MIT, CC BY or CC0 licences.
 
 | Requirement | Now | Gap |

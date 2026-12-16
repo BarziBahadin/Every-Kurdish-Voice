@@ -2,7 +2,7 @@
 
 In Every Kurdish Voice, select **Hawrami Whisper** and tap **Transcribe comparison sample**. The iPhone 17 Pro Max simulator produced `سەعات دوانزە خەریکە تەمامیۊ`, matching the Mac Whisper baseline. The original sample also passed on the simulator. [Simulator transcript](simulator-result.json)
 
-The 2.76-second recording is from DOLMA-speech by Razhan Hameed and coauthors, Hawrami `test` row 968 at revision `43d6ebcb40d354dc2e152355b61f8882584ae19b`. The audio was converted from MP3 to 16 kHz mono PCM WAV. The dataset reference is `سەعات دوانزە خەریکە تەمامیو.`. [Audio](../../EveryKurdishVoice/hawrami-comparison.wav) · [Reference transcript](samples/hawrami.txt) · [Sample manifest](samples/manifest.json) · [DOLMA-speech](https://huggingface.co/datasets/razhan/DOLMA-speech) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+The 2.76-second recording is from DOLMA-speech by Razhan Hameed and coauthors, Hawrami `test` row 968 at revision `43d6ebcb40d354dc2e152355b61f8882584ae19b`. The audio was converted from MP3 to 16 kHz mono PCM WAV. The dataset reference is `سەعات دوانزە خەریکە تەمامیو.`. [Audio](../../ios/EveryKurdishVoice/hawrami-comparison.wav) · [Reference transcript](samples/hawrami.txt) · [Sample manifest](samples/manifest.json) · [DOLMA-speech](https://huggingface.co/datasets/razhan/DOLMA-speech) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ## Run the exact Meta model on an Apple Silicon Mac
 

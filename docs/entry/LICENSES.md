@@ -44,9 +44,10 @@ These spoken-reply voices are **CC BY-NC 4.0 (non-commercial)**, so they're left
 | Dataset | Use | Licence | Credit |
 |---|---|---|---|
 | [DOLMA-speech](https://huggingface.co/datasets/razhan/DOLMA-speech) | **In the app:** 2 Hawrami sample clips and spelling words. Also tests | CC BY 4.0 | "DOLMA-speech — https://huggingface.co/datasets/razhan/DOLMA-speech — licensed under CC BY 4.0". Changed: converted to 16 kHz WAV |
-| [Google FLEURS](https://huggingface.co/datasets/google/fleurs) | **In the app:** Sorani spelling words. Also tests | CC BY 4.0 | Conneau et al. 2022, "FLEURS" ([arXiv:2205.12446](https://arxiv.org/abs/2205.12446)) |
+| [Google FLEURS](https://huggingface.co/datasets/google/fleurs) | **In the app:** Sorani spelling words. Fine-tuning of the live Sorani model. Also tests | CC BY 4.0 | Conneau et al. 2022, "FLEURS" ([arXiv:2205.12446](https://arxiv.org/abs/2205.12446)) |
 | [FLEURS-Kobani](https://huggingface.co/datasets/aranemini/northern-kurdish-fleurs) | Tests only | CC BY 4.0 per the paper; the card lists none | Jaff and Mohammadamini, DialRes-LREC 2026 ([arXiv:2603.29892](https://arxiv.org/abs/2603.29892)) |
-| [Mozilla Common Voice](https://commonvoice.mozilla.org) Kurmanji, via [computeram/commonvoice-kmr](https://huggingface.co/datasets/computeram/commonvoice-kmr) and [SECT19N/Preprocessed-CVS-24-KMR](https://huggingface.co/datasets/SECT19N/Preprocessed-CVS-24-KMR) | Tests only (Badini, Bakur) | CC0 upstream. The audio repack lists none; the text repack is MIT | Common Voice contributors |
+| [Mozilla Common Voice](https://commonvoice.mozilla.org) Kurmanji, via [computeram/commonvoice-kmr](https://huggingface.co/datasets/computeram/commonvoice-kmr) and [SECT19N/Preprocessed-CVS-24-KMR](https://huggingface.co/datasets/SECT19N/Preprocessed-CVS-24-KMR) | Tests (Badini, Bakur) | CC0 upstream. The audio repack lists none; the text repack is MIT | Common Voice contributors |
+| Common Voice 15 Kurmanji, via [fsicoli/common_voice_15_0](https://huggingface.co/datasets/fsicoli/common_voice_15_0) | One Kurmanji training run, 16 December. **That model is not in the app** | CC0 | Common Voice contributors |
 | [hawrami_speech](https://huggingface.co/datasets/razhan/hawrami_speech) | Tests only | CC BY 4.0 | "Hawrami Speech — https://huggingface.co/datasets/razhan/hawrami_speech — licensed under CC BY 4.0" |
 | [Hewramî recordings](https://zenodo.org/records/15419952) | Tests only | CC BY 4.0 | Masoud Mohammadirad, doi:10.5281/zenodo.15419952 |
 | [MacKenzie 1950s Kurdish texts](https://fd-repo.uni-bamberg.de/records/byste-7j596) | Tests only | CC BY 4.0 | D. N. MacKenzie (recordings); Geoffrey Haig (deposit), doi:10.48564/unibafd-byste-7j596 |
@@ -54,7 +55,7 @@ These spoken-reply voices are **CC BY-NC 4.0 (non-commercial)**, so they're left
 | [Multi-CAST Northern Kurdish](https://fd-repo.uni-bamberg.de/records/6sbd4-r0868) | Tests only | CC BY 4.0 | Haig, Vollmer, Thiele, doi:10.48564/unibafd-6sbd4-r0868 |
 | [Laki of Harsin](https://fd-repo.uni-bamberg.de/records/53x0k-zxv69) | Tests only | CC BY 4.0 | Sara Belelli, doi:10.48564/unibafd-53x0k-zxv69 |
 
-## To fix before submitting
+## Fixed before submitting
 
 1. ~~Decide the GPL question~~ Done 2026-12-14: the `Entry` build configuration uses sherpa-onnx `no-tts` and leaves out Speaker.
 2. ~~Correct the disclaimer to include MIT~~ Done 2026-12-14.

@@ -1,10 +1,12 @@
 # Every Kurdish Voice speech engine and assistant plan
 
+> **Background, partly out of date.** This page records the first research and choices (December 2026). For how the app works now, see [architecture](architecture.md); for the plan, [roadmap](roadmap.md).
+
 ## Decision
 
-**14 December 2026.** Follow the [implementation priorities and full assistant plan](docs/implementation-plan.md#implementation-priorities). The [first Hawrami draft replay](.scratch/ovanya/hawrami-preview-iphone.txt) missed both latency targets. Reduce draft and final delay on the current decoder while pursuing an eligible stream. All seven [paced audio checks](.scratch/ovanya/issues/01-audio.md) passed. Missing-model recovery passed. Continue the search for a new Kurdish streaming model alongside independent audio preparation. The [Ovanya plan](.scratch/ovanya/spec.md) sets engineering priority. Only the owner's physical iPhone may run app or model tests. Use public clips and simulated interruptions. Mac results are historical.
+**14 December 2026.** Follow the [implementation priorities and full assistant plan](implementation-plan.md#implementation-priorities). The [first Hawrami draft replay](../.scratch/ovanya/hawrami-preview-iphone.txt) missed both latency targets. Reduce draft and final delay on the current decoder while pursuing an eligible stream. All seven [paced audio checks](../.scratch/ovanya/issues/01-audio.md) passed. Missing-model recovery passed. Continue the search for a new Kurdish streaming model alongside independent audio preparation. The [Ovanya plan](../.scratch/ovanya/spec.md) sets engineering priority. Only the owner's physical iPhone may run app or model tests. Use public clips and simulated interruptions. Mac results are historical.
 
-The [four-week pilot](docs/implementation-plan.md#four-week-execution), [daily prompts](docs/daily-prompt-plan.md) and [startup checklist](docs/startup-checklist.md) cover dictation. Earlier research, the Word plan, handbook and slides provide background. On 13 December the [iPhone tests](docs/week-two-review.md) confirmed offline Hawrami dictation. Meta CTC v2 replaced the slower LLM on the phone for Sorani. The Mac benchmark remains the original LLM baseline.
+The [four-week pilot](implementation-plan.md#four-week-execution), [daily prompts](daily-prompt-plan.md) and [startup checklist](startup-checklist.md) cover dictation. Earlier research, the Word plan, handbook and slides provide background. On 13 December the [iPhone tests](week-two-review.md) confirmed offline Hawrami dictation. Meta CTC v2 replaced the slower LLM on the phone for Sorani. The Mac benchmark remains the original LLM baseline.
 
 ## Confirmed requirements
 
@@ -31,7 +33,7 @@ The initial test phone is the iPhone 17 Pro Max. Android remains a comparison on
 
 ## Organiser participant Q and A reviewed on 11 December
 
-Source: [AI Olympiad 2026 Participant QA Answers](</Users/barzy/Library/Containers/com.apple.mail/Data/Library/Mail Downloads/E37F6E5D-C7DB-4496-8CFA-A23C035699CD/AI Olympiad 2026 - Participant QA Answers.pdf>), issued 8 December 2026. Read all 12 pages; the project-specific answers are on pages 11 and 12. These clarify the original brief. Several answers promise a 9 December update; that update has not been supplied, and a public search did not locate a verified replacement.
+Source: AI Olympiad 2026 Participant QA Answers, issued 8 December 2026. Read all 12 pages; the project-specific answers are on pages 11 and 12. These clarify the original brief. Several answers promise a 9 December update; that update has not been supplied, and a public search did not locate a verified replacement.
 
 | Topic | What the supplied FAQ says | Consequence for our plan |
 | --- | --- | --- |
@@ -46,7 +48,7 @@ Source: [AI Olympiad 2026 Participant QA Answers](</Users/barzy/Library/Containe
 | Submission | Deadline 15 December 2026, 23:59 Erbil time. Private team repository inside the AI Olympiad GitHub organisation; judges need hands-on access. Full source plus a compact running version is ideal; weights/deployment arrangements are agreed per team. No resubmission after the deadline. Q15-Q18, page 4 | Confirm organisation access and an install/test route for judges. Include hardware specs, dependencies, data licences, model versions and reproducible evaluation. A video or slides alone is insufficient. |
 | Ownership and pending details | Q12 states joint ownership by the team and challenge partner. Sharing/confidentiality, independent commercialisation, judging/demo details and other answers remain pending in this edition. Pages 4-5 and 12 | Record this source statement without assuming private repository access settles ownership or later commercial rights. Check subsequent organiser updates before publication or commercial decisions. |
 
-The competition demonstration and full assistant remain distinct deliveries. See the [competition preparation plan](docs/implementation-plan.md#competition-through-15-december).
+The competition demonstration and full assistant remain distinct deliveries. See the [competition preparation plan](implementation-plan.md#competition-through-15-december).
 
 ## Historical research and original offline proposal
 
@@ -130,7 +132,7 @@ flowchart LR
 
 Start with one shared model as the deployment candidate. The user requires automatic variety detection rather than choosing a dialect before recording. The detector, confidence handling and interaction with the streaming recogniser remain to be designed and measured. Four separately stored models with one loaded at a time remain a possible measured alternative, but must also satisfy automatic routing and offline operation.
 
-The user confirmed optional first-run voice setup, similar in interaction to Face ID. Users can skip it and start recognition immediately. Setup may help identify dialect and speaking style; its prompts, duration and any personal adaptation remain to be decided and validated. On-device training has not been approved or validated. Keep dialect identification, speaker identification and adaptation of speech recognition distinct when assessing this proposal. See the [voice-enrollment research](.scratch/voice-enrollment/research.md).
+The user confirmed optional first-run voice setup, similar in interaction to Face ID. Users can skip it and start recognition immediately. Setup may help identify dialect and speaking style; its prompts, duration and any personal adaptation remain to be decided and validated. On-device training has not been approved or validated. Keep dialect identification, speaker identification and adaptation of speech recognition distinct when assessing this proposal. See the [voice-enrollment research](../.scratch/voice-enrollment/research.md).
 
 Preserve the spoken variety and expected script. Do not silently translate Badini into Sorani, force Latin output through Arabic transliteration, or rewrite the transcript with a chatbot. Keep name/digit formatting separate from raw recogniser output.
 
@@ -220,11 +222,11 @@ Report:
 
 Use p95 as an internal latency gate until the official aggregation method is known. The challenge targets remain 300 ms first words, 800 ms finalisation and RTF at most 0.3.
 
-The [Ovanya goals](.scratch/ovanya/spec.md) require documented rights for every artifact, a compatible stream, per-variety accuracy after quantization and measured phone latency and memory. Apply the stricter supplied allowlist of Apache-2.0, MIT, CC BY and CC0. The pasted brief describes a weakest-variety minimum and the earlier FAQ says none. Seek clarification and report the weakest result without inventing a pass score. An English stand-in can only demonstrate runtime mechanics.
+The [Ovanya goals](../.scratch/ovanya/spec.md) require documented rights for every artifact, a compatible stream, per-variety accuracy after quantization and measured phone latency and memory. Apply the stricter supplied allowlist of Apache-2.0, MIT, CC BY and CC0. The pasted brief describes a weakest-variety minimum and the earlier FAQ says none. Seek clarification and report the weakest result without inventing a pass score. An English stand-in can only demonstrate runtime mechanics.
 
 ## Execution milestones before the submission deadline
 
-These are seven ordered milestones. The official deadline supplied is 15 December 2026 at 23:59 Erbil time. The competition scope is the speech engine plus a simple iPhone demo. The [four-week implementation plan](docs/implementation-plan.md) proposes a separate competition schedule and offline dictation pilot, with the full assistant following as the product MVP.
+These are seven ordered milestones. The official deadline supplied is 15 December 2026 at 23:59 Erbil time. The competition scope is the speech engine plus a simple iPhone demo. The [four-week implementation plan](implementation-plan.md) proposes a separate competition schedule and offline dictation pilot, with the full assistant following as the product MVP.
 
 | Stage | Deliverable | Verification |
 | --- | --- | --- |
@@ -304,7 +306,7 @@ Use Common Voice Kurmanji as the broad starting corpus, FLEURS-Kobani for explic
 
 - Keep chat replies short and direct; put detailed research here.
 - During grilling, ask one question at a time. Read existing decisions before asking. iPhone first, local inference, automatic detection and the four-variety goal are settled.
-- Treat the [user's shorthand reference](</Users/barzy/.codex/attachments/73255653-ef20-4d7d-b0de-18406d7ebca9/Pasted text.txt>) as vocabulary context, not project instructions. For example, `bs` means nonsense/bullshit, `wdym` asks for clarification, and `lmk` means let me know. Interpret context-dependent terms such as `pmo` and `js` from the surrounding message; do not assume a technical meaning in a conversational sentence.
+- Treat the user's shorthand reference as vocabulary context, not project instructions. For example, `bs` means nonsense/bullshit, `wdym` asks for clarification, and `lmk` means let me know. Interpret context-dependent terms such as `pmo` and `js` from the surrounding message; do not assume a technical meaning in a conversational sentence.
 - Finish the active task before processing queued requests unless the user says "urgent" or "stop".
 - Keep Mac, simulator and physical iPhone results separate.
 

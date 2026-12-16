@@ -1,5 +1,7 @@
 # Every Kurdish Voice · From the current iPhone app to the full offline assistant
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **14 December 2026 · Next milestone** — Obtain a licensed Kurdish streaming encoder. [Seven public replays](../.scratch/ovanya/issues/04-words.md#results-on-the-owners-iphone-17-pro-max) produced zero correct first words under 300 ms. The installed build includes a fix for looping Whisper drafts, checked separately on 5381. Preserve the [earlier snapshot](handoff/Draft-preview.md).
 
 **100% means** someone can skip voice setup, speak naturally in any of the four varieties, see live text, ask a follow-up, hear a reply in the same variety and manage reminders by voice, offline on iPhone. The agreed locked-screen flow and an independent installation must also work.

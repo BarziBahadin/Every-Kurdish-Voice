@@ -1,5 +1,7 @@
 # Every Kurdish Voice · Project recap
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **13 December 2026 · Erbil time**
 
 ## What we agreed

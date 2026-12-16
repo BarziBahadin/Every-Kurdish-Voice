@@ -1,5 +1,7 @@
 # Android plan
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **14 December 2026 · Required, starts after Phase 3 of the [roadmap](roadmap.md). ~~Plan only for now: no Android code and no Android testing until the owner says so (owner, 2026-12-14).~~ Development started later on 2026-12-14 at the owner's request: native Kotlin + Jetpack Compose, no emulator, no large downloads.** Same product, same models, same rules: offline only, Kurdish only, large text, at most two taps, confirm before acting.
 
 ## What carries over unchanged

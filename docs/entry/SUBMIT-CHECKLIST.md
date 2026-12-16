@@ -1,5 +1,9 @@
 # Submit checklist (WBS 2.6–2.8)
 
+> **Current route (16 December 2026).** The organisers invite each team by email to the GitHub organisation `AI-Olympiad-2026`. Accept the invitation, then push this repository to the team's existing private repository. The last `main` before the deadline counts. The root README already has their required sections, and the models are on [Google Drive](https://drive.google.com/drive/folders/1u89209gPYvIdlmsh09krjLevxtMxlnyZ). Full check: [OLYMPIAD-CHECK.md](OLYMPIAD-CHECK.md).
+>
+> Still open: the invitation, and whether a late submission is accepted. The steps below were written before we knew the route.
+
 Goal: from "we have the rules" to "submitted" in about 5 minutes. The work is done before; this is the order.
 
 ## Owner (you)

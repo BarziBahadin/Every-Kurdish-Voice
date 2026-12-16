@@ -1,5 +1,7 @@
 # Core model: our own live Kurdish recognizer
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 > **Cancelled by the owner (14 Dec 2026):** this 20M desh2608 160 ms plan and its Kaggle run `ekv-live160` are removed from the plan. A better approach for M2 is being chosen; see docs/wbs.md 3.2. The data list and the approved downloads below still apply.
 
 **14 December 2026 · Plan. Nothing launched.** The owner chose to focus on the core ("Yes, focus on core"). Goal: one streaming model for Sorani, Kurmanji, Southern and Hawrami. It steps every 160 ms, runs INT8 on the phone's CPU, uses only Apache-2.0, MIT, CC BY or CC0 weights and data, trains on free Kaggle only, and shows the first word ≤ 300 ms after speech starts on the iPhone.

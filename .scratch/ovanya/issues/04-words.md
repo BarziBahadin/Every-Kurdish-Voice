@@ -4,7 +4,7 @@ Status: needs-info
 
 [Ovanya plan](../spec.md) · P0 · iOS and ASR · Requires real hypotheses from 03
 
-1. Add revisable text in the recording view. The existing [view](../../../EveryKurdishVoice/EveryKurdishVoiceApp.swift) uses nonempty final text to change screens. Keep provisional text separate so it cannot hide Stop, trigger sharing, or clear the active recording. Replace the changing suffix. Allow the model to correct earlier words.
+1. Add revisable text in the recording view. The existing [view](../../../ios/EveryKurdishVoice/EveryKurdishVoiceApp.swift) uses nonempty final text to change screens. Keep provisional text separate so it cannot hide Stop, trigger sharing, or clear the active recording. Replace the changing suffix. Allow the model to correct earlier words.
 2. Timestamp speech onset, first ready features, encoder completion, first emitted token, complete word, UI update and estimated display frame. Keep audio and word-end alignment external to recognition. Preserve Latin words in right-to-left text. Record the number of changed or withdrawn words and the first word that survives to final.
 3. Use a provisional first-decode budget of 250 ms to collect features, 30 ms for inference and decoding, and 20 ms for queueing and rendering combined. Verify actual delivery. A 160 ms step does not ensure a word at that time. Vary speech start offset across the step, including cold speech with no leading silence.
 4. If too much audio is required, choose a compatible model with less initial context. If the model emits late, evaluate emission-delay training only with authorization. If scheduling dominates, remove blocking work and unnecessary UI throttling. If the first partial is wrong, record that failure separately.
@@ -43,7 +43,7 @@ Cold CTC preparation took 1,088 ms. On 1655 the first decode began 161 ms after 
 
 ### Separate regression check on the installed build
 
-The [guarded Whisper build](../../../EveryKurdishVoice/HawramiTranscriber.swift) limits draft generation to approximately 20 tokens per second with a minimum budget of 10. It rejects incomplete decodes and repeated words in inputs shorter than 1.02 seconds. This can hide genuine repetitions. At 1.02 seconds it resumes the standard encoder context. The full recording still supplies the final.
+The [guarded Whisper build](../../../ios/EveryKurdishVoice/HawramiTranscriber.swift) limits draft generation to approximately 20 tokens per second with a minimum budget of 10. It rejects incomplete decodes and repeated words in inputs shorter than 1.02 seconds. This can hide genuine repetitions. At 1.02 seconds it resumes the standard encoder context. The full recording still supplies the final.
 
 Only [5381](../first-word-guard-iphone.txt) was checked again using `--preview-sample`. The first decode started 161 ms after onset and finished at 235 ms. The short guesses were withheld. One draft appeared without the loop. Its first word ئاسایەن still differed from ئاسایین. First draft state regressed from [1,733 ms](../hawrami-preview-iphone.txt) to 2,497 ms, with a 2,531 ms frame estimate. Final state improved from 1,271 to 1,055 ms with a 1,118 ms frame estimate. The final text matched the original baseline. All 57,600 frames were consumed, with 100 ms waiting for the cancelled draft and 822 ms in final decoding. Whisper logged an encoder failure during cancellation. Finalization completed once. No other clip was rerun on this build.
 

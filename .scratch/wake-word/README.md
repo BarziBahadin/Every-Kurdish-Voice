@@ -53,8 +53,8 @@ swiftc -O EveryKurdishVoice/WakeWord.swift .scratch/wake-word/main.swift -o /tmp
 
 ## Files (new only)
 
-- [`EveryKurdishVoice/WakeWord.swift`](../../EveryKurdishVoice/WakeWord.swift): `WakeWord` (text matcher) and `WakeGate` (energy gate). Foundation only.
-- [`EveryKurdishVoice/ListenIntent.swift`](../../EveryKurdishVoice/ListenIntent.swift): `StartListeningIntent`, `StopListeningIntent` (`AudioRecordingIntent`, iOS 18+, run while locked), `ListeningShortcuts`, `ListeningActivity` (Live Activity data), and `Listening.shared` hooks. Type-checks for iOS 16.4.
+- [`EveryKurdishVoice/WakeWord.swift`](../../ios/EveryKurdishVoice/WakeWord.swift): `WakeWord` (text matcher) and `WakeGate` (energy gate). Foundation only.
+- [`EveryKurdishVoice/ListenIntent.swift`](../../ios/EveryKurdishVoice/ListenIntent.swift): `StartListeningIntent`, `StopListeningIntent` (`AudioRecordingIntent`, iOS 18+, run while locked), `ListeningShortcuts`, `ListeningActivity` (Live Activity data), and `Listening.shared` hooks. Type-checks for iOS 16.4.
 
 ## Hook-up the integrator needs
 

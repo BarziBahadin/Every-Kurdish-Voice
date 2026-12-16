@@ -1,5 +1,7 @@
 # Week 2 · Offline dictation on iPhone
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **13 December 2026.** Use **Sorani · Meta CTC** for faster Sorani dictation on the phone. Keep **Hawrami Whisper** for the competition rehearsal. The owner has already completed three offline Hawrami microphone dictations. The next Sorani priority is improving word boundaries and recognition accuracy while preserving response time.
 
 ## Coverage

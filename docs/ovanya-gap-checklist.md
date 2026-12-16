@@ -1,5 +1,7 @@
 # Every Kurdish Voice · Ovanya gap checklist
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 14 December 2026. The owner’s iPhone 17 Pro Max has the signed Debug update. [Seven reviewed replays and a separate regression check](../.scratch/ovanya/issues/04-words.md) missed both timing targets. The [earlier draft snapshot](handoff/Draft-preview.md) retains the six-second rolling display. Earlier accuracy numbers predate the correction layer.
 
 ## Challenge pipeline

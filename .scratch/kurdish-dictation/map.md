@@ -8,7 +8,7 @@ A four-week offline Kurdish dictation pilot on iPhone, with a separate decision 
 
 ## Notes
 
-- The [startup checklist](../../docs/startup-checklist.md) owns confirmed scope and preparation. The [speech engine plan](../../desine.md) owns the existing architecture proposals and organiser FAQ record.
+- The [startup checklist](../../docs/startup-checklist.md) owns confirmed scope and preparation. The [speech engine plan](../../docs/design.md) owns the existing architecture proposals and organiser FAQ record.
 - Local prototype work has started. The [four-week implementation plan](../../docs/implementation-plan.md) tracks the offline pilot.
 - Use the [local tracker conventions](../../docs/agents/issue-tracker.md). Ask one question at a time and check existing decisions before asking again.
 

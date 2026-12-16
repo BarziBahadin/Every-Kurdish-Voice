@@ -2,7 +2,7 @@
 
 "پەیوەندی بە دایکم بکە" (call my mum) → find the contact → ask "پەیوەندی بە دایکم بکەم؟" → on "بەڵێ" / "erê" open `tel:`. iOS then shows its own call prompt too.
 
-Code: [`EveryKurdishVoice/Calling.swift`](../../EveryKurdishVoice/Calling.swift). `CallMatcher` is the pure Kurdish matching; `Calling` reads Contacts and dials.
+Code: [`EveryKurdishVoice/Calling.swift`](../../ios/EveryKurdishVoice/Calling.swift). `CallMatcher` is the pure Kurdish matching; `Calling` reads Contacts and dials.
 
 ## Check
 

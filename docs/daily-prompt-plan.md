@@ -1,5 +1,7 @@
 # Every Kurdish Voice daily prompt plan
 
+> **History.** Kept for reference and may be out of date. Current plan: [roadmap](roadmap.md). All pages: [documentation index](README.md).
+
 **Offline pilot · 12 December 2026 to 8 January 2027.** All dates are Erbil checkpoints. Run all new app and model tests on the owner's physical iPhone only. Earlier Mac measurements remain historical evidence.
 
 [Project plan](implementation-plan.md) · [Week 1 owners and estimates](week-one-plan.md) · [Checklist](startup-checklist.md)
