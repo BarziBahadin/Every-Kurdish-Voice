@@ -33,7 +33,7 @@ An iPhone app that turns Kurdish speech into text on the phone itself. Nothing i
 
 You need a Mac with Xcode 27, an iPhone and your own Apple signing team.
 
-1. **Get the models** (about 1.6 GB, too large for GitHub): TODO: Google Drive link. To check them, run `shasum -a 256 -c CHECKSUMS.txt` inside the downloaded folder.
+1. **Get the models** (about 1.6 GB, too large for GitHub): [Google Drive folder](https://drive.google.com/drive/folders/1u89209gPYvIdlmsh09krjLevxtMxlnyZ). To check them, run `shasum -a 256 -c CHECKSUMS.txt` inside the downloaded folder.
 2. Copy the downloaded `LocalAssets` folder to `ios/EveryKurdishVoice/LocalAssets`.
 3. Open `ios/EveryKurdishVoice.xcodeproj`, choose your signing team and your iPhone, set the build configuration to **Entry**, and press Run.
 4. Copy everything inside the downloaded `Documents` folder into the app's folder on the phone (on the Mac: Finder › your iPhone › Files › Every Kurdish Voice).

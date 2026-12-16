@@ -21,7 +21,7 @@ The owner forwarded it and is sorting out the GitHub access. Each team already h
 
 | They ask for | Us |
 | --- | --- |
-| README: title, team, members, problem, solution, how to run, work steps, results, tools | ✅ All written; the Google Drive link is still a TODO |
+| README: title, team, members, problem, solution, how to run, work steps, results, tools | ✅ All written |
 | Screenshots or a demo link | ✅ `docs/images/` |
 | Data samples | ✅ `samples/`, one clip per dialect |
 | No secrets | ✅ The whole Git history was searched for common key formats; none found |
