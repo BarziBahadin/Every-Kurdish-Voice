@@ -3,9 +3,8 @@
 **Offline Kurdish speech-to-text for iPhone, with a simple voice assistant, built for older speakers.**
 AI Olympiad 2026 · Problem 03: Every Kurdish Voice · Challenge partner: Ovanya
 
-**Team:** TODO: team name
-**Members:** TODO: full names and what each person did
-**Advisers:** TODO: names and why you asked them, or "none"
+**Team:** Visions  
+**Members:** Barzy Bahadin, Barham Khalid
 
 ## Problem
 
@@ -69,7 +68,7 @@ An early version is in [android/](android/README.md). It builds and its 366 logi
 7. **Tried to improve Kurmanji** with 24 hours of Common Voice. It got worse on those speakers (26.1%), so we kept the earlier model. [Details](engine/evals/asr/results/2026-12-16-kurmanji-finetune.md)
 8. **Added simple voice actions,** each confirmed with «بەڵێ», and redesigned the app for older eyes.
 
-AI coding assistants (Claude Code and Codex) were used heavily to write the code, run the tests and write the documents. The owner set the goals, made the product, design and licence decisions, and tested on the iPhone.
+AI coding assistants (Claude Code and Codex) were used heavily to write the code, run the tests and write the documents. Barzy Bahadin set the goals, made the product, design and licence decisions, and tested on the iPhone.
 
 ## Results
 
