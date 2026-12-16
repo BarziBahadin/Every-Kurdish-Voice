@@ -26,7 +26,7 @@ The owner forwarded it and is sorting out the GitHub access. Each team already h
 | Data samples | ✅ `samples/`, one clip per dialect |
 | No secrets | ✅ The whole Git history was searched for common key formats; none found |
 | No file over 100 MB | ✅ Largest in history is 7.6 MB |
-| Big files on Google Drive, linked in the README | ❌ Ready in `.scratch/submission/every-kurdish-voice-models` (1.6 GB, checksums pass); needs uploading |
+| Big files on Google Drive, linked in the README | ✅ Uploaded and listed in the README; the link is open and every model file has the right size |
 
 ## What to declare
 

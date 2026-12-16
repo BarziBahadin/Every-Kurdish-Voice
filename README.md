@@ -57,6 +57,23 @@ cd engine && python3 evals/asr/score.py evals/asr/results/kurmanji-ankara-2026-1
 
 An early version is in [android/](android/README.md). It builds and its 366 logic tests pass, but it hasn't been run on a phone yet.
 
+### Files on Google Drive
+
+[Open the folder](https://drive.google.com/drive/folders/1u89209gPYvIdlmsh09krjLevxtMxlnyZ). These files are too large for GitHub or are needed to build the app.
+
+| File or folder | Size | What it is |
+| --- | ---: | --- |
+| `CHECKSUMS.txt` | under 1 KB | SHA-256 of each model file |
+| `LocalAssets/hawrami-base.bin` | 141 MB | Hawrami model |
+| `LocalAssets/hawrami-sample.wav` | 0.1 MB | Hawrami sample recording |
+| `LocalAssets/whisper.xcframework` | 139 MB | whisper.cpp runtime |
+| `LocalAssets/onnxruntime.xcframework`, `ONNXRuntimeHeaders` | 218 MB | ONNX Runtime |
+| `LocalAssets/sherpa-onnx.xcframework` | 48 MB | sherpa-onnx runtime |
+| `Documents/streaming/` | 69 MB | Live Sorani model, 160 ms (5 files) |
+| `Documents/kurmanji-q5_1.bin` | 181 MB | Kurmanji model |
+| `Documents/southern-q5_1.bin` | 181 MB | Southern Kurdish model |
+| `Documents/OmniASR-CTC/` | 647 MB | Meta OmniASR: Sorani after Stop, and automatic mode |
+
 ## Work steps
 
 1. **Compared open models** for each dialect on public recordings, and chose ones small enough for a phone.
