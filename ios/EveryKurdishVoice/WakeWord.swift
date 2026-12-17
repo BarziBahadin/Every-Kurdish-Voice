@@ -41,7 +41,7 @@ enum WakeWord {
         return word.count >= 5 && forms.contains { distance(Array(word), Array($0)) <= 1 }
     }
 
-    private static func distance(_ a: [Character], _ b: [Character]) -> Int {
+    static func distance(_ a: [Character], _ b: [Character]) -> Int {
         var row = Array(0...b.count)
         for (i, x) in a.enumerated() {
             var previous = row[0]

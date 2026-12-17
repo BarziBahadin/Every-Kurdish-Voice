@@ -1936,14 +1936,14 @@ private final class DictationSession: NSObject, ObservableObject {
     /// Routing order: fixed commands, calling, then reminders, then fixed answers; reminders and fixed answers such as
     /// prayer time skip calling (see `Routing`). Every final transcript is saved to history.
     private func handle(_ said: String, wake: Bool = false, rerouted: Bool = false) async {
-        var text = said
+        var text = SpokenTime.repair(said)  // misheard «بیرم بخەرەوە», «تایمەر» and lengths of time
         answer = ""
         // A call, reminder or command question comes first: its «بەڵێ» must never switch the language instead.
         if let variety = languageSettings.pendingSwitch, !questionOpen {
             if let yes = CallMatcher.answer(text) {
                 languageSettings.answerSwitch(yes: yes)
                 if yes { UserDefaults.standard.set(variety.code, forKey: "interfaceLanguage") }
-                history?.record(text: text)
+                history?.record(text: said)
                 let voice: VoiceVariety = (yes ? variety : languageSettings.current).voice == "kurmanji" ? .kurmanji : .sorani
                 answer = (yes ? Reply.done : Reply.cancelled).text(voice)
                 speak(answer)
@@ -1973,7 +1973,7 @@ private final class DictationSession: NSObject, ObservableObject {
         let asked = callAsked || reminders?.waiting == true
         if let calling, Routing.callingFirst(text, callWaiting: calling.waiting), await calling.receive(text) {
             reminders?.clear()
-            history?.record(text: text, action: .call)
+            history?.record(text: said, action: .call)
             speakThenDial()
             return
         }
@@ -1982,13 +1982,13 @@ private final class DictationSession: NSObject, ObservableObject {
         if let reminders {
             await reminders.receive(text)
             if reminders.waiting || !reminders.message.isEmpty || reminders.draft != nil || reminders.showingList {
-                history?.record(text: text, action: .reminder)
+                history?.record(text: said, action: .reminder)
                 speak(reminders.message)
                 return
             }
         }
         if let reply = QuickAnswer.answer(text) {
-            history?.record(text: text, action: .answer)
+            history?.record(text: said, action: .answer)
             if reply.action == .stop {
                 speakTask?.cancel()
                 stopWakeListening()
@@ -2001,8 +2001,8 @@ private final class DictationSession: NSObject, ObservableObject {
                 speak(failure)
             }
         } else {
-            history?.record(text: text)
-            lastDictation = text
+            history?.record(text: said)
+            lastDictation = said
             if asked || !dropped.isEmpty {  // nothing else understood it either: say the question was dropped
                 answer = dropped.isEmpty ? Phrase.nothingChanged.text(reminders?.dialect ?? .sorani) : dropped
                 speak(answer)
