@@ -49,3 +49,4 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 
 - **2026-12-15** · Owner: forget the submission and its deadline; there is no information on how to submit. Don't ask for the rules again. Work continues on the app and models. The tag `entry-v1` stays.
 - **2026-12-15** · Train Kurmanji on free Kaggle with the open Common Voice 15 copy (no Mozilla account). Owner: "Yes, start it".
+- **2026-12-17** · Voice commands: 100, in code only, all dialects at once, after the button and «برادەر». Only calls, messages and deleting ask «بەڵێ». Unsure → the 3 closest as buttons. The app writes a message, the person taps Send. Permissions asked at first use. A command that keeps being confused is reworded or removed. Owner, in the grilling.

@@ -26,6 +26,12 @@ For the person using the app, and the family member who sets it up. The app's in
 | «بیرخستنەوەکانم چین» (what are my reminders?) | It lists them. |
 | «سەعات چەندە» (what time is it?) | It shows the time. |
 | «گڵۆپەکە داگیرسێنە» (turn on the torch) | The torch turns on at once. |
+| «بە کوڕەکەم بڵێ من باشم» (tell my son I'm fine) | It asks first. Say «بەڵێ», then tap Send yourself. |
+| «تایمەر بۆ ١٠ خولەک دابنێ» (set a timer for 10 minutes) | The iPhone rings after 10 minutes. |
+| «نزیکترین دەرمانخانە لە کوێیە» (where is the nearest pharmacy?) | Apple Maps opens with the search. |
+| «هەموو فەرمانەکان پیشان بدە» (show all commands) | It shows everything you can say. |
+
+There are [100 voice commands](../.scratch/voice-commands/spec.md). You don't have to say them exactly. If the app isn't sure, it shows up to three buttons: tap the one you meant. To take back the last note or list change, say «پاشگەز بەرەوە» (undo). These commands are new and not yet tested with many voices.
 
 It also knows the date, prayer times, the battery level and simple sums. To answer no, say «نەخێر» or tap the No button.
 

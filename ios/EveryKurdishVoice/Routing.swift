@@ -9,6 +9,21 @@ enum Routing {
         let callTarget = CallMatcher.role(in: text) != nil || CallMatcher.number(in: text) != nil || CallMatcher.isHelp(text)
         return callTarget || !QuickAnswer.knows(text)
     }
+
+    /// The 100 fixed commands are asked before calling, reminders and answers, whose loose word checks would take
+    /// some of them («پەیوەندی ڤیدیۆیی…» as a plain call). What the older code understands exactly stays with it:
+    /// the matcher then only offers a guess, or the same request in other words (`canonical`).
+    static func commandsFirst(_ text: String, _ found: CommandResult, waiting: Bool, otherQuestion: Bool = false) -> Bool {
+        if waiting { return true }
+        if ReminderParser.parse(text) != nil || ReminderCommand.parse(text) != nil { return false }
+        // While a call or reminder waits for its answer, only a clear new command gets past it.
+        if otherQuestion { if case .run(let match) = found { return match.spec.canonical == nil } else { return false } }
+        switch found {
+        case .none: return false
+        case .run(let match) where match.spec.canonical == nil: return true
+        case .run, .choose: return !CallMatcher.isCall(text) && !CallMatcher.isHelp(text) && !QuickAnswer.knows(text)
+        }
+    }
 }
 
 /// A wake command heard while the app is busy waits here and runs when it is free.

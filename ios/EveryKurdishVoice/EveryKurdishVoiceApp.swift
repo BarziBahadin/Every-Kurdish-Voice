@@ -51,7 +51,21 @@ struct EveryKurdishVoiceApp: App {
                 .onChange(of: language) { _, code in Self.applyInterfaceLanguage(code) }
                 .preferredColorScheme(appearance.scheme)
                 .highContrast(highContrast)
+                .modifier(TextSizeStep())
         }
+    }
+}
+
+/// «نووسینەکە گەورەتر بکە»: steps added to the iPhone's own text size, in this app only.
+private struct TextSizeStep: ViewModifier {
+    static let key = "textSizeStep"
+    @Environment(\.dynamicTypeSize) private var size
+    @AppStorage(key) private var step = 0
+
+    func body(content: Content) -> some View {
+        let sizes = DynamicTypeSize.allCases
+        let index = (sizes.firstIndex(of: size) ?? 3) + step
+        content.dynamicTypeSize(sizes[min(max(index, 0), sizes.count - 1)])
     }
 }
 
@@ -89,11 +103,16 @@ private enum AppObjects {
     static let reminders = Reminders()
     static let calling = Calling()
     static let history = History()
+    static let commands: VoiceCommands = {
+        let matcher = CommandMatcher(specs: VoiceCommandCatalog.all)
+        return VoiceCommands(match: { matcher.match($0) }, contacts: { await calling.contacts() })
+    }()
     static let dictation: DictationSession = {
         let session = DictationSession()
         session.reminders = reminders
         session.calling = calling
         session.history = history
+        session.commands = commands
         return session
     }()
 }
@@ -103,8 +122,16 @@ private struct DictationView: View {
     @StateObject private var reminders = AppObjects.reminders
     @StateObject private var calling = AppObjects.calling
     @StateObject private var history = AppObjects.history
+    @StateObject private var commands = AppObjects.commands
     @StateObject private var family = FamilyPhotos()
     @State private var showHistory = false
+    @State private var showPhotos = false
+    @State private var showDialPad = false
+    @State private var showCommands = false
+    @State private var sharing: SharedText?
+    @State private var findingPhone = false
+    @AppStorage("appearance") private var appearance = Appearance.system
+    @AppStorage(TextSizeStep.key) private var textStep = 0
     @State private var showFamily = false  // Debug screenshots only
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.strongContrast) private var strongContrast
@@ -186,6 +213,20 @@ private struct DictationView: View {
                 ReminderEditor(reminders: reminders, item: item)
             }
             .sheet(isPresented: $showHistory) { HistoryList(history: history) }
+            .sheet(isPresented: $showPhotos) {
+                FamilyPhotosScreen(people: family.members.map { ($0.id, $0.person.name, $0.photo.map(Image.init(uiImage:))) })
+            }
+            .sheet(isPresented: $showDialPad) { DialPadScreen() }
+            .sheet(isPresented: $showCommands) { CommandListScreen() }
+            .sheet(item: $sharing) { ShareScreen(text: $0.text) }
+            .fullScreenCover(item: $commands.camera) { CommandCamera(use: $0) }
+            .alert(Text(verbatim: "مۆبایلەکەت لێرەیە"), isPresented: $findingPhone) {
+                Button { FindPhoneSound.stop() } label: { Text(verbatim: "بیوەستێنە") }
+            }
+            // A command can ask for a screen while its words are still being written down: wait for that to end.
+            .onChange(of: dictation.isBusy ? nil : dictation.appAction) { _, action in
+                if let action { dictation.appAction = nil; perform(action) }
+            }
             .sheet(isPresented: $showFamily) { NavigationStack { FamilySetupView(calling: calling) } }
             .sheet(isPresented: $showSettings, onDismiss: runAfterSettings) {
                 SetupView(dictation: dictation, reminders: reminders, firstLaunch: false, afterSettings: $afterSettings)
@@ -308,6 +349,7 @@ private struct DictationView: View {
                 dictation.transcribeSample("hawrami-sample")
             }
             if arguments.contains("--route-test") { Task { await dictation.checkRouting() } }
+            if arguments.contains("--command-test") { Task { await dictation.checkCommands() } }
             if arguments.contains("--stop-check"), #available(iOS 18.0, *) { Task { await dictation.checkStop() } }
             if arguments.contains("--speak-test") { Task { await Speaker.phoneTest() } }
             if arguments.contains("--show-history") { showHistory = true }
@@ -332,6 +374,31 @@ private struct DictationView: View {
         afterSettings = nil
     }
 
+    /// What only the screen can do for a spoken command.
+    private func perform(_ action: VoiceCommands.AppAction) {
+        switch action {
+        case .familyPhotos: showPhotos = true
+        case .history: showHistory = true
+        case .biggerText: textStep = min(textStep + 1, 8)
+        case .smallerText: textStep = max(textStep - 1, -4)
+        case .darkScreen: appearance = .dark
+        case .lightScreen: appearance = .light
+        case .copy(let text): UIPasteboard.general.string = text
+        case .share(let text): sharing = SharedText(text: text)
+        case .listenAgain:
+            guard !dictation.isRecording else { return }
+            Chime.start { dictation.startRecording() }
+        case .changeDialect: showSettings = true
+        case .todayReminders: reminders.clear(); reminders.showingList = true
+        case .dialPad: showDialPad = true
+        case .commandList: showCommands = true
+        case .findPhone:
+            dictation.stopWakeListening()
+            FindPhoneSound.play()
+            findingPhone = true
+        }
+    }
+
     private var home: some View {
         let people: [HomeContent<AnyView>.Person] = family.members.map {
             .init(id: $0.id, name: $0.person.name, photo: $0.photo.map(Image.init(uiImage:)))
@@ -348,9 +415,10 @@ private struct DictationView: View {
             call: { person in
                 guard let member = family.members.first(where: { $0.id == person.id }) else { return }
                 reminders.clear()
+                dictation.dropCommand()
                 calling.confirm(member.person)
             },
-            help: { reminders.clear(); calling.askForHelp() },
+            help: { reminders.clear(); dictation.dropCommand(); calling.askForHelp() },
             askForFamily: { Task { await family.askAccess(book: calling.book) } },
             openReminders: { reminders.clear(); reminders.showingList = true },
             openHistory: { showHistory = true },
@@ -360,7 +428,7 @@ private struct DictationView: View {
     private var homeState: HomeCard.State {
         HomeCard.State(recording: dictation.isRecording, busy: dictation.isBusy, callMessage: calling.message,
                        callConfirming: calling.confirming, callChoosing: !calling.choices.isEmpty,
-                       reminderMessage: reminders.message, reminderWaiting: reminders.waiting,
+                       reminderMessage: reminders.message, reminderWaiting: reminders.waiting || commands.waiting,
                        answer: dictation.answer, error: dictation.errorMessage)
     }
 
@@ -445,7 +513,30 @@ private struct DictationView: View {
 
     private var answerReply: some View {
         CalmMessageCard(message: Text(verbatim: dictation.answer),
-                        arabic: KurdishType.isArabicScript(dictation.answer)) { EmptyView() }
+                        arabic: KurdishType.isArabicScript(dictation.answer)) {
+            if commands.waiting && !dictation.isBusy {
+                VStack(spacing: 12) {
+                    if commands.confirming {
+                        commandButton("بەڵێ", prominent: true) { dictation.answerCommand("بەڵێ") }
+                        commandButton("نەخێر") { dictation.answerCommand("نەخێر") }
+                    }
+                    ForEach(commands.choices.indices, id: \.self) { i in
+                        let choice = commands.choices[i]
+                        commandButton(choice.spec.title) { dictation.pickCommand(choice) }
+                    }
+                    ForEach(commands.people, id: \.phone) { person in
+                        commandButton(person.name) { dictation.pickPerson(person) }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func commandButton(_ title: String, prominent: Bool = false, action: @escaping () -> Void) -> some View {
+        let button = Button(action: action) {
+            Text.said(title, .title3, .semibold).frame(maxWidth: .infinity, minHeight: 56)
+        }
+        if prominent { button.buttonStyle(.borderedProminent).tint(.brandFill) } else { button.buttonStyle(.bordered) }
     }
 
     private var reminderReply: some View {
@@ -466,7 +557,7 @@ private struct DictationView: View {
 
     private var controls: some View {
         RecordBar(recording: dictation.isRecording, level: { dictation.recorder?.level ?? 0 },
-                  title: Text(dictation.isRecording ? "Stop" : reminders.confirming || calling.confirming ? "Say yes or no" : reminders.waiting || calling.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak"),
+                  title: Text(dictation.isRecording ? "Stop" : reminders.confirming || calling.confirming || commands.confirming ? "Say yes or no" : reminders.waiting || calling.waiting || commands.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak"),
                   action: {
                       if dictation.isRecording {
                           dictation.stopRecording()
@@ -474,8 +565,8 @@ private struct DictationView: View {
                           Chime.start { dictation.startRecording() }
                       }
                   }) {
-            if (reminders.waiting || calling.waiting) && !dictation.isRecording && !dictation.isBusy {
-                Text(reminders.confirming || calling.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
+            if (reminders.waiting || calling.waiting || commands.waiting) && !dictation.isRecording && !dictation.isBusy {
+                Text(reminders.confirming || calling.confirming || commands.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
                     .kurdish(.body)
                     .secondaryText()
                     .multilineTextAlignment(.center)
@@ -752,6 +843,7 @@ private struct SetupView: View {
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("highContrast") private var highContrast = false
     @AppStorage(Calling.whatsAppKey) private var allowWhatsApp = false
+    @State private var homeNote = ""  // the result of «شوێنی ماڵەوە لەبیر بکە»
     @AppStorage("profileAsked") private var profileAsked = false
     /// Sorani until the family member picks another variety here.
     @State private var variety = LanguageSettings().current
@@ -804,6 +896,13 @@ private struct SetupView: View {
                     }
                     if !firstLaunch {
                         Toggle("WhatsApp calls", isOn: $allowWhatsApp)
+                        if AppObjects.commands.knowsHome || !homeNote.isEmpty {
+                            Button { _ = AppObjects.commands.forgetHome(); homeNote = AppObjects.commands.message } label: {
+                                Text(verbatim: homeNote.isEmpty ? "شوێنی ماڵەوە لەبیر بکە" : homeNote)
+                                    .kurdish(.body, arabic: true).frame(minHeight: 60)
+                            }
+                            .disabled(!AppObjects.commands.knowsHome)
+                        }
                     }
                 } footer: {
                     Text("Link each family word to a contact, so «call my son» never guesses.")
@@ -1339,6 +1438,11 @@ private final class DictationSession: NSObject, ObservableObject {
     weak var reminders: Reminders?
     weak var calling: Calling?
     weak var history: History?
+    weak var commands: VoiceCommands?
+    /// A spoken command only the screen can carry out (`DictationView.perform`).
+    @Published var appAction: VoiceCommands.AppAction?
+    /// The last sentence that was plain dictation: what «کۆپی بکە» and «بینێرە» are about.
+    private var lastDictation = ""
     /// A fixed Kurdish answer (time, date, battery) to the last request.
     @Published private(set) var answer = ""
     private let recognizer = LocalRecognizer()
@@ -1514,7 +1618,7 @@ private final class DictationSession: NSObject, ObservableObject {
     private func runPendingWake() {
         guard !isRecording, !isBusy, let next = pendingWake.take() else { return }
         // A question asked meanwhile is newer than the held command: the command must not replace it.
-        guard calling?.waiting != true, reminders?.waiting != true else { return }
+        guard !questionOpen else { return }
         Task { await wake(next.command, heard: next.heard) }
     }
 
@@ -1522,7 +1626,14 @@ private final class DictationSession: NSObject, ObservableObject {
     func cancelQuestions() {
         reminders?.clear()
         calling?.clear()
+        dropCommand()
         languageSettings.dropSwitch()
+    }
+
+    /// Takes an unanswered command question off the screen.
+    func dropCommand() {
+        if commands?.waiting == true { answer = "" }
+        commands?.clear()  // also stops a message still being prepared
     }
 
     /// Settings changed the language: forget the session's dialect count and any waiting switch question.
@@ -1671,7 +1782,7 @@ private final class DictationSession: NSObject, ObservableObject {
             return
         }
 #endif
-        if isTranscribing && (reminders?.waiting == true || calling?.waiting == true) { reset() }
+        if isTranscribing && questionOpen { reset() }
         guard let recorder else { return }
         recorder.cancel()
         finishRecording(at: recorder.url, error: CancellationError())
@@ -1760,12 +1871,75 @@ private final class DictationSession: NSObject, ObservableObject {
         }
     }
 
-    /// Routing order: calling, then reminders, then fixed answers; reminders and fixed answers such as
+    /// The answer buttons of a command question do the same as saying it.
+    func answerCommand(_ word: String) {
+        tapped { commands, context in await commands.receive(word, context: context) }
+    }
+
+    func pickCommand(_ match: CommandMatch) {
+        tapped { commands, context in await commands.pick(match, context: context) }
+    }
+
+    func pickPerson(_ person: Person) {
+        tapped { commands, context in await commands.pick(person, context: context) }
+    }
+
+    /// Runs like a recording being written down: the Speak button waits, and Cancel stops it.
+    private func tapped(_ work: @escaping @MainActor (VoiceCommands, VoiceCommands.Context) async -> VoiceCommands.Outcome) {
+        guard let commands, !isBusy, !isRecording else { return }
+        isTranscribing = true
+        transcriptionTask = Task {
+            defer { if !Task.isCancelled { isTranscribing = false } }
+            let context = await commandContext()
+            guard !Task.isCancelled else { return }
+            guard commands.waiting else { answer = ""; return }  // older than 60 s
+            let outcome = await work(commands, context)
+            guard !Task.isCancelled else { return }
+            // A choice with a `canonical` sentence belongs to the older code.
+            if let sentence = finish(outcome) { await handle(sentence, rerouted: true) }
+        }
+    }
+
+    /// A call, reminder or command is waiting for its answer.
+    private var questionOpen: Bool { otherQuestionOpen || commands?.waiting == true }
+    private var otherQuestionOpen: Bool { calling?.waiting == true || reminders?.waiting == true }
+
+    private func commandContext() async -> VoiceCommands.Context {
+        await reminders?.refresh()
+        return .init(book: calling?.book ?? FamilyBook(), transcript: lastDictation, lastDialled: calling?.lastDialled,
+                     reminders: reminders?.items ?? [],
+                     whatsAppAllowed: UserDefaults.standard.bool(forKey: Calling.whatsAppKey))
+    }
+
+    /// Shows and says the result. Returns the sentence the older code should handle instead, if any.
+    private func finish(_ outcome: VoiceCommands.Outcome) -> String? {
+        if case .reroute(let sentence) = outcome { return sentence }
+        if outcome == .cancelled { return nil }  // Cancel or a newer sentence: nothing to say
+        if case .call(let person) = outcome, let calling {
+            calling.confirmed(person)
+            speakThenDial()
+            return nil
+        }
+        answer = commands?.message ?? ""
+        speak(answer)
+        guard case .app(let action) = outcome else { return nil }
+        guard action == .listenAgain || action == .findPhone else { appAction = action; return nil }
+        // These use the sound: the reply first. A newer recording or reply drops them.
+        let speech = speakTask
+        Task {
+            await speech?.value
+            if speech?.isCancelled != true, !isRecording { appAction = action }
+        }
+        return nil
+    }
+
+    /// Routing order: fixed commands, calling, then reminders, then fixed answers; reminders and fixed answers such as
     /// prayer time skip calling (see `Routing`). Every final transcript is saved to history.
-    private func handle(_ text: String, wake: Bool = false) async {
+    private func handle(_ said: String, wake: Bool = false, rerouted: Bool = false) async {
+        var text = said
         answer = ""
-        // A call or reminder question comes first: its «بەڵێ» must never switch the language instead.
-        if let variety = languageSettings.pendingSwitch, calling?.waiting != true, reminders?.waiting != true {
+        // A call, reminder or command question comes first: its «بەڵێ» must never switch the language instead.
+        if let variety = languageSettings.pendingSwitch, !questionOpen {
             if let yes = CallMatcher.answer(text) {
                 languageSettings.answerSwitch(yes: yes)
                 if yes { UserDefaults.standard.set(variety.code, forKey: "interfaceLanguage") }
@@ -1777,6 +1951,23 @@ private final class DictationSession: NSObject, ObservableObject {
             }
             languageSettings.dropSwitch()  // another request instead of yes or no
         }
+        var commandDropped = ""
+        if !rerouted, let commands,
+           Routing.commandsFirst(text, commands.find(text), waiting: commands.waiting, otherQuestion: otherQuestionOpen) {
+            calling?.clear()
+            calling?.message = ""
+            reminders?.clear()
+            let outcome = await commands.receive(text, context: commandContext())
+            guard !Task.isCancelled else { return }
+            if outcome == .notMine {
+                commandDropped = commands.message
+            } else if let sentence = finish(outcome) {
+                text = sentence
+            } else {
+                history?.record(text: said, action: .answer)
+                return
+            }
+        }
         // A yes/no question gets a reply that isn't yes or no: it is dropped and the sentence routed anew.
         let callAsked = calling?.waiting == true
         let asked = callAsked || reminders?.waiting == true
@@ -1786,7 +1977,7 @@ private final class DictationSession: NSObject, ObservableObject {
             speakThenDial()
             return
         }
-        let dropped = callAsked ? calling?.message ?? "" : ""
+        let dropped = callAsked ? calling?.message ?? "" : commandDropped
         calling?.message = ""
         if let reminders {
             await reminders.receive(text)
@@ -1811,7 +2002,8 @@ private final class DictationSession: NSObject, ObservableObject {
             }
         } else {
             history?.record(text: text)
-            if asked {  // nothing else understood it either: say the question was dropped
+            lastDictation = text
+            if asked || !dropped.isEmpty {  // nothing else understood it either: say the question was dropped
                 answer = dropped.isEmpty ? Phrase.nothingChanged.text(reminders?.dialect ?? .sorani) : dropped
                 speak(answer)
             }
@@ -1823,7 +2015,7 @@ private final class DictationSession: NSObject, ObservableObject {
     /// After two sentences in another dialect, asks once, in that dialect, whether to switch (`LanguageSettings`).
     /// Only when detection chose the model, and when Settings → "Switch to the speaker's dialect" is on.
     private func askLanguageSwitch(_ heard: KurdishVariety?) {
-        guard model == .automatic || model == .soraniLive, calling?.waiting != true, reminders?.waiting != true,
+        guard model == .automatic || model == .soraniLive, !questionOpen,
               UserDefaults.standard.object(forKey: "followSpeakerDialect") as? Bool ?? true,
               case .ask(let variety) = languageSettings.heard(heard)
         else { return }
@@ -2122,6 +2314,39 @@ private final class DictationSession: NSObject, ObservableObject {
             await speakTask?.value
         }
         print("EKV_ROUTE_DONE historyCount=\(history?.entries.count ?? -1)")
+    }
+
+    /// Every fixed command through the real matcher on the phone, with its time; then the harmless ones for real.
+    /// Opens no app, asks no permission, and takes its test note back.
+    func checkCommands() async {
+        guard let commands else { return }
+        // Locked, the undo below is refused and the test note would stay.
+        guard UIApplication.shared.applicationState == .active else { print("EKV_COMMAND_LOCKED unlock the phone"); return }
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer { UIApplication.shared.isIdleTimerDisabled = false }
+        history = nil
+        var right = 0, worst = Duration.zero
+        for spec in VoiceCommandCatalog.all where spec.id != nil {
+            let start = ContinuousClock.now
+            let found = commands.find(spec.title)
+            worst = max(worst, ContinuousClock.now - start)
+            if case .run(let match) = found, match.spec.id == spec.id { right += 1 } else { print("EKV_COMMAND_MISS \(spec.title)") }
+        }
+        print("EKV_COMMAND_MATCH right=\(right)/\(VoiceCommandID.allCases.count) slowest=\(worst)")
+        for id in [VoiceCommandID.isCharging, .isOnline, .freeSpace, .tomorrow, .untilNewroz, .month, .nextPrayer, .timeLeft, .emergencyNumbers] {
+            guard let spec = VoiceCommandCatalog.all.first(where: { $0.id == id }) else { continue }
+            await handle(spec.title)
+            print("EKV_COMMAND_RUN \(id.rawValue) said=\(spec.title) reply=\(answer)")
+            speakTask?.cancel()
+        }
+        for text in ["تێبینی بنووسە تاقیکردنەوە", "پاشگەز بەرەوە", "بەڵێ", "بە کوڕەکەم بڵێ من باشم", "نەخێر"] {
+            await handle(text)
+            print("EKV_COMMAND_TALK said=\(text) asking=\(commands.confirming) choices=\(commands.choices.map(\.spec.title)) people=\(commands.people.count) replied=\(!answer.isEmpty)")
+            speakTask?.cancel()
+        }
+        cancelQuestions()
+        reset()
+        print("EKV_COMMAND_DONE")
     }
 
     func checkRecovery() async {

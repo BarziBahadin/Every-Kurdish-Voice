@@ -37,6 +37,12 @@
 		E1000000000000000000CC09 /* DesignA.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC0A /* DesignA.swift */; };
 		E1000000000000000000AA05 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA06 /* History.swift */; };
 		E1000000000000000000AA07 /* Assistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA08 /* Assistant.swift */; };
+		E5C0000000000000000000A0 /* CommandMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C0000000000000000000B0 /* CommandMatcher.swift */; };
+		E5C0000000000000000000A1 /* VoiceCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C0000000000000000000B1 /* VoiceCommand.swift */; };
+		E5C0000000000000000000A2 /* VoiceCommandCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C0000000000000000000B2 /* VoiceCommandCatalog.swift */; };
+		E5C0000000000000000000A3 /* VoiceCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C0000000000000000000B3 /* VoiceCommands.swift */; };
+		E5C0000000000000000000A4 /* VoiceCommandScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C0000000000000000000B4 /* VoiceCommandScreens.swift */; };
+		E5C0000000000000000000A5 /* CommandListScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C0000000000000000000B5 /* CommandListScreen.swift */; };
 		E1000000000000000000AA09 /* WakeWord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0A /* WakeWord.swift */; };
 		E1000000000000000000AA30 /* DialectDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA31 /* DialectDetector.swift */; };
 		E1000000000000000000AA0B /* ListenIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0C /* ListenIntent.swift */; };
@@ -83,6 +89,12 @@
 
 /* Begin PBXFileReference section */
 		E1000000000000000000AA10 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
+		E5C0000000000000000000B0 /* CommandMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandMatcher.swift; sourceTree = "<group>"; };
+		E5C0000000000000000000B1 /* VoiceCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCommand.swift; sourceTree = "<group>"; };
+		E5C0000000000000000000B2 /* VoiceCommandCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCommandCatalog.swift; sourceTree = "<group>"; };
+		E5C0000000000000000000B3 /* VoiceCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCommands.swift; sourceTree = "<group>"; };
+		E5C0000000000000000000B4 /* VoiceCommandScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCommandScreens.swift; sourceTree = "<group>"; };
+		E5C0000000000000000000B5 /* CommandListScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandListScreen.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0A /* WakeWord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeWord.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA31 /* DialectDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialectDetector.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA0C /* ListenIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenIntent.swift; sourceTree = "<group>"; };
@@ -201,6 +213,12 @@
 				E1000000000000000000AA21 /* Routing.swift */,
 				E1000000000000000000AA0E /* WakeListener.swift */,
 				E1000000000000000000AA0C /* ListenIntent.swift */,
+				E5C0000000000000000000B0 /* CommandMatcher.swift */,
+				E5C0000000000000000000B1 /* VoiceCommand.swift */,
+				E5C0000000000000000000B2 /* VoiceCommandCatalog.swift */,
+				E5C0000000000000000000B3 /* VoiceCommands.swift */,
+				E5C0000000000000000000B4 /* VoiceCommandScreens.swift */,
+				E5C0000000000000000000B5 /* CommandListScreen.swift */,
 				E1000000000000000000AA0A /* WakeWord.swift */,
 				E1000000000000000000AA31 /* DialectDetector.swift */,
 				E10000000000000000000011 /* HawramiTranscriber.swift */,
@@ -378,6 +396,12 @@
 				E1000000000000000000AA20 /* Routing.swift in Sources */,
 				E1000000000000000000AA0D /* WakeListener.swift in Sources */,
 				E1000000000000000000AA0B /* ListenIntent.swift in Sources */,
+				E5C0000000000000000000A0 /* CommandMatcher.swift in Sources */,
+				E5C0000000000000000000A1 /* VoiceCommand.swift in Sources */,
+				E5C0000000000000000000A2 /* VoiceCommandCatalog.swift in Sources */,
+				E5C0000000000000000000A3 /* VoiceCommands.swift in Sources */,
+				E5C0000000000000000000A4 /* VoiceCommandScreens.swift in Sources */,
+				E5C0000000000000000000A5 /* CommandListScreen.swift in Sources */,
 				E1000000000000000000AA09 /* WakeWord.swift in Sources */,
 				E1000000000000000000AA30 /* DialectDetector.swift in Sources */,
 				E10000000000000000000012 /* HawramiTranscriber.swift in Sources */,

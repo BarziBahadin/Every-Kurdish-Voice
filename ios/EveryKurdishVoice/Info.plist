@@ -4,6 +4,14 @@
 <dict>
     <key>NSSupportsLiveActivities</key>
     <true/>
+    <key>NSCameraUsageDescription</key>
+    <string>بۆ وێنەگرتن و گەورەکردنی شتەکان.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>بۆ هەڵگرتنی ئەو وێنانەی دەیانگریت.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>بۆ قیبلە، ڕێگای ماڵەوە و ناردنی شوێنەکەت کاتێک داوای دەکەیت.</string>
+    <key>NSAlarmKitUsageDescription</key>
+    <string>بۆ تایمەر و هەستاندنت لە کاتی خۆیدا.</string>
     <key>NSContactsUsageDescription</key>
     <string>بۆ ئەوەی کاتێک دەڵێیت «پەیوەندی بە دایکم بکە» کەسەکە بدۆزمەوە.</string>
     <key>UIBackgroundModes</key>

@@ -423,16 +423,35 @@ final class Calling: ObservableObject {
         outgoing = person
     }
 
+    /// A call already confirmed with «بەڵێ» elsewhere («دووبارە پەیوەندی بکەرەوە»). `placeCall` dials it after the reply.
+    func confirmed(_ person: Person) {
+        clear()
+        viaWhatsApp = false
+        message = "پەیوەندی دەکەم بە \(person.name)"
+        dial(person)
+    }
+
+    /// Western digits and a leading +, without spaces or dashes.
+    static func dialable(_ phone: String) -> String {
+        String(phone.compactMap { $0 == "+" ? "+" : $0.wholeNumberValue.map { Character(String($0)) } })
+    }
+
+    /// With the country code and no +, as WhatsApp links want it.
+    /// shortcut: a number starting with one 0 is taken as Iraqi (+964); other countries need + or 00 in Contacts.
+    static func international(_ digits: String) -> String {
+        if digits.hasPrefix("+") { return String(digits.dropFirst()) }
+        if digits.hasPrefix("00") { return String(digits.dropFirst(2)) }
+        return digits.hasPrefix("0") ? "964" + digits.dropFirst() : digits
+    }
+
     /// Dials the confirmed call. Called after the reply was spoken, so the call doesn't cut it off.
     /// `failed` gets a reply to say aloud when WhatsApp won't open.
     func placeCall(failed: @escaping @MainActor (String) -> Void = { _ in }) {
         guard let person = outgoing else { return }
         outgoing = nil
-        let digits = String(person.phone.compactMap { $0 == "+" ? "+" : $0.wholeNumberValue.map { Character(String($0)) } })
+        let digits = Self.dialable(person.phone)
         // WhatsApp has no public "start a call" link: open the chat, where the call button is one tap.
-        // shortcut: a number starting with 0 is taken as Iraqi (+964); other countries need the + in Contacts.
-        let international = digits.hasPrefix("+") ? String(digits.dropFirst()) : digits.hasPrefix("0") ? "964" + digits.dropFirst() : digits
-        if viaWhatsApp, let chat = URL(string: "whatsapp://send?phone=\(international)") {
+        if viaWhatsApp, let chat = URL(string: "whatsapp://send?phone=\(Self.international(digits))") {
             // The user agreed to WhatsApp, not to a phone call: if it won't open, say so and stop.
             opener(chat) { [weak self] opened in
                 guard !opened, let self else { return }
