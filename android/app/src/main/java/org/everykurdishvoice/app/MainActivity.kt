@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -16,6 +15,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -146,13 +147,14 @@ class MainActivity : ComponentActivity() {
                     Screen.COMMANDS -> CommandListScreen(home)
                     Screen.PHOTOS -> {
                         val book by container.family.book.collectAsStateWithLifecycle()
-                        FamilyPhotosScreen(book.callList(), { container.contacts.photo(it.phone) }, home)
+                        val allowed by produceState(granted(Manifest.permission.READ_CONTACTS)) { value = container.permissions.ask(Manifest.permission.READ_CONTACTS) }
+                        key(allowed) { FamilyPhotosScreen(book.callList(), { container.contacts.photo(it.phone) }, home) }
                     }
                     Screen.DIAL_PAD -> DialPadScreen(
                         // Codes such as *123# go to the phone's own dial pad: the app dials numbers only.
                         onCall = { number ->
                             if (number.all(Char::isDigit)) viewModel.call(Person(number, number))
-                            else startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
+                            else container.dialer.openPad(number)
                         },
                         onBack = home,
                     )

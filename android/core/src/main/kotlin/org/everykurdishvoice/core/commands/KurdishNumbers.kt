@@ -61,7 +61,7 @@ object KurdishNumbers {
     /** «نان و شیر» → two things. */
     fun parts(text: String): List<String> {
         val parts = mutableListOf<MutableList<String>>(mutableListOf())
-        for (word in text.replace("،", " و ").replace(",", " و ").split(Regex("(?U)\\s+")).filter { it.isNotEmpty() }) {
+        for (word in text.replace("،", " و ").replace(",", " و ").split(Regex("[\\s\\p{Z}]+")).filter { it.isNotEmpty() }) {
             if (word == "و" || word == "û") parts += mutableListOf<String>() else parts.last() += word
         }
         return parts.filter { it.isNotEmpty() }.map { it.joinToString(" ") }

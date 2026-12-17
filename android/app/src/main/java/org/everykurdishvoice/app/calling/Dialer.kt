@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.telecom.TelecomManager
+import android.util.Log
 import org.everykurdishvoice.core.calling.Dial
 import org.everykurdishvoice.core.calling.PhoneNumber
 
@@ -23,9 +24,18 @@ class Dialer(private val context: Context) {
         if (context.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
             context.getSystemService(TelecomManager::class.java).placeCall(uri, Bundle())
         } else {
-            context.startActivity(Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            openPad(dial.number)
         }
         return true
+    }
+
+    /** The phone's own dial pad with [number] typed in; nothing is called. */
+    fun openPad(number: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: ActivityNotFoundException) {
+            Log.w("Dialer", "This device has no phone app", e)
+        }
     }
 
     /**

@@ -339,7 +339,7 @@ internal class CommandAnswers(
 
     /** Without the small words around it: «بۆ هەولێر» → «هەولێر». */
     private fun trimmed(text: String, small: Set<String> = VoiceCommands.FILLER) =
-        text.split(Regex("(?U)\\s+")).filter { it.isNotEmpty() }.dropWhile { it.lowercase() in small }.dropLastWhile { it.lowercase() in small }.joinToString(" ")
+        text.split(Regex("[\\s\\p{Z}]+")).filter { it.isNotEmpty() }.dropWhile { it.lowercase() in small }.dropLastWhile { it.lowercase() in small }.joinToString(" ")
 
     // The local file
 

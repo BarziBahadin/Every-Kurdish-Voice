@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -13,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.everykurdishvoice.app.Locales
@@ -24,6 +26,7 @@ import org.everykurdishvoice.app.speech.RecognizerStream
 import org.everykurdishvoice.core.answers.Action
 import org.everykurdishvoice.core.wake.WakeGate
 import org.everykurdishvoice.core.wake.WakeWord
+import java.io.IOException
 
 /**
  * Listens for «برادەر» with the screen locked. A foreground service with a visible notification, as Android
@@ -41,10 +44,27 @@ class WakeService : LifecycleService() {
             stopSelf()
             return START_NOT_STICKY
         }
-        ServiceCompat.startForeground(this, Notifications.WAKE_ID, notification(null), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        try {
+            ServiceCompat.startForeground(this, Notifications.WAKE_ID, notification(null), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        } catch (e: RuntimeException) {
+            // Android restarted the service in the background, where it may not use the microphone: it starts again with the app.
+            Log.w("WakeService", "Not started", e)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (loop == null) loop = lifecycleScope.launch {
             // Pause whenever the screen is using the microphone.
-            container.micBusy.collectLatest { busy -> if (!busy) listen() }
+            container.micBusy.collectLatest { busy ->
+                while (!busy) {
+                    try {
+                        listen()
+                        break
+                    } catch (e: IOException) {
+                        Log.w("WakeService", "Microphone stopped", e) // another app took it: try again
+                        delay(2_000)
+                    }
+                }
+            }
         }
         return START_STICKY
     }
@@ -98,13 +118,15 @@ class WakeService : LifecycleService() {
         }
     }
 
-    private fun notification(detail: String?) = NotificationCompat.Builder(this, Notifications.WAKE_CHANNEL)
+    /** What was said and answered shows only on an unlocked phone; the lock screen shows that the app listens. */
+    private fun notification(detail: String?): android.app.Notification = NotificationCompat.Builder(this, Notifications.WAKE_CHANNEL)
         .setSmallIcon(R.drawable.ic_stat_listen)
         .setContentTitle(getString(R.string.wake_title))
         .setContentText(detail ?: getString(R.string.wake_text))
         .setStyle(NotificationCompat.BigTextStyle().bigText(detail ?: getString(R.string.wake_text)))
         .setOngoing(true)
-        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        .setVisibility(if (detail == null) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
+        .setPublicVersion(if (detail == null) null else notification(null))
         .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
         .build()
 

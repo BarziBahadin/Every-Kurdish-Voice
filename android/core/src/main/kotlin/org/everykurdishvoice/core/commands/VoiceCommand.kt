@@ -42,7 +42,7 @@ enum class CommandId {
     // 88–91 more apps
     OpenTelegram, OpenSnapchat, SearchGoogle, SearchYouTube,
     // 92–100 more help with the phone
-    Magnify, FindPhone, DialPad, EmergencyNumbers, ListenAgain, ChangeDialect, Dollars, ShowCommands, Undo,    ;
+    Magnify, FindPhone, DialPad, EmergencyNumbers, ListenAgain, ChangeDialect, Dollars, ShowCommands, Undo;
 
     /** The iOS name: "openWhatsApp". */
     val key get() = name.replaceFirstChar { it.lowercaseChar() }

@@ -43,6 +43,7 @@ import java.io.File
  */
 class AppContainer(context: Context) {
     private val app = context.applicationContext
+    private val settings = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val streamingDir = File(app.filesDir, "streaming")
@@ -51,10 +52,10 @@ class AppContainer(context: Context) {
     val microphone = Microphone()
     /** One microphone user at a time: the wake service pauses while the screen is listening. */
     val micBusy = MutableStateFlow(false)
-    val wakeEnabled = MutableStateFlow(app.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("wake", false))
+    val wakeEnabled = MutableStateFlow(settings.getBoolean("wake", false))
 
     fun setWakeEnabled(on: Boolean) {
-        app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putBoolean("wake", on).apply()
+        settings.edit().putBoolean("wake", on).apply()
         wakeEnabled.value = on
     }
 
@@ -74,7 +75,6 @@ class AppContainer(context: Context) {
     val history = HistoryRepository(HistoryLog(File(app.filesDir, "history.json")))
     val reminderStore = AlarmReminderStore(app, File(app.filesDir, "reminders.json"))
 
-    private val settings = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
     /** Off by default, as on iOS: WhatsApp goes online, so the family decides. */
     val whatsAppAllowed = MutableStateFlow(settings.getBoolean("whatsapp", false))
 

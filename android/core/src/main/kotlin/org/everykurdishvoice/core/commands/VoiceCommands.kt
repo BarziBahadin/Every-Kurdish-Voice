@@ -542,6 +542,7 @@ class VoiceCommands(
             NearPharmacy, NearHospital, NearMosque, NearShop, NearPetrol, NearBakery, NearBank, NearDoctor, NearRestaurant, NearPark,
             WhereAmI, GoTo, GoHome, FamilyPhotos, ShowHistory, DialPad, ChangeDialect, ShowCommands, Today,
             ShowNotes, ShowList, ShowPressure, ShowSugar, DeleteNote,
+            ListenAgain, // not on iOS: Android gives the microphone button only to an app on screen
         )
     }
 }

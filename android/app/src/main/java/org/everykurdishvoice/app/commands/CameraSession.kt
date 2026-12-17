@@ -47,6 +47,7 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
 
     // Only touched on [handler].
     private var closed = false
+    private var opening = false
     private var camera: CameraDevice? = null
     private var session: CameraCaptureSession? = null
     private var preview: Surface? = null
@@ -72,14 +73,20 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
             val bytes = reader.acquireNextImage()?.use { image -> image.planes[0].buffer.let { ByteArray(it.remaining()).also(it::get) } }
             if (bytes != null) scope.launch(Dispatchers.IO) { save(bytes) }
         }, handler)
+        opening = true
         manager.openCamera(id, object : CameraDevice.StateCallback() {
             override fun onOpened(device: CameraDevice) {
-                if (closed) return device.close()
+                opening = false
+                if (closed) { // the screen went away meanwhile
+                    device.close()
+                    thread.quitSafely()
+                    return
+                }
                 camera = device
                 attempt { connect(device, listOf(preview, photos.surface)) }
             }
-            override fun onDisconnected(device: CameraDevice) { device.close(); broken() }
-            override fun onError(device: CameraDevice, error: Int) { device.close(); broken() }
+            override fun onDisconnected(device: CameraDevice) = lost(device)
+            override fun onError(device: CameraDevice, error: Int) = lost(device)
         }, handler)
     }
 
@@ -146,8 +153,8 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
             camera?.close()
             photos?.close()
             preview?.release()
+            if (!opening) thread.quitSafely() // else once Android hands over the camera, so it can be closed
         }
-        thread.quitSafely()
     }
 
     /** Into the phone's photos, where the family will look for it. */
@@ -178,6 +185,12 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
         }
     }
 
+    private fun lost(device: CameraDevice) {
+        opening = false
+        device.close()
+        if (closed) thread.quitSafely() else broken()
+    }
+
     private fun broken() { _note.value = "کامێرا کار ناکات." }
 
     private fun onCamera(work: () -> Unit) { handler.post { if (!closed) attempt(work) } }
@@ -187,6 +200,7 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
         work()
     } catch (e: Exception) {
         Log.w(TAG, "Camera failed", e)
+        if (camera == null) opening = false
         broken()
     }
 

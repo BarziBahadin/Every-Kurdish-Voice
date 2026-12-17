@@ -8,11 +8,12 @@ enum class Voice(val folder: String) { SORANI("sorani"), KURMANJI("kurmanji") }
 
 /** Text preparation for the spoken replies. Port of iOS `SpokenText` (integration ced2e5d). */
 object SpokenText {
-    // (?U): \d and \w match every script's digits (1, ١, ۱), as Swift's do.
-    private val clockTime = Regex("(?U)(?<!\\d)(\\d{1,2}):(\\d{2})(?!\\d)")
-    private val isoDate = Regex("(?U)(?<!\\d)(\\d{4})-(\\d{1,2})-(\\d{1,2})(?!\\d)")
-    private val dayMonth = Regex("(?U)(?<![\\d/])(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?(?![\\d/])")
-    private val phone = Regex("(?U)(?<![\\d\\w])(?:\\+|(?=[0٠۰]))\\d(?:[ \\-]?\\d){6,}(?!\\d)")
+    // : \d and \w match every script's digits (1, ١, ۱), as Swift's do.
+    // \p{Nd}, not \d: Kurdish digits too. (?U) would do it on the Mac, but Android refuses it and crashes.
+    private val clockTime = Regex("(?<!\\p{Nd})(\\p{Nd}{1,2}):(\\p{Nd}{2})(?!\\p{Nd})")
+    private val isoDate = Regex("(?<!\\p{Nd})(\\p{Nd}{4})-(\\p{Nd}{1,2})-(\\p{Nd}{1,2})(?!\\p{Nd})")
+    private val dayMonth = Regex("(?<![\\p{Nd}/])(\\p{Nd}{1,2})/(\\p{Nd}{1,2})(?:/(\\p{Nd}{4}))?(?![\\p{Nd}/])")
+    private val phone = Regex("(?<![\\p{L}\\p{M}\\p{Nd}_])(?:\\+|(?=[0٠۰]))\\p{Nd}(?:[ \\-]?\\p{Nd}){6,}(?!\\p{Nd})")
 
     /** Writes numbers out as words, because the voices can't read digits (Latin, Arabic or Persian). */
     fun spoken(written: String, voice: Voice): String {

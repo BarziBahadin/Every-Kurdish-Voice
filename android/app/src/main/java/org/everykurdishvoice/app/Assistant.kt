@@ -61,7 +61,10 @@ class Assistant(
 
     suspend fun handle(text: String): Outcome {
         interrupt()
-        return finish(lock.withLock { carryOut(text, router.handle(text)) })
+        return finish(lock.withLock {
+            hideButtons()
+            carryOut(text, router.handle(text))
+        })
     }
 
     /** A tap on «بەڵێ», «نا» or a name: as if said, unless the question is gone or something is still at work. */
@@ -76,11 +79,17 @@ class Assistant(
     private suspend fun tap(work: suspend () -> Done?) {
         if (!lock.tryLock()) return
         val done = try {
+            hideButtons()
             work().also { if (it == null) publish("", "") } // older than 60 s: take it off the screen
         } finally {
             lock.unlock()
         }
         done?.let { finish(it) }
+    }
+
+    /** The question is being answered: while the phone works, only Clear stays, and it stops the work. */
+    private fun hideButtons() {
+        _last.value = _last.value.copy(confirming = false, choices = emptyList(), commands = emptyList(), people = emptyList(), commandAsked = false)
     }
 
     private class Done(val heard: String, val outcome: Outcome, val speaking: Job?)
@@ -122,21 +131,27 @@ class Assistant(
     }
 
     /** A tap on a family member: asks «بەڵێ» first, exactly as a spoken request. */
-    suspend fun askToCall(person: Person) = lock.withLock {
-        router.reminders.clear()
-        router.commands.clear()
-        val reply = router.calls.confirm(person).message
-        speaker.speak(reply)
-        publish("", reply)
+    suspend fun askToCall(person: Person) {
+        interrupt()
+        lock.withLock {
+            router.reminders.clear()
+            router.commands.clear()
+            val reply = router.calls.confirm(person).message
+            speaker.speak(reply)
+            publish("", reply)
+        }
     }
 
     /** The bin on a reminder: asks «بەڵێ» before removing it. */
-    suspend fun askToRemove(reminder: Reminder) = lock.withLock {
-        router.calls.clear()
-        router.commands.clear()
-        router.reminders.propose(reminder, remove = true)
-        speaker.speak(router.reminders.message)
-        publish("", router.reminders.message)
+    suspend fun askToRemove(reminder: Reminder) {
+        interrupt()
+        lock.withLock {
+            router.calls.clear()
+            router.commands.clear()
+            router.reminders.propose(reminder, remove = true)
+            speaker.speak(router.reminders.message)
+            publish("", router.reminders.message)
+        }
     }
 
     /** About once a second: drops a question nobody answered within 60 s. */

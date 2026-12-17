@@ -1,5 +1,6 @@
 package org.everykurdishvoice.app.ui
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -24,6 +25,7 @@ import org.everykurdishvoice.app.EkvApplication
 import org.everykurdishvoice.core.calling.Person
 import org.everykurdishvoice.core.commands.CommandMatch
 import org.everykurdishvoice.core.reminders.Reminder
+import java.io.IOException
 import java.time.ZonedDateTime
 
 data class UiState(
@@ -51,6 +53,8 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
     private val live = MutableStateFlow("")
     private val modelMissing = MutableStateFlow(false)
     private var listenJob: Job? = null
+    /** The recording is over and its sentence is being carried out. */
+    @Volatile private var handling = false
     /** Set by Clear: drop what was heard instead of acting on it. */
     private var discard = false
 
@@ -78,11 +82,15 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
 
     /** One tap: listen until 3 s of quiet (or a second tap), then act on what was said. */
     fun toggleListening() {
-        if (listenJob?.isActive == true) { listenJob?.cancel(); return }
+        val before = listenJob?.takeIf { it.isActive }
+        if (before != null && !handling) { before.cancel(); return }
+        // The last sentence is still being carried out or answered aloud: stop that, as a new one is coming.
+        app.speaker.stop()
         discard = false
         app.assistant.interrupt() // a message still being prepared must not open over the recording
         app.findPhone.stop()
         listenJob = viewModelScope.launch {
+            before?.join()
             val recognizer = app.recognizer()
             modelMissing.value = recognizer == null
             if (recognizer == null) return@launch
@@ -102,13 +110,20 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
                         }
                         .collect()
                 }
+            } catch (e: IOException) {
+                Log.w("MainViewModel", "Microphone stopped", e) // another app took it: use what was heard
             } finally {
                 withContext(NonCancellable + Dispatchers.Default) {
                     val text = stream.finish()
                     stream.close()
                     listening.value = false
                     app.micBusy.value = false
-                    if (text.isNotBlank() && !discard) app.assistant.handle(text)
+                    handling = true
+                    try {
+                        if (text.isNotBlank() && !discard) app.assistant.handle(text)
+                    } finally {
+                        handling = false
+                    }
                 }
             }
         }
@@ -141,14 +156,10 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
     fun setWake(on: Boolean) = app.setWakeEnabled(on)
 
     /** A tap on a family member's phone: asks «بەڵێ» first. */
-    fun call(person: Person) {
-        viewModelScope.launch { app.assistant.askToCall(person) }
-    }
+    fun call(person: Person) = tapped { app.assistant.askToCall(person) }
 
     /** A tap on a reminder's bin: asks «بەڵێ» first. */
-    fun remove(reminder: Reminder) {
-        viewModelScope.launch { app.assistant.askToRemove(reminder) }
-    }
+    fun remove(reminder: Reminder) = tapped { app.assistant.askToRemove(reminder) }
 
     /** Upcoming reminders with their spoken-style summary, soonest first. */
     fun reminders(): List<Pair<Reminder, String>> {

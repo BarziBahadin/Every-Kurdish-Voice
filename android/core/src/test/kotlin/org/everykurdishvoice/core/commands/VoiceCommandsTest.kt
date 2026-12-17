@@ -519,6 +519,7 @@ class VoiceCommandsTest {
     }
         expect(p.opened.isEmpty() && !p.app.waiting && p.located == 0, "and nothing else happened", p.opened)
         p.say(Tomorrow); has(p, "هەینی", label = "locked: spoken answers work")
+        expect(p.say(ListenAgain) == Outcome.Handled, "locked: the microphone button needs the screen")
         expect(p.say(FindPhone) == Outcome.App(AppAction.FindPhone), "locked: a lost phone can still ring")
         p.say(SetTimer, "تایمەر بۆ ١٠ خولەک"); expect(p.alarms.size == 1, "locked: a timer works once alarms are allowed")
         p.undecided = true
