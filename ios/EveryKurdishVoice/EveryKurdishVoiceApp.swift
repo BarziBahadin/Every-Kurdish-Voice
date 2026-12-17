@@ -2321,6 +2321,7 @@ private final class DictationSession: NSObject, ObservableObject {
     func checkCommands() async {
         guard let commands else { return }
         // Locked, the undo below is refused and the test note would stay.
+        for _ in 0..<50 where UIApplication.shared.applicationState != .active { try? await Task.sleep(for: .milliseconds(100)) }
         guard UIApplication.shared.applicationState == .active else { print("EKV_COMMAND_LOCKED unlock the phone"); return }
         UIApplication.shared.isIdleTimerDisabled = true
         defer { UIApplication.shared.isIdleTimerDisabled = false }

@@ -46,3 +46,4 @@ The owner's iPhone 17 Pro Max (UDID `00008150-000C0D9E3621401C`, bundle `com.bar
 - 2026-12-14 · Launched while the phone was locked: `devicectl` failed with "device was not, or could not be, unlocked", and the log had no `EKV_` lines. Check for `Locked` in the log and ask the owner to unlock.
 - 2026-12-14 · Chained the install with `> /dev/null &&`, which hid the result. Read the install output every time.
 - 2026-12-14 · Read the first live-text time as first-word latency, but the model had skipped the opening words. Compare the text with the reference before reporting latency.
+- 2026-12-17 · Left a loop relaunching the app with `--terminate-existing` until the test passed. The owner was using the phone and saw the app open and close again and again. Launch once, by hand, and never retry in a loop; if the phone is locked, ask and wait.
