@@ -35,6 +35,7 @@ Implementation started on 14 December 2026, at the owner's instruction. App code
 - State consequential assumptions, make the smallest scoped change and verify the result.
 - Test with Kurdish speech only, never English: our users speak Kurdish (owner, 2026-12-14).
 - The Mac is an M1 with 8 GB: run at most 2 heavy jobs (model runs, builds) at once across all agents; check `uptime` and `memory_pressure` first, and keep at least 15 GB of disk free (2026-12-14).
+- Every change to the iOS app is also handed to the Android dev, so both apps match (owner, 2026-12-17).
 - Run all app and model tests on the owner's physical iPhone only. Never start a simulator. Use the Mac for preparation, building, transfer and collecting results.
 - For coding and code reviews, read `/Users/barzy/.codex/skills/ponytail/SKILL.md` and apply full level unless the user changes it or opts out.
 
