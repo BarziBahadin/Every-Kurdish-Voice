@@ -117,10 +117,7 @@ class CallConversation(
         return CallReply(true, "پەیوەندی بە ${person.name} بکەم${if (viaWhatsApp) " لە واتساپ" else ""}؟")
     }
 
-    private fun dial(person: Person): Dial {
-        val digits = person.phone.filter { it == '+' || it.isDigit() }.map { if (it == '+') '+' else '0' + it.digitToInt() }
-        return Dial(digits.joinToString(""), viaWhatsApp)
-    }
+    private fun dial(person: Person) = Dial(PhoneNumber.dialable(person.phone), viaWhatsApp)
 
     companion object {
         private const val TIMEOUT = 60_000L
