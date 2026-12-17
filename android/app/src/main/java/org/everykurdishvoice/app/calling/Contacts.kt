@@ -3,12 +3,18 @@ package org.everykurdishvoice.app.calling
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.provider.ContactsContract.CommonDataKinds.Nickname
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract.Data
+import android.provider.ContactsContract.PhoneLookup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.everykurdishvoice.core.calling.Person
+import org.everykurdishvoice.core.calling.PhoneNumber
+import java.io.IOException
 
 /** Every contact with a phone number, read on the phone only. null without permission. */
 class Contacts(private val context: Context) {
@@ -37,5 +43,18 @@ class Contacts(private val context: Context) {
             }
         }
         people
+    }
+
+    /** The photo saved with this number in the phone's contacts. */
+    suspend fun photo(phone: String): Bitmap? = withContext(Dispatchers.IO) {
+        if (context.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return@withContext null
+        val lookup = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(PhoneNumber.dialable(phone)))
+        try {
+            val photo = context.contentResolver.query(lookup, arrayOf(PhoneLookup.PHOTO_URI), null, null, null)
+                ?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: return@withContext null
+            context.contentResolver.openInputStream(Uri.parse(photo))?.use(BitmapFactory::decodeStream)
+        } catch (e: IOException) {
+            null
+        }
     }
 }

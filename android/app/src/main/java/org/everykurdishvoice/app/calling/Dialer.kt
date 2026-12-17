@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.telecom.TelecomManager
 import org.everykurdishvoice.core.calling.Dial
+import org.everykurdishvoice.core.calling.PhoneNumber
 
 /**
  * Places the call the user confirmed with «بەڵێ». TelecomManager works from the wake service with the
@@ -29,15 +30,9 @@ class Dialer(private val context: Context) {
 
     /**
      * WhatsApp has no public "start a call" link: open the chat, where the call button is one tap.
-     * shortcut: a number starting with 0 is taken as Iraqi (+964); other countries need the + in Contacts.
      */
     private fun openWhatsApp(number: String): Boolean {
-        val international = when {
-            number.startsWith("+") -> number.drop(1)
-            number.startsWith("0") -> "964" + number.drop(1)
-            else -> number
-        }
-        val chat = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$international"))
+        val chat = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${PhoneNumber.international(number)}"))
             .setPackage("com.whatsapp")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try {

@@ -41,4 +41,16 @@
     <string name="woman">ئافرەت</string>
     <string name="name_optional">ناو (ئەگەر دەتەوێت)</string>
     <string name="stays_on_phone">تەنها لەسەر ئەم مۆبایلە دەمێنێتەوە.</string>
+    <string name="close">داخستن</string>
+    <string name="all_commands">هەموو فەرمانەکان</string>
+    <string name="no_family_photos">هێشتا کەسێک لە خێزان دیاری نەکراوە.</string>
+    <string name="phone_here">مۆبایلەکەت لێرەیە</string>
+    <string name="stop_alarm">بیوەستێنە</string>
+    <string name="alarm_channel">تایمەر و زەنگ</string>
+    <string name="take_photo">وێنە بگرە</string>
+    <string name="zoom">گەورەکردن</string>
+    <string name="light">چرا</string>
+    <string name="whatsapp_calls">پەیوەندی بە واتساپ</string>
+    <string name="whatsapp_help">واتساپ ئینتەرنێت بەکار دەهێنێت. کاتێک کوژاوەتەوە، «لە واتساپ پەیوەندی بکە» پەیوەندییەکی ئاسایی دەکات.</string>
+    <string name="forget_home">شوێنی ماڵەوە لەبیر بکە</string>
 </resources>

@@ -53,11 +53,12 @@ class WakeService : LifecycleService() {
         val recognizer = container.recognizer() ?: return stopWithNotice()
         val assistant = container.assistant
         val speaking = container.speaker.speaking
+        val beeping = container.findPhone.playing
         var gate = WakeGate()
         var stream: RecognizerStream? = null
         try {
             container.microphone.blocks().collect { block ->
-                if (speaking.value) { // never answer our own voice
+                if (speaking.value || beeping.value) { // never answer our own voice
                     stream?.close(); stream = null; gate = WakeGate()
                     return@collect
                 }
@@ -74,7 +75,7 @@ class WakeService : LifecycleService() {
                 if (outcome.action == Action.Stop) {
                     container.setWakeEnabled(false)
                     stopSelf()
-                } else {
+                } else if (!outcome.cancelled) {
                     show(notification("$command\n${outcome.reply}"))
                 }
             }

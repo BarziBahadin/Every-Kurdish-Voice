@@ -41,4 +41,16 @@
     <string name="woman">Jin</string>
     <string name="name_optional">Nav (ne mecbûrî)</string>
     <string name="stays_on_phone">Tenê li ser vê mobîlê dimîne.</string>
+    <string name="close">Bigire</string>
+    <string name="all_commands">Hemû ferman</string>
+    <string name="no_family_photos">Hîn kesek ji malbatê nehatiye diyarkirin.</string>
+    <string name="phone_here">Telefona te li vir e</string>
+    <string name="stop_alarm">Rawestîne</string>
+    <string name="alarm_channel">Tîmer û alarm</string>
+    <string name="take_photo">Wêne bigire</string>
+    <string name="zoom">Mezinkirin</string>
+    <string name="light">Çira</string>
+    <string name="whatsapp_calls">Bang bi WhatsAppê</string>
+    <string name="whatsapp_help">WhatsApp înternetê bi kar tîne. Dema girtî be, «bi WhatsAppê telefon bike» bangeke asayî dike.</string>
+    <string name="forget_home">Cihê malê ji bîr bike</string>
 </resources>

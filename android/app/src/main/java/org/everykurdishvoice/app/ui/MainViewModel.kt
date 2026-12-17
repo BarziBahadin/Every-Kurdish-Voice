@@ -22,6 +22,7 @@ import kotlinx.coroutines.withContext
 import org.everykurdishvoice.app.AppContainer
 import org.everykurdishvoice.app.EkvApplication
 import org.everykurdishvoice.core.calling.Person
+import org.everykurdishvoice.core.commands.CommandMatch
 import org.everykurdishvoice.core.reminders.Reminder
 import java.time.ZonedDateTime
 
@@ -35,9 +36,15 @@ data class UiState(
     /** The question is about a phone call, to [callee]. */
     val calling: Boolean = false,
     val callee: Person? = null,
+    /** «کامیان؟»: the closest commands, or who a message could go to. */
+    val commands: List<CommandMatch> = emptyList(),
+    val people: List<Person> = emptyList(),
     val modelMissing: Boolean = false,
     val wakeOn: Boolean = false,
-)
+) {
+    /** A question with buttons is open. */
+    val asking get() = !listening && (confirming || choices.isNotEmpty() || commands.isNotEmpty() || people.isNotEmpty())
+}
 
 class MainViewModel(private val app: AppContainer) : ViewModel() {
     private val listening = MutableStateFlow(false)
@@ -56,6 +63,8 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
             choices = last.choices,
             calling = last.calling,
             callee = last.callee,
+            commands = last.commands,
+            people = last.people,
             modelMissing = missing,
             wakeOn = wake,
         )
@@ -71,6 +80,8 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
     fun toggleListening() {
         if (listenJob?.isActive == true) { listenJob?.cancel(); return }
         discard = false
+        app.assistant.interrupt() // a message still being prepared must not open over the recording
+        app.findPhone.stop()
         listenJob = viewModelScope.launch {
             val recognizer = app.recognizer()
             modelMissing.value = recognizer == null
@@ -103,9 +114,22 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
         }
     }
 
+    /** «دووبارە گوێ بگرە»: starts once the sentence that asked for it is finished. */
+    fun listenAgain() {
+        viewModelScope.launch {
+            listenJob?.join()
+            if (!listening.value) toggleListening()
+        }
+    }
+
     /** The big «بەڵێ» / «نەخێر» buttons and the contact choices: same path as speaking them. */
-    fun answer(text: String) {
-        viewModelScope.launch { app.assistant.handle(text) }
+    fun answer(text: String) = tapped { app.assistant.answer(text) }
+    fun pick(command: CommandMatch) = tapped { app.assistant.pick(command) }
+    fun pickPerson(person: Person) = tapped { app.assistant.pick(person) }
+
+    /** A tap never runs during a recording. */
+    private fun tapped(work: suspend () -> Unit) {
+        if (!listening.value) viewModelScope.launch(Dispatchers.Default) { work() }
     }
 
     fun clear() {

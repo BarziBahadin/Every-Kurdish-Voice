@@ -22,12 +22,15 @@ object Locales {
     }
 
     fun wrap(base: Context): Context {
-        val variety = saved(base) ?: if (BuildConfig.DEBUG) return base else KurdishVariety.SORANI
+        val config = Configuration(base.resources.configuration)
+        Display.load(base).applyTo(config)
+        val variety = saved(base) ?: if (BuildConfig.DEBUG) return base.createConfigurationContext(config) else KurdishVariety.SORANI
         val locale = Locale.forLanguageTag(variety.code)
         Locale.setDefault(locale)
         // Direction set from the variety, not left to the phone's locale data, which may not know sdh or hac.
         val direction = if (variety.rtl) Locale.forLanguageTag("ar") else Locale.ENGLISH
-        val config = Configuration(base.resources.configuration).apply { setLocale(locale); setLayoutDirection(direction) }
+        config.setLocale(locale)
+        config.setLayoutDirection(direction)
         return base.createConfigurationContext(config)
     }
 }

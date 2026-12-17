@@ -2,7 +2,9 @@ package org.everykurdishvoice.app
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -21,8 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import org.everykurdishvoice.app.ui.CommandCamera
+import org.everykurdishvoice.app.ui.CommandListScreen
+import org.everykurdishvoice.app.ui.ConfirmSheet
+import org.everykurdishvoice.app.ui.DialPadScreen
 import org.everykurdishvoice.app.ui.EkvTheme
+import org.everykurdishvoice.app.ui.FamilyPhotosScreen
 import org.everykurdishvoice.app.ui.FamilySetupScreen
+import org.everykurdishvoice.app.ui.FindPhoneAlert
 import org.everykurdishvoice.app.ui.HistoryScreen
 import org.everykurdishvoice.app.ui.MainScreen
 import org.everykurdishvoice.app.ui.MainViewModel
@@ -31,9 +39,10 @@ import org.everykurdishvoice.app.ui.SettingsScreen
 import org.everykurdishvoice.app.wake.WakeService
 import org.everykurdishvoice.core.KurdishVariety
 import org.everykurdishvoice.core.calling.Person
+import org.everykurdishvoice.core.commands.VoiceCommands.AppAction
 import java.lang.ref.WeakReference
 
-private enum class Screen { MAIN, REMINDERS, HISTORY, SETTINGS, FAMILY_SETUP }
+private enum class Screen { MAIN, REMINDERS, HISTORY, SETTINGS, FAMILY_SETUP, COMMANDS, PHOTOS, DIAL_PAD, SELFIE, MAGNIFIER }
 
 /** The only activity. Design A: daily use never leaves the main page; every other page is one tap away. */
 class MainActivity : ComponentActivity() {
@@ -44,6 +53,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val shown = container.display.value // applied to this activity by Locales.wrap
         setContent {
             EkvTheme {
                 var screen by rememberSaveable { mutableStateOf(Screen.MAIN) }
@@ -57,6 +67,28 @@ class MainActivity : ComponentActivity() {
                     pendingSpeak = false
                     if (state.wakeOn && granted(Manifest.permission.RECORD_AUDIO)) WakeService.start(this@MainActivity)
                     if (screen == Screen.FAMILY_SETUP) loadContacts()
+                }
+                val display by container.display.collectAsStateWithLifecycle()
+                LaunchedEffect(display) { if (display != shown) recreate() }
+                val action by container.screenAction.collectAsStateWithLifecycle()
+                LaunchedEffect(action) {
+                    val wanted = action ?: return@LaunchedEffect
+                    container.screenAction.value = null
+                    when (wanted) {
+                        AppAction.FamilyPhotos -> screen = Screen.PHOTOS
+                        AppAction.History -> screen = Screen.HISTORY
+                        AppAction.ChangeDialect -> screen = Screen.SETTINGS
+                        AppAction.TodayReminders -> screen = Screen.REMINDERS
+                        AppAction.DialPad -> screen = Screen.DIAL_PAD
+                        AppAction.CommandList -> screen = Screen.COMMANDS
+                        AppAction.Selfie -> screen = Screen.SELFIE
+                        AppAction.Magnifier -> screen = Screen.MAGNIFIER
+                        AppAction.ListenAgain -> if (granted(Manifest.permission.RECORD_AUDIO)) viewModel.listenAgain()
+                        is AppAction.Share -> startActivity(
+                            Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, wanted.text), null),
+                        )
+                        else -> Unit // the rest needs no screen: AppContainer does it
+                    }
                 }
                 // The wake service may only start while the app is on screen.
                 LaunchedEffect(state.wakeOn) {
@@ -74,7 +106,6 @@ class MainActivity : ComponentActivity() {
                                 if (granted(Manifest.permission.RECORD_AUDIO)) viewModel.toggleListening()
                                 else { pendingSpeak = true; permissions.launch(firstRunPermissions()) }
                             },
-                            onAnswer = viewModel::answer,
                             onClear = viewModel::clear,
                             family = book.callList(),
                             onCall = viewModel::call,
@@ -87,23 +118,45 @@ class MainActivity : ComponentActivity() {
                     Screen.REMINDERS -> RemindersScreen(
                         // Read again after every exchange, so a removal shows at once.
                         items = remember(state.reply, state.confirming) { viewModel.reminders() },
-                        state = state,
                         onRemove = viewModel::remove,
-                        onAnswer = viewModel::answer,
-                        onDismiss = viewModel::clear,
                         onBack = home,
                     )
-                    Screen.SETTINGS -> SettingsScreen(
-                        variety = Locales.saved(this@MainActivity) ?: KurdishVariety.SORANI,
-                        wakeOn = state.wakeOn,
-                        onVariety = { v -> Locales.save(this@MainActivity, v); recreate() },
-                        onWake = { on ->
-                            if (on && !granted(Manifest.permission.RECORD_AUDIO)) permissions.launch(firstRunPermissions())
-                            viewModel.setWake(on)
+                    Screen.SETTINGS -> {
+                        val whatsApp by container.whatsAppAllowed.collectAsStateWithLifecycle()
+                        var knowsHome by remember { mutableStateOf(container.commands.knowsHome) }
+                        SettingsScreen(
+                            variety = Locales.saved(this@MainActivity) ?: KurdishVariety.SORANI,
+                            wakeOn = state.wakeOn,
+                            onVariety = { v -> Locales.save(this@MainActivity, v); recreate() },
+                            onWake = { on ->
+                                if (on && !granted(Manifest.permission.RECORD_AUDIO)) permissions.launch(firstRunPermissions())
+                                viewModel.setWake(on)
+                            },
+                            onFamilySetup = { screen = Screen.FAMILY_SETUP },
+                            whatsApp = whatsApp,
+                            onWhatsApp = container::allowWhatsApp,
+                            onForgetHome = if (!knowsHome) null else { {
+                                container.commands.forgetHome()
+                                knowsHome = container.commands.knowsHome
+                                container.commands.message
+                            } },
+                            onBack = { screen = Screen.MAIN },
+                        )
+                    }
+                    Screen.COMMANDS -> CommandListScreen(home)
+                    Screen.PHOTOS -> {
+                        val book by container.family.book.collectAsStateWithLifecycle()
+                        FamilyPhotosScreen(book.callList(), { container.contacts.photo(it.phone) }, home)
+                    }
+                    Screen.DIAL_PAD -> DialPadScreen(
+                        // Codes such as *123# go to the phone's own dial pad: the app dials numbers only.
+                        onCall = { number ->
+                            if (number.all(Char::isDigit)) viewModel.call(Person(number, number))
+                            else startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
                         },
-                        onFamilySetup = { screen = Screen.FAMILY_SETUP },
-                        onBack = { screen = Screen.MAIN },
+                        onBack = home,
                     )
+                    Screen.SELFIE, Screen.MAGNIFIER -> CommandCamera(selfie = screen == Screen.SELFIE, onClose = home)
                     Screen.HISTORY -> {
                         val entries by container.history.entries.collectAsStateWithLifecycle()
                         HistoryScreen(entries, container.history::delete, container.history::deleteAll) { screen = Screen.MAIN }
@@ -124,18 +177,30 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+                // Over every page: a question can also come after «برادەر».
+                if (state.asking) ConfirmSheet(state, viewModel::answer, viewModel::pick, viewModel::pickPerson, onDismiss = viewModel::clear)
+                val beeping by container.findPhone.playing.collectAsStateWithLifecycle()
+                if (beeping) FindPhoneAlert(container.findPhone::stop)
             }
         }
     }
 
-    override fun onResume() {
-        super.onResume()
+    private val askPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { container.permissions.answered() }
+
+    // From start to stop, not resume to pause: a permission question pauses the activity while a command waits for it.
+    override fun onStart() {
+        super.onStart()
         container.device.activity = WeakReference(this)
+        container.permissions.launch = askPermission::launch
     }
 
-    override fun onPause() {
-        container.device.activity = null
-        super.onPause()
+    override fun onStop() {
+        // When the activity starts again, the new one may be there already.
+        if (container.device.activity?.get() === this) {
+            container.device.activity = null
+            container.permissions.launch = null
+        }
+        super.onStop()
     }
 
     private fun granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
