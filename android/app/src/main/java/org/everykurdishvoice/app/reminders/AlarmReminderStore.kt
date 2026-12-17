@@ -48,7 +48,7 @@ class AlarmReminderStore(private val context: Context, file: File) : ReminderSto
         Intent(context, ReminderReceiver::class.java).putExtra(ReminderReceiver.EXTRA_ID, id),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
-
-    private fun AlarmManager.canScheduleExactAlarmsCompat() =
-        android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S || canScheduleExactAlarms()
 }
+
+internal fun AlarmManager.canScheduleExactAlarmsCompat() =
+    android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S || canScheduleExactAlarms()

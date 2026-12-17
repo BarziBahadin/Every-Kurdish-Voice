@@ -58,7 +58,6 @@ import org.everykurdishvoice.core.calling.Person
 fun MainScreen(
     state: UiState,
     onSpeak: () -> Unit,
-    onAnswer: (String) -> Unit,
     onClear: () -> Unit,
     family: List<Person>,
     onCall: (Person) -> Unit,
@@ -100,7 +99,6 @@ fun MainScreen(
             Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodyMedium)
         }
     }
-    if ((state.confirming || state.choices.isNotEmpty()) && !state.listening) ConfirmSheet(state, onAnswer, onDismiss = onClear)
 }
 
 /** One family member: the whole row (photo, name, green phone) asks «بەڵێ» before calling. */
@@ -139,7 +137,7 @@ private fun LastSaid(state: UiState, onClear: () -> Unit) {
                 }
             }
             Text(state.heard.ifBlank { stringResource(R.string.speak_hint) }, style = MaterialTheme.typography.headlineMedium)
-            if (state.reply.isNotBlank() && !state.confirming) {
+            if (state.reply.isNotBlank() && !state.asking) {
                 Text(state.reply, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
             }
         }

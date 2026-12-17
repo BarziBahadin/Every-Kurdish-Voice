@@ -54,5 +54,6 @@ class ReminderReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         context.container.reminderStore.scheduleAll()
+        context.container.commands.alarms().forEach(context.container.alarms::schedule)
     }
 }

@@ -41,4 +41,16 @@
     <string name="woman">Woman</string>
     <string name="name_optional">Name (optional)</string>
     <string name="stays_on_phone">Stays on this phone only.</string>
+    <string name="close">Close</string>
+    <string name="all_commands">All commands</string>
+    <string name="no_family_photos">No family member is set yet.</string>
+    <string name="phone_here">Your phone is here</string>
+    <string name="stop_alarm">Stop it</string>
+    <string name="alarm_channel">Timers and alarms</string>
+    <string name="take_photo">Take a photo</string>
+    <string name="zoom">Zoom</string>
+    <string name="light">Light</string>
+    <string name="whatsapp_calls">WhatsApp calls</string>
+    <string name="whatsapp_help">WhatsApp uses the internet. When it is off, «call on WhatsApp» makes a normal phone call.</string>
+    <string name="forget_home">Forget where home is</string>
 </resources>

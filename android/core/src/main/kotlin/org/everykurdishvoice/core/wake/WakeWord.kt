@@ -42,7 +42,7 @@ object WakeWord {
         return word.length >= 5 && forms.any { distance(word, it) <= 1 }
     }
 
-    private fun distance(a: String, b: String): Int {
+    internal fun distance(a: String, b: String): Int {
         val row = IntArray(b.length + 1) { it }
         for (i in a.indices) {
             var previous = row[0]

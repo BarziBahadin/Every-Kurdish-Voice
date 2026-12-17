@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.everykurdishvoice.app.R
 import org.everykurdishvoice.core.calling.Person
+import org.everykurdishvoice.core.commands.CommandMatch
 
 /** White rounded card on the grey page, as in Design A. */
 @Composable
@@ -104,14 +107,16 @@ fun SubPage(title: String, onBack: () -> Unit, content: @Composable () -> Unit) 
 
 /**
  * Every «بەڵێ» question, spoken or tapped: who or what, then one big yes and one big no.
- * Several matching contacts are listed instead, one big button each. Saying the answer works too.
+ * Several matching contacts or commands are listed instead, one big button each. Saying the answer works too.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ConfirmSheet(state: UiState, onAnswer: (String) -> Unit, onDismiss: () -> Unit) {
+fun ConfirmSheet(
+    state: UiState, onAnswer: (String) -> Unit, onCommand: (CommandMatch) -> Unit, onPerson: (Person) -> Unit, onDismiss: () -> Unit,
+) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -121,7 +126,14 @@ fun ConfirmSheet(state: UiState, onAnswer: (String) -> Unit, onDismiss: () -> Un
                 state.choices.forEach { person ->
                     BigButton(person.name, Icons.Filled.Phone, MaterialTheme.colorScheme.primary, Color.White) { onAnswer(person.name) }
                 }
-            } else {
+            }
+            state.commands.forEach { command ->
+                BigButton(command.spec.title, null, MaterialTheme.colorScheme.primary, Color.White) { onCommand(command) }
+            }
+            state.people.forEach { person ->
+                BigButton(person.name, Icons.Filled.Person, MaterialTheme.colorScheme.primary, Color.White) { onPerson(person) }
+            }
+            if (state.confirming) {
                 val yes = stringResource(if (state.calling) R.string.yes_call else R.string.yes)
                 BigButton(yes, if (state.calling) Icons.Filled.Phone else Icons.Filled.Check, MaterialTheme.colorScheme.primary, Color.White) {
                     onAnswer(YES)

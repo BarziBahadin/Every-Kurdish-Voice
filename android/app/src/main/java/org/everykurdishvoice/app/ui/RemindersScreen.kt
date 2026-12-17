@@ -29,10 +29,7 @@ import org.everykurdishvoice.core.reminders.Reminder
 @Composable
 fun RemindersScreen(
     items: List<Pair<Reminder, String>>,
-    state: UiState,
     onRemove: (Reminder) -> Unit,
-    onAnswer: (String) -> Unit,
-    onDismiss: () -> Unit,
     onBack: () -> Unit,
 ) {
     SubPage(stringResource(R.string.reminders), onBack) {
@@ -56,5 +53,4 @@ fun RemindersScreen(
             }
         }
     }
-    if (state.confirming && !state.listening) ConfirmSheet(state, onAnswer, onDismiss)
 }
