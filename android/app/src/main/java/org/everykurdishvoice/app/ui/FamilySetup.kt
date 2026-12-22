@@ -50,6 +50,7 @@ import org.everykurdishvoice.core.calling.FamilyBook
 import org.everykurdishvoice.core.calling.Gender
 import org.everykurdishvoice.core.calling.Person
 import org.everykurdishvoice.core.calling.Role
+import org.everykurdishvoice.core.calling.leftToRight
 
 /** Set up once by a family member, from Settings: which contact is «کوڕەکەم», «دایکم» … and who to call for help. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,16 +62,24 @@ fun FamilySetupScreen(
     onLink: (Person, Role?) -> Unit,
     onUnlink: (Person, Role?) -> Unit,
     onProfile: (Gender?, String?) -> Unit,
+    /** "Remove all family members", after a yes. */
+    onRemoveFamily: () -> Unit,
+    /** A damaged family file was kept aside. */
+    damaged: Boolean,
+    onDeleteDamaged: () -> Unit,
+    /** The last change could not be saved. */
+    notSaved: String?,
     onBack: () -> Unit,
 ) {
     /** The row being edited: a role, or null for the emergency contact. */
     var picking by remember { mutableStateOf<Pair<Role?, Boolean>?>(null) }
+    var removing by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.family_setup), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.size(64.dp)) {
+                    IconButton(onClick = onBack, modifier = Modifier.size(side(64))) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), Modifier.size(36.dp))
                     }
                 },
@@ -78,6 +87,15 @@ fun FamilySetupScreen(
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            notSaved?.let { item { Column(Modifier.padding(vertical = 8.dp)) { Note(it) } } }
+            if (damaged) item {
+                Column(Modifier.padding(8.dp)) {
+                    Note(stringResource(R.string.family_damaged))
+                    TextButton(onClick = onDeleteDamaged, modifier = Modifier.heightIn(min = side(60))) {
+                        Text(stringResource(R.string.delete_damaged_copy), style = MaterialTheme.typography.titleMedium.onButton(), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
             item { AboutYou(book, onProfile) }
             item { Text(stringResource(R.string.family_help), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp)) }
             item {
@@ -86,8 +104,20 @@ fun FamilySetupScreen(
             items(Role.choices(book.gender)) { role ->
                 FamilyRow(role.title, book.roles[role].orEmpty(), { picking = role to true; onLoadContacts() }) { onUnlink(it, role) }
             }
+            if (book.callList().isNotEmpty()) item {
+                TextButton(onClick = { removing = true }, modifier = Modifier.fillMaxWidth().padding(8.dp).heightIn(min = side(72))) {
+                    Text(stringResource(R.string.remove_family), style = MaterialTheme.typography.titleLarge.onButton(), color = MaterialTheme.colorScheme.error)
+                }
+            }
         }
     }
+    if (removing) AlertDialog(
+        onDismissRequest = { removing = false },
+        title = { Text(stringResource(R.string.remove_family_question), style = MaterialTheme.typography.titleLarge) },
+        text = { Text(stringResource(R.string.remove_family_message), style = MaterialTheme.typography.bodyLarge) },
+        confirmButton = { DialogButton(stringResource(R.string.remove), danger = true) { removing = false; onRemoveFamily() } },
+        dismissButton = { DialogButton(stringResource(R.string.no)) { removing = false } },
+    )
     picking?.let { (role, _) ->
         AlertDialog(
             onDismissRequest = { picking = null },
@@ -96,14 +126,14 @@ fun FamilySetupScreen(
                 LazyColumn(Modifier.heightIn(max = 420.dp)) {
                     items(contacts.orEmpty()) { person ->
                         Text(
-                            "${person.name}  ${person.phone}",
+                            "${person.name}  ${leftToRight(person.phone)}",
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.fillMaxWidth().clickable { onLink(person, role); picking = null }.padding(12.dp),
+                            modifier = Modifier.fillMaxWidth().clickable { onLink(person, role); picking = null }.heightIn(min = 60.dp).padding(12.dp),
                         )
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { picking = null }) { Text(stringResource(R.string.back)) } },
+            confirmButton = { DialogButton(stringResource(R.string.back)) { picking = null } },
         )
     }
 }
@@ -113,15 +143,15 @@ private fun FamilyRow(title: String, people: List<Person>, onAdd: () -> Unit, on
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            IconButton(onClick = onAdd, modifier = Modifier.size(56.dp)) { Icon(Icons.Filled.Add, stringResource(R.string.choose_contact)) }
+            IconButton(onClick = onAdd, modifier = Modifier.size(side(60))) { Icon(Icons.Filled.Add, stringResource(R.string.choose_contact) + ": " + title) }
         }
         if (people.isEmpty()) Text(stringResource(R.string.not_linked), style = MaterialTheme.typography.bodyMedium)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             people.forEach { person ->
                 InputChip(
-                    selected = false,
+                    selected = false, modifier = Modifier.heightIn(min = side(60)),
                     onClick = { onRemove(person) },
-                    label = { Text(person.name, style = MaterialTheme.typography.bodyLarge) },
+                    label = { Text(person.name, style = MaterialTheme.typography.bodyLarge.onButton()) },
                     trailingIcon = { Icon(Icons.Filled.Close, stringResource(R.string.delete)) },
                 )
             }
@@ -158,10 +188,10 @@ private fun AboutYou(book: FamilyBook, onProfile: (Gender?, String?) -> Unit) {
 private fun GenderButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Text(
         label,
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.titleLarge.onButton(),
         color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        modifier = modifier.heightIn(min = 64.dp)
+        modifier = modifier.heightIn(min = side(64))
             .background(if (selected) Ekv.BrandFill else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .semantics { role = A11yRole.Button; this.selected = selected }

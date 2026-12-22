@@ -31,6 +31,35 @@ enum VoiceCommandID: String, CaseIterable {
     case openTelegram, openSnapchat, searchGoogle, searchYouTube
     // 92–100 more help with the phone
     case magnify, findPhone, dialPad, emergencyNumbers, listenAgain, changeDialect, dollars, showCommands, undo
+    // 101–114 more messages
+    case sendHowAreYou, sendWhenComing, sendComeHere, sendMissYou, sendHappyEid, sendHappyNewroz, sendHappyBirthday, sendCondolence,
+         sendGetWell, sendAtHome, sendCantTalk, sendCallLater, sendPickMeUp, sendWater
+    // 115–129 more places
+    case nearDentist, nearOptician, nearPolice, nearCafe, nearHotel, nearToilet, nearBusStation, nearButcher, nearGreengrocer,
+         nearMechanic, nearBarber, nearExchange, saveCar, findCar, saveHome
+    // 130–138 more apps
+    case openWeather, openCalendar, openPhotos, openMusic, openMessages, openEmail, openGoogleMaps, openTranslate, openBrowser
+    // 139–143 more help with the phone
+    case volume, keepScreenOn, letScreenSleep, normalText, openSettings
+    // 144–149 dates
+    case dayAfterTomorrow, weekdayOf, dayOrNight, untilNewYear, saveBirthday, birthdays
+    // 150–157 religious days
+    case eidFitr, eidAdha, mawlid, ashura, arafah, hijriNewYear, iftar, suhoor
+    // 158–160 timers and alarms
+    case extendTimer, showWake, cancelWake
+    // 161–170 sums, units and money
+    case percent, discount, split, zakat, miles, pounds, fahrenheit, mithqal, donum, euros
+    // 171–188 health notes
+    case writeWeight, showWeight, writeTemperature, showTemperature, writePain, showPain, writeSleep, showSleep, writeSteps,
+         showSteps, writePulse, showPulse, writeDoctorQuestion, showDoctorQuestions, writeBloodGroup, showBloodGroup, healthSummary,
+         shareHealth
+    // 189–202 notes, lists, debts and spending
+    case removeFromList, shareList, readLastNote, findNote, shareNote, clearNotes, rememberThing, whereThing, writeDebt, showDebts,
+         deleteDebt, writeSpending, showSpending, deleteSpending
+    // 203–208 about me and my family
+    case saveMyNumber, showMyNumber, saveAddress, showAddress, familyNames, familyNumber
+    // 209–214 small pleasant things
+    case proverb, riddle, riddleAnswer, story, dice, coin
 }
 
 /// One thing a person can ask for and the ways of saying it.
@@ -47,7 +76,15 @@ struct CommandSpec {
     var takesRest = false
     /// Contacts someone, deletes something or logs a dose: it needs a closer match. VoiceCommands decides which ask «بەڵێ».
     var careful = false
+    /// Words that often come with it and change nothing: «لێرە» in "is there a bank here?". Leaving them over costs nothing.
+    var may: [String] = []
+    /// Words that mean it is something else: «تێبینی» (note) is never a message.
+    var unless: [String] = []
     var canonical: String? = nil
+    /// Kurmanji words for the button. They work when said, too.
+    var kurmanji: String? = nil
+
+    func title(kurmanji latin: Bool) -> String { latin ? kurmanji ?? title : title }
 }
 
 struct CommandMatch {

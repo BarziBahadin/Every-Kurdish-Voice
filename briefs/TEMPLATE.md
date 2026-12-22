@@ -17,7 +17,7 @@ For anything big, show me a plan first, and tell me what you'd do differently if
 
 ```
 Goal: Measure how fast the English streaming model shows words on the iPhone, so we know whether the runtime can hit 300 ms before paying for Kurdish training.
-Context: Read brain/projects/live-text.md and docs/streaming-research.md. The model is in .scratch/streaming-runtime/local/en-20M.
+Context: Read brain/projects/live-text.md and docs/archive/streaming-research.md. The model is in .scratch/streaming-runtime/local/en-20M.
 Done looks like: A table in .scratch/streaming-runtime/README.md: first text, first correct word, final text after clip end, RTF, peak memory, for test_wavs 0 and 1.
 Avoid: The simulator. Microphone recording. Whisper drafts (already failed).
 Check your work: Numbers come from the phone's own log lines, not estimates.

@@ -1,22 +1,22 @@
 # Voice commands: fixed actions by spoken words
 
-**Status: built, 17 December 2026; not yet tried with real speech.** Idea from the owner.
+**Status: the first 100 built on 17 December 2026, 214 commands since 22 December. The new ones have not been tried on an iPhone.** Idea from the owner.
 
 ## Decided by the owner
 
 - Commands are written in code only. The family can't add their own.
-- 100 commands (owner: "Keep all 100"). Commands that the tests show getting mixed up are reworded or removed.
+- 100 commands (all kept). Since 22 December: 214, because the owner asked for more. Commands that the tests show getting mixed up are reworded or removed.
 - Several ways to say each one, and mistakes are allowed, like keyboard autocorrect.
 - All dialects at once: Sorani, Kurmanji, Badini, Southern, Hawrami.
 - They work after the button and after «برادەر».
-- Only calls, messages and deleting ask for «بەڵێ» first. The rest happens at once.
+- Only calls, messages and deleting ask for «بەڵێ» first. The rest happens at once. Since 22 December, "I took my medicine" asks too, unless «ئێستا» or «تازە» is said (manager).
 - When the app isn't sure, it shows the 3 closest commands.
 - The app writes a message; the person taps Send.
 - Permissions are asked the first time each one is used.
 
 ## Open
 
-- Who checks the wording? Nobody is named. All of it is a draft: see `words-to-check.md`. Southern Kurdish has examples for 55 commands and Hawrami for 31.
+- Who checks the wording? Nobody is named. All of it is a draft: see `words-to-check.md`. Southern Kurdish has examples for 80 commands and Hawrami for 31.
 
 ## Why requests miss today
 
@@ -25,7 +25,7 @@ Calls, reminders and answers look for exact letters in the text. The speech mode
 ## Matcher (`CommandMatcher.swift`)
 
 1. Clean the text (one spelling for ي/ی, ك/ک, ڕ/ر, ۆ/و and so on).
-2. Compare it with every way of saying every command. Letters the models often mix up cost less than other mistakes. Learn those pairs from our own scored test results.
+2. Find the commands and wordings that share the most three-letter pieces with it, then compare those letter by letter, so more wordings hardly cost time. Polite words such as «تکایە» cost nothing. Letters the models often mix up cost less than other mistakes. Learn those pairs from our own scored test results.
 3. Act only if the best command is close **and** clearly ahead of the second. If not, show the closest three as buttons. Calls and messages need a closer match.
 4. Long speech is dictation, not a command, so it stays as text.
 
@@ -62,7 +62,7 @@ Chosen by judgement for older people, not from usage data. The Sorani wording is
 
 | # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
 |---:|---|---|---|:---:|
-| 14 | I took my medicine | دەرمانەکەم خوارد | Done inside our app |  |
+| 14 | I took my medicine | دەرمانەکەم خوارد | Done inside our app | yes, unless «ئێستا» or «تازە» is said (2026-12-22) |
 | 15 | Did I take my medicine? | دەرمانم خواردووە؟ | Done inside our app |  |
 | 16 | Wake me at 7 | سەعات ٧ هەڵمبستێنە | iPhone alarm (AlarmKit); asks permission once |  |
 | 17 | Stop the timer | تایمەرەکە بوەستێنە | iPhone alarm (AlarmKit); asks permission once |  |
@@ -205,6 +205,192 @@ Chosen by judgement for older people, not from usage data. The Sorani wording is
 | 99 | Show all commands | هەموو فەرمانەکان پیشان بدە | Done inside our app |  |
 | 100 | Undo the last thing | پاشگەز بەرەوە | Done inside our app |  |
 
+## Added on 22 December 2026
+
+Commands 101 to 214. Asked for by the owner: more commands, and many more ways to say each one. All wording is a draft.
+
+### More messages
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 101 | Say how are you? | بڵێ چۆنی | Opens the message ready; the person taps Send | yes |
+| 102 | Ask when are you coming? | بپرسە کەی دێیت | Opens the message ready; the person taps Send | yes |
+| 103 | Say come to me | بڵێ وەرە بۆ لام | Opens the message ready; the person taps Send | yes |
+| 104 | Say I miss you | بڵێ بیرت دەکەم | Opens the message ready; the person taps Send | yes |
+| 105 | Say happy Eid | بڵێ جەژنت پیرۆز بێت | Opens the message ready; the person taps Send | yes |
+| 106 | Say happy Newroz | بڵێ نەورۆزت پیرۆز بێت | Opens the message ready; the person taps Send | yes |
+| 107 | Say happy birthday | بڵێ لەدایکبوونت پیرۆز بێت | Opens the message ready; the person taps Send | yes |
+| 108 | Send condolences | بڵێ سەرەخۆشیت لێ دەکەم | Opens the message ready; the person taps Send | yes |
+| 109 | Say get well soon | بڵێ زوو چاک ببیتەوە | Opens the message ready; the person taps Send | yes |
+| 110 | Say I'm at home | بڵێ لە ماڵەوەم | Opens the message ready; the person taps Send | yes |
+| 111 | Say I can't talk now | بڵێ ئێستا ناتوانم قسە بکەم | Opens the message ready; the person taps Send | yes |
+| 112 | Say I'll call you later | بڵێ دواتر تەلەفۆنت بۆ دەکەم | Opens the message ready; the person taps Send | yes |
+| 113 | Say come and pick me up | بڵێ وەرە بەدوامدا | Opens the message ready; the person taps Send | yes |
+| 114 | Say bring water | بڵێ ئاو بهێنە | Opens the message ready; the person taps Send | yes |
+
+### More places
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 115 | Nearest dentist | نزیکترین پزیشکی ددان | Opens Apple Maps; Maps needs internet |  |
+| 116 | Nearest glasses shop | نزیکترین چاویلکەفرۆش | Opens Apple Maps; Maps needs internet |  |
+| 117 | Nearest police station | نزیکترین بنکەی پۆلیس | Opens Apple Maps; Maps needs internet |  |
+| 118 | Nearest teahouse | نزیکترین چایخانە | Opens Apple Maps; Maps needs internet |  |
+| 119 | Nearest hotel | نزیکترین هوتێل | Opens Apple Maps; Maps needs internet |  |
+| 120 | Nearest toilet | نزیکترین تەوالێت | Opens Apple Maps; Maps needs internet |  |
+| 121 | Nearest bus station | نزیکترین گەراج | Opens Apple Maps; Maps needs internet |  |
+| 122 | Nearest butcher | نزیکترین قەسابخانە | Opens Apple Maps; Maps needs internet |  |
+| 123 | Nearest greengrocer | نزیکترین سەوزەفرۆش | Opens Apple Maps; Maps needs internet |  |
+| 124 | Nearest mechanic | نزیکترین فیتەر | Opens Apple Maps; Maps needs internet |  |
+| 125 | Nearest barber | نزیکترین سەرتاشخانە | Opens Apple Maps; Maps needs internet |  |
+| 126 | Nearest money changer | نزیکترین سەڕاف | Opens Apple Maps; Maps needs internet |  |
+| 127 | My car is here | ئۆتۆمبێلەکەم لێرە دانا | Done inside our app; asks location permission once |  |
+| 128 | Where is my car? | ئۆتۆمبێلەکەم لە کوێیە؟ | Opens Apple Maps; Maps needs internet |  |
+| 129 | This is my home | ئێرە وەک ماڵەکەم پاشەکەوت بکە | Done inside our app; asks location permission once | yes |
+
+### More apps
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 130 | How is the weather? | کەشوهەوا چۆنە؟ | Opens the Weather app. Our app is offline, and says so |  |
+| 131 | Open the calendar | ڕۆژژمێر بکەرەوە | Opens another app, if it is installed |  |
+| 132 | Open Photos | ئەلبوومی وێنەکان بکەرەوە | Opens another app, if it is installed |  |
+| 133 | Open Music | بەرنامەی گۆرانی بکەرەوە | Opens another app, if it is installed |  |
+| 134 | Open Messages | نامەکان بکەرەوە | Opens another app, if it is installed |  |
+| 135 | Open email | ئیمەیڵ بکەرەوە | Opens another app, if it is installed |  |
+| 136 | Open Google Maps | گووگڵ ماپ بکەرەوە | Opens another app, if it is installed |  |
+| 137 | Open Google Translate | وەرگێڕی گووگڵ بکەرەوە | Opens another app, if it is installed |  |
+| 138 | Open the internet | ئینتەرنێت بکەرەوە | Opens the phone's browser |  |
+
+### More help with the phone
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 139 | How loud is the sound? | دەنگەکە بەرز بکەرەوە | Says how loud it is and which button to press: no app may change it |  |
+| 140 | Keep the screen on | با شاشەکە هەڵکراو بمێنێتەوە | Until our app is closed |  |
+| 141 | Let the screen turn off | با شاشەکە خۆی بکوژێتەوە | Done inside our app |  |
+| 142 | Normal text size | نووسینەکە ئاسایی بکەرەوە | Done inside our app |  |
+| 143 | Open the settings | ڕێکخستنەکان بکەرەوە | Done inside our app |  |
+
+### Dates
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 144 | What day is the day after tomorrow? | دووسبەی چ ڕۆژێکە؟ | Done inside our app |  |
+| 145 | What day is 15 March? | ١٥ی ئازار چ ڕۆژێکە؟ | Done inside our app |  |
+| 146 | Is it day or night? | ئێستا شەوە یان ڕۆژە؟ | Done inside our app |  |
+| 147 | How long until New Year? | چەند ماوە بۆ سەری ساڵ؟ | Done inside our app |  |
+| 148 | Save my daughter's birthday, 15 March | لەدایکبوونی کچەکەم بنووسە ١٥ی ئازار | Done inside our app |  |
+| 149 | Whose birthday is next? | لەدایکبوونەکان پیشان بدە | Done inside our app |  |
+
+### Religious days
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 150 | When is Eid al-Fitr? | جەژنی ڕەمەزان کەیە؟ | Done inside our app |  |
+| 151 | When is Eid al-Adha? | جەژنی قوربان کەیە؟ | Done inside our app |  |
+| 152 | When is the Prophet's birthday? | مەولوود کەیە؟ | Done inside our app |  |
+| 153 | When is Ashura? | عاشورا کەیە؟ | Done inside our app |  |
+| 154 | When is the Day of Arafah? | ڕۆژی عەرەفە کەیە؟ | Done inside our app |  |
+| 155 | When is the Islamic new year? | سەری ساڵی کۆچی کەیە؟ | Done inside our app |  |
+| 156 | When is iftar? | کەی کاتی بەربانگە؟ | Done inside our app |  |
+| 157 | When does suhoor end? | پارشێو تا کەیە؟ | Done inside our app |  |
+
+### Timers and alarms
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 158 | Add 5 minutes to the timer | ٥ خولەک زیاد بکە بۆ تایمەرەکە | iPhone alarm (AlarmKit); asks permission once |  |
+| 159 | When is my wake-up alarm? | زەنگی هەستانم بۆ کەیە؟ | Done inside our app |  |
+| 160 | Cancel my wake-up alarm | زەنگی هەستان لابە | iPhone alarm (AlarmKit) | yes |
+
+### Sums, units and money
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 161 | What is 10 percent of 200? | لە سەدا ١٠ی ٢٠٠ دەکاتە چەند؟ | Done inside our app |  |
+| 162 | 20 percent off 50 thousand | لە سەدا ٢٠ داشکاندن لە ٥٠ هەزار چەندە؟ | Done inside our app |  |
+| 163 | Split 100 thousand between 4 people | ١٠٠ هەزار بەسەر ٤ کەس دابەش بکە | Done inside our app |  |
+| 164 | How much zakat on 10 million? | زەکاتی ١٠ ملیۆن چەندە؟ | Done inside our app |  |
+| 165 | How many kilometres is 5 miles? | ٥ میل چەند کیلۆمەترە؟ | Done inside our app |  |
+| 166 | How many kilos is 10 pounds? | ١٠ پاوند چەند کیلۆیە؟ | Done inside our app |  |
+| 167 | How many degrees is 100 Fahrenheit? | ١٠٠ فەهرەنهایت چەند سیلیزییە؟ | Done inside our app |  |
+| 168 | How many grams is 3 mithqal? | ٣ مسقاڵ چەند گرامە؟ | Done inside our app |  |
+| 169 | How many square metres is 2 donum? | ٢ دۆنم چەند مەترە؟ | Done inside our app |  |
+| 170 | Change euros to dinars | سەد یۆرۆ بکە بە دینار | Done inside our app |  |
+
+### Health notes
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 171 | Write down my weight | کێشم بنووسە ٧٠ کیلۆ | Done inside our app |  |
+| 172 | Show my weight | کێشم پیشان بدە | Done inside our app |  |
+| 173 | Write down my temperature | پلەی گەرمیم بنووسە ٣٧ | Done inside our app |  |
+| 174 | Show my temperature | پلەی گەرمیم پیشان بدە | Done inside our app |  |
+| 175 | Write down my pain | ئازارەکەم بنووسە ئەژنۆم | Done inside our app |  |
+| 176 | Show my pain notes | ئازارەکانم پیشان بدە | Done inside our app |  |
+| 177 | Write down my sleep | خەوم بنووسە ٦ سەعات | Done inside our app |  |
+| 178 | Show my sleep | خەوم پیشان بدە | Done inside our app |  |
+| 179 | Write down my steps | هەنگاوەکانم بنووسە ٣ هەزار | Done inside our app |  |
+| 180 | Show my steps | هەنگاوەکانم پیشان بدە | Done inside our app |  |
+| 181 | Write down my pulse | لێدانی دڵم بنووسە ٧٢ | Done inside our app |  |
+| 182 | Show my pulse | لێدانی دڵم پیشان بدە | Done inside our app |  |
+| 183 | Write down a question for the doctor | پرسیارێک بۆ دکتۆر بنووسە چەند بڕۆم | Done inside our app |  |
+| 184 | Show my questions for the doctor | پرسیارەکانی دکتۆر پیشان بدە | Done inside our app |  |
+| 185 | Write down my blood group | گرووپی خوێنم بنووسە ئۆ پۆزەتیڤ | Done inside our app |  |
+| 186 | What is my blood group? | گرووپی خوێنم چییە؟ | Done inside our app |  |
+| 187 | Show my health notes | تۆمارەکانی تەندروستیم پیشان بدە | Done inside our app |  |
+| 188 | Send my health notes | تۆمارەکانی تەندروستیم بنێرە | Opens the share sheet | yes |
+
+### Notes, lists, debts and spending
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 189 | Take bread off my list | نان لە لیستەکەم لابە | Done inside our app | yes |
+| 190 | Send my list | لیستەکەم بنێرە | Opens the share sheet | yes |
+| 191 | Read my last note | دوایین تێبینیم بۆ بخوێنەوە | Done inside our app |  |
+| 192 | Find the note about the key | تێبینی کلیل بدۆزەرەوە | Done inside our app |  |
+| 193 | Send my last note | تێبینییەکەم بنێرە | Opens the share sheet | yes |
+| 194 | Delete all my notes | هەموو تێبینییەکانم بسڕەوە | Done inside our app | yes |
+| 195 | Remember: the key is on the table | لەبیرت بێت کلیلەکە لەسەر مێزەکەیە | Done inside our app |  |
+| 196 | Where did I put the key? | کلیلەکەم لە کوێ دانا؟ | Done inside our app |  |
+| 197 | Write down a debt | قەرز بنووسە ئازاد ٥٠ هەزار | Done inside our app |  |
+| 198 | Show my debts | قەرزەکان پیشان بدە | Done inside our app |  |
+| 199 | Delete the last debt | دوایین قەرز بسڕەوە | Done inside our app | yes |
+| 200 | Write down spending | خەرجی بنووسە ١٠ هەزار بۆ نان | Done inside our app |  |
+| 201 | How much did I spend this month? | خەرجی ئەم مانگە چەندە؟ | Done inside our app |  |
+| 202 | Delete the last spending | دوایین خەرجی بسڕەوە | Done inside our app | yes |
+
+### About me and my family
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 203 | Save my own number | ژمارەی خۆم بنووسە ٠٧٥٠ ١٢٣ ٤٥ ٦٧ | Done inside our app |  |
+| 204 | What is my own number? | ژمارەی خۆم چەندە؟ | Done inside our app |  |
+| 205 | Save my address | ناونیشانم بنووسە هەولێر گەڕەکی ئازادی | Done inside our app |  |
+| 206 | What is my address? | ناونیشانم چییە؟ | Done inside our app |  |
+| 207 | Who is in my family? | خێزانەکەم کێن؟ | Done inside our app |  |
+| 208 | What is my son's number? | ژمارەی کوڕەکەم چەندە؟ | Done inside our app |  |
+
+### Small pleasant things
+
+| # | Command | Sorani (draft) | How | Ask «بەڵێ»? |
+|---:|---|---|---|:---:|
+| 209 | Tell me a proverb | پەندێکم بۆ بڵێ | Done inside our app |  |
+| 210 | Tell me a riddle | مەتەڵێکم بۆ بڵێ | Done inside our app |  |
+| 211 | What is the answer to the riddle? | وەڵامی مەتەڵەکە چییە؟ | Done inside our app |  |
+| 212 | Tell me a story | چیرۆکێکم بۆ بگێڕەوە | Done inside our app |  |
+| 213 | Roll the dice | زار هەڵبدە | Done inside our app |  |
+| 214 | Toss a coin | شێر یان خەت | Done inside our app |  |
+
+### Left out
+
+- Weather, exchange rates, news or gold prices inside our app: they need the internet.
+- Wi-Fi, Bluetooth, flight mode, silent mode and changing the volume: no iPhone app may do that.
+- Anything that judges a health value, or says what to take: the app only writes down and reads back.
+- Prayer texts and religious advice: nobody has checked them. Zakat is only the sum, 2.5%.
+- Playing a song or a named person's photos: other apps have no documented link for it.
+
 ## What iPhone doesn't allow
 
 - Sending a message without a tap on Send.
@@ -212,3 +398,11 @@ Chosen by judgement for older people, not from usage data. The Sorani wording is
 - Opening another app while the phone is locked: it must be unlocked first.
 
 Our app stays offline. Maps, WhatsApp and the others use the internet themselves.
+
+## How a sentence is understood (2026-12-22, Android must copy this)
+
+- **Filler words** (please, my dear, can you, I want…, in all dialects) cost nothing: `Letters.fillers`.
+- **`may`**: words that change nothing for one command. **`unless`**: words that show another command was meant.
+- **`otherWays`**: a second word order or verb for a command that already exists. Not shown in the list.
+- **Closer match**: messages, calls, location and deleting need a better match than the rest, also to be offered as a button. Two short words heard badly are never enough (`evidence`, `chooseEvidence`, `short`).
+- When unsure, the app shows the closest commands as buttons.

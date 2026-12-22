@@ -36,8 +36,11 @@ enum OmniASRTranscriber {
     }
 
     /// One byte per token, 1 where the token can appear in Kurdish (see `KurdishText.allowedTokens`).
-    private static let kurdishTokens = Result<Data, Error> {
-        Data(KurdishText.allowedTokens(try vocabulary.get()).map { $0 ? 1 : 0 })
+    private static let kurdishTokens = Result<Data, Error> { try tokenMask(latin: true) }
+    private static let arabicScriptTokens = Result<Data, Error> { try tokenMask(latin: false) }
+
+    private static func tokenMask(latin: Bool) throws -> Data {
+        Data(KurdishText.allowedTokens(try vocabulary.get(), latin: latin).map { $0 ? 1 : 0 })
     }
 
     static func prepare() throws {
@@ -46,12 +49,17 @@ enum OmniASRTranscriber {
         try OmniASRBridge.prepare(folder: folder)
     }
 
-    static func transcribe(_ buffer: AVAudioPCMBuffer, folder: URL = OmniASRTranscriber.folder) throws -> String {
+    /// Frees the model's memory; the next use loads it again. Call it only from `LocalRecognizer`, like the decodes.
+    static func unload() { OmniASRBridge.unload() }
+
+    /// `latin: false` for people who write Kurdish in Arabic script (`KurdishVariety.keepsLatin`).
+    static func transcribe(_ buffer: AVAudioPCMBuffer, folder: URL = OmniASRTranscriber.folder, latin: Bool) throws -> String {
         guard hasAssets(in: folder) else { throw Failure.missingAssets }
         let pieces = try vocabulary.get()
         guard let floats = buffer.floatChannelData?[0] else { throw HawramiTranscriber.Failure.invalidAudio }
         let samples = Data(bytes: floats, count: Int(buffer.frameLength) * MemoryLayout<Float>.size)
-        let tokens = try OmniASRBridge.transcribe(samples: samples, folder: folder, allowed: kurdishTokens.get()) { Task.isCancelled }
+        let allowed = try (latin ? kurdishTokens : arabicScriptTokens).get()
+        let tokens = try OmniASRBridge.transcribe(samples: samples, folder: folder, allowed: allowed) { Task.isCancelled }
         try Task.checkCancellation()
         let transcript = try tokens.map { token in
             guard pieces.indices.contains(token.intValue) else { throw Failure.invalidTokenizer }

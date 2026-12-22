@@ -24,6 +24,10 @@ actor Speaker {
         URL.documentsDirectory.appendingPathComponent("tts/\(variety.rawValue)", isDirectory: true)
     }
 
+    static func installed(_ variety: Variety) -> Bool {
+        ["model.onnx", "tokens.txt"].allSatisfy { FileManager.default.fileExists(atPath: folder(variety).appendingPathComponent($0).path) }
+    }
+
     let variety: Variety
     private var turn = 0  // counts speak calls, so only the newest one cleans up
     private let tts: OpaquePointer
@@ -33,9 +37,9 @@ actor Speaker {
 
     /// `speed` above 1 talks faster. 0.9 by default: older listeners, and times were heard better slower.
     init(_ variety: Variety, speed: Float = 0.9) throws {
+        guard Self.installed(variety) else { throw Failure.missingModel }
         let model = Self.folder(variety).appendingPathComponent("model.onnx").path
         let tokens = Self.folder(variety).appendingPathComponent("tokens.txt").path
-        guard [model, tokens].allSatisfy(FileManager.default.fileExists) else { throw Failure.missingModel }
         let espeak = Self.folder(variety).appendingPathComponent("espeak-ng-data").path
         let dataDir = FileManager.default.fileExists(atPath: espeak) ? espeak : ""
         var config = SherpaOnnxOfflineTtsConfig()
@@ -87,13 +91,20 @@ actor Speaker {
         // Scheduled right here on the actor, so nothing lands after a newer reply's stop.
         // Each buffer reports when it has been heard, or when stop() drops it.
         let (heard, signal) = AsyncStream<Void>.makeStream()
-        var count = 0
+        var count = 0, length = 0.0
         for sentence in SpokenText.sentences(SpokenText.normalised(text, variety)) {
             try Task.checkCancellation()
             guard let buffer = render(sentence) else { continue }
             player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in signal.yield() }
             count += 1
+            length += Double(buffer.frameLength) / format.sampleRate
         }
+        // A phone call or a new headset stops the engine, and then nothing reports: don't wait longer than the audio lasts.
+        let limit = Task { [length] in
+            try await Task.sleep(for: .seconds(length + 2))
+            signal.finish()
+        }
+        defer { limit.cancel() }
         for await _ in heard.prefix(count) { try Task.checkCancellation() }
     }
 

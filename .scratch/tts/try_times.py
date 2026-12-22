@@ -2,7 +2,7 @@ import json, re, subprocess, sys, unicodedata
 from pathlib import Path
 import numpy as np, onnxruntime, soundfile
 V = Path("/private/tmp/claude-501/s/272217305123/scratchpad/x/vekol-src")
-W = Path("/Users/barzy/code/vi/.scratch/offline-whisper/local")
+W = Path(__file__).resolve().parents[1] / "offline-whisper/local"
 O = Path("/private/tmp/claude-501/s/272217305123/scratchpad/times")
 cfg = json.loads((V / "model.onnx.json").read_text()); ids = cfg["phoneme_id_map"]
 sess = onnxruntime.InferenceSession(str(V / "model.onnx"))

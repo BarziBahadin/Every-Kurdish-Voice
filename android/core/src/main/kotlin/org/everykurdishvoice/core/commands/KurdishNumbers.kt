@@ -10,7 +10,7 @@ object KurdishNumbers {
         "sest" to 60L, "hefte" to 70L, "heste" to 80L, "not" to 90L, "nod" to 90L, "sed" to 100L, "hezar" to 1000L,
     )
 
-    private fun value(word: String): Long? {
+    internal fun value(word: String): Long? {
         if (word.isNotEmpty() && word.all { it.isDigit() }) return word.map { it.digitToInt() }.joinToString("").toLongOrNull()
         // «هەزارە»: it is a thousand
         for (form in listOf(word, if (word.length > 3 && word.last() in "ەیe") word.dropLast(1) else word)) {
@@ -88,6 +88,7 @@ object KurdishNumbers {
                 before in halves -> 0.5
                 key.endsWith("ێک") || key.endsWith("ek") || unit == 900.0 -> 1.0
                 unit == 3600.0 && (after.toLongOrNull() != null || ":" in after) -> return null
+                total > 0 && i > 1 && keys[i - 2] in setOf("و", "u") -> return null // «یەک سەعات و ؟ خولەک»: ask, not one hour
                 else -> continue
             }
             if ((after == "و" || after == "u") && keys.getOrNull(i + 2) in halves && keys.getOrNull(i + 3)?.let(::unit) == null) amount += 0.5

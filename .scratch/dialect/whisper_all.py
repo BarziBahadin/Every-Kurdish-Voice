@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Stage 2: run the app's three Whisper specialists on every dev clip and record how sure each is
 (mean token probability), so the most confident one can pick the variety.
 Same models, language tokens and settings as the app (HawramiTranscriber.swift): Hawrami "fa",

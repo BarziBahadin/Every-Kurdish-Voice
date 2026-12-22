@@ -8,6 +8,8 @@ Owner need (2026-12-14): save a history of what people said.
 - API: `record(text:action:)`, `delete(_ id:)`, `deleteAll()`, `entries`.
 - A damaged file is moved aside (`history.json.damaged-<time>`), not overwritten.
 - Keeps the newest 500 entries (`limit`, set in `init`); older ones drop off.
+- Since 2026-12-22: before the first unlock, what is said waits in memory and the file is not overwritten. A failed save sets `saveFailed`; `takeFailure()` is true once, so the app says it once. A failed delete keeps the entry.
+- `PersonalData.deleteAll` in the same file is "Delete all my data". What it covers: [privacy.md](../../docs/privacy.md#delete-all-my-data).
 
 ## Hook-up (for the integrator)
 
@@ -22,4 +24,4 @@ Owner need (2026-12-14): save a history of what people said.
 .scratch/history/run-tests.sh
 ```
 
-14 Dec 2026: 13/13 pass on the Mac (record, trim, skip blank, order, actions, reload, backup exclusion, delete one, delete all, damaged file, 500 cap). Also type-checks for iOS. Not run on the iPhone.
+22 Dec 2026: 28 checks pass, with "Delete all my data" over every store in a temporary folder. 14 Dec 2026: 13/13 pass on the Mac (record, trim, skip blank, order, actions, reload, backup exclusion, delete one, delete all, damaged file, 500 cap). Also type-checks for iOS. Not run on the iPhone.

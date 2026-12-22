@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Held-out test clips for dialect detection, from the public test audio (.scratch/test-audio,
 read only). 30 per variety, spread evenly through each test split, skipping any sentence that is
 also in the dev clips. Converts to 16 kHz mono WAV with macOS afconvert into <out dir>.

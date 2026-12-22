@@ -12,6 +12,8 @@ final class Listening {
     static let shared = Listening()
     /// Start the microphone, WakeGate and the live Sorani model. Must work with the screen locked.
     var start: (() async throws -> Void)?
+    /// Asks for the microphone if that is possible now; false when it isn't allowed.
+    var microphoneAllowed: (() async -> Bool)?
     var stop: (() -> Void)?
 }
 
@@ -28,8 +30,9 @@ struct ListeningActivity: ActivityAttributes {
 
     struct ContentState: Codable, Hashable {
         // Only states, never the words: the Lock Screen shows this without unlocking.
-        var heard = false  // «برادەر» and a command were understood
-        var failed = false  // the microphone didn't start
+        var heard = false  // the last request was understood
+        var failed = false  // the microphone didn't start, or stopped
+        var paused = false  // a phone call or Siri has the microphone
     }
 }
 
@@ -42,12 +45,15 @@ struct StartListeningIntent: AudioRecordingIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        // Without permission iOS records silence: never show "listening" then.
+        let allowed = await Listening.shared.microphoneAllowed?() ?? true
         // A failed activity stays listed while its error shows: start a fresh one.
         if !Activity<ListeningActivity>.activities.contains(where: { $0.activityState == .active }) {
             _ = try Activity.request(attributes: ListeningActivity.current,
-                                     content: .init(state: .init(), staleDate: nil))
+                                     content: .init(state: .init(failed: !allowed), staleDate: nil))
         }
         do {
+            guard allowed else { throw MicrophoneDenied() }
             try await Listening.shared.start?()
         } catch {
             // Never leave "listening" on the Lock Screen when nothing listens.
@@ -58,6 +64,10 @@ struct StartListeningIntent: AudioRecordingIntent {
         }
         return .result()
     }
+}
+
+private struct MicrophoneDenied: LocalizedError {
+    var errorDescription: String? { ListeningActivity.current.language == "ku" ? "Di Mîhengan de destûrê bide mîkrofonê." : "لە ڕێکخستنەکان ڕێگە بە مایکرۆفۆن بدە." }  // "Allow the microphone in Settings."
 }
 
 /// A `LiveActivityIntent`, so iOS runs it in the app's process, where the microphone is. In the widget's process

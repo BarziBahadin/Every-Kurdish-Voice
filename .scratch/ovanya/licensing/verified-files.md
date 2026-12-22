@@ -1,6 +1,6 @@
 # Original model files and tokenizer evidence
 
-13 December 2026. Compared local source files against publisher objects. Converted package hashes are in the [frozen inventory](../../kurdish-dictation/handoff-local/EveryKurdishVoice-0.1.0-1/SHA256SUMS). Permissions and training lineage are tracked separately.
+13 December 2026. Compared local source files against publisher objects. Converted package hashes are in the frozen inventory. Permissions and training lineage are tracked separately.
 
 ### razhan/whisper-base-hawrami-transcription
 

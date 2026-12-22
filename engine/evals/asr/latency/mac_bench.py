@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Mac stand-in for the app's --latency-bench: the same INT8 Sorani Zipformer, fed in real time
 in 10 ms blocks, decoded in the same chunks with greedy search (the loop of
 .scratch/live-sorani/mac_check.py), via ONNX Runtime instead of sherpa-onnx (no Mac build).

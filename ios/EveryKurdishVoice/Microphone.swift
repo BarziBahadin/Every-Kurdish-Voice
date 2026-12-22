@@ -11,6 +11,8 @@ final class Microphone {
     private(set) var currentTime = 0.0
     private(set) var level = 0.0
     private(set) var calibratedThreshold: Double?
+    /// The recording was stopped at its longest length.
+    private(set) var reachedLimit = false
 
     init(url: URL) {
         self.url = url
@@ -70,7 +72,9 @@ final class Microphone {
         }
         timeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
-            if !Task.isCancelled { self?.stop() }
+            guard !Task.isCancelled else { return }
+            self?.reachedLimit = true
+            self?.stop()
         }
         worker = Task.detached(priority: .userInitiated) { [weak self, url] in
             defer {
@@ -82,6 +86,7 @@ final class Microphone {
                                      window: window, stopOnPause: stopOnPause) { time, power in
                     self?.currentTime = time
                     self?.level = power
+                    if time >= Double(seconds) { self?.reachedLimit = true }
                 }
                 try Task.checkCancellation()
                 await MainActor.run { [weak self] in

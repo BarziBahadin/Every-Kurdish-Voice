@@ -2,7 +2,7 @@
 
 Owner (2026-12-14): Sorani by default; a choice at first launch (Sorani, Kurmanji, Badini, Southern, Hawrami), changeable later; switch automatically when another dialect is heard, asking once first.
 
-[LanguageSettings.swift](../../ios/EveryKurdishVoice/LanguageSettings.swift) is pure logic, built with `tdd` in 4 red → green slices. 42/42 Mac tests: `.scratch/language/run-tests.sh`.
+[LanguageSettings.swift](../../ios/EveryKurdishVoice/LanguageSettings.swift) is pure logic, built with `tdd` in 4 red → green slices. 73/73 Mac tests: `.scratch/language/run-tests.sh`.
 
 ## What each variety uses
 
@@ -20,6 +20,10 @@ Owner (2026-12-14): Sorani by default; a choice at first launch (Sorani, Kurmanj
 - Yes → switch and save. No → remembered; never asked again for that dialect, until the person changes language by hand.
 - Unsure detections («automatic») are ignored and don't break the count. No second question while one is waiting.
 - Kurmanji and Badini count as one family (same recogniser), so a Badini user is never moved to Kurmanji, or the other way round.
+
+## Which model listens (22 Dec 2026)
+
+`KurdishVariety.model(picked:installed:)` decides: the model picked by hand in Settings while its files are there, else the dialect's own model. Sorani falls back to `omniASR`; if that is missing too, the app says the model is missing and never listens with the Hawrami model. The pick survives a restart; choosing a dialect, or «بەڵێ» to a switch, clears it.
 
 ## Hook-up (for the builder)
 

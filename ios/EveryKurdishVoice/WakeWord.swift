@@ -42,58 +42,163 @@ enum WakeWord {
     }
 
     static func distance(_ a: [Character], _ b: [Character]) -> Int {
-        var row = Array(0...b.count)
-        for (i, x) in a.enumerated() {
+        Int(distance(a, b, swap: { $0 == $1 ? 0 : 1 }, drop: { _ in 1 }))
+    }
+
+    /// With a price for every letter heard as another, and for every letter lost or added.
+    static func distance(_ a: [Character], _ b: [Character], swap: (Character, Character) -> Double, drop: (Character) -> Double) -> Double {
+        var row = b.reduce(into: [0.0]) { $0.append($0.last! + drop($1)) }
+        for x in a {
             var previous = row[0]
-            row[0] = i + 1
+            row[0] += drop(x)
             for (j, y) in b.enumerated() {
-                (previous, row[j + 1]) = (row[j + 1], min(row[j + 1] + 1, row[j] + 1, previous + (x == y ? 0 : 1)))
+                (previous, row[j + 1]) = (row[j + 1], min(row[j + 1] + drop(x), row[j] + drop(y), previous + swap(x, y)))
             }
         }
         return row[b.count]
     }
 }
 
-/// Lets the speech model run only while there is sound. While nobody speaks this costs ~0.3% of
-/// the model's CPU (Mac measurement, .scratch/wake-word/README.md).
-/// Feed 16 kHz mono blocks; it returns the blocks to pass to the model, including 0.6 s from just
-/// before the sound started, so the first syllable of «برادەر» isn't cut.
+/// Lets the speech model run only while there is sound, and decides when what was said is complete. While nobody
+/// speaks this costs ~0.3% of the model's CPU (Mac measurement, .scratch/wake-word/README.md).
+/// Feed 16 kHz mono blocks with `push` and give every chunk the model wrote to `heard`. Each opening is one model pass.
 struct WakeGate {
-    var threshold = 0.01  // RMS, 0…1. Use the calibrated SpeechWindow threshold when there is one.
-    private var preRoll: [[Int16]] = []
-    private var preRollSamples = 0
-    private var quietSamples = 0
-    private(set) var open = false
-    static let preRollLimit = 9_600   // 0.6 s
-    static let hangover = 32_000      // 2 s of quiet closes the gate (older speakers pause)
+    enum Request: Equatable {
+        case command(String)  // what followed «برادەر»
+        case answer(String)   // a strict yes or no to an open question, without «برادەر»
 
-    /// Blocks for the model. `segmentEnded` turns true on the push that closes the gate:
-    /// finish that model stream and check `WakeWord.command(in:final: true)`.
-    mutating func push(_ block: [Int16]) -> (blocks: [[Int16]], segmentEnded: Bool) {
+        var text: String {
+            switch self { case .command(let text), .answer(let text): return text }
+        }
+    }
+
+    struct Step {
+        /// Blocks for the open pass, or for a new one.
+        var feed: [[Int16]] = []
+        /// The pass is over, after `feed`.
+        var end: End?
+        /// The first blocks of the next pass, when sound goes on.
+        var next: [[Int16]] = []
+    }
+
+    /// The end of a pass. After quiet the model may still write its last word; otherwise `text` is all of it.
+    struct End {
+        fileprivate(set) var text: String?
+        fileprivate var wholeAnswer: Bool
+
+        func request(final: String, asked: Bool) -> Request? {
+            let said = text ?? final
+            if let command = WakeWord.command(in: said, final: true) { return command.isEmpty ? nil : .command(command) }
+            return wholeAnswer && asked && CallMatcher.roomAnswer(said) != nil ? .answer(said) : nil
+        }
+    }
+
+    var threshold = 0.01  // RMS, 0…1. Use the calibrated SpeechWindow threshold when there is one.
+    private(set) var open = false
+    static let preRollLimit = 9_600       // 0.6 s before the sound, so the first syllable of «برادەر» isn't cut
+    static let hangover = 48_000          // 3 s of quiet ends a command (owner's rule: older speakers pause)
+    static let still = 64_000             // the same 3 s in a noisy room: no new words; the model writes up to 1 s late
+    static let limit = 320_000            // 20 s without «برادەر»: start a new pass
+    static let overlap = 32_000           // 2 s go into both passes, so a wake word on the cut is whole in the next one
+    static let longestCommand = 192_000   // 12 s after «برادەر» with a TV that never stops
+    static let echo = 6_400               // 0.4 s: the app's own voice still in the room
+    private static let gap = 3_200        // 0.2 s of quiet before the first word: nobody was in the middle of a sentence
+    private static let lateWord = 24_000  // or 1.5 s without words (the model writes up to 1 s late)
+
+    private var recent: [[Int16]] = []  // the pre-roll while shut, the overlap while open
+    private var recentSamples = 0
+    private var quietSamples = 0
+    private var skip = 0
+    private var pass = Pass()
+
+    /// What is known about the open pass. Times are in samples.
+    private struct Pass {
+        var fresh = false     // it began in quiet, not in the middle of someone's talk
+        var carried = 0       // audio from before it began
+        var fed = 0
+        var decoded = 0
+        var text = ""
+        var sinceWord = 0
+        var sinceWake: Int?
+        var asked = false     // a question was open when the first word came
+    }
+
+    /// `asked`: a yes/no question is open.
+    mutating func push(_ block: [Int16], asked: Bool = false) -> Step {
+        guard skip <= 0 else { skip -= block.count; return Step() }
         let loud = Self.rms(block) > threshold
-        if open {
-            quietSamples = loud ? 0 : quietSamples + block.count
-            if quietSamples >= Self.hangover {
-                open = false
-                quietSamples = 0
-                return ([block], true)
-            }
-            return ([block], false)
+        let before = recentSamples
+        recent.append(block)
+        recentSamples += block.count
+        while recentSamples - recent[0].count >= (open ? Self.overlap : Self.preRollLimit) {
+            recentSamples -= recent.removeFirst().count
         }
-        preRoll.append(block)
-        preRollSamples += block.count
-        while preRollSamples - (preRoll.first?.count ?? 0) >= Self.preRollLimit {
-            preRollSamples -= preRoll.removeFirst().count
+        guard open else {
+            guard loud else { return Step() }
+            open = true
+            quietSamples = 0
+            pass = Pass(fresh: before >= Self.gap, carried: recentSamples, fed: recentSamples, asked: asked)
+            return Step(feed: recent)
         }
-        guard loud else { return ([], false) }
-        open = true
-        defer { preRoll = []; preRollSamples = 0 }
-        return (preRoll, false)
+        quietSamples = loud ? 0 : quietSamples + block.count
+        pass.fed += block.count
+        if pass.text.isEmpty { pass.asked = asked }
+        if quietSamples >= Self.hangover {
+            open = false
+            recent = []
+            recentSamples = 0
+            return Step(feed: [block], end: End(text: nil, wholeAnswer: pass.fresh && pass.asked))
+        }
+        let still = !pass.text.isEmpty && pass.sinceWord >= Self.still
+        guard still || pass.sinceWake.map({ $0 >= Self.longestCommand }) ?? (pass.fed >= Self.limit) else { return Step(feed: [block]) }
+        let end = End(text: pass.text, wholeAnswer: still && pass.fresh && pass.asked)
+        pass = Pass(fresh: still, carried: recentSamples, fed: recentSamples, asked: asked)
+        return Step(end: end, next: recent)
+    }
+
+    /// The model's text so far, after every decoded chunk of `samples`, also when no word changed. Time is counted in
+    /// decoded audio, so a model that falls behind never ends a command early.
+    mutating func heard(_ text: String, samples: Int) {
+        // Until the first word two streams race (`FirstWordRace`), and each reports its chunks.
+        pass.decoded += text.isEmpty ? samples / 2 : samples
+        if text == pass.text {
+            pass.sinceWord += samples
+        } else {
+            if pass.text.isEmpty, pass.decoded >= pass.carried + Self.lateWord { pass.fresh = true }
+            pass.text = text
+            pass.sinceWord = 0
+        }
+        pass.sinceWake = WakeWord.command(in: text, final: true).map { _ in (pass.sinceWake ?? -samples) + samples }
+    }
+
+    /// The app itself is speaking, or just acted on a request: forget the pass, and hear nothing until the echo is gone.
+    mutating func deafen() {
+        open = false
+        recent = []
+        recentSamples = 0
+        skip = Self.echo
     }
 
     static func rms(_ block: [Int16]) -> Double {
         guard !block.isEmpty else { return 0 }
         let sum = block.reduce(0.0) { $0 + Double($1) * Double($1) }
         return (sum / Double(block.count)).squareRoot() / 32_768
+    }
+}
+
+extension CallMatcher {
+    /// Like `answer`, for speech without «برادەر» while a question is open: only words that say yes or no.
+    /// Sounds like «ها» and «ئا», which a cough or a TV can make, «ئەرێ بۆ؟» ("why?"), and «باشە» ("fine"), which people
+    /// say to each other all day, need «برادەر».
+    static func roomAnswer(_ text: String) -> Bool? {
+        let said = words(text), sure: Set = ["بەڵێ", "بەڵی", "بەلێ", "بەلی", "ئەرێ", "ئەڕێ", "erê", "ere", "belê", "beli"]
+        switch answer(text) {
+        case true?: return sure.contains(said[0]) && !said.contains { ["ئا", "ها", "هە", "ئێ", "ê", "بۆ"].contains($0) } ? true : nil
+        case false?:
+            return said.allSatisfy { w in
+                noWords.contains(w) || yesWords.contains(w) || ["نە", "ne", "سوپاس", "spas"].contains(w) || callWords.contains { w.hasPrefix(normalize($0)) }
+            } ? false : nil
+        case nil: return nil
+        }
     }
 }

@@ -13,7 +13,7 @@
 ## Reading it
 
 - **Final text: well within target** on both variants. The 3 s pause is excluded, as the challenge asks.
-- **First word: misses 300 ms on every clip.** The cause is the model, not the thread count (1 and 2 threads give the same median). A 320 ms chunk plus the encoder's look-ahead means no word can appear sooner than about 0.5 s. Four clips take 1.5–2.2 s, but none of them skipped words (their opening words match the reference), so the model is slow to commit its first token. A 160 ms model is the fix ([challenge gaps](../../../../docs/challenge-gaps.md)).
+- **First word: misses 300 ms on every clip.** The cause is the model, not the thread count (1 and 2 threads give the same median). A 320 ms chunk plus the encoder's look-ahead means no word can appear sooner than about 0.5 s. Four clips take 1.5–2.2 s, but none of them skipped words (their opening words match the reference), so the model is slow to commit its first token. A 160 ms model is the fix ([challenge gaps](../../../../docs/archive/challenge-gaps.md)).
 - **Caveat:** "speech starts" is the first 10 ms frame above the app's loudness gate (RMS 220). Breath or noise before the first word makes that start earlier and the first-word time longer.
 - **RTF:** 2 threads meets 0.3 on the median and misses it on 1 clip. 1 thread misses it on the median.
 

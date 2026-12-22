@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Kurmanji-Ankara set: 30 WOWA recordings, one speaker code each (Bamberg fd-repo, CC BY 4.0).
 
 Turns each PDF transcript into one reference. Rules, fixed before any model output was seen:

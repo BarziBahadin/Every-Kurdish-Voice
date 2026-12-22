@@ -1,0 +1,52 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+# Every runner here is a standard one, which is free for public repositories:
+# https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+jobs:
+  scorer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Scorer tests
+        working-directory: engine/evals/asr
+        run: python3 -m unittest -v test_score test_challenge
+      - name: A published score can be reproduced
+        working-directory: engine/evals/asr
+        run: python3 score.py results/kurmanji-ankara-2026-12-15/outputs.json --check 23.90% 61.50%
+
+  swift:
+    runs-on: xcode-27   # macOS 27 with Xcode 27: the actions test type-checks against the iOS 27 SDK
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version && swift --version
+      - run: .github/mac-tests.sh ${{ matrix.part }}
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - working-directory: android
+        run: ./gradlew :core:test

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three new looks</title>
+<meta name="claude:search" content="Three design ideas for a Kurdish voice assistant on iPhone, shown side by side as phone mock-ups in Sorani: One button, Faces, and Today. Each idea has six screens: home, listening, a yes or no question, a saved reminder, dark mode and the largest text. Tap a phone to enlarge it.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#4a4a4a,#c4c4c4);--rule:light-dark(#111,#f4f4f4);--edge:light-dark(#111,#5a5a5a);--s:.5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+main{padding:36px max(16px,calc(50vw - 660px)) 56px}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
+main>p{margin:0 0 32px;color:var(--soft)}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.idea{border-top:4px solid var(--rule);padding-top:14px;display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:0}
+h2{font-size:30px;line-height:1.1;margin:0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+h2 b{font-size:15px;background:var(--ink);color:var(--bg);padding:5px 11px;border-radius:99px}
+.idea>p{margin:8px 0 18px;max-width:46ch}
+.idea>p.weak{margin:18px 0 0;color:var(--soft)}.weak strong{color:var(--ink)}
+.set{display:grid;grid-template-columns:repeat(2,max-content);gap:18px 14px;align-content:start}
+figure{margin:0}figcaption{font-size:15px;font-weight:600;margin:0 0 6px}
+.open{all:unset;display:block;cursor:zoom-in;border-radius:calc(54px*var(--s))}
+.open:focus-visible,dialog button:focus-visible{outline:3px solid #2f6fed;outline-offset:3px}
+.fit{width:calc(402px*var(--s));height:calc(874px*var(--s));overflow:hidden;border-radius:calc(54px*var(--s));box-shadow:0 0 0 2px var(--edge)}
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;margin:auto;overflow:visible}
+dialog::backdrop{background:#000d}
+dialog button{all:unset;display:block;cursor:zoom-out}
+@media(min-width:1700px){:root{--s:.58}main{padding-inline:calc(50vw - 770px)}}
+@media(max-width:1359px){.ideas{grid-template-columns:minmax(0,1fr);gap:52px}.idea{display:block}.set{grid-template-columns:repeat(3,max-content)}:root{--s:.52}main{padding-inline:max(16px,calc(50vw - 330px))}}
+@media(max-width:699px){:root{--s:.68}.set{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding:2px 16px 12px;scroll-padding-left:16px}.set figure{flex:none;scroll-snap-align:start}}
+
+/* ---- phones: 1px = 1pt on a 402 x 874 iPhone ---- */
+.ph{width:402px;height:874px;transform:scale(var(--s));transform-origin:0 0;direction:rtl;position:relative;display:flex;flex-direction:column;text-align:right;
+ font:600 22px/1.45 -apple-system,"SF Arabic","Geeza Pro","Noto Sans Arabic",Tahoma,sans-serif;overflow:hidden}
+.ph *{letter-spacing:0}
+.ph svg{display:block;flex:none}
+.sb{height:54px;flex:none;direction:ltr;display:flex;justify-content:space-between;align-items:center;padding:8px 34px 0;font-size:17px;line-height:1}
+.sb i{width:26px;height:13px;border:2px solid;border-radius:4px;position:relative}.sb i::before{content:"";position:absolute;inset:1.5px 6px 1.5px 1.5px;background:currentColor;border-radius:1px}
+.hi{position:absolute;bottom:8px;left:131px;width:140px;height:5px;border-radius:9px;background:currentColor}
+.row{display:flex;align-items:center}
+.help{background:#c4281c;color:#fff;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:24px;min-height:64px;flex:none}
+.help::before{content:"SOS";font:800 17px/1 -apple-system,sans-serif;border:2.5px solid;border-radius:99px;padding:7px 6px}
+.gear{width:60px;height:60px;display:grid;place-items:center;flex:none}
+.face{border-radius:50%;overflow:hidden;flex:none}.face svg{width:100%;height:100%}
+.who{display:flex;flex-direction:column;align-items:center;font-size:20px;line-height:1.5}
+.new{border-bottom:5px dotted}
+.bars{display:flex;align-items:center;gap:6px;direction:ltr}.bars i{width:7px;border-radius:9px;background:currentColor}
+
+/* One button */
+.A{background:#ffc72c;color:#141414}
+.A .field{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;text-align:center}
+.A .gear{position:absolute;left:14px;top:0}
+.A .mic{width:210px;height:210px;border-radius:50%;background:#141414;color:#ffc72c;display:grid;place-items:center}
+.A h3{font-size:68px;line-height:1.4;font-weight:800;margin:10px 0 0}
+.A .dock{background:#fff;color:#141414;padding:16px 16px 34px;flex:none}
+.A .fam{display:flex;justify-content:space-between;margin-bottom:14px}
+.A .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.A .cmd{border:3px solid #141414;border-radius:20px;min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;line-height:1.4;padding:4px 8px}
+.A .two .help{min-height:84px;font-size:27px}
+.A.on{background:#0d0d0d;color:#ffc72c}.A.on .dock{background:#0d0d0d;color:#fff}.A.on .cmd{border-color:#fff}
+.A .words{flex:1;padding:18px 26px 0;font-size:46px;font-weight:800;line-height:1.55}
+.A .words small{display:flex;align-items:center;gap:14px;font-size:25px;margin-bottom:12px;color:#fff}
+.A .new{color:#fff}
+.A .stop{height:214px;flex:none;margin:0 16px;border-radius:32px;background:#ffc72c;color:#141414;display:flex;align-items:center;justify-content:center;gap:22px;font-size:52px;font-weight:800}
+.A .stop::before{content:"";width:62px;height:62px;border-radius:12px;background:currentColor}
+.A.ask{background:#fff}
+.A .q{padding:4px 24px 16px;text-align:center;font-size:37px;font-weight:800;line-height:1.5;display:flex;flex-direction:column;align-items:center;gap:4px}
+.A .yes,.A .no{flex:1;display:flex;align-items:center;justify-content:center;gap:24px;color:#fff;font-size:62px;font-weight:800}
+.A .yes{background:#1b7237}.A .no{background:#242424}
+.A.dark{background:#17130a;color:#ffc72c}.A.dark .mic{background:#ffc72c;color:#17130a}.A.dark .dock{background:#000;color:#fff}.A.dark .cmd{border-color:#fff}
+.A .done{font-size:44px;line-height:1.5;font-weight:800;margin:14px 0 6px}
+.A .what{font-size:29px;line-height:1.55}
+.A .again{display:flex;align-items:center;gap:12px;background:#141414;color:#ffc72c;border-radius:99px;padding:12px 28px;margin-top:26px;font-size:26px}
+
+/* Faces */
+.B{background:#fff;color:#16161a}
+.B .top{height:76px;padding:4px 16px 8px;gap:12px;flex:none}.B .top .help{flex:1}
+.B .wall{flex:1;display:grid;grid-template-columns:1fr 1fr}
+.B .tile{position:relative;overflow:hidden;color:#fff}
+.B .tile svg{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;width:206px;height:206px}
+.B .tile b{position:absolute;inset:auto 0 0;height:56px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:28px;font-weight:700;background:#0007}
+.B .tile b svg,.B .tile .ok svg{position:static;transform:none;width:24px;height:24px}
+.B .cmd{height:64px;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px}
+.B .hi{color:#fff}.B.dark .hi{color:#16161a}
+.B .talk{height:148px;padding-bottom:24px;flex:none;background:#16161a;color:#fff;display:flex;align-items:center;justify-content:center;gap:20px;font-size:44px;font-weight:800}
+.B .talk span{width:92px;height:92px;border-radius:50%;background:#fff;color:#16161a;display:grid;place-items:center}
+.B .words{padding:14px 24px 0;font-size:44px;font-weight:800;line-height:1.55;flex:1}
+.B .words small{display:flex;align-items:center;gap:14px;font-size:24px;color:#4b4b55;margin-bottom:6px}
+.B .new{color:#4b4b55}
+.B .found{height:292px;flex:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:200px 92px}
+.B .found .tile:first-child{grid-column:1/4}
+.B .found .tile:not(:first-child) svg{width:92px;height:92px;bottom:0}
+.B .found .tile:first-child svg.bust{width:200px;height:200px;bottom:0;left:28%}
+.B .found .tile:first-child b{inset:0 0 0 auto;width:48%;height:auto;background:none;font-size:36px}
+.B .found .tile:first-child b svg{width:44px;height:44px}
+.B.call{color:#fff}.B.call .big{flex:1;position:relative;overflow:hidden}
+.B.call .big svg{position:absolute;left:21px;bottom:0;width:360px;height:360px}
+.B.call .q{font-size:37px;line-height:1.5;font-weight:800;text-align:center;padding:12px 16px 0;background:#3c1833}
+.B.call .ans{background:#3c1833;display:flex;justify-content:space-around;padding:14px 24px 44px;flex:none}
+.B.call .ans div{display:flex;flex-direction:column;align-items:center;font-size:36px;font-weight:800;line-height:1.5}
+.B.call .ans span{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:#1b7237;box-shadow:0 0 0 4px #fff}
+.B.call .ans div+div span{background:#fff;color:#16161a}
+.B .note{flex:1;background:#0f4f4a;color:#fff;padding:20px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.B .note h3{font-size:42px;line-height:1.5;margin:14px 0 4px}.B .note p{margin:0;font-size:29px;line-height:1.55}
+.B .read{margin-top:18px;border:3px solid;border-radius:20px;min-height:64px;display:flex;align-items:center;gap:12px;padding:0 20px;font-size:24px}
+.B .strip{display:grid;grid-template-columns:repeat(4,1fr);height:132px;flex:none}
+.B .strip .tile svg{width:90px;height:90px;bottom:40px}.B .strip .tile b{height:40px;font-size:20px}
+.B.dark{background:#000;color:#fff}.B.dark .tile{filter:none}.B.dark .talk{background:#fff;color:#16161a}.B.dark .talk span{background:#16161a;color:#fff}
+
+/* Today */
+.C{background:#d9e9fb;color:#0b2447;--dial:#fff;--mark:#1747b5;--on:#fff}
+.C .top{padding:2px 16px 0;justify-content:space-between;flex:none}
+.C .top .help{padding:0 22px}
+.C .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px;text-align:center}
+.C .day{font-size:40px;font-weight:800;line-height:1.4;margin-top:4px}.C .now{font-size:26px;line-height:1.5}
+.C .next{width:100%;background:var(--dial);border-radius:22px;display:flex;align-items:center;gap:14px;padding:8px 16px;text-align:right;font-size:24px;line-height:1.5;margin-top:10px}
+.C .next span{width:58px;height:58px;border-radius:50%;background:var(--mark);color:var(--on);display:grid;place-items:center;flex:none}
+.C .next small{display:block;font-size:21px;font-weight:500}
+.C .fam{display:flex;justify-content:space-between;width:100%;margin-top:12px}
+.C .bot{height:164px;padding:0 16px 30px;display:flex;align-items:center;gap:14px;flex:none}
+.C .say{flex:1;height:118px;border-radius:59px;background:var(--mark);color:var(--on);display:flex;align-items:center;justify-content:center;gap:12px;font-size:36px;font-weight:800}
+.C .cmd{width:126px;height:118px;border-radius:22px;background:var(--dial);display:grid;place-items:center;text-align:center;font-size:20px;line-height:1.45;padding:4px;flex:none}
+.C .sheet{flex:1;margin:12px 16px 0;background:var(--dial);border-radius:28px;padding:18px 22px;font-size:42px;font-weight:800;line-height:1.55}
+.C .sheet small{display:flex;align-items:center;gap:14px;font-size:24px;margin-bottom:4px}
+.C .new{color:#1747b5}
+.C .got{display:flex;align-items:center;justify-content:center;gap:18px;font-size:30px;font-weight:800;padding-top:6px;flex:none}
+.C .stop::before{content:"";width:42px;height:42px;border-radius:8px;background:currentColor}
+.C .ask{margin:0;background:var(--dial);border-radius:34px 34px 0 0;padding:24px 16px 46px;text-align:center;font-size:36px;font-weight:800;line-height:1.5;flex:none}
+.C .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.C .pair div{height:216px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:44px;gap:6px;background:#1b7237;color:#fff}
+.C .pair div+div{background:#fff;color:#0b2447;border:4px solid}
+.C .done{font-size:33px;white-space:nowrap;line-height:1.5;font-weight:800;margin-top:12px}
+.C.dark{background:#071426;color:#eaf2ff;--dial:#142c50;--mark:#9cc3ff;--on:#071426}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="no" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol>
+<symbol id="tel" viewBox="0 0 24 24"><path d="M6.6 2.8 9.4 2.2l2.2 5-2 1.8a12 12 0 0 0 5.4 5.4l1.8-2 5 2.200-.6 2.800c-.3 1.600-1.600 2.600-3.200 2.500C10.500 19.300 4.700 13.500 4.100 6c-.1-1.600.9-2.900 2.500-3.200z" fill="currentColor"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.200" fill="none" stroke="currentColor" stroke-width="2.600"/><circle cx="12" cy="12" r="9.300" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3.650 3.650"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+<symbol id="pill" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="2" y="7.500" width="20" height="9" rx="4.500" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M12 7.500h5.500a4.500 4.500 0 0 1 0 9H12z" fill="currentColor"/></g></symbol>
+<symbol id="ear" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+</defs></svg>
+<main>
+<h1>Three new looks</h1>
+<p>Tap a phone to make it bigger. At the largest text, the rest is one scroll down. Family pictures are drawn; the app would show real photos.</p>
+<div class="ideas" id="ideas"></div>
+</main>
+<dialog id="zoom" aria-label="Enlarged phone screen"><button id="shut" aria-label="Close"></button></dialog>
+<script>
+{
+const ic=(n,s)=>`<svg width="${s}" height="${s}" aria-hidden="true"><use href="#${n}"/></svg>`;
+const T={speak:'قسە بکە',help:'یارمەتی',cmd:'هەموو فەرمانەکان پیشان بدە',listen:'گوێ دەگرم…',stop:'بوەستە',cancel:'هەڵوەشاندنەوە',ask:'پەیوەندی بە دایکم بکەم؟',yes:'بەڵێ',no:'نەخێر',ok:'باشە، لە بیرم دەبێت.',what:'دەرمانەکەم بخۆم',when:'سەعات ٥ی ئێوارە',again:'دووبارە قسە بکە',read:'وەڵامەکە بخوێنەوە'};
+const F=[['دایکم','#6b2d5c','mum'],['باوکم','#0f5e59','dad'],['کوڕەکەم','#2f4b7c','son'],['کچەکەم','#755000','girl']];
+// Plain busts in tints of one colour: stand-ins for photos.
+const bust=k=>{const w=o=>`fill="#fff" fill-opacity="${o}"`,head='<ellipse cx="100" cy="84" rx="33" ry="40" fill="#f1dccb"/>',neck='<path d="M84 110h32v30c0 12-32 12-32 0z" fill="#dcbfa9"/>',
+ body=o=>`<path d="M18 200c0-44 30-62 66-68 8 10 24 10 32 0 36 6 66 24 66 68z" ${w(o)}/>`;
+ return `<svg class="bust" viewBox="0 0 200 200" aria-hidden="true">${{
+ mum:body(.35)+'<path d="M100 26c-40 0-52 32-50 66 2 30-10 44-16 62 30 24 102 24 132 0-6-18-14-32-16-62 2-34-10-66-50-66z" fill="#ead9e6"/><ellipse cx="100" cy="86" rx="29" ry="37" fill="#f1dccb"/><path d="M66 130c20 22 48 22 68 0l10 26c-28 18-60 18-88 0z" fill="#cdb2c7"/>',
+ dad:neck+body(.4)+head+'<path d="M80 100c8-7 32-7 40 0-8 6-32 6-40 0z" fill="#8c8c8c"/><path d="M56 64c-4-30 18-46 44-46s48 16 44 46c-20-14-68-14-88 0z" fill="#e9efee"/><path d="M58 56c26-22 58-24 84-8M62 42c24-14 48-16 72-6" fill="none" stroke="#9fb9b6" stroke-width="6"/>',
+ son:neck+body(.4)+head+'<path d="M64 80c-6-34 10-50 38-50 28 0 40 20 34 50-4-14-10-22-18-26-18 6-36 4-44 0-6 6-8 14-10 26z" fill="#1d2430"/>',
+ girl:'<path d="M100 28c-38 0-48 30-46 60 1 26-6 46-12 62h116c-6-16-13-36-12-62 2-30-8-60-46-60z" fill="#33210f"/>'+neck+body(.45)+head+'<path d="M66 82c0-26 14-38 40-40 16 4 26 16 28 40 4-34-10-52-34-52s-40 18-34 52z" fill="#33210f"/>'}[k]}</svg>`};
+const face=(i,s)=>`<div class="face" style="width:${s}px;height:${s}px;background:${F[i][1]}">${bust(F[i][2])}</div>`;
+const who=(i,s,f=20)=>`<div class="who" style="font-size:${f}px">${face(i,s)}<span>${F[i][0]}</span></div>`;
+const tile=(i,x='')=>`<div class="tile" style="background:${F[i][1]}">${bust(F[i][2])}<b>${x}${F[i][0]}</b></div>`;
+const bare=i=>`<div class="tile" style="background:${F[i][1]}">${bust(F[i][2])}</div>`;
+const help=(s='')=>`<div class="help" style="${s}">${T.help}</div>`,gear=`<div class="gear">${ic('gear',32)}</div>`;
+const bars=h=>`<span class="bars">${h.map(x=>`<i style="height:${x}px"></i>`).join('')}</span>`,wave=bars([12,24,36,20,30,14]);
+const ph=(c,h,s='')=>`<div class="ph ${c}" style="${s}"><div class="sb"><span>10:10</span><i></i></div>${h}<div class="hi"></div></div>`;
+// Clock: hours as decimals; mark = reminder hour; arc = from now to the mark.
+const clock=(s,{t=10+10/60,mark,arc}={})=>{const p=(h,r)=>{const a=h*Math.PI/6;return [100+r*Math.sin(a),100-r*Math.cos(a)].map(n=>n.toFixed(1))},m=(t%1)*12,[hx,hy]=p(t%12,44),[mx,my]=p(m,68),k=mark&&p(mark,74);
+ const [a,b]=p(t%12,74);
+ return `<svg width="${s}" height="${s}" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="var(--dial)"/>${[...Array(12)].map((_,i)=>{const [x,y]=p(i,92),[u,v]=p(i,i%3?85:79);return `<path d="M${x} ${y}L${u} ${v}" stroke="currentColor" stroke-width="${i%3?3:6}" stroke-linecap="round"/>`}).join('')}${arc?`<path d="M${a} ${b}A74 74 0 1 1 ${k}" fill="none" stroke="var(--mark)" stroke-width="11" stroke-opacity=".45"/>`:''}<path d="M100 100L${mx} ${my}" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M100 100L${hx} ${hy}" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><circle cx="100" cy="100" r="8" fill="currentColor"/>${k?`<circle cx="${k[0]}" cy="${k[1]}" r="19" fill="var(--mark)"/><svg x="${k[0]-13}" y="${k[1]-13}" width="26" height="26" color="var(--on)"><use href="#pill"/></svg>`:''}</svg>`};
+
+const aHome=c=>ph('A '+c,`<div class="field">${gear}<div class="mic">${ic('mic',118)}</div><h3>${T.speak}</h3></div><div class="dock"><div class="fam">${[0,1,2,3].map(i=>who(i,78)).join('')}</div><div class="two">${help()}<div class="cmd">${T.cmd}</div></div></div>`);
+const A=[aHome(''),
+ ph('A on',`<div class="words"><small>${wave}${T.listen}</small>بیرم بخەرەوە سەعات ٥ دەرمانەکەم <span class="new">بخۆم</span></div><div class="stop">${T.stop}</div><div class="dock"><div class="two">${help()}<div class="cmd" style="font-size:22px">${T.cancel}</div></div></div>`),
+ ph('A ask',`<div class="q">${face(0,132)}${T.ask}</div><div class="yes">${ic('ok',76)}${T.yes}</div><div class="no">${ic('no',70)}${T.no}</div><div class="dock">${help('min-height:76px;font-size:27px')}</div>`),
+ ph('A',`<div class="field" style="padding:0 20px">${ic('ok',150)}<div class="done">${T.ok}</div><div class="what">${T.what}<br>${T.when}</div><div class="again">${ic('mic',36)}${T.again}</div></div><div class="dock"><div class="two">${help()}<div class="cmd">${T.read}</div></div></div>`),
+ aHome('dark'),
+ ph('A',`<div class="field"><div class="mic" style="width:150px;height:150px">${ic('mic',86)}</div><h3 style="font-size:92px;line-height:1.35;margin:0">${T.speak}</h3></div><div class="dock"><div class="fam" style="justify-content:space-around;margin-bottom:8px">${[0,1].map(i=>who(i,112,42)).join('')}</div><div class="cmd" style="font-size:36px;margin-bottom:12px;min-height:116px">${T.cmd}</div>${help('font-size:46px;min-height:88px')}</div>`)];
+
+const talk=(t,i)=>`<div class="talk"><span>${i}</span>${t}</div>`,mic=ic('mic',54),sq='<svg width="40" height="40"><rect width="40" height="40" rx="7" fill="currentColor"/></svg>';
+const bHome=c=>ph('B '+c,`<div class="top row">${help()}${gear}</div><div class="wall">${[0,1,2,3].map(i=>tile(i)).join('')}</div><div class="cmd">${T.cmd}</div>${talk(T.speak,mic)}`);
+const B=[bHome(''),
+ ph('B',`<div class="top row">${help()}</div><div class="words"><small>${wave}${T.listen}</small>پەیوەندی بە دایکم <span class="new">بکە</span></div><div class="found">${tile(0,ic('ok',44))}${bare(1)}${bare(2)}${bare(3)}</div>${talk(T.stop,sq)}`),
+ ph('B call',`<div class="top row">${help('box-shadow:0 0 0 3px #fff')}</div><div class="big">${bust('mum')}</div><div class="q">${T.ask}</div><div class="ans"><div><span>${ic('tel',64)}</span>${T.yes}</div><div><span>${ic('no',62)}</span>${T.no}</div></div>`,'background:#6b2d5c'),
+ ph('B',`<div class="top row">${help()}</div><div class="note">${ic('ok',96)}<h3>${T.ok}</h3><p>${T.what}<br>${T.when}</p><div class="read">${ic('ear',32)}${T.read}</div></div><div class="strip">${[0,1,2,3].map(i=>tile(i)).join('')}</div>${talk(T.again,mic).replace('class="talk"','class="talk" style="font-size:32px"')}`),
+ bHome('dark'),
+ ph('B',`<div class="top row" style="height:100px">${help('font-size:46px;min-height:88px')}</div><div class="wall" style="grid-template-columns:1fr">${[0,1].map(i=>tile(i).replace('<b>','<b style="height:84px;font-size:50px">').replace('class="bust"','class="bust" style="bottom:84px;width:180px;height:180px"')).join('')}</div>${talk(T.speak,ic('mic',58)).replace('class="talk"','class="talk" style="font-size:64px;height:180px"')}`)];
+
+const cTop=`<div class="top row">${help()}${gear}</div>`;
+const say=(t,i,c='')=>`<div class="say ${c}">${i}${t}</div>`;
+const cHome=c=>ph('C '+c,`${cTop}<div class="mid">${clock(226,{mark:5})}<div class="day">سێشەممە</div><div class="now">سەعات ١٠:١٠ی بەیانی</div><div class="next"><span>${ic('pill',36)}</span><div>${T.what}<small>${T.when}</small></div></div><div class="fam">${[0,1,2,3].map(i=>who(i,72)).join('')}</div></div><div class="bot">${say(T.speak,ic('mic',52))}<div class="cmd">${T.cmd}</div></div>`);
+const C=[cHome(''),
+ ph('C',`<div class="top row">${help()}</div><div class="got">${clock(156,{mark:5})}<span>سەعات ٥</span></div><div class="sheet"><small>${wave}${T.listen}</small>بیرم بخەرەوە سەعات ٥ دەرمانەکەم <span class="new">بخۆم</span></div><div class="bot" style="height:158px">${say(T.stop,'','stop')}</div>`),
+ ph('C',`<div class="top row">${help()}</div><div class="mid" style="justify-content:center">${face(0,224)}</div><div class="ask">${T.ask}<div class="pair"><div>${ic('ok',80)}${T.yes}</div><div>${ic('no',74)}${T.no}</div></div></div>`),
+ ph('C',`<div class="top row">${help()}</div><div class="mid" style="justify-content:center">${clock(300,{mark:5,arc:1})}<div class="done row" style="gap:10px">${ic('ok',40)}${T.ok}</div><div class="next"><span>${ic('pill',36)}</span><div>${T.what}<small>${T.when}</small></div></div></div><div class="bot">${say('<span style="width:130px">'+T.again+'</span>',ic('mic',52)).replace('class="say ','style="font-size:28px;line-height:1.45" class="say ')}<div class="cmd">${T.read}</div></div>`),
+ cHome('dark'),
+ ph('C',`<div class="top row">${help('font-size:46px;min-height:88px;flex:1')}</div><div class="mid" style="justify-content:center">${clock(178,{mark:5})}<div class="day" style="font-size:58px">سێشەممە</div><div class="next" style="font-size:42px;margin-top:6px;padding:10px 16px"><div>${T.what}<small style="font-size:38px">${T.when}</small></div></div></div><div class="bot" style="height:186px">${say(T.speak,ic('mic',72)).replace('class="say ','style="font-size:62px;height:140px;border-radius:70px" class="say ')}</div>`)];
+
+const ideas=[
+ ['one','One button','The whole coloured area is the button, and the whole screen changes when the app listens.','Easy to touch by accident, and the family pictures are small.',A,1],
+ ['faces','Faces','Family fills the screen: tap a face, then answer as if the phone is ringing.','It needs good photos, and speaking comes second.',B],
+ ['today','Today','A clock you can read without speaking: the day, the time and what comes next.','The busiest home screen, with the smallest speak button.',C]];
+const cap=['Home','Listening','Yes or no','Reminder saved','Dark','Largest text'];
+document.getElementById('ideas').innerHTML=ideas.map(([id,n,d,w,s,pick])=>`<section class="idea" id="${id}"><h2>${n}${pick?'<b>My pick for age 75</b>':''}</h2><p>${d}</p><div class="set">${s.map((x,i)=>`<figure><figcaption>${cap[i]}</figcaption><button class="open" aria-label="${n}, ${cap[i]}: make bigger"><div class="fit">${x}</div></button></figure>`).join('')}</div><p class="weak"><strong>Weakness:</strong> ${w}${pick?'<br><strong>Why I pick it:</strong> nothing small to aim for, little to read, and a wrong touch only starts listening.':''}</p></section>`).join('');
+const dlg=document.getElementById('zoom'),shut=document.getElementById('shut');
+document.querySelectorAll('.open').forEach(b=>b.addEventListener('click',()=>{shut.innerHTML=b.innerHTML;dlg.style.setProperty('--s',Math.min(1,(innerHeight-32)/874,(innerWidth-32)/402));dlg.showModal()}));
+shut.addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+}
+</script>
+</body>
+</html>

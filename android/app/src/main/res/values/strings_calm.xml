@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English: debug builds only. The new design's texts (ui/calm), apart from strings.xml. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="calm_stops_itself">It stops by itself when you finish.</string>
+    <string name="calm_you_said">You said:</string>
+    <string name="calm_is_it_right">Is this right?</string>
+    <string name="calm_speak_again">Speak again</string>
+    <string name="calm_hear_again">Say it again</string>
+    <string name="calm_undo">Undo</string>
+    <string name="calm_call">Call</string>
+    <string name="calm_new_reminder">New reminder</string>
+    <string name="calm_more">More</string>
+    <string name="calm_copy">Copy</string>
+    <string name="calm_copied">Copied</string>
+    <string name="calm_share">Share</string>
+    <string name="calm_delete_first">Delete it</string>
+    <string name="calm_say_reminder">Say “remind me…”.</string>
+    <string name="calm_google">Search Google</string>
+    <string name="calm_google_failed">Google didn’t open.</string>
+    <!-- Material's own name for the sheet, read by TalkBack, has no Kurdish. -->
+    <string name="m3c_bottom_sheet_pane_title" tools:override="true">Which one?</string>
+</resources>

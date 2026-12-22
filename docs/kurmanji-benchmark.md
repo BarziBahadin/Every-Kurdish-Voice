@@ -16,7 +16,7 @@ The automatic run selected Whisper's `tr` token on all 20 recordings. The instal
 
 **Accuracy is the main limitation.** The installed configuration made 411 character edits across 2,176 normalized reference characters and 219 word edits across 402 reference words. With case ignored, word error was still 51.99%. Review numbers, names and word boundaries with a fluent speaker before relying on it. A short Hawrami comparison and the Sorani fixture also reproduced their saved outputs in the final build.
 
-[Inputs, transcripts, timings and error counts](../.scratch/offline-whisper/kurmanji-iphone.json) · [Daily plan](daily-prompt-plan.md#week-3)
+[Inputs, transcripts, timings and error counts](../.scratch/offline-whisper/kurmanji-iphone.json) · [Daily plan](archive/daily-prompt-plan.md#week-3)
 
 ## Recordings and scope
 

@@ -1,3 +1,4 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Freeze the challenge test lists: 100 clips per variety, test splits only.
 
 Run once from the main checkout root; the TSVs it writes are the frozen sets.

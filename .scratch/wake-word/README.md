@@ -2,6 +2,20 @@
 
 The owner requires the app to work with the phone locked, and to wake on «برادەر» ("Bradar").
 
+## Since 22 December 2026 (finish-app issue 06)
+
+- `WakeGate` gets the model's text after every decoded chunk (`heard`), so a TV or a fan no longer keeps «برادەر» waiting for silence. One request per «برادەر».
+- A command ends after 3 s of quiet; in a noisy room after 4 s without a new word (the model writes up to 1 s late); with a TV that never stops, 12 s after «برادەر».
+- Without «برادەر» a model pass ends after 20 s. The next pass starts 2 s earlier, so a wake word on the cut is whole.
+- While a yes/no question is open, `CallMatcher.roomAnswer` takes a strict yes or no without «برادەر», if it is all that was said, starts after a short quiet, and is followed by 3 s of quiet. «ئا», «ها», «هە», «ئێ», "ê", «ئەرێ بۆ», «باشە», «تەواو» and "ok" still need «برادەر». So does everything else: Help said again, «١١٢», names.
+- The app is deaf while it speaks and 0.4 s after, and to anything said before the question was asked.
+- After a tap on Speak, listening starts again by itself when the sentence and the reply are done and the app is open.
+- The microphone restarts when a Bluetooth headset comes or goes. The Lock Screen shows «ئێستا گوێ ناگرم» during a phone call, and "Understood" only after something was understood.
+
+Known limits: loud talk on a TV gets into the command. «برادەر یارمەتی» still opens the Help question, but a yes, or Help again, may be drowned: use the buttons. A TV that says only «بەڵێ», then nothing for 3 s, while a question is open counts as a yes.
+
+The sections below are the first design, from 14 December.
+
 ## What iOS allows
 
 | Want | Allowed? | Source |
@@ -45,10 +59,10 @@ Script: [`wake_check.py`](wake_check.py), results in [`mac-result.json`](mac-res
   Absolute numbers swing with other work on the Mac; the ~3× saving from gating held in every run. CPU use falls with the share of quiet time. A day of listening is mostly quiet, so the model rarely runs. On the iPhone the model alone measured 0.12× real time (live-sorani replay).
 - **Battery: not measured.** The Mac can't stand in for the phone's battery. iPhone test plan, when the manager allows it: lock the phone with listening on for 60 minutes in a quiet room, then 60 minutes with Kurdish speech playing. Read the battery % before and after, and MetricKit CPU time.
 
-Swift self-check (18 texts, 20 FLEURS predictions, gate):
+Swift self-check (texts, 20 FLEURS predictions, and a pretend room and model for noise, cuts, pauses and open questions):
 
 ```bash
-swiftc -O EveryKurdishVoice/WakeWord.swift .scratch/wake-word/main.swift -o /tmp/wake-check && /tmp/wake-check
+swiftc ios/EveryKurdishVoice/{WakeWord,KurdishText,Calling}.swift .scratch/wake-word/main.swift -o /tmp/wake-check && /tmp/wake-check
 ```
 
 ## Files (new only)
@@ -66,7 +80,7 @@ swiftc -O EveryKurdishVoice/WakeWord.swift .scratch/wake-word/main.swift -o /tmp
 
 ## Not done / risks
 
-- Nothing has run on the iPhone yet. The Action Button and locked behaviour are untested.
+- The changes of 22 December have not run on an iPhone. The Action Button and locked behaviour are untested.
 - The wake check used a synthetic voice. Real older speakers, noise and distance are unknown.
 - The gate threshold (0.01 RMS) is a guess. Use the app's calibrated `SpeechWindow` threshold.
 - Possible iOS limit: one unconfirmed forum report says iOS 26.5 stops background recording after about 50 s. The locked iPhone test must run for more than a minute.

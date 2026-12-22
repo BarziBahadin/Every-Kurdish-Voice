@@ -26,6 +26,18 @@ let allowed = zip(pieces, mask).filter(\.1).map(\.0)
 check(allowed.contains("ڵ") && allowed.contains("ێ") && allowed.contains("ê"), "Kurdish letters allowed")
 check(!allowed.joined().unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }, "no Cyrillic left")
 
+// Sorani, Southern and Hawrami: Latin letters are blocked too («کادژmies ceندa», audit 2026-12-22).
+let arabicMask = KurdishText.allowedTokens(pieces, latin: false)
+let arabicOnly = zip(pieces, arabicMask).filter(\.1).map(\.0)
+check(arabicMask.count == pieces.count && arabicMask[0], "blank stays allowed without Latin")
+check(!arabicOnly.dropFirst().joined().contains { ("a"..."z").contains($0) || ("A"..."Z").contains($0) || "çÇêÊîÎûÛşŞ".contains($0) }, "no Latin left")
+for piece in allowed where !piece.unicodeScalars.contains(where: { $0.properties.isAlphabetic && $0.value < 0x0600 }) {
+    check(arabicOnly.contains(piece), "«\(piece)» stays without Latin")  // Kurdish letters, digits, spaces, punctuation
+}
+for letter in "ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنهوۆەیێ" where allowed.contains(String(letter)) {
+    check(arabicOnly.contains(String(letter)), "\(letter) allowed")
+}
+
 // Locale: the interface language first, then English, never an iOS guess such as Russian.
 check(InterfaceLanguage.preferredLanguages("ckb") == ["ckb", "en"], "ckb fallback \(InterfaceLanguage.preferredLanguages("ckb"))")
 check(InterfaceLanguage.preferredLanguages("kmr") == ["ku", "en"], "kmr fallback")
@@ -52,3 +64,4 @@ expectTranscript("café niño", "caf nio")                             // é, ñ
 expectTranscript("hello world", "hello world")
 
 print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")
+exit(failed == 0 ? 0 : 1)

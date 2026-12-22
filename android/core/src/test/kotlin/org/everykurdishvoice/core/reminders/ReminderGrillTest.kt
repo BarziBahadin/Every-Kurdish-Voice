@@ -68,7 +68,8 @@ class ReminderGrillTest {
     @Test
     fun `bounded repeats become a list of dates`() {
         assertEquals((15..21).map { at(it, 8) }, reminder("حەب بخۆم", at(15, 8), Frequency.DAILY, at(22, 8)).occurrences(zone))
-        assertEquals(30, count("بیرم بخەرەوە ڕۆژانە سەعات ٨ بۆ ماوەی مانگێک حەب بخۆم"))
+        // Android has no 30 cap: the alarm rings until the end
+        assertTrue(count("بیرم بخەرەوە ڕۆژانە سەعات ٨ بۆ ماوەی دوو مانگ حەب بخۆم")!! > 50)
         assertEquals(5, count("هەموو هەینییەک سەعات دوازدە بیرم بخەرەوە بۆ ماوەی مانگێک نوێژ"))
         assertNull(reminder("x", at(15, 8), Frequency.DAILY).occurrences(zone))
     }
@@ -90,6 +91,15 @@ class ReminderGrillTest {
         val week = reminder("حەب بخۆم", at(15, 8), Frequency.DAILY, at(22, 8))
         assertEquals(at(21, 8), week.next(at(20, 9).atZone(zone))?.toInstant())
         assertNull(week.next(at(21, 9).atZone(zone)))
-        assertTrue(week.summary(Dialect.SORANI, now).endsWith("، ٧ جار"))
+        // iOS issue 03 now also says until when: «، ٧ جار، تا …»
+        assertTrue("، ٧ جار، تا " in week.summary(Dialect.SORANI, now))
+    }
+
+    @Test
+    fun `a repeat that starts on a later day doesn't ring before it`() {
+        // «every day for 5 days from Saturday at 8», said on Monday
+        val course = reminder("حەب بخۆم", at(19, 8), Frequency.DAILY, at(24, 8))
+        assertEquals(at(19, 8), course.next(at(14, 10).atZone(zone))?.toInstant())
+        assertEquals(at(19, 8), reminder("نوێژ", at(19, 8), Frequency.WEEKLY).next(at(14, 10).atZone(zone))?.toInstant())
     }
 }

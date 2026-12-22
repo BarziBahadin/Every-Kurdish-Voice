@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Kurmanji-unseen set: the WOWA Muş recordings (Bamberg fd-repo, CC BY 4.0, recorded 2014).
 
 The WOWA PDFs print the Kurmanji text in a font whose code points are shifted by 29, so plain

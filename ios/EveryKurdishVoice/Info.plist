@@ -2,18 +2,26 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>بۆ بیستنی قسەکانت. دەنگەکەت لەم مۆبایلە دەرناچێت.
+Ji bo bihîstina axaftina te. Dengê te ji vê telefonê dernakeve.</string>
     <key>NSSupportsLiveActivities</key>
     <true/>
     <key>NSCameraUsageDescription</key>
-    <string>بۆ وێنەگرتن و گەورەکردنی شتەکان.</string>
+    <string>بۆ وێنەگرتن و گەورەکردنی شتەکان.
+Ji bo kişandina wêneyan û mezinkirina tiştan.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>بۆ هەڵگرتنی ئەو وێنانەی دەیانگریت.</string>
+    <string>بۆ هەڵگرتنی ئەو وێنانەی دەیانگریت.
+Ji bo tomarkirina wêneyên ku tu dikişînî.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>بۆ قیبلە، ڕێگای ماڵەوە و ناردنی شوێنەکەت کاتێک داوای دەکەیت.</string>
+    <string>بۆ قیبلە، ڕێگای ماڵەوە و ناردنی شوێنەکەت کاتێک داوای دەکەیت.
+Ji bo qibleyê, rêya malê û şandina cihê te dema tu bixwazî.</string>
     <key>NSAlarmKitUsageDescription</key>
-    <string>بۆ تایمەر و هەستاندنت لە کاتی خۆیدا.</string>
+    <string>بۆ تایمەر و هەستاندنت لە کاتی خۆیدا.
+Ji bo taymer û hişyarkirina te di wextê xwe de.</string>
     <key>NSContactsUsageDescription</key>
-    <string>بۆ ئەوەی کاتێک دەڵێیت «پەیوەندی بە دایکم بکە» کەسەکە بدۆزمەوە.</string>
+    <string>بۆ ئەوەی کاتێک دەڵێیت «پەیوەندی بە دایکم بکە» کەسەکە بدۆزمەوە.
+Ji bo ku kesê bibînim dema tu dibêjî «telefonî dayika min bike».</string>
     <key>UIBackgroundModes</key>
     <array>
         <string>audio</string>

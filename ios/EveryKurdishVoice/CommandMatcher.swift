@@ -7,14 +7,16 @@ import Foundation
 /// 2. `match` finds the trigrams of the m letters said by binary search, O(m log N), and votes with the
 ///    postings it finds: O(p log p) for p postings. p is small for a real list, but in the worst case, when
 ///    every command shares the same word, it grows with N.
-/// 3. Only the `Limits.candidates` best commands get the exact comparison, a weighted edit distance:
-///    O(m) for each of their letters, whatever the size of the list. Words with «نە», «نا» or «مە» in them are
+/// 3. Only the `Limits.candidates` best commands, with the `Limits.wordings` best wordings of each slot, get the exact
+///    comparison, a weighted edit distance: O(m) for each of their letters, whatever the size of the list. Words with «نە», «نا» or «مە» in them are
 ///    also compared with the negated forms of those commands: "don't open" must never open.
 struct CommandMatcher {
     /// Tuned on half of the simulated errors and ordinary sentences, see the bench in the same folder.
     struct Limits {
         /// Commands that get the exact comparison.
-        var candidates = 48
+        var candidates = 32
+        /// Wordings of one slot that get it: those that share most with what was said.
+        var wordings = 4
         /// Lowest score (0…1) to act at once.
         var run = 0.72
         var carefulRun = 0.78
@@ -28,20 +30,38 @@ struct CommandMatcher {
         /// Lowest score to offer a command as a button, and how far behind the best it may be.
         var choose = 0.66
         var freeChoose = 0.72
+        /// The same for a message: offering to send something nobody asked for is worse than not understanding.
+        var messageChoose = 0.82
+        /// Lowest fit of a single slot to offer a command whose rest is free, and the same for a message.
+        var freeChooseSlot = 0.66
+        var messageChooseSlot = 0.70
         var behind = 0.20
         /// Lowest fit of a single slot: below this it wasn't said.
         var slot = 0.50
         /// The same, to act at once.
-        var runSlot = 0.60
+        var runSlot = 0.66
+        /// The same when the rest is free: nothing else in the sentence speaks against it.
+        var freeRunSlot = 0.72
         /// Lowest fit of a negated verb to rule its word out for every command, not only its own.
         var denied = 0.80
+        /// Letters heard right, less the wrong ones, that it takes to act or to offer: two short words heard badly are chance.
+        var evidence = 5.5
+        var chooseEvidence = 5.0
+        /// How much less a slot of three or four letters counts for `runSlot` and the other slot limits.
+        var short = 0.10
+        /// Free words anything but a note may have: more is dictation.
+        var freeWords = 14
         /// What words outside the slots cost, as a share of the sentence.
         var leftover = 0.80
         var freeLeftover = 0.05
         /// What every further piece costs when the free words are in several places.
         var scattered = 0.16
         /// Free words a message may have. Other commands need `freeRun`, also to be offered, when there are more.
-        var nameWords = 5
+        var nameWords = 4
+        /// How clearly a word that changes nothing, or means something else, must be heard to count.
+        var clear = 0.85
+        /// How well every slot must fit before its other words may be left over for free.
+        var again = 0.75
     }
     var limits = Limits()
 
@@ -72,10 +92,22 @@ struct CommandMatcher {
         func beats(_ other: Span) -> Bool { cost + 0.3 <= other.cost && fit > other.fit }
     }
 
+    private struct Found {
+        let match: CommandMatch
+        /// Letters of the command's own words, and with the words that change nothing.
+        let claimed: Set<Int>, explained: Set<Int>
+        let fit: Double, weakest: Double, cost: Double
+        let freeWords: Int
+        let evidence: Double
+    }
+
     private let specs: [CommandSpec]
     private let phrases: [Phrase]
     /// Phrase numbers for every slot of every command.
     private let slots: [[[Int]]]
+    /// Phrase numbers for the words of `CommandSpec.may` and `CommandSpec.unless`.
+    private let may: [[Int]]
+    private let unless: [[Int]]
     /// Letters of the longest way to say each command.
     private let longest: [Int]
     /// Trigram in the high half, phrase number in the low half, sorted.
@@ -86,22 +118,26 @@ struct CommandMatcher {
         var numbers: [[UInt8]: Int] = [:]
         var found: [(said: Said, uses: [(spec: Int, slot: Int)])] = []
         var slots: [[[Int]]] = []
+        func number(_ word: String) -> Int? {
+            let said = Said(word)
+            guard !said.letters.isEmpty else { return nil }
+            if let known = numbers[said.spaced] { return known }
+            numbers[said.spaced] = found.count
+            found.append((said, []))
+            return found.count - 1
+        }
         for (s, spec) in specs.enumerated() {
             slots.append(spec.slots.enumerated().map { k, words in
                 words.compactMap { word in
-                    let said = Said(word)
-                    guard !said.letters.isEmpty else { return nil }
-                    let number = numbers[said.spaced] ?? found.count
-                    if number == found.count {
-                        numbers[said.spaced] = number
-                        found.append((said, []))
-                    }
-                    found[number].uses.append((s, k))
+                    let number = number(word)
+                    if let number { found[number].uses.append((s, k)) }
                     return number
                 }
             })
         }
         self.slots = slots
+        may = specs.map { $0.may.compactMap(number) }
+        unless = specs.map { $0.unless.compactMap(number) }
         longest = slots.map { $0.reduce(0) { $0 + ($1.map { found[$0].said.letters.count }.max() ?? 0) } }
 
         let grams = found.map { Self.grams($0.said.spaced) }
@@ -118,20 +154,32 @@ struct CommandMatcher {
         }
     }
 
+    /// What one letter heard as another costs, and a lost one: also for `SpokenTime`.
+    static func swapCost(_ a: Character, _ b: Character) -> Double { Letters.swap[Int(Letters.code(a)) << 7 | Int(Letters.code(b))] }
+    static func dropCost(_ letter: Character) -> Double { Letters.drop[Int(Letters.code(letter))] }
+
     func match(_ text: String) -> CommandResult {
         let said = Said(text)
         guard !said.letters.isEmpty else { return .none }
         var spans: [Int: [Span]] = [:]
-        var all: [(match: CommandMatch, claimed: Set<Int>, fit: Double, weakest: Double, freeWords: Int)] = []
-        let candidates = candidates(said)
+        var all: [Found] = []
+        let (candidates, share) = candidates(said)
+        // With many wordings of one slot, those that share no letters with the sentence can't be what was said.
+        let near = Dictionary(uniqueKeysWithValues: candidates.map { spec in (spec, slots[spec].map { closest($0, share) }) })
         var denied: [Int: [Span]] = [:]
         if !said.negations.isEmpty {
-            for phrase in Set(candidates.flatMap { slots[$0].joined() }) { denied[phrase] = denials(of: phrases[phrase], in: said) }
+            for phrase in Set(near.values.flatMap { $0.joined() }) { denied[phrase] = denials(of: phrases[phrase], in: said) }
         }
         // A word that is clearly the negation of one command's verb isn't a misheard word of another.
         let clear = denied.values.joined().filter { $0.fit >= limits.denied }
         for spec in candidates {
-            if let found = compare(spec, said, denied, clear, &spans) { all.append(found) }
+            if let found = compare(spec, near[spec]!, said, share, denied, clear, &spans) { all.append(found) }
+        }
+        // One wording is thin evidence: "nîşanî min bide" (show me) is not "min bibe" (take me).
+        all.removeAll { found in
+            found.match.spec.takesRest && found.match.spec.slots.count == 1 && spans.values.contains { list in
+                list.contains { $0.length > found.claimed.count + 1 && $0.cost + 0.3 <= found.cost && found.claimed.isSubset(of: $0.range) }
+            }
         }
         all.sort { ($0.match.score, $0.claimed.count) > ($1.match.score, $1.claimed.count) }
         // One command may have several specs.
@@ -140,26 +188,37 @@ struct CommandMatcher {
         guard var best = all.first else { return .none }
         // Free words must not swallow a command that explains them: "take me home" is not a place called home.
         if best.match.spec.takesRest, let fuller = all.firstIndex(where: {
-            $0.match.score >= max(limits.choose, best.match.score - limits.fuller) && $0.claimed.count >= best.claimed.count + 2 && best.claimed.subtracting($0.claimed).count <= 1
+            $0.match.score >= max(limits.choose, best.match.score - limits.fuller) && $0.explained.count >= best.explained.count + 2 && best.claimed.subtracting($0.explained).count <= 1
         }) {
             best = all.remove(at: fuller)
             all.insert(best, at: 0)
         }
 
+        // "Delete my list" is not "delete … from my list": without its free words that command wasn't meant.
+        func sameWords(_ a: Found, _ b: Found) -> Bool { a.claimed.symmetricDifference(b.claimed).count <= 2 }
+        if best.match.spec.takesRest, best.freeWords == 0, let whole = all.firstIndex(where: {
+            !$0.match.spec.takesRest && $0.match.score >= best.match.score - limits.margin && sameWords($0, best)
+        }) {
+            best = all.remove(at: whole)
+            all.insert(best, at: 0)
+        }
+
         // A command whose words are only part of the best one's is no rival: "show numbers" in "show emergency numbers".
         let second = all.dropFirst().first {
-            $0.claimed.subtracting(best.claimed).count > 1 || $0.claimed.count + 2 > best.claimed.count
+            if $0.match.spec.takesRest, $0.freeWords == 0, !best.match.spec.takesRest, sameWords($0, best) { return false }
+            return $0.claimed.subtracting(best.claimed).count > 1 || $0.claimed.count + 2 > best.claimed.count
                 || best.match.spec.careful && $0.match.score > best.match.score
         }
         let spec = best.match.spec
         let needed = max(spec.careful ? limits.carefulRun : limits.run, spec.takesRest ? limits.freeRun : 0)
-        if best.fit >= needed, best.weakest >= limits.runSlot, best.match.score >= (spec.careful ? limits.carefulRun : limits.run),
+        if best.fit >= needed, best.evidence >= limits.evidence, best.weakest >= (spec.takesRest ? limits.freeRunSlot : limits.runSlot), best.match.score >= (spec.careful ? limits.carefulRun : limits.run),
            best.match.score - (second?.match.score ?? 0) >= (spec.careful ? limits.carefulMargin : limits.margin) {
             return .run(best.match)
         }
         let close = all.filter {
-            $0.match.score >= limits.choose && $0.match.score >= best.match.score - limits.behind
-                && (!$0.match.spec.takesRest || $0.fit >= ($0.freeWords > limits.nameWords ? limits.freeRun : limits.freeChoose))
+            $0.match.score >= limits.choose && ($0.evidence >= limits.chooseEvidence || $0.weakest >= limits.clear) && $0.match.score >= best.match.score - limits.behind
+                && (!$0.match.spec.takesRest || $0.fit >= ($0.freeWords > limits.nameWords ? limits.freeRun : limits.freeChoose) && $0.weakest >= limits.freeChooseSlot)
+                && (!$0.match.spec.takesRest || !$0.match.spec.careful || $0.fit >= limits.messageChoose && $0.weakest >= limits.messageChooseSlot)
         }
         return close.isEmpty ? .none : .choose(close.prefix(3).map(\.match))
     }
@@ -168,27 +227,38 @@ struct CommandMatcher {
 
     // MARK: Step 2, the vote
 
-    private func candidates(_ said: Said) -> [Int] {
-        var hits: [Int: Double] = [:]
+    /// The best commands, and for every phrase the share of its trigrams that was heard.
+    private func candidates(_ said: Said) -> (specs: [Int], share: [Double]) {
+        var hits = [Double](repeating: 0, count: phrases.count)
         for gram in Self.grams(said.spaced) {
             let range = Self.range(of: gram, in: postings)
             let weight = Self.weight(range.count, phrases.count)
-            for posting in postings[range] { hits[Int(posting & 0xFFFF_FFFF), default: 0] += weight }
+            for i in range { hits[Int(postings[i] & 0xFFFF_FFFF)] += weight }
         }
         var votes: [Int: [Double]] = [:]
-        for (number, hit) in hits {
+        let filler = said.fillerLetters
+        for number in hits.indices where hits[number] > 0 {
             let phrase = phrases[number]
+            hits[number] /= phrase.gramWeight
             for use in phrase.uses {
                 // Long speech is dictation, unless the command takes free words.
-                guard specs[use.spec].takesRest || said.letters.count <= 2 * longest[use.spec] + 6 else { continue }
+                guard specs[use.spec].takesRest || said.letters.count - filler <= 2 * longest[use.spec] + 6 else { continue }
                 var vote = votes[use.spec] ?? Array(repeating: 0, count: slots[use.spec].count)
-                vote[use.slot] = max(vote[use.slot], hit / phrase.gramWeight)
+                vote[use.slot] = max(vote[use.slot], hits[number])
                 votes[use.spec] = vote
             }
         }
-        return votes.map { (spec: $0.key, vote: $0.value.reduce(0, +) / Double($0.value.count)) }
+        let best = votes.map { (spec: $0.key, vote: $0.value.reduce(0, +) / Double($0.value.count)) }
             .sorted { ($0.vote, $1.spec) > ($1.vote, $0.spec) }
             .prefix(limits.candidates).map(\.spec)
+        return (best, hits)
+    }
+
+    private func closest(_ slot: [Int], _ share: [Double]) -> [Int] {
+        guard slot.count > limits.wordings else { return slot }
+        let best = slot.sorted { (share[$0], $1) > (share[$1], $0) }.prefix(limits.wordings), top = share[best[0]]
+        // A short word can lose all its trigrams to one wrong letter.
+        return best.filter { share[$0] >= top / 4 || phrases[$0].letters.count <= 4 }
     }
 
     private static func weight(_ count: Int, _ total: Int) -> Double { log(1 + Double(total) / Double(max(count, 1))) }
@@ -214,11 +284,17 @@ struct CommandMatcher {
 
     // MARK: Step 3, the exact comparison
 
-    private func compare(_ number: Int, _ said: Said, _ denied: [Int: [Span]], _ clear: [Span], _ spans: inout [Int: [Span]])
-        -> (match: CommandMatch, claimed: Set<Int>, fit: Double, weakest: Double, freeWords: Int)? {
+    private func compare(_ number: Int, _ slots: [[Int]], _ said: Said, _ share: [Double], _ denied: [Int: [Span]], _ clear: [Span], _ spans: inout [Int: [Span]]) -> Found? {
         let spec = specs[number]
+        func clearly(_ phrase: Int) -> [Span] {
+            guard share[phrase] >= 0.3 || phrases[phrase].letters.count <= 4 && share[phrase] > 0 else { return [] }
+            let found = spans[phrase] ?? find(phrases[phrase], in: said)
+            spans[phrase] = found
+            return found.filter { $0.fit >= limits.clear }
+        }
+        guard !unless[number].contains(where: { !clearly($0).isEmpty }) else { return nil }
         var choices: [[Span]] = []
-        for slot in slots[number] {
+        for slot in slots {
             var here: [Span] = []
             // "Don't open" is not "open": a negated form that fits better rules the slot out.
             let opposite = slot.flatMap { denied[$0] ?? [] }
@@ -228,7 +304,7 @@ struct CommandMatcher {
                 // «نان» and «مەنیە» only look negated: nothing but their own negation counts.
                 let own = phrases[phrase].looksNegated
                 here += found.filter { span in
-                    if said.negationWord(in: span.range, alone: slots[number].count == 1), !phrases[phrase].hasNegationWord { return false }
+                    if said.negationWord(in: span.range, alone: slots.count == 1), !phrases[phrase].hasNegationWord { return false }
                     if own { return !(denied[phrase] ?? []).contains { $0.beats(span) } }
                     return !said.negated(before: span.range.lowerBound) && !opposite.contains { $0.beats(span) }
                         && !clear.contains { $0.range.overlaps(span.range) && $0.beats(span) }
@@ -240,29 +316,36 @@ struct CommandMatcher {
             choices.append(Array(here.prefix(6)))
         }
         guard !choices.isEmpty else { return nil }
+        // Its own words said twice, «نزیکترین بانک لە کوێیە», and words that change nothing. A note or a place name stays as said.
+        let filler = spec.takesRest && !spec.careful ? [] : Set(may[number].flatMap(clearly).flatMap(\.range))
+        let again = spec.takesRest && !spec.careful ? [] : filler.union(slots.joined().flatMap(clearly).flatMap(\.range))
+        // A slot heard badly must not get away with the words of a slot heard well.
+        func extra(_ weakest: Double) -> Set<Int> { weakest >= limits.again ? again : filler }
 
-        var best: (score: Double, fit: Double, weakest: Double, claims: [Range<Int>])?
+        var best: (score: Double, fit: Double, weakest: Double, cost: Double, length: Double, claims: [Range<Int>])?
         func pick(_ slot: Int, _ claims: [Range<Int>], _ cost: Double, _ length: Int, _ weakest: Double) {
             if slot == choices.count {
                 var fit = 1 - cost / Double(length)
                 guard fit > best?.score ?? -1 else { return }
-                let rest = said.rest(claims), left = Double(rest.letters) / Double(said.letters.count)
+                let rest = said.rest(claims, but: extra(weakest)), left = Double(rest.letters) / Double(rest.letters + claims.reduce(0) { $0 + $1.count })
                 // Free words are one piece, before, after or between the command's own words.
                 // For a message they are a name, perhaps "on WhatsApp".
                 if spec.takesRest, spec.careful, rest.words > limits.nameWords { return }
+                if spec.takesRest, spec.id != .writeNote, rest.words > limits.freeWords { return }
                 if spec.takesRest { fit -= limits.scattered * Double(max(0, rest.pieces - 1)) }
                 let score = max(0, fit - left * (spec.takesRest ? limits.freeLeftover : limits.leftover))
-                if score > best?.score ?? -1 { best = (score, fit, weakest, claims) }
+                if score > best?.score ?? -1 { best = (score, fit, weakest, cost, Double(length), claims) }
                 return
             }
             for span in choices[slot] where !claims.contains(where: { $0.overlaps(span.range) }) {
-                pick(slot + 1, claims + [span.range], cost + span.cost, length + span.length, min(weakest, span.fit))
+                pick(slot + 1, claims + [span.range], cost + span.cost, length + span.length, min(weakest, span.fit - (span.length <= 4 ? limits.short : 0)))
             }
         }
         pick(0, [], 0, 0, 1)
         guard let best else { return nil }
-        let rest = said.rest(best.claims)
-        return (CommandMatch(spec: spec, rest: rest.text, score: best.score), Set(best.claims.joined()), best.fit, best.weakest, rest.words)
+        let extra = extra(best.weakest), rest = said.rest(best.claims, but: extra), claimed = Set(best.claims.joined())
+        return Found(match: CommandMatch(spec: spec, rest: rest.text, score: best.score), claimed: claimed, explained: claimed.union(extra),
+                     fit: best.fit, weakest: best.weakest, cost: best.cost, freeWords: rest.words, evidence: best.length - 2 * best.cost)
     }
 
     /// Where a negated form of the phrase may have been said. Only looks around words with «نە», «نا», «مە» in them.
@@ -331,6 +414,9 @@ private struct Said {
     private(set) var after: [Bool?] = []
     /// Words with a negation in them, at the start or inside: «نەخوارد», «هەڵمەستێنە», "veneke".
     private(set) var negations: [Int] = []
+    /// Words that say nothing about the command, «تکایە» or "ji kerema xwe": leaving them over costs nothing.
+    private var filler: Set<Int> = []
+    var fillerLetters: Int { filler.isEmpty ? 0 : word.count(where: filler.contains) }
     private var shown: [Character] = []
 
     init(_ text: String) {
@@ -361,6 +447,10 @@ private struct Said {
         after = Array(repeating: nil, count: end + 1)
         for j in stride(from: end - 1, through: 0, by: -1) {
             if starts[j] { end = j } else { after[j] = Letters.endings.contains(Array(letters[j..<end])) }
+        }
+        let words = spaced.split(separator: 0).map { $0.map { Letters.folded[Int($0)] } }
+        for i in words.indices {
+            for phrase in Letters.fillers[words[i][0], default: []] where words[i...].starts(with: phrase) { filler.formUnion(i..<i + phrase.count) }
         }
         for i in letters.indices.dropLast() where !starts[i + 1] && Letters.isNegation(letters[i], letters[i + 1]) && negations.last != word[i] {
             negations.append(word[i])
@@ -400,9 +490,9 @@ private struct Said {
         return letters.count
     }
 
-    /// The words nobody claimed. What is left of a claimed word counts only if it is more than an ending.
-    func rest(_ claims: [Range<Int>]) -> (text: String, letters: Int, words: Int, pieces: Int) {
-        var words: [String] = [], count = 0, pieces = 0, from = 0
+    /// The words nobody claimed, `but` those that change nothing. What is left of a claimed word counts only if it is more than an ending.
+    func rest(_ claims: [Range<Int>], but extra: Set<Int>) -> (text: String, letters: Int, words: Int, pieces: Int) {
+        var words: [String] = [], count = 0, heavy = 0, pieces = 0, from = 0
         for claim in claims.sorted(by: { $0.lowerBound < $1.lowerBound }) + [letters.count..<letters.count] {
             var i = from
             let before = count
@@ -411,16 +501,17 @@ private struct Said {
                 while end < claim.lowerBound, !starts[end] { end += 1 }
                 let part = (i > 0 && !starts[i]) || (end < letters.count && !starts[end])
                 let tail = i > 0 && !starts[i] && Letters.endings.contains(Array(letters[i..<end]))
-                if !part || end - i > 2 && !tail {
+                let known = (i..<end).last(where: extra.contains).map { extra.contains(i) && ($0 == end - 1 || Letters.endings.contains(Array(letters[($0 + 1)..<end]))) } ?? false
+                if !known, !part || end - i > 2 && !tail {
                     words.append(String(shown[i..<end]))
-                    count += end - i
+                    if !filler.contains(word[i]) { count += end - i; heavy += 1 }
                 }
                 i = end
             }
             if count > before { pieces += 1 }
             from = claim.upperBound
         }
-        return (words.joined(separator: " "), count, words.count, pieces)
+        return (words.joined(separator: " "), count, heavy, pieces)
     }
 }
 
@@ -435,6 +526,19 @@ private enum Letters {
         if let digit = western.firstIndex(of: c) ?? persian.firstIndex(of: c) { return codes[arabic[digit]]! }
         return codes[c] ?? c.lowercased().first.flatMap { codes[$0] } ?? 1
     }
+
+    /// Polite words, "I want", "now", "for me", little words and the Kurmanji "is": people put them around any request.
+    /// Drafts, like the catalogue. By their first letter. Nothing that turns a sentence around, such as "ne", may be here.
+    static let fillers: [UInt8: [[[UInt8]]]] = Dictionary(grouping: [
+        // Sorani
+        "تکایە|بێ زەحمەت|بێزەحمەت|لوتفەن|لوتف بکە|دەتوانیت|دەتوانی|ئەتوانی|ئەتوانیت|دەتوانم|ئەتوانم|دەکرێت|دەکرێ|ئەکرێ|ئەگەر|دەمەوێت|دەمەوێ|ئەمەوێ|ئەمەوێت|حەز دەکەم|پێویستم بە|پێویستمە|پێویستم|داوات لێ دەکەم|هاوکارم بە|دەبێت|دەبێ|بۆم|بۆ|من|خۆم|تۆ|ئێستا|هەر ئێستا|زوو|خێرا|یەکسەر|کەمێک|تۆزێک|هەندێک|جارێک|پێم بڵێ|پێ بڵێ|پێم|پێ|بزانم|با بزانم|بزانە|دەزانیت|دەزانی|ئەزانی|سەیرکە|سەیر بکە|با|ئەرێ|ئایا|ئادەی|دەی|باشە|گیان|گیانەکەم|ئازیزم|بەڕێز|برا گیان|لێرە|لێرەدا|لەم مۆبایلە|لە مۆبایلەکەم|لەسەر مۆبایلەکەم|لە مۆبایلەکەمدا|و|کە|لە|بە|ئەم|ئەو|ئەوە|تا|هەتا|یان|ئیتر|ئینجا|لێ",
+        // Kurmanji
+        "ji kerema xwe|kerem bike|kerema xwe|tu dikarî|dikarî|ez dikarim|ez dixwazim|dixwazim|min divê|divê|ji min re|ji bo min|ji bo|min|xwe|ez|tu|niha|zû|de|ka|gelo|ma|hinek|hinekî|bila|bibe|pêwîst e|lazim e|bibêje min|ji min re bêje|canê min|e|ye|in|im|me|yî|î|bû|li|ji|bi|bo|û|ku|ev|vê|vî|wê|ew|ya|yê|yên|a|ê|an|na|re|li vir|vir|di|da|heta|li ser telefona min|li ser telefonê",
+        // Badini
+        "هیڤیە|هیڤی دکەم|تو دشێی|دشێی|ئەز دشێم|من دڤێت|تە دڤێت|دڤێت|ئەز دخوازم|بۆ من|بۆ مە|نوکە|زوی|کا|گەلۆ|پێدڤی|ژ کەرەما خۆ|خۆ|ئەز|ل|ژ|ب|د|یێ|یا|یێن|ڤێ|ڤی|ئەڤە|ڕا|یە",
+        // Southern and Hawrami
+        "خواهش|توانی|تۊەنی|ئەڕام|ئەڕا من|ئەڕا|ئیسە|لطفەن|خوازم|پەیم|پەی|گەرەکمەن",
+    ].flatMap { $0.split(separator: "|") }.map { $0.split(separator: " ").map { $0.map { folded[Int(code($0))] } } }, by: { $0[0][0] })
 
     /// One sound, two spellings: keyboards, dialects and the models mix these all the time.
     private static let same = "رڕ لڵ وۆ یێ هە وۊ eê iî uû sş cç"

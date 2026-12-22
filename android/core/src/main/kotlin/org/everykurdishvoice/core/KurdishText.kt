@@ -22,6 +22,9 @@ object KurdishText {
     /** True when every letter of [piece] can appear in Kurdish: Arabic script, Latin Kurmanji, digits, punctuation. */
     fun canWrite(piece: String): Boolean = piece.codePoints().allMatch(::isKurdish)
 
+    /** Latin letters mean Kurmanji; the first letter decides: "15ê Adarê" too. */
+    fun isKurmanji(text: String): Boolean = text.firstOrNull(Char::isLetter)?.let { it.code < 0x0600 } ?: false
+
     /** One flag per token of a multilingual model's vocabulary; token 0 (the CTC blank) is always allowed. */
     fun allowedTokens(pieces: List<String>): List<Boolean> = pieces.mapIndexed { i, piece -> i == 0 || canWrite(piece) }
 

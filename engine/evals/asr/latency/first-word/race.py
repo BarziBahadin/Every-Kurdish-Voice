@@ -1,12 +1,15 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Simulate FirstWordRace on the 922 FLEURS ckb test clips from two runs: A (plain) and B (80 ms of silence first).
 Usage: race922.py A.json B.json out.json"""
 import json, sys, numpy as np, soundfile as sf
+from pathlib import Path
+S = str(Path(__file__).resolve().parents[5] / '.scratch') + '/'
 A = json.load(open(sys.argv[1])); B = json.load(open(sys.argv[2]))
 bmap = {c['file']: c for c in B['clips']}
 out = dict(A); clips = []; fwA = []; fwR = []; wins = 0; excl = 0
 for a in A['clips']:
     b = bmap[a['file']]
-    w = a['wav'] if a['wav'].startswith('/') else '/Users/barzy/code/vi/.scratch/' + a['wav']
+    w = a['wav'] if a['wav'].startswith('/') else S + a['wav']
     x, _ = sf.read(w, dtype='float32')
     r = np.sqrt(np.mean((x[:len(x)//160*160].reshape(-1, 160) * 32768) ** 2, axis=1))
     on80 = 10 * int(np.argmax(r > 80)); on = 10 * int(np.argmax(r > 220))

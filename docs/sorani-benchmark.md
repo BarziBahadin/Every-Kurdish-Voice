@@ -4,7 +4,7 @@
 
 OmniASR returned text for **20 of 20 recordings**. Two transcripts matched the reference exactly after normalization. The model took 2.40 seconds to process each second of audio, excluding startup. This configuration is too slow for live dictation on this Mac.
 
-[All references, predictions, hashes and timings](../.scratch/omniasr-evaluation/sorani-dev.json) · [Reproduce the run](../.scratch/omniasr-evaluation/README.md#sorani-development-benchmark) · [Daily plan](daily-prompt-plan.md#week-2)
+[All references, predictions, hashes and timings](../.scratch/omniasr-evaluation/sorani-dev.json) · [Reproduce the run](../.scratch/omniasr-evaluation/README.md#sorani-development-benchmark) · [Daily plan](archive/daily-prompt-plan.md#week-2)
 
 ## Accuracy
 
@@ -25,7 +25,7 @@ The 20 clips lasted 224.70 seconds in total, ranging from 5.46 to 21.96 seconds.
 | Transcription call | 21.70 s | 52.13 s |
 | End to end, including startup and file checks | 48.73 s | 76.53 s |
 
-Percentiles use nearest rank for p95. The separate shared-model trial took 42.03 and 347.11 seconds for the first two calls including scoring. Both transcripts matched the fresh-process runs. The table uses only the 20 fresh processes. See the [subsequent physical phone measurements](week-two-review.md#sorani-speed-and-accuracy) for the original LLM and replacement CTC. Streaming remains unmeasured.
+Percentiles use nearest rank for p95. The separate shared-model trial took 42.03 and 347.11 seconds for the first two calls including scoring. Both transcripts matched the fresh-process runs. The table uses only the 20 fresh processes. See the [subsequent physical phone measurements](archive/week-two-review.md#sorani-speed-and-accuracy) for the original LLM and replacement CTC. Streaming remains unmeasured.
 
 ## Five clips for a fluent Sorani reviewer
 
@@ -33,13 +33,13 @@ These five clips account for 104 of 187 normalized character edits. They are ran
 
 | Clip | Edits | Reference excerpt | Model excerpt | Check by ear |
 | --- | ---: | --- | --- | --- |
-| [1532](../.scratch/omniasr-evaluation/local/sorani-dev/10433190303413508291.wav) | 32 | ١٠٨ | سەد و هەشت | Verify spoken numbers and the expanded abbreviation later in the clip. |
-| [1620](../.scratch/omniasr-evaluation/local/sorani-dev/10718237189896345645.wav) | 23 | گوێز هیندیی | جوێ زوویندی | Check substitutions and word boundaries in the longest recording. |
-| [1655](../.scratch/omniasr-evaluation/local/sorani-dev/1006257020025016188.wav) | 17 | ١٩٩٥ | پێنج | Check how much of the year was spoken and captured. |
-| [1563](../.scratch/omniasr-evaluation/local/sorani-dev/10623784092146445277.wav) | 16 | پێشنیاری ئەوەیان کردووە | پێشنیاریەوە ناکردووە | Check for a possible change in meaning from negation. |
-| [1575](../.scratch/omniasr-evaluation/local/sorani-dev/10759086146241334010.wav) | 16 | فەلەستین | فەلسی | Verify the place name and the later duration. |
+| 1532 | 32 | ١٠٨ | سەد و هەشت | Verify spoken numbers and the expanded abbreviation later in the clip. |
+| 1620 | 23 | گوێز هیندیی | جوێ زوویندی | Check substitutions and word boundaries in the longest recording. |
+| 1655 | 17 | ١٩٩٥ | پێنج | Check how much of the year was spoken and captured. |
+| 1563 | 16 | پێشنیاری ئەوەیان کردووە | پێشنیاریەوە ناکردووە | Check for a possible change in meaning from negation. |
+| 1575 | 16 | فەلەستین | فەلسی | Verify the place name and the later duration. |
 
-The audio links point to the prepared Mac. The reproduction steps restore them on another machine. The [AI listening review](../.scratch/ovanya/review.md) covers all five cases and distinguishes the older predictions from phone output. Independent human review is pending.
+The recordings are local files on the project Mac, not in Git. The reproduction steps restore them on another machine. The [AI listening review](../.scratch/ovanya/review.md) covers all five cases and distinguishes the older predictions from phone output. Independent human review is pending.
 
 ## Scope and source
 

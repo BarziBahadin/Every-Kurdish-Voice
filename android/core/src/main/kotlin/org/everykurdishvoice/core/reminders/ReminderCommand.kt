@@ -1,10 +1,12 @@
 package org.everykurdishvoice.core.reminders
 
-/** "What are my reminders?", "cancel the medicine reminder", "cancel all reminders". Port of iOS `ReminderCommand`. */
+/** "What are my reminders?", "cancel the medicine reminder", "cancel all reminders", "change the medicine reminder to 6". Port of iOS `ReminderCommand`. */
 sealed interface ReminderCommand {
     data object List : ReminderCommand
     data object CancelAll : ReminderCommand
     data class Cancel(val query: String) : ReminderCommand
+    /** [to]: the new time when it was said with the change, else empty. */
+    data class Change(val query: String, val to: String) : ReminderCommand
 
     companion object {
         private val nouns = listOf("بیرخستنەوە", "biranin", "بیرئینان", "ئاگادارکردنەوە")
@@ -17,6 +19,9 @@ sealed interface ReminderCommand {
             "هەڵوەشاندنەوە", "ڕەتکەرەوە", "betal", "rake", "jebibe", "ڕاکە", "بەتال", "ژێببە",
         )
         private val cancelPhrases = listOf(listOf("بەتاڵ", "بکەرەوە"), listOf("بەتاڵی", "بکەرەوە"), listOf("je", "bibe"), listOf("ژێ", "ببە"))
+        private val changeWords = setOf(
+            "بگۆڕە", "بیگۆڕە", "گۆڕە", "بگۆڕ", "بیگۆڕ", "بگوازەوە", "بیگوازەوە", "بگوهۆڕە", "بگوهۆڕ", "بگوهێڕە", "biguherine", "biguhere", "biguhure",
+        )
         private val all = setOf("هەموو", "هەمووی", "هەموویان", "گشت", "گشتی", "تەواوی", "hemu", "gis", "هەمی", "هەمییان")
         private val filler = setOf(
             "ی", "بۆ", "کە", "من", "min", "ya", "yen", "یا", "یێ", "ئەو", "ew", "وێ", "تکایە", "bike", "بکە", "بکەرەوە", "bibe", "ببە",
@@ -29,6 +34,13 @@ sealed interface ReminderCommand {
             val (raw, w) = ReminderParser.words(text)
             val noun = w.indexOfFirst { word -> nouns.any { word.startsWith(it) } }
             if (noun < 0) return null
+            val verb = w.indices.lastOrNull { it > noun && w[it] in changeWords }
+            if (verb != null && listOf("یەک", "ek").none { w[noun].endsWith(it) }) {
+                // «… بگۆڕە بۆ سەعات ٦» or «… بۆ سەعات ٦ بگۆڕە»
+                val time = if (verb < w.size - 1) verb + 1 else (noun until verb).firstOrNull { w[it] in listOf("بۆ", "bo") } ?: verb
+                val name = (noun + 1 until minOf(verb, time)).filter { w[it] !in filler }.map { raw[it] }
+                return Change(name.joinToString(" "), raw.drop(time).filter { it != raw[verb] }.joinToString(" "))
+            }
             val used = mutableSetOf(noun)
             var cancel = false
             for (i in w.indices) if (w[i] in cancelWords) { cancel = true; used += i }

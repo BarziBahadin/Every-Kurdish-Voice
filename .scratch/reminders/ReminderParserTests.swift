@@ -3,7 +3,7 @@ import Foundation
 
 @main
 struct ReminderParserTests {
-    static func main() {
+    static func main() async {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Asia/Baghdad")!
         // Monday 14 December 2026, 10:00
@@ -120,7 +120,14 @@ struct ReminderParserTests {
             ("Hemû bîranînan jê bibe", .cancelAll),
             ("بیرئینانا دەرمانی ژێ ببە", .cancel("دەرمانی")),
             ("هەمی بیرئینانان ژێ ببە", .cancelAll),
+            ("بیرخستنەوەی دەرمان بگۆڕە بۆ سەعات ٦", .change("دەرمان", to: "بۆ سەعات ٦")),
+            ("بیرخستنەوەی دەرمان بۆ سەعات ٦ بگۆڕە", .change("دەرمان", to: "بۆ سەعات ٦")),
+            ("بیرخستنەوەی دکتۆر بگۆڕە", .change("دکتۆر", to: "")),
+            ("Bîranîna dermên biguherîne bo saet 6", .change("dermên", to: "bo saet 6")),
+            ("بیرئینانا دەرمانی بگوهۆڕە بۆ سەعەت ٦", .change("دەرمانی", to: "بۆ سەعەت ٦")),
             // not commands
+            ("بیرخستنەوەیەک دابنێ بۆ سبەی سەعات نۆ تایەکە بگۆڕە", nil),
+            ("بیرم بخەرەوە سەعات ٥ تایەکە بگۆڕە", nil),
             ("بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم", nil),
             ("ئۆڤانیا بیرخستنەوە دەرمان ڕۆژانە کاتژمێر نۆ", nil),
             ("بیرخستنەوەیەک دابنێ بۆ سبەی سەعات نۆ", nil),
@@ -193,7 +200,21 @@ struct ReminderParserTests {
         expect("daily same time other day", Reminder(title: "حەب", date: at(15, 8), frequency: .daily).isSame(as: Reminder(title: "حەب", date: at(16, 8), frequency: .daily), calendar: calendar))
         expect("daily vs once is new", !Reminder(title: "حەب", date: at(15, 8), frequency: .daily).isSame(as: Reminder(title: "حەب", date: at(15, 8)), calendar: calendar))
         expect("weekly other weekday is new", !Reminder(title: "نوێژ", date: at(18, 12), frequency: .weekly).isSame(as: Reminder(title: "نوێژ", date: at(19, 12), frequency: .weekly), calendar: calendar))
-        let total = cases.count + notReminders.count + replies.count + commands.count + lookups.count + grillChecks
+        var times = TimeTests()
+        times.run()
+        failures += times.failed
+        var talk = await ConversationTests()
+        await talk.run()
+        failures += await talk.failed
+        var delivered = await DeliveryTests()
+        await delivered.run()
+        failures += await delivered.failed
+        let talked = await talk.passed + talk.failed + delivered.passed + delivered.failed
+        var generated = GeneratorTests()
+        generated.run()
+        failures += generated.wrong + generated.asked
+        let total = cases.count + notReminders.count + replies.count + commands.count + lookups.count + grillChecks + times.passed + times.failed
+            + talked + generated.passed + generated.wrong + generated.asked
         print("\(total - failures)/\(total) passed")
         exit(failures == 0 ? 0 : 1)
     }

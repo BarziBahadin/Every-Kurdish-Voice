@@ -15,27 +15,38 @@ import org.everykurdishvoice.core.calling.PhoneNumber
 /**
  * Places the call the user confirmed with «بەڵێ». TelecomManager works from the wake service with the
  * screen locked, where starting an activity is not allowed; without CALL_PHONE it opens the dial pad instead.
+ * [unlocked]: the app is on screen and the phone unlocked, so an activity may start.
  */
-class Dialer(private val context: Context) {
-    /** False when WhatsApp would not open; the user agreed to WhatsApp, not to a phone call, so nothing is dialled. */
+class Dialer(private val context: Context, private val unlocked: () -> Boolean) {
+    /** With the phone permission the call starts; without it only the dial pad opens. */
+    val mayCall get() = context.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * Whether a call can open now. Unlike iOS, Android calls from a locked phone with CALL_PHONE,
+     * so «unlock first» is said only when the dial pad would be needed.
+     */
+    fun canCall() = mayCall || unlocked()
+
+    /** False when the call or WhatsApp did not open: then it must be said that no call was made. */
     fun dial(dial: Dial): Boolean {
         if (dial.whatsApp) return openWhatsApp(dial.number)
-        val uri = Uri.fromParts("tel", dial.number, null)
-        if (context.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-            context.getSystemService(TelecomManager::class.java).placeCall(uri, Bundle())
-        } else {
-            openPad(dial.number)
+        if (!mayCall) return openPad(dial.number)
+        return try {
+            context.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", dial.number, null), Bundle())
+            true
+        } catch (e: SecurityException) { // the permission was taken back meanwhile
+            Log.w("Dialer", "The call was refused", e)
+            false
         }
-        return true
     }
 
-    /** The phone's own dial pad with [number] typed in; nothing is called. */
-    fun openPad(number: String) {
-        try {
-            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (e: ActivityNotFoundException) {
-            Log.w("Dialer", "This device has no phone app", e)
-        }
+    /** The phone's own dial pad with [number] typed in; nothing is called. False when there is no phone app. */
+    fun openPad(number: String): Boolean = try {
+        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: ActivityNotFoundException) {
+        Log.w("Dialer", "This device has no phone app", e)
+        false
     }
 
     /**

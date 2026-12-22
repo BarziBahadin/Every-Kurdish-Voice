@@ -76,3 +76,4 @@ _ = tie.chunkDone(stream: 0, text: "ئەمە")
 check(!tie.chunkDone(stream: 1, text: "ئەمە") && tie.winner == 0, "a win is final")
 
 print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")
+exit(failed == 0 ? 0 : 1)

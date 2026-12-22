@@ -7,7 +7,7 @@ Code: [`EveryKurdishVoice/Calling.swift`](../../ios/EveryKurdishVoice/Calling.sw
 ## Check
 
 ```bash
-swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
+swiftc ios/EveryKurdishVoice/{Calling,KurdishText}.swift .scratch/calling/main.swift -o /tmp/calling-check && /tmp/calling-check
 ```
 
 2026-12-14: all 156 checks pass on the Mac (round 4: 12 for the user profile: gender filters wife/husband, «خێزان» / «هاوسەر» / hevser follow the gender) (round 1: 24; round 2: 62 for ring, WhatsApp, nicknames, numbers, yes/no; round 3: 44 for family roles and help, including 15 whole conversations); `Calling.swift` type-checks for iOS 16.4. Not yet run on the iPhone.
@@ -38,6 +38,8 @@ swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calli
 
 ## Yes, no, cancel
 
+- Since 2026-12-22 a yes is at most 4 words, starts with a yes word, and holds only words that belong to saying yes («بەڵێ پەیوەندی بکە»، «بەڵێ دایکم» when Mum is asked about). «بکە» and "e" alone are no yes. Anything else drops the question and is a new request.
+- Without «برادەر», only «بەڵێ», «ئەرێ», "erê", "belê" and their spellings are a yes (`roomAnswer`). The full list below is for the button and after «برادەر».
 - Yes: بەڵێ، ئا، ئەرێ، ها، باشە، تەواو، erê، belê، ê، temam …
 - No or cancel: نا، نەخێر، نە، مەکە، بەسە، بیوەستێنە، na، nexêr، neke، betal …
 - Both in one reply ("بەڵێ نا") counts as no. Silence, an empty transcript or anything unclear cancels: it never dials on a doubt. A reply after 60 s is treated as a new request.
@@ -47,7 +49,7 @@ swiftc EveryKurdishVoice/Calling.swift .scratch/calling/main.swift -o /tmp/calli
 During setup the family member links each family word to a contact, so "call my son" never guesses. `FamilyBook` is stored on the phone only, in `Application Support/family.json`: file-protected and excluded from backup, like History. Since 2026-12-14 it no longer lives in UserDefaults, which goes into backups; an old UserDefaults copy is moved over once.
 
 - Roles: `Role.allCases` (mother, father, son, daughter, sister, brother, grandchild, neighbour, grandfather, grandmother, uncle, maternalUncle, aunt, wife, husband). `role.title` is the Sorani label for the screen.
-- API for the setup screen: `await calling.contacts()` lists contacts to pick from. Then `calling.book.link(person, as: .son)`, `calling.book.unlink(person, from: .son)` and `calling.book.emergency = person`, followed by `calling.book.save()`.
+- API for the setup screen: `await calling.contacts()` lists contacts to pick from. Change a copy of `calling.book` (`link(person, as: .son)`, `unlink(person, from: .son)`, `emergency = person`), then call `calling.save(book)`, which is false when nothing was saved (since 2026-12-22).
 - Two people under one role (two daughters) is fine: the user is asked "کامیان؟".
 - A linked role is used first and needs no Contacts permission. Unlinked roles fall back to matching contact names.
 
@@ -60,12 +62,26 @@ During setup the family member links each family word to a contact, so "call my 
 - «نا», silence or an unclear reply calls no one. «یارمەتیم بدە پەیوەندی بە کوڕەکەم بکەم» ("help me call my son") is a normal call to the son.
 - iOS still shows its own call prompt.
 
+Since 2026-12-22 (155 cries and 138 ordinary sentences are in `main.swift`; a wrong question costs a «نەخێر», so doubt asks):
+
+- Help is checked before commands, reminders and answers, whatever question is open. New words: «هاوکاری», «کەوتووم», «ئیسعاف», "ez ketim", "ambulans", «ئەز کەتم», "can't get up / breathe", "Mum has fallen".
+- A second clear Help sentence while the Help question is open calls at once. Not for negations, reported words, talk about help, the same recording heard twice, or after 60 s. Tapping the button isn't a sentence: after a tap, the first sentence still asks.
+- Locked phone: "unlock first" is said with the question, and a yes after unlocking still works within the 60 s.
+- A call or chat that won't open says «پەیوەندی نەکرا.».
+- «پەیوەندی بە هاوار بکە» calls a contact named Hawar if there is one; otherwise it is Help.
+
+**Help in another sense** (2026-12-22): «یارمەتیدەر», "alîkarê mamoste", "em ê alîkariya gundiyan bikin", "help me with the cooking / housework" and Help words in the middle of long talk no longer ask. «یارمەتیم بدە لە کارەکەم» still asks: it can mean "I'm at work, help". Checked with 5,900 cries that asked before, padded with extra words or given the speech models' letter mistakes: 3 no longer ask, all badly garbled.
+
+## What counts as a call
+
+Since 2026-12-22 a call word is not enough (`CallMatcher.isCall`). It needs a request verb within six words, or an addressed person or number when the verb is missing or misheard. "Can you" and "I want to" count. Not calls: past and reported speech, «مەکە», the phone as a thing («تەلەفۆنەکەم», "telefona min"), "zengîn", «پەیوەندییەکان», and WhatsApp without someone to call. Cost: about 1 in 10 badly misheard call sentences that used to ask "who?" now does nothing.
+
 ## How a contact is found
 
 0. A role linked at setup (see above).
 1. A family word in the sentence (any dialect form, with endings like م, ەکەم, کەم, ەوە, ê, a) matches contacts whose name or nickname holds any form of the same word, including English labels like "Mum", "Baba" that a family helper may have saved.
 2. Otherwise the contact's first name, said with any of those endings. If the whole name was said, only that person.
-3. One hit: confirm. Several: "کامیان؟" plus up to five names. None: "ئەو کەسەم نەدۆزییەوە."
+3. One hit: confirm. Several: "کامیان؟" plus up to five names; people with the same name also show their numbers. None: "ئەو کەسەم نەدۆزییەوە."
 
 ## Hook-up the manager needs to do
 

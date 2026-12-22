@@ -24,6 +24,8 @@ python3 engine/evals/asr/score.py .scratch/omniasr-evaluation/iphone-ctc.json --
 
 Keep the held-back set sealed: run it only on a frozen build, so models get better at Kurdish rather than at these clips.
 
+**Audio:** most public test audio was deleted from the Mac on 17 December 2026 to free space. Transcripts, references and scores are kept, so scoring works. Running a model again needs the clips downloaded again; ask the owner first. Sources: [test audio](../../../.scratch/test-audio/README.md).
+
 ## Rules for trusting a number
 
 - Run each case twice on the phone. A clip whose text changes between runs is flagged, not averaged away.

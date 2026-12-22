@@ -1,5 +1,6 @@
 package org.everykurdishvoice.core.commands
 
+import org.everykurdishvoice.core.KurdishText
 import org.everykurdishvoice.core.answers.Place
 import org.everykurdishvoice.core.calling.CallMatcher
 import org.everykurdishvoice.core.calling.FamilyBook
@@ -7,7 +8,6 @@ import org.everykurdishvoice.core.calling.Person
 import org.everykurdishvoice.core.calling.PhoneNumber
 import org.everykurdishvoice.core.calling.Role
 import org.everykurdishvoice.core.commands.CommandId.*
-import org.everykurdishvoice.core.reminders.Dialect
 import org.everykurdishvoice.core.reminders.Reminder
 import java.io.File
 import java.net.URLEncoder
@@ -69,12 +69,18 @@ class VoiceCommands(
         data object CommandList : AppAction
         data object Selfie : AppAction
         data object Magnifier : AppAction
+        data object NormalText : AppAction
+        data object Settings : AppAction
+        data object KeepScreenOn : AppAction
+        data object LetScreenSleep : AppAction
     }
 
     /** Something outside this app. Each is an Android intent; nothing is sent or dialled by opening it. */
     sealed interface Opening {
         /** The first of [packages] that is installed. */
         data class App(val packages: List<String>) : Opening
+        /** The phone's own app of a kind: `Intent.CATEGORY_APP_` with this [kind]. */
+        data class OwnApp(val kind: String) : Opening
         /** A text message, filled in. The person taps Send. An empty [number] lets them choose. */
         data class Sms(val number: String, val body: String) : Opening
         data class Link(val uri: String) : Opening
@@ -103,6 +109,8 @@ class VoiceCommands(
         suspend fun schedule(alarm: CommandStore.Alarm): Scheduled
         /** Also silences it while it rings. */
         fun cancelAlarm(id: String)
+        /** False when one is still set. */
+        fun cancelAllAlarms(): Boolean
         fun isRinging(id: String): Boolean
         /** null without permission. */
         suspend fun contacts(): List<Person>?
@@ -111,6 +119,8 @@ class VoiceCommands(
         fun offline(): Boolean
         /** Bytes. */
         fun freeSpace(): Long?
+        /** Per cent, of the sound this app speaks with. */
+        fun volume(): Int?
         suspend fun open(what: Opening): Boolean
         /** Give up waiting in [allowCamera] or [locate]. */
         fun stopWaiting() {}
@@ -137,10 +147,14 @@ class VoiceCommands(
         class DeleteNote(val note: CommandStore.Note) : Question
         class Share(val text: String) : Question
         class Call(val person: Person) : Question
+        data object ClearNotes : Question
+        class RemoveItem(val item: String) : Question
         data object ClearList : Question
         data object SaveHome : Question
         data object CancelWake : Question
         data object Undo : Question
+        class LogDose(val at: Long) : Question
+        class Delete(val record: HealthRecord) : Question
     }
     private class Send(val sending: Sending, val to: Person?) : Question
 
@@ -150,14 +164,21 @@ class VoiceCommands(
     private var askedAt: ZonedDateTime? = null
     /** The sentence the command came from; a chosen command uses the sentence heard before the choice. */
     private var heard = ""
-    internal var latin = false; private set
+    /** Replies and buttons are Kurmanji. */
+    var latin = false; private set
+    /** The yes and no buttons. */
+    val yesNo get() = CallMatcher.yesNo(latin)
+    /** The command was chosen from the shown ones, so the sentence itself needn't be clear. */
+    internal var picked = false; private set
+    /** The health note just read out, and until when a bare «بیسڕەوە» means it. */
+    internal var shown: Pair<HealthRecord.Kind, ZonedDateTime>? = null
     /** Changes on [interrupt] and with every new sentence: work that waited for the phone then stops, see [waitFor]. */
     @Volatile private var turn = 0
     private val store = CommandStore(file)
     private val answers = CommandAnswers(this, store, device, now)
 
     /** What the words mean, without doing anything: for routing. */
-    fun find(text: String): CommandResult = match(text)
+    fun find(text: String): CommandResult = answers.deletion(text) ?: match(text)
 
     /** Stops work in progress, such as a message being prepared. May be called from any thread, also while [receive] runs. */
     fun interrupt() {
@@ -208,9 +229,11 @@ class VoiceCommands(
      * that sentence is then a new request. An answer after 60 s is too late.
      */
     suspend fun receive(text: String, context: Context): Outcome {
-        val found = match(text)
+        val found = find(text)
+        shown = null
+        picked = false
         val clearCommand = found is CommandResult.Run
-        if (!clearCommand && CallMatcher.isHelp(text)) { // never keep a cry for help from calling
+        if (CallMatcher.asksForHelp(text)) { // never keep a cry for help from calling, even a clear command's words
             clear()
             message = ""
             return Outcome.NotMine
@@ -249,13 +272,14 @@ class VoiceCommands(
     internal fun offer(matches: List<CommandMatch>) {
         choices = matches
         askedAt = now()
-        val titles = matches.joinToString("، ") { it.spec.title }
+        val titles = matches.joinToString("، ") { it.spec.title(latin) }
         say("کامیان؟ $titles", "Kîjan? $titles")
     }
 
     /** A tap on one of the [choices]. */
     suspend fun pick(match: CommandMatch, context: Context): Outcome {
         clear()
+        picked = true
         message = ""
         return finished { run(match, context) }
     }
@@ -271,7 +295,7 @@ class VoiceCommands(
 
     private fun hear(text: String) {
         heard = text
-        latin = Dialect.of(text) == Dialect.KURMANJI
+        latin = KurdishText.isKurmanji(text)
     }
 
     /** The answer to an open question, or null when the sentence is something else. */
@@ -282,7 +306,7 @@ class VoiceCommands(
             return Outcome.Handled
         }
         question?.let { question ->
-            if (clearCommand || !isYes(text)) return null
+            if (clearCommand || CallMatcher.answer(text) != true) return null
             clear()
             return finished { perform(question) }
         }
@@ -300,20 +324,14 @@ class VoiceCommands(
         return chosen(text, found)?.let { pick(it, context) }
     }
 
-    /** A yes starts with a yes word and is short: «تەلەفۆن بکە» holds «بکە» but is a request. */
-    private fun isYes(text: String): Boolean {
-        val words = CallMatcher.words(text)
-        return words.size <= 4 && CallMatcher.answer(text) == true && words[0] in CallMatcher.yesWords
-    }
-
     /** Which of the shown commands was said: its place, words from its title only, or the command itself again. */
     private fun chosen(text: String, found: CommandResult): CommandMatch? {
         fun shown(other: CommandMatch) = choices.firstOrNull { it.spec.id == other.spec.id && it.spec.canonical == other.spec.canonical }
         if (found is CommandResult.Run) return if (found.match.rest.isEmpty()) shown(found.match) else null
         val words = CallMatcher.words(text)
         if (words.size <= 2) PLACES.indexOfFirst { place -> words.any { it in place } }.let { if (it >= 0 && it < choices.size) return choices[it] }
-        choices.filter { CallMatcher.words(it.spec.title).containsAll(words) }.singleOrNull()?.let { return it }
-        if (choices.size == 1 && isYes(text)) return choices[0]
+        choices.filter { CallMatcher.words(it.spec.title + " " + it.spec.kurmanji.orEmpty()).containsAll(words) }.singleOrNull()?.let { return it }
+        if (choices.size == 1 && CallMatcher.answer(text) == true) return choices[0]
         return (found as? CommandResult.Choose)?.matches?.firstOrNull()?.let(::shown)
     }
 
@@ -425,7 +443,15 @@ class VoiceCommands(
     // Doing it
 
     internal suspend fun run(match: CommandMatch, context: Context): Outcome {
-        val id = match.spec.id ?: return match.spec.canonical?.let { Outcome.Reroute(it) } ?: Outcome.NotMine
+        if (match.spec.title == DELETION_TITLE) {
+            answers.askToDelete(HealthRecord.Kind.valueOf(match.rest))
+            return Outcome.Handled
+        }
+        var id = match.spec.id ?: return match.spec.canonical?.let { Outcome.Reroute(if (latin) match.spec.kurmanji ?: it else it) } ?: Outcome.NotMine
+        // «ئێستا دەرمانم خوارد» looks like «ئایا دەرمانم خوارد» to the matcher.
+        if (id == DidTakeMedicine && !picked && saysNow(heard) && !isQuestion(heard) &&
+            listOf("خواردو", "xwariye", "خواریە").none { it in heard }
+        ) id = TookMedicine
         if (id in NEED_UNLOCKED && !needsUnlocked()) return Outcome.Handled
         val whatsApp = context.whatsAppAllowed && CallMatcher.isWhatsApp(heard)
         val words = MESSAGES[id]
@@ -434,10 +460,8 @@ class VoiceCommands(
             id == SendLocation -> address(Sending(What.Location, whatsApp), match.rest, context)
             id == VideoCall -> address(Sending(What.Video, whatsApp), match.rest, context)
             id == CallAgain -> callAgain(context)
-            id in APPS -> APPS.getValue(id).let { (sorani, kurmanji, packages) ->
-                say("$sorani دەکەمەوە.", "Ez $kurmanji vedikim.")
-                open(Opening.App(packages), "$sorani نەکرایەوە.", "$kurmanji venebû.")
-            }
+            id in APPS -> APPS.getValue(id).let { (sorani, kurmanji, packages) -> openApp(Opening.App(packages), sorani, kurmanji) }
+            id in OWN_APPS -> OWN_APPS.getValue(id).let { (sorani, kurmanji, app) -> openApp(app, sorani, kurmanji) }
             id == OpenCamera -> {
                 say("کامێرا کرایەوە.", "Kamera vebû.")
                 open(Opening.Camera, "کامێرا نەکرایەوە.", "Kamera venebû.")
@@ -452,6 +476,11 @@ class VoiceCommands(
             else -> return answers.run(id, match.rest, heard, context)
         }
         return Outcome.Handled
+    }
+
+    private suspend fun openApp(app: Opening, sorani: String, kurmanji: String) {
+        say("$sorani دەکەمەوە.", "Ez $kurmanji vedikim.")
+        open(app, "$sorani نەکرایەوە.", "$kurmanji venebû.")
     }
 
     private fun callAgain(context: Context) {
@@ -473,6 +502,24 @@ class VoiceCommands(
     }
 
     internal fun say(sorani: String, kurmanji: String) { message = if (latin) kurmanji else sorani }
+
+    /** Health notes and the birth year, newest first: for Settings and «بیسڕەوە». */
+    val healthRecords get() = answers.healthRecords()
+
+    /** What a record is, in words: «پەستانی خوێن ١٢٠ لەسەر ٨٠، ئەمڕۆ سەعات ١١ی بەیانی». */
+    fun describe(record: HealthRecord) = answers.describe(record)
+
+    /** After a yes. False when it can't be saved; it is then still there. */
+    fun delete(record: HealthRecord) = answers.delete(record)
+
+    /** Everything this keeps: notes, lists, health notes, birth year, home, timers and alarms. False when something is still there. */
+    fun deleteAll(): Boolean {
+        clear()
+        message = ""
+        heard = ""
+        shown = null
+        return answers.deleteAll()
+    }
 
     /** Whether the app keeps a place called home, for Settings. */
     val knowsHome get() = store.load() && store.records.home != null
@@ -512,6 +559,20 @@ class VoiceCommands(
             SendBringMedicine to ("تکایە دەرمانەکەم بهێنە." to "Ji kerema xwe dermanê min bîne."),
             SendAtDoctor to ("لای دکتۆرم." to "Ez li cem doktor im."),
             SendUnwell to ("باش نیم." to "Ez ne baş im."),
+            SendHowAreYou to ("چۆنی؟" to "Tu çawa yî?"),
+            SendWhenComing to ("کەی دێیت؟" to "Tu kengî têyî?"),
+            SendComeHere to ("تکایە وەرە بۆ لام." to "Ji kerema xwe were cem min."),
+            SendMissYou to ("بیرت دەکەم." to "Min bêriya te kiriye."),
+            SendHappyEid to ("جەژنت پیرۆز بێت." to "Cejna te pîroz be."),
+            SendHappyNewroz to ("نەورۆزت پیرۆز بێت." to "Newroza te pîroz be."),
+            SendHappyBirthday to ("ڕۆژی لەدایکبوونت پیرۆز بێت." to "Rojbûna te pîroz be."),
+            SendCondolence to ("سەرەخۆشیت لێ دەکەم." to "Serê te sax be."),
+            SendGetWell to ("هیوادارم زوو چاک ببیتەوە." to "Derbasbûyî be."),
+            SendAtHome to ("لە ماڵەوەم." to "Ez li malê me."),
+            SendCantTalk to ("ئێستا ناتوانم قسە بکەم." to "Ez niha nikarim biaxivim."),
+            SendCallLater to ("دواتر تەلەفۆنت بۆ دەکەم." to "Ez ê paşê telefonî te bikim."),
+            SendPickMeUp to ("تکایە وەرە بەدوامدا." to "Ji kerema xwe were min bibe."),
+            SendWater to ("تکایە ئاو بهێنە." to "Ji kerema xwe av bîne."),
         )
 
         /** Words around a name that are not a name. */
@@ -531,17 +592,27 @@ class VoiceCommands(
             OpenTikTok to Triple("تیکتۆک", "TikTok", listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill")),
             OpenTelegram to Triple("تێلێگرام", "Telegram", listOf("org.telegram.messenger", "org.telegram.messenger.web")),
             OpenSnapchat to Triple("سناپچات", "Snapchat", listOf("com.snapchat.android")),
+            OpenGoogleMaps to Triple("گووگڵ ماپ", "Google Maps", listOf("com.google.android.apps.maps")),
+            OpenTranslate to Triple("وەرگێڕی گووگڵ", "wergêra Google", listOf("com.google.android.apps.translate")),
+        )
+
+        /** Whichever calendar, gallery and so on the phone has. */
+        val OWN_APPS = mapOf(
+            OpenCalendar to Triple("ڕۆژژمێر", "salnameyê", Opening.OwnApp("CALENDAR")), OpenPhotos to Triple("ئەلبوومی وێنەکان", "albûma wêneyan", Opening.OwnApp("GALLERY")),
+            OpenMusic to Triple("بەرنامەی گۆرانی", "muzîkê", Opening.OwnApp("MUSIC")), OpenMessages to Triple("نامەکان", "peyaman", Opening.OwnApp("MESSAGING")),
+            OpenEmail to Triple("ئیمەیڵ", "emailê", Opening.OwnApp("EMAIL")), OpenBrowser to Triple("ئینتەرنێت", "înternetê", Opening.Link("https://www.google.com")),
         )
 
         /**
          * These open or show something, or read private notes and values aloud: only with the phone unlocked.
          * The emergency numbers, calling again, timers and "find my phone" must also work on a locked phone.
          */
-        private val NEED_UNLOCKED = MESSAGES.keys + APPS.keys + setOf(
+        private val NEED_UNLOCKED = MESSAGES.keys + APPS.keys + OWN_APPS.keys + CommandAnswers.NEAR.keys + CommandAnswers.SHOWING.keys + setOf(
             SendLocation, VideoCall, ShareText, SearchGoogle, SearchYouTube, OpenCamera, Selfie, Magnify,
-            NearPharmacy, NearHospital, NearMosque, NearShop, NearPetrol, NearBakery, NearBank, NearDoctor, NearRestaurant, NearPark,
+            FindCar, SaveHome, OpenSettings, Birthdays, HealthSummary, ShareHealth, ShareList, RemoveFromList, ReadLastNote, FindNote, ShareNote,
+            ClearNotes, WhereThing, DeleteDebt, ShowSpending, DeleteSpending, ShowMyNumber, ShowAddress, FamilyNames, FamilyNumber,
             WhereAmI, GoTo, GoHome, FamilyPhotos, ShowHistory, DialPad, ChangeDialect, ShowCommands, Today,
-            ShowNotes, ShowList, ShowPressure, ShowSugar, DeleteNote,
+            ShowNotes, ShowList, DeleteNote, DidTakeMedicine, DoctorVisit,
             ListenAgain, // not on iOS: Android gives the microphone button only to an app on screen
         )
     }

@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.everykurdishvoice.app.R
 import org.everykurdishvoice.app.commands.CameraSession
 import org.everykurdishvoice.app.container
+import androidx.compose.material3.SliderDefaults
 
 /** A selfie with one big white button, or a magnifier with zoom and light. */
 @Composable
@@ -67,7 +68,9 @@ fun CommandCamera(selfie: Boolean, onClose: () -> Unit) {
     // Built again each time the screen comes back: Android takes the camera from an app in the background.
     var session by remember { mutableStateOf<CameraSession?>(null) }
     LifecycleStartEffect(selfie) {
-        val opened = CameraSession(context.applicationContext, selfie, context.container.permissions, context.container.scope)
+        val opened = CameraSession(
+            context.applicationContext, selfie, context.container.permissions, context.container.scope, context::getString, context.container.interfaceKurmanji(),
+        )
         if (!selfie) opened.zoom(zoom)
         session = opened
         onStopOrDispose { opened.stop(); session = null }
@@ -99,7 +102,7 @@ fun CommandCamera(selfie: Boolean, onClose: () -> Unit) {
                 if (selfie) {
                     val label = stringResource(R.string.take_photo)
                     Box(
-                        Modifier.padding(bottom = 24.dp).size(112.dp).clip(CircleShape).clickable(onClick = camera::takePhoto)
+                        Modifier.padding(bottom = 24.dp).size(side(112)).clip(CircleShape).clickable(onClick = camera::takePhoto)
                             .semantics { contentDescription = label; role = Role.Button }
                             .border(4.dp, Color.White, CircleShape).padding(12.dp).background(Color.White, CircleShape),
                     )
@@ -107,7 +110,8 @@ fun CommandCamera(selfie: Boolean, onClose: () -> Unit) {
                     val label = stringResource(R.string.zoom)
                     Slider(
                         zoom, { zoom = it; camera.zoom(it) }, valueRange = 1f..8f,
-                        modifier = Modifier.fillMaxWidth().background(Shade, CircleShape).padding(horizontal = 24.dp, vertical = 12.dp)
+                        colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Color.White.copy(alpha = 0.6f)),
+                        modifier = Modifier.fillMaxWidth().background(Shade, CircleShape).padding(horizontal = 24.dp, vertical = 12.dp).heightIn(min = 60.dp)
                             .semantics { contentDescription = label },
                     )
                     DarkButton(stringResource(R.string.light), Icons.Filled.FlashlightOn, camera::toggleLight)
@@ -138,11 +142,11 @@ private fun Preview(camera: CameraSession) = AndroidView(
 @Composable
 private fun DarkButton(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Button(
-        onClick, modifier.heightIn(min = 72.dp),
+        onClick, modifier.heightIn(min = side(72)),
         colors = ButtonDefaults.buttonColors(containerColor = Shade, contentColor = Color.White),
     ) {
-        Icon(icon, null, Modifier.size(32.dp))
+        Icon(icon, null, Modifier.size(part(32)))
         Spacer(Modifier.width(12.dp))
-        Text(text, style = MaterialTheme.typography.titleLarge)
+        Text(text, style = MaterialTheme.typography.titleLarge.onButton())
     }
 }

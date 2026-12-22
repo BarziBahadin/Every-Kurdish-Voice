@@ -9,7 +9,7 @@ The app is open. If the phone asks for permission (microphone, notifications, co
 - Tap **کەسی فریاکەوتن** → pick someone.
 - Tap **تەواو**.
 - ✅ The main screen shows a photo with **دایک** under it.
-- ✅ A red **یارمەتی** circle is there too. Tap it, then **نەخێر**.
+- ✅ The red **یارمەتی** button is at the bottom. Tap it, then **نەخێر**.
 
 ## 2. Call by photo
 
@@ -19,20 +19,20 @@ The app is open. If the phone asks for permission (microphone, notifications, co
 
 ## 3. Call by voice
 
-- Tap the **red button**. Say: **پەیوەندی بە دایکمەوە بکە**
+- Tap the **large round button**. Say: **پەیوەندی بە دایکمەوە بکە**
 - ✅ Same question. Tap **نەخێر**.
 
 ## 4. Reminder
 
-- Tap the **red button**. Say: **بیرم بخەرەوە دوای یەک خولەک دەرمانەکەم بخۆم**
-- Say **بەڵێ**.
+- Tap the **large round button**. Say: **بیرم بخەرەوە دوای یەک خولەک دەرمانەکەم بخۆم**
+- Tap **بەڵێ**. (Or tap the round button and say it.)
 - ✅ After 1 minute, a reminder shows up.
 
 ## 5. Time and torch
 
-- Tap the **red button**. Say: **سەعات چەندە؟**
+- Tap the **large round button**. Say: **سەعات چەندە؟**
 - ✅ The app says the time out loud, clearly.
-- Tap the **red button**. Say: **لایتەکە هەڵکە**
+- Tap the **large round button**. Say: **لایتەکە هەڵکە**
 - ✅ The torch turns on.
 
 ## 6. Tell me

@@ -28,6 +28,23 @@ internal object Letters {
 
     private fun codes(text: String) = text.map { code(it.toString()) }
 
+    /**
+     * Polite words, "I want", "now", "for me", little words and the Kurmanji "is": people put them around any request. By their first letter.
+     * Drafts, copied from iOS. Nothing that turns a sentence around, such as "ne", may be here.
+     */
+    val fillers: Map<Int, List<List<List<Int>>>> by lazy {
+        listOf(
+            // Sorani
+            "تکایە|بێ زەحمەت|بێزەحمەت|لوتفەن|لوتف بکە|دەتوانیت|دەتوانی|ئەتوانی|ئەتوانیت|دەتوانم|ئەتوانم|دەکرێت|دەکرێ|ئەکرێ|ئەگەر|دەمەوێت|دەمەوێ|ئەمەوێ|ئەمەوێت|حەز دەکەم|پێویستم بە|پێویستمە|پێویستم|داوات لێ دەکەم|هاوکارم بە|دەبێت|دەبێ|بۆم|بۆ|من|خۆم|تۆ|ئێستا|هەر ئێستا|زوو|خێرا|یەکسەر|کەمێک|تۆزێک|هەندێک|جارێک|پێم بڵێ|پێ بڵێ|پێم|پێ|بزانم|با بزانم|بزانە|دەزانیت|دەزانی|ئەزانی|سەیرکە|سەیر بکە|با|ئەرێ|ئایا|ئادەی|دەی|باشە|گیان|گیانەکەم|ئازیزم|بەڕێز|برا گیان|لێرە|لێرەدا|لەم مۆبایلە|لە مۆبایلەکەم|لەسەر مۆبایلەکەم|لە مۆبایلەکەمدا|و|کە|لە|بە|ئەم|ئەو|ئەوە|تا|هەتا|یان|ئیتر|ئینجا|لێ",
+            // Kurmanji
+            "ji kerema xwe|kerem bike|kerema xwe|tu dikarî|dikarî|ez dikarim|ez dixwazim|dixwazim|min divê|divê|ji min re|ji bo min|ji bo|min|xwe|ez|tu|niha|zû|de|ka|gelo|ma|hinek|hinekî|bila|bibe|pêwîst e|lazim e|bibêje min|ji min re bêje|canê min|e|ye|in|im|me|yî|î|bû|li|ji|bi|bo|û|ku|ev|vê|vî|wê|ew|ya|yê|yên|a|ê|an|na|re|li vir|vir|di|da|heta|li ser telefona min|li ser telefonê",
+            // Badini
+            "هیڤیە|هیڤی دکەم|تو دشێی|دشێی|ئەز دشێم|من دڤێت|تە دڤێت|دڤێت|ئەز دخوازم|بۆ من|بۆ مە|نوکە|زوی|کا|گەلۆ|پێدڤی|ژ کەرەما خۆ|خۆ|ئەز|ل|ژ|ب|د|یێ|یا|یێن|ڤێ|ڤی|ئەڤە|ڕا|یە",
+            // Southern and Hawrami
+            "خواهش|توانی|تۊەنی|ئەڕام|ئەڕا من|ئەڕا|ئیسە|لطفەن|خوازم|پەیم|پەی|گەرەکمەن",
+        ).flatMap { it.split("|") }.map { phrase -> phrase.split(" ").map { word -> codes(word).map { folded[it] } } }.groupBy { it[0][0] }
+    }
+
     /** One sound, two spellings: keyboards, dialects and the models mix these all the time. */
     private const val SAME = "رڕ لڵ وۆ یێ هە وۊ eê iî uû sş cç"
     /** Learned on iOS from the models' own mistakes (.scratch/voice-commands/matcher/learn_confusions.py). Everything else costs 1. */
@@ -50,6 +67,10 @@ internal object Letters {
     val drop: DoubleArray = DoubleArray(128) { 1.0 }.also { table ->
         for ((cost, letters) in dropped) for (letter in codes(letters)) table[letter] = cost
     }
+    /** What one letter heard as another costs, and a lost one: also for `SpokenTime`. */
+    fun swapCost(a: String, b: String) = swap[(code(a) shl 7) or code(b)]
+    fun dropCost(letter: String) = drop[code(letter)]
+
     val folded: IntArray = IntArray(128) { it }.also { table ->
         for (pair in SAME.split(" ")) codes(pair).let { (first, last) -> table[last] = first }
     }

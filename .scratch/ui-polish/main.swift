@@ -1,29 +1,49 @@
-// Self-check for the family photo grid before setup links any roles. Run from the repo root:
-// swiftc ios/EveryKurdishVoice/Calling.swift ios/EveryKurdishVoice/KurdishText.swift ios/EveryKurdishVoice/FamilyPicker.swift .scratch/ui-polish/main.swift -o /tmp/ui-check && /tmp/ui-check
+// Self-check for who the main screen shows as family, and for the Google page. Run from the repo root:
+// swiftc ios/EveryKurdishVoice/Calling.swift ios/EveryKurdishVoice/KurdishText.swift ios/EveryKurdishVoice/GoogleSearch.swift .scratch/ui-polish/main.swift -o /tmp/ui-check && /tmp/ui-check
 import Foundation
 
 var failures = 0
-func check(_ name: String, _ got: [Person], _ want: [String]) {
-    let names = got.map(\.name)
-    if names != want { failures += 1; print("FAIL \(name): got \(names), want \(want)") } else { print("ok   \(name)") }
+func check<T: Equatable>(_ name: String, _ got: T, _ want: T) {
+    if got != want { failures += 1; print("FAIL \(name): got \(got), want \(want)") } else { print("ok   \(name)") }
 }
-func pick(_ people: [Person]) -> [Person] { FamilyPicker.pick(people) { $0.name } }
 
-let azad = Person(name: "ئازاد ئەحمەد", phone: "3")
+let mother = Person(name: "نەسرین", phone: "1"), son = Person(name: "ئارام", phone: "2"), other = Person(name: "ڕێبین", phone: "3")
 
-// Contacts saved with a family word, in family order: mother before father before son.
-check("family order", pick([azad, Person(name: "کوڕەکەم", phone: "4"), Person(name: "باوکم", phone: "2"),
-                            Person(name: "دایکم", phone: "1")]), ["دایکم", "باوکم", "کوڕەکەم"])
+// The app never guesses from Contacts (owner, 2026-12-22): nobody chosen, nobody shown.
+check("nobody chosen, nobody shown", FamilyBook().people.map(\.person), [])
 
-// Never strangers: a contact with a photo but no family word is not shown.
-check("no family, nobody", pick([azad]), [])
+// Everyone who was chosen, in family order, whatever order they were chosen in.
+var book = FamilyBook()
+book.link(son, as: .son)
+book.link(mother, as: .mother)
+book.link(other, as: .son)
+check("family order", book.people.map(\.person), [mother, son, other])
 
-// Kurmanji family words count too.
-check("Kurmanji", pick([azad, Person(name: "Diya min", phone: "5")]), ["Diya min"])
+// "Remove all family members" empties the family only.
+book.emergency = son
+book.name = "شیرین"
+book.setGender(.female)
+book.removeFamily()
+check("reset: the family is empty", book.people.map(\.person), [])
+check("reset: the emergency contact stays", book.emergency, son)
+check("reset: the person's own name stays", book.name, "شیرین")
+check("reset: gender stays", book.gender, .female)
 
-// At most six big photos.
-let many = ["دایکم", "باوکم", "کوڕەکەم", "کچەکەم", "خوشکم", "براکەم", "نەوەکەم"].enumerated().map { Person(name: $1, phone: "\($0)") }
-check("six at most", pick(many), Array(many.prefix(6).map(\.name)))
+// It is still empty after the app starts again.
+let file = FileManager.default.temporaryDirectory.appendingPathComponent("ekv-family-\(UUID())/family.json")
+try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+let noDefaults = UserDefaults(suiteName: "ekv-family-\(UUID())")!
+check("reset: saved", book.save(to: file), true)
+check("reset: still empty after a restart", FamilyBook.load(from: file, old: noDefaults), book)
+
+// The Google page, opened by a tap when the app didn't understand. Kurdish words and signs arrive whole.
+func words(_ text: String) -> String? {
+    GoogleSearch(text).flatMap { URLComponents(url: $0.url, resolvingAgainstBaseURL: false) }
+        .flatMap { $0.host == "www.google.com" && $0.queryItems?.count == 1 ? $0.queryItems?.first { $0.name == "q" }?.value : nil }
+}
+check("google: Kurdish", words("پایتەختی فەرەنسا کوێیە؟"), "پایتەختی فەرەنسا کوێیە؟")
+check("google: signs", words("Kurd & Kurdistan + 50% #1 = ?"), "Kurd & Kurdistan + 50% #1 = ?")
+check("google: nothing said, nothing to search", GoogleSearch(" \n ")?.url, nil)
 
 print(failures == 0 ? "all pass" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)

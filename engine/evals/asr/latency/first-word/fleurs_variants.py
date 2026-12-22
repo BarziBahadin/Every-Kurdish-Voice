@@ -1,3 +1,4 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 # Copy of .scratch/public-test/run.py (main checkout) with env BP (blank penalty) and PRIME (ms of leading silence).
 #!/usr/bin/env python3
 """Transcribe public Kurdish test sets on the Mac with the app's own models and settings,
@@ -24,7 +25,7 @@ BP = float(os.environ.get("BP", "0"))
 PRIME = int(os.environ.get("PRIME", "0")) * 16
 import soundfile as sf
 
-S = Path("/Users/barzy/code/vi/.scratch")
+S = Path(__file__).resolve().parents[5] / ".scratch"
 AUDIO = S / "test-audio"
 LOCAL = S / "public-test" / "local"
 WHISPER_CLI = S / "offline-whisper/local/build/bin/whisper-cli"

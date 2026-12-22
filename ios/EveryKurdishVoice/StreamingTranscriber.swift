@@ -127,7 +127,7 @@ final class StreamingTranscriber {
     /// `chunkDone` runs after each decoded chunk.
     private func accept(_ samples: [Float], _ stream: OpaquePointer?, chunkDone: () -> Void = {}) {
         SherpaOnnxOnlineStreamAcceptWaveform(stream, 16_000, samples, Int32(samples.count))
-        while SherpaOnnxIsOnlineStreamReady(recognizer, stream) == 1 {
+        while !Task.isCancelled, SherpaOnnxIsOnlineStreamReady(recognizer, stream) == 1 {
             SherpaOnnxDecodeOnlineStream(recognizer, stream)
             chunkDone()
         }

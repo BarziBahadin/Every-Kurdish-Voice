@@ -21,7 +21,18 @@ enum QuickAnswer {
     }
 
     /// The last reply spoken, for "repeat that". Other features (reminders, calling) may set it too.
-    static var lastReply: String?
+    static var lastReply: String? { didSet { saidLocked = !unlocked() } }
+    private static var saidLocked = false
+    /// The same check as `VoiceCommands.Device.unlocked`; call on the main thread. The Mac tests replace it.
+    static var unlocked: () -> Bool = {
+#if canImport(UIKit)
+        MainActor.assumeIsolated { UIApplication.shared.applicationState == .active }
+#else
+        true
+#endif
+    }
+    /// Said instead of a private reply; not worth repeating itself.
+    static let unlockFirst = (sorani: "سەرەتا مۆبایلەکە بکەرەوە.", kurmanji: "Pêşî telefonê veke.")
 
     /// Returns nil when the question or command is not one of the fixed ones. Call on the main thread (battery uses UIDevice).
     /// `place` is the phone's last known location; without it prayer times are given for Erbil.
@@ -44,13 +55,22 @@ enum QuickAnswer {
         let kurmanji = words.contains { $0 != "x" && $0.unicodeScalars.contains { ("a"..."z").contains($0) || "çêîşû".unicodeScalars.contains($0) } }
         let has = { (phrases: [String]) in phrases.contains { q.contains($0) } }
         let hasWord = { (list: [String]) in list.contains { words.contains($0) } }
+        let list = q.split(separator: " ").map(String.init)
+        // Requests are short; a long sentence or someone else's words are talk.
+        guard list.count <= 9, !hasWord(["وتی", "گوتی", "گۆت", "گۆتی", "got", "gotin"]) || has(["چیت گوت", "چیت وت", "te çi got"]) else {
+            return arithmetic(q) == nil ? nil : fixedText(q, list, has: has, kurmanji: kurmanji, now: now, place: place, timeZone: timeZone).map { (Reply(text: $0), true) }
+        }
+        // «جارەکا دی», "careke din" also mean "once more": only alone or with "say".
+        let again = has(["جارەکا دی", "careke din"]) && (list.count <= 2 || list.count <= 5 && has(["بێژ", "بێژە", "bêj", "bibêj"]))
 
-        if has(["دووبارەی بکە", "دووبارە بیڵێ", "دووبارە بکە", "دوبارە بکە", "دووبارە بێژە", "دوبارە بێژە", "چیت گوت", "چیت وت",
-                "جارێکی تر بیڵێ", "جارێکی تر بڵێ", "جارەکا دی", "dubare bike", "dubare bibêje", "careke din", "te çi got"]) {
+        if again || has(["دووبارەی بکە", "دووبارە بیڵێ", "دووبارە بکە", "دوبارە بکە", "دووبارە بێژە", "دوبارە بێژە", "چیت گوت", "چیت وت",
+                "جارێکی تر بیڵێ", "جارێکی تر بڵێ", "dubare bike", "dubare bibêje", "te çi got"]) {
+            // On a locked phone only what was already said on a locked phone: a list read out before may be private.
+            if lastReply != nil, !saidLocked, !unlocked() { return (Reply(text: kurmanji ? unlockFirst.kurmanji : unlockFirst.sorani), false) }
             return (Reply(text: lastReply ?? (kurmanji ? "Min hîn tiştek negotiye." : "هێشتا هیچم نەگوتووە.")), false)
         }
         let reply = command(q, words: words, has: has, hasWord: hasWord, kurmanji: kurmanji)
-            ?? fixedText(q, has: has, kurmanji: kurmanji, now: now, place: place, timeZone: timeZone).map { Reply(text: $0) }
+            ?? fixedText(q, list, has: has, kurmanji: kurmanji, now: now, place: place, timeZone: timeZone).map { Reply(text: $0) }
         return reply.map { ($0, $0.action != .stop) }
     }
 
@@ -59,6 +79,7 @@ enum QuickAnswer {
             || has(["بێدەنگ بە", "bes e", "bêdeng be"]) && words.count <= 3 {
             return Reply(text: kurmanji ? "Baş e." : "باشە.", action: .stop)
         }
+        guard words.count <= 7 else { return nil }
         if has(["چرا", "لایت", "فلاش", "گڵۆپ", "çira", "fener", "flaş", "lampe"]) {
             if has(["بکوژێنەوە", "بکوژێنە", "بکوژینە", "کوژاندنەوە", "ڤەمرینە", "دابخە", "بگرە", "vemirîne", "bitefîne", "bigire"]) {
                 return Reply(text: kurmanji ? "Çira hate girtin." : "چراکە کوژایەوە.", action: .torch(on: false))
@@ -79,7 +100,22 @@ enum QuickAnswer {
         return nil
     }
 
-    private static func fixedText(_ q: String, has: ([String]) -> Bool, kurmanji: Bool, now: Date, place: Place?, timeZone: TimeZone) -> String? {
+    private static let questionWords: Set = ["کەی", "کەیە", "چی", "چییە", "چیە", "چ", "کام", "کامە", "کامەیە", "کەنگی", "çi", "çiye", "kengî", "kengê", "kîjan"]
+    private static func isQuestion(_ word: String) -> Bool { questionWords.contains(word) || ["چەند", "چەن", "چقا", "çend", "çiqa"].contains(where: word.hasPrefix) }
+    private static let tellMe = ["پێم", "بڵێ", "بێژە", "bêje", "bibêje", "بزانم"]
+    private static let story: Set = ["کرد", "کردم", "کر", "بوو", "بووین", "بووم", "خوێند", "هات", "چوو", "دەکات", "دەکەم", "دەکەن", "دکەت", "دکەم",
+                                     "kir", "bû", "bûn", "hat", "çû", "dike", "dikin", "dikim", "nakim", "nake", "ناکەم", "ناکات", "خوارد", "xwar"]
+    private static let beforeAndAfter: Set = ["پێش", "دوای", "پاش", "لە", "ل", "پشتی", "بەری", "piştî", "berî", "li", "di", "ji"]
+
+    /// The word asked about is in a question, or said alone: «سەعات چەندە», «کاتی بانگ». Otherwise it is only talk about it.
+    private static func asks(_ words: [String]) -> Bool {
+        let question = words.contains { isQuestion($0) || tellMe.contains($0) }
+        if words.contains(where: story.contains) { return false }
+        guard let first = words.first, !beforeAndAfter.contains(first) else { return question }
+        return question || words.count <= (first.hasPrefix("کات") || first.hasPrefix("dem") ? 3 : 2)
+    }
+
+    private static func fixedText(_ q: String, _ words: [String], has: ([String]) -> Bool, kurmanji: Bool, now: Date, place: Place?, timeZone: TimeZone) -> String? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let formatter = DateFormatter()
@@ -91,18 +127,20 @@ enum QuickAnswer {
                 ? "Ez dikarim saet, dîrok, roj, demên nimêjê, bataryayê û hesabên hêsan ji te re bibêjim. Herwiha çirayê vêxim, ekranê ronîtir an tarîtir bikim û gotina xwe dubare bikim."
                 : "دەتوانم سەعات، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. هەروەها چرا هەڵدەکەم، شاشە ڕووناکتر یان تاریکتر دەکەم و قسەکەم دووبارە دەکەمەوە."
         }
+        if let result = arithmetic(q) {
+            guard result.isFinite else { return kurmanji ? "Li sifirê nayê parvekirin." : "بە سفر دابەش ناکرێت." }
+            let text = result.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US_POSIX")).grouping(.never))
+            return kurmanji ? "Dike \(text)." : "دەکاتە \(kurdishDigits(text))."
+        }
+        guard asks(words) else { return nil }
+        let starts = { (nouns: [String]) in words.contains { w in nouns.contains(where: w.hasPrefix) } }
         // «بانگ» / "bang" also means "call (someone)": only prayer times when asked when, or a prayer is named.
-        if has(["نوێژ", "nimêj", "ezan"]) || has(["بانگ", "bang"]) && (has(["کەی", "کات", "چەند", "kengî", "çend", "saet", "dem"]) || prayerIndex(q) != nil) {
+        if starts(["نوێژ", "nimêj", "ezan"]) || starts(["بانگ", "bang"]) && (has(["کەی", "کات", "چەند", "kengî", "çend", "saet", "dem"]) || prayerIndex(q) != nil) {
             return prayerAnswer(q, kurmanji: kurmanji, now: now, place: place, calendar: calendar, formatter: formatter)
         }
         if has(["پاتری", "باتری", "شەحن", "شارژ", "batarya", "şarj"]) {
             guard let level = batteryLevel() else { return nil }
             return kurmanji ? "Bataryaya te ji sedî \(level) e." : "پاترییەکەت لە سەدا \(kurdishDigits(String(level)))ی ماوە."
-        }
-        if let result = arithmetic(q) {
-            guard result.isFinite else { return kurmanji ? "Li sifirê nayê parvekirin." : "بە سفر دابەش ناکرێت." }
-            let text = result.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US_POSIX")).grouping(.never))
-            return kurmanji ? "Dike \(text)." : "دەکاتە \(kurdishDigits(text))."
         }
         if has(["کۆچی", "هیجری", "hicrî", "hîcrî"]) {
             var hijri = Calendar(identifier: .islamicUmmAlQura)
@@ -131,7 +169,10 @@ enum QuickAnswer {
             let date = calendar.dateComponents([.day, .month, .year], from: now)
             return "ئەمڕۆ \(soraniDays[weekday - 1])، \(kurdishDigits(String(date.day!)))ی \(soraniMonths[date.month! - 1])ی \(kurdishDigits(String(date.year!)))."
         }
-        if has(["سەعات", "کاتژمێر", "کات چەندە", "saet", "seet", "dem çi"]) {
+        // «چەند سەعاتێک» is "some hours": the question comes after the clock word.
+        let clock = words.lastIndex { w in ["سەعات", "کاتژمێر", "saet", "seet"].contains(where: w.hasPrefix) }
+        let some = clock.map { i in words[..<i].contains { $0 == "چەند" || $0 == "çend" } } ?? false
+        if clock != nil && !some || has(["کات چەندە", "dem çi"]) {
             if kurmanji {
                 formatter.dateFormat = "HH:mm" // 24-hour: no morning/evening word needed
                 return "Niha saet \(formatter.string(from: now)) e."
@@ -230,7 +271,7 @@ enum QuickAnswer {
         for ch in q { spaced += "+-×*÷/=".contains(ch) ? " \(ch) " : String(ch) }
         // Tokens: numbers (digits or words) and operators; compound numbers like «بیست و پێنج» are joined.
         var numbers: [Double] = [], ops: [Character] = []
-        var lastWord: Double? = nil, pendingAnd = false
+        var lastWord: Double? = nil, pendingAnd = false, others = 0
         for token in spaced.split(separator: " ").map(String.init) {
             if let value = Double(token) ?? numberWords[token] {
                 let isWord = numberWords[token] != nil, last = lastWord ?? 0
@@ -248,9 +289,13 @@ enum QuickAnswer {
             } else if let op = operators[token], numbers.count == ops.count + 1 {
                 ops.append(op)
                 pendingAnd = op == "+" && (token == "و" || token == "û")
+            } else if !["=", "+", "بە", "بکە", "دەکات", "دەکاتە", "دەبێتە", "ئەگەر", "e", "ye", "bi", "ji", "bike", "dike", "dibe", "ئێستا", "تکایە"].contains(token),
+                      !isQuestion(token), !tellMe.contains(token) {
+                others += 1
             }
         }
-        guard !ops.isEmpty, numbers.count == ops.count + 1 else { return nil }
+        // «سێ کوڕ و دوو کچم هەیە»: numbers of something are no sum.
+        guard !ops.isEmpty, numbers.count == ops.count + 1, others == 0 else { return nil }
         // × and ÷ before + and -.
         var terms = [numbers[0]], signs: [Character] = []
         for (op, n) in zip(ops, numbers.dropFirst()) {
@@ -276,7 +321,7 @@ enum QuickAnswer {
                                       "ڕەجەب", "شەعبان", "ڕەمەزان", "شەوال", "زولقەعدە", "زولحیججە"]
     private static let hijriMonthsKurmanji = ["Muherem", "Sefer", "Rebîulewel", "Rebîulaxir", "Cemaziyelewel", "Cemaziyelaxir",
                                               "Receb", "Şeban", "Remezan", "Şewal", "Zîlqede", "Zîlhicce"]
-    private static let kurdishMonths = ["خاکەلێوە", "بانەمەڕ", "جۆزەردان", "پووشپەڕ", "گەلاوێژ", "خەرمانان",
+    static let kurdishMonths = ["خاکەلێوە", "بانەمەڕ", "جۆزەردان", "پووشپەڕ", "گەلاوێژ", "خەرمانان",
                                         "ڕەزبەر", "گەڵاڕێزان", "سەرماوەز", "بەفرانبار", "ڕێبەندان", "ڕەشەمە"]
 
     /// Kurdish solar date: same months as the Persian calendar, year + 1321 (Nowruz 2026 begins 2726).

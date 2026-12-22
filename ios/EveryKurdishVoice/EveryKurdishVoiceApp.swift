@@ -13,8 +13,11 @@ struct EveryKurdishVoiceApp: App {
     @AppStorage("highContrast") private var highContrast = false
 
     init() {
+        TemporaryRecordings.delete()  // left behind if the app was closed in the middle of one
+        _ = AppObjects.reminders  // before launch ends, or iOS drops the tap on a reminder that opened the app
         // Set at launch, not in a view: the Action Button can start the app in the background, locked.
         Listening.shared.start = { try await AppObjects.dictation.startWakeListening() }
+        Listening.shared.microphoneAllowed = { await DictationSession.microphoneAllowed() }
         Listening.shared.stop = { AppObjects.dictation.stopWakeListening() }
 #if DEBUG
         LatencyBenchRunner.startIfAsked()  // --latency-bench [--one-thread]
@@ -39,6 +42,8 @@ struct EveryKurdishVoiceApp: App {
         UIView.appearance().semanticContentAttribute = direction
         UINavigationBar.appearance().semanticContentAttribute = direction
         UISearchBar.appearance().semanticContentAttribute = direction
+        // The name of a sheet, readable without glasses; the bar has room for no more than 28 pt.
+        UINavigationBar.appearance().titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .title3).scaledFont(for: .systemFont(ofSize: 22, weight: .bold), maximumPointSize: 28)]
     }
 
     var body: some Scene {
@@ -52,20 +57,8 @@ struct EveryKurdishVoiceApp: App {
                 .preferredColorScheme(appearance.scheme)
                 .highContrast(highContrast)
                 .modifier(TextSizeStep())
+                .modifier(ButtonSizeStep())
         }
-    }
-}
-
-/// «نووسینەکە گەورەتر بکە»: steps added to the iPhone's own text size, in this app only.
-private struct TextSizeStep: ViewModifier {
-    static let key = "textSizeStep"
-    @Environment(\.dynamicTypeSize) private var size
-    @AppStorage(key) private var step = 0
-
-    func body(content: Content) -> some View {
-        let sizes = DynamicTypeSize.allCases
-        let index = (sizes.firstIndex(of: size) ?? 3) + step
-        content.dynamicTypeSize(sizes[min(max(index, 0), sizes.count - 1)])
     }
 }
 
@@ -129,23 +122,30 @@ private struct DictationView: View {
     @State private var showDialPad = false
     @State private var showCommands = false
     @State private var sharing: SharedText?
+    @State private var searching: GoogleSearch?
     @State private var findingPhone = false
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage(TextSizeStep.key) private var textStep = 0
-    @State private var showFamily = false  // Debug screenshots only
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.strongContrast) private var strongContrast
+    @State private var showFamily = false
     @Environment(\.openURL) private var openURL
     @AppStorage("continueRecordingInBackground") private var continueRecording = false
     @AppStorage("setupDone") private var setupDone = false
     @AppStorage("profileAsked") private var profileAsked = false
     @AppStorage("interfaceLanguage") private var language = "ckb"
-    @State private var confirmClear = false
     @State private var showSetup = false
     @State private var showSettings = false
     @State private var afterSettings: AfterSettings?
 
-    private var hasResult: Bool { !dictation.transcript.isEmpty }
+    /// The person opened the text behind a reply.
+    @State private var showsText = false
+    /// Kept here, so a correction survives while its reply covers the text.
+    @State private var review = Review()
+    /// The sheet for a correction. It belongs here and not to the text, which a wake command can take off the screen.
+    @State private var editing: Edit?
+    @State private var submitted: Edit?
+    /// Since when the tapped reminder is on the screen.
+    @State private var reminderShown: ContinuousClock.Instant?
+    @State private var gate = TapGate()
     private var showFirstLaunch: Binding<Bool> {
         Binding(get: {
 #if DEBUG
@@ -167,67 +167,76 @@ private struct DictationView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if hasResult {
-                    TranscriptReview(original: dictation.transcript, model: dictation.resultModel) {
-                        if !calling.message.isEmpty {
-                            Section { callReply.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
-                        } else if !reminders.message.isEmpty {
-                            Section { reminderReply.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
-                        } else if !dictation.answer.isEmpty {
-                            Section { answerReply.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
-                        }
-                    }
-                    .id(dictation.transcript)
+        ScreenFrame(isHome: screen == .home, help: askForHelp, corner: gated(home)) {
+            middle
 #if DEBUG
-                    .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
+                .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
 #endif
-                } else {
-                    ScrollViewReader { scroll in
-                        ScrollView {
-                            home
-                        }
-                        .task(id: dictation.preview) {
-                            guard !dictation.preview.isEmpty else { return }
-                            scroll.scrollTo("draft-end", anchor: .bottom)
-                        }
-                    }
-                    .background(Color.calmBackground)
-                    .task(id: calling.book) { if family.loadedBook != calling.book { await family.load(book: calling.book) } }
-                    .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-                        Task { await family.load(book: calling.book) }  // contacts or photos may have changed meanwhile
-                    }
+        } bottom: {
+            bottom
+        }
+            // Help isn't gated: it is never delayed.
+            .onChange(of: ScreenKey(screen: screen, busy: dictation.isBusy, confirms: dictation.offersConfirm(text), question: shownMessage)) { gate.screenChanged() }
+            .onChange(of: dictation.transcript) { showsText = false; review.follow(dictation.transcript) }
+            .onChange(of: message) {
+                showsText = false  // a new reply is never hidden
+                if screen == .reminder, !message.isEmpty { leaveReminder() }
+            }
+            .onChange(of: screen, initial: true) { old, new in
+                if new == .reminder { reminderShown = .now } else if old == .reminder { leaveReminder() }
+            }
+            .onChange(of: editing != nil || reminders.tapped != nil, initial: true) { _, holds in dictation.holdsSwitch = holds }
+            .onChange(of: reminders.tapped, initial: true) {
+                guard reminders.tapped != nil else { return }
+                reminderShown = .now  // a second one restarts the time
+                closeSheets()
+            }
+            .task(id: reminders.tapped != nil) {
+                while reminders.tapped != nil, !Task.isCancelled {
+                    dictation.makeRoom()
+                    try? await Task.sleep(for: .seconds(2))
                 }
             }
-            .safeAreaInset(edge: .bottom) { controls }
-            .navigationTitle("Every Kurdish Voice")
-            // v5 header: a teal panel in light mode (white title, 7.6:1), the deep page in dark mode.
-            .toolbarBackground(Color.calmPanel, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-            .navigationBarTitleDisplayMode(hasResult || dictation.isRecording ? .inline : .large)
+            .onChange(of: language) { Task { await family.load(book: calling.book) } }  // the family words follow it
+            .task(id: calling.book) { if family.loadedBook != calling.book { await family.load(book: calling.book) } }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+                Task { await family.load(book: calling.book) }  // contacts or photos may have changed meanwhile
+            }
             .sheet(isPresented: $reminders.showingList) { ReminderList(reminders: reminders) }
             .sheet(item: Binding(get: { reminders.showingList ? nil : reminders.draft },
                                  set: { reminders.draft = $0 })) { item in
                 ReminderEditor(reminders: reminders, item: item)
             }
-            .sheet(isPresented: $showHistory) { HistoryList(history: history) }
+            // After the sheet is gone: the request may open a screen of its own.
+            .sheet(item: $editing, onDismiss: {
+                guard let edit = submitted else { return }
+                submitted = nil
+                review.follow(edit.original)
+                review.correct(edit.draft)
+                review.showOriginal = false
+                confirm(edit.draft, from: edit.before)
+            }) { edit in
+                EditScreen(edit: edit, tapped: reminders.tapped, busy: dictation.isBusy) { submitted = $0; editing = nil }
+            }
+            .sheet(isPresented: $showHistory) { HistoryList(history: history, goHome: goHome) }
             .sheet(isPresented: $showPhotos) {
-                FamilyPhotosScreen(people: family.members.map { ($0.id, $0.person.name, $0.photo.map(Image.init(uiImage:))) })
+                FamilyScreen(family: faces, calling: calling, goHome: goHome, call: call)
             }
             .sheet(isPresented: $showDialPad) { DialPadScreen() }
-            .sheet(isPresented: $showCommands) { CommandListScreen() }
+            .sheet(isPresented: $showCommands) { CommandListScreen(goHome: goHome) }
             .sheet(item: $sharing) { ShareScreen(text: $0.text) }
+            .sheet(item: $searching) { WebPage(url: $0.url).ignoresSafeArea() }
             .fullScreenCover(item: $commands.camera) { CommandCamera(use: $0) }
-            .alert(Text(verbatim: "مۆبایلەکەت لێرەیە"), isPresented: $findingPhone) {
-                Button { FindPhoneSound.stop() } label: { Text(verbatim: "بیوەستێنە") }
+            .alert("Your phone is here", isPresented: $findingPhone) {
+                Button("Stop") { FindPhoneSound.stop() }
             }
             // A command can ask for a screen while its words are still being written down: wait for that to end.
             .onChange(of: dictation.isBusy ? nil : dictation.appAction) { _, action in
                 if let action { dictation.appAction = nil; perform(action) }
             }
-            .sheet(isPresented: $showFamily) { NavigationStack { FamilySetupView(calling: calling) } }
+            .sheet(isPresented: $showFamily) {
+                NavigationStack { FamilySetupView(calling: calling).toolbar { HomeToolbar(goHome: goHome) } }
+            }
             .sheet(isPresented: $showSettings, onDismiss: runAfterSettings) {
                 SetupView(dictation: dictation, reminders: reminders, firstLaunch: false, afterSettings: $afterSettings)
             }
@@ -235,54 +244,13 @@ private struct DictationView: View {
                 NavigationStack {
                     CalmForm { ProfileSection() }
                         .calmList()
-                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { profileAsked = true } } }
+                        .toolbar { ToolbarItem(placement: .primaryAction) { CloseButton("Done") { profileAsked = true } } }
                 }
                 .presentationDetents([.medium])
             }
             .fullScreenCover(isPresented: showFirstLaunch) {
                 SetupView(dictation: dictation, reminders: reminders, firstLaunch: true, afterSettings: $afterSettings)
             }
-            .toolbar {
-                if dictation.isRecording {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dictation.discardRecording() }.tint(.white)
-                    }
-                } else if dictation.isTranscribing {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dictation.cancelQuestions(); dictation.reset() }.tint(.white)
-                    }
-                } else if !dictation.isBusy {
-                    if hasResult || !dictation.errorMessage.isEmpty {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Clear") {
-                                if hasResult { confirmClear = true } else { dictation.reset() }
-                            }
-                            .confirmationDialog("Clear this text?", isPresented: $confirmClear, titleVisibility: .visible) {
-                                Button("Clear text", role: .destructive, action: { dictation.cancelQuestions(); dictation.reset() })
-                                Button("No", role: .cancel) {}
-                            }
-                            .tint(.white)  // after the dialog, so its buttons keep the app tint
-                        }
-                    }
-                    ToolbarItemGroup(placement: .primaryAction) {
-                        if hasResult || !HomeCard.showsRows(homeState) {
-                            Button { showHistory = true } label: {
-                                Label("History", systemImage: "clock.arrow.circlepath")
-                            }
-                            .tint(.white)
-                            Button { reminders.clear(); reminders.showingList = true } label: {
-                                Label("Reminders", systemImage: "bell")
-                            }
-                            .tint(.white)
-                        }
-                        Button { showSettings = true } label: {
-                            Label("Settings", systemImage: "gearshape")
-                        }
-                        .tint(.white)
-                    }
-                }
-            }
-        }
         .alert("Optional voice level setup", isPresented: $showSetup) {
             Button("Start 5-second setup") {
                 dictation.cancelQuestions()
@@ -293,8 +261,16 @@ private struct DictationView: View {
             Text("Pause briefly, then speak naturally. This adjusts draft and pause sensitivity. Only a loudness threshold stays on this iPhone until you delete it. No audio or voiceprint is saved.")
         }
         .task(id: dictation.model) { await dictation.preloadModels() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+            dictation.freeMemory()
+        }
         .sensoryFeedback(trigger: dictation.isRecording) { _, recording in recording ? .start : .stop }
         .onChange(of: dictation.isRecording) { _, recording in if !recording { Chime.stop() } }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            dictation.resumeWakeListening()
+            Task { await checkReminders() }
+        }
+        .task { await checkReminders() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             if (!continueRecording || dictation.calibrating) && dictation.isRecording {
                 dictation.interruptRecording()
@@ -314,6 +290,10 @@ private struct DictationView: View {
 #if DEBUG
         .onAppear {
             let arguments = ProcessInfo.processInfo.arguments
+            // These name no model and expect the one that was the default before the live model.
+            if !Set(arguments).isDisjoint(with: ["--week-two-recovery", "--transcribe-sample", "--transcribe-comparison-sample"]) {
+                dictation.model = OmniASRTranscriber.installed ? .automatic : .hawrami
+            }
             if arguments.contains("--check-missing-model") || arguments.contains("--check-clean-install") {
                 Task { await dictation.checkCleanInstall() }
             } else if arguments.contains("--preview-sample") {
@@ -381,6 +361,9 @@ private struct DictationView: View {
         case .history: showHistory = true
         case .biggerText: textStep = min(textStep + 1, 8)
         case .smallerText: textStep = max(textStep - 1, -4)
+        case .normalText: textStep = 0
+        case .keepScreenOn: UIApplication.shared.isIdleTimerDisabled = true
+        case .letScreenSleep: UIApplication.shared.isIdleTimerDisabled = false
         case .darkScreen: appearance = .dark
         case .lightScreen: appearance = .light
         case .copy(let text): UIPasteboard.general.string = text
@@ -388,7 +371,7 @@ private struct DictationView: View {
         case .listenAgain:
             guard !dictation.isRecording else { return }
             Chime.start { dictation.startRecording() }
-        case .changeDialect: showSettings = true
+        case .changeDialect, .settings: showSettings = true
         case .todayReminders: reminders.clear(); reminders.showingList = true
         case .dialPad: showDialPad = true
         case .commandList: showCommands = true
@@ -399,189 +382,324 @@ private struct DictationView: View {
         }
     }
 
-    private var home: some View {
-        let people: [HomeContent<AnyView>.Person] = family.members.map {
-            .init(id: $0.id, name: $0.person.name, photo: $0.photo.map(Image.init(uiImage:)))
-        }
-        let last: (text: String, date: Date)? = history.entries.first.map { ($0.text, $0.date) }
-        let top = AnyView(VStack(spacing: 22) {
-            if dictation.isWakeListening && !dictation.isRecording { wakeCard }
-            homeTop
-            Color.clear.frame(height: 1).id("draft-end")
-        })
-        return HomeContent(
-            showsFamily: HomeCard.showsFamily(homeState), family: people,
-            hasHelp: calling.book.emergency != nil, canAskForFamily: family.status == .notDetermined, last: last,
-            call: { person in
-                guard let member = family.members.first(where: { $0.id == person.id }) else { return }
-                reminders.clear()
-                dictation.dropCommand()
-                calling.confirm(member.person)
-            },
-            help: { reminders.clear(); dictation.dropCommand(); calling.askForHelp() },
-            askForFamily: { Task { await family.askAccess(book: calling.book) } },
-            openReminders: { reminders.clear(); reminders.showingList = true },
-            openHistory: { showHistory = true },
-            top: { top })
+    /// Not over a transcript, an answer or an error.
+    private func checkReminders() async {
+        await reminders.checkDelivery(show: screen == .home || dictation.transcript.isEmpty && reminders.needsSettings)
     }
 
-    private var homeState: HomeCard.State {
-        HomeCard.State(recording: dictation.isRecording, busy: dictation.isBusy, callMessage: calling.message,
-                       callConfirming: calling.confirming, callChoosing: !calling.choices.isEmpty,
-                       reminderMessage: reminders.message, reminderWaiting: reminders.waiting || commands.waiting,
-                       answer: dictation.answer, error: dictation.errorMessage)
+    // MARK: What the screen shows
+
+    private struct ScreenKey: Equatable { var screen: MainScreen, busy, confirms: Bool, question: String }
+
+    private var screen: MainScreen {
+        MainScreen.pick(.init(
+            recording: dictation.isRecording, busy: dictation.isBusy, hasText: !dictation.transcript.isEmpty, showsText: showsText,
+            callMessage: calling.message, callConfirming: calling.confirming, callChoosing: !calling.choices.isEmpty,
+            reminderMessage: reminders.message, reminderConfirming: reminders.confirming, reminderWaiting: reminders.waiting, reminderDone: done != nil,
+            answer: dictation.answer, answerConfirming: commands.confirming || dictation.switchAnswers != nil, answerChoosing: commands.waiting,
+            hinting: dictation.hinting, error: dictation.errorMessage))
     }
 
-    /// The one card at the top of the main screen.
-    @ViewBuilder private var homeTop: some View {
-        switch HomeCard.pick(homeState) {
+    private var done: DoneText? {
+        DoneText(reminders.message, headings: [Phrase.scheduled, .cancelled, .cancelledAll].map { $0.text(reminders.dialect) },
+                 notes: [Phrase.allowNotifications, .quiet, .late].map { $0.text(reminders.dialect) })
+    }
+
+    private var message: String {
+        !calling.message.isEmpty ? calling.message : !reminders.message.isEmpty ? reminders.message : dictation.answer
+    }
+
+    /// What was heard, or the person's correction of it.
+    private var text: String { review.displayed(dictation.transcript) }
+
+    private func confirm(_ text: String, from before: DictationSession.Edited? = nil) {
+        showsText = false
+        dictation.confirm(text, from: before)
+    }
+
+    private func edit() {
+        editing = Edit(before: dictation.edited(), original: dictation.transcript, model: dictation.resultModel, draft: text)
+    }
+
+    private var shownMessage: String { screen == .reminder ? reminders.tapped ?? "" : message }
+
+    private func leaveReminder() {
+        if let reminderShown { reminders.leftTapped(shownFor: .now - reminderShown) }
+    }
+
+    /// A tapped reminder must not wait behind a sheet. The two that hold unsaved typing stay, and show it themselves.
+    private func closeSheets() {
+        if reminders.draft == nil { reminders.showingList = false }
+        showHistory = false
+        showPhotos = false
+        showDialPad = false
+        showCommands = false
+        showFamily = false
+        showSettings = false
+        sharing = nil
+        searching = nil
+        commands.camera = nil
+    }
+
+    /// What the app did before, or that the reminder from before the correction still rings.
+    private var note: String {
+        [dictation.note, reminders.stillThere(dictation.firstReminders) ?? ""].filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    private var removeFirst: (() -> Void)? {
+        let first = reminders.remaining(dictation.firstReminders)
+        return first.isEmpty ? nil : gated { reminders.propose(first, remove: true); dictation.speak(reminders.message) }
+    }
+
+    /// Ignores a tap that was meant for the button that stood here a moment ago.
+    /// It also stops a recording that hasn't started yet: the newer tap wins.
+    private func gated(_ action: @escaping () -> Void) -> () -> Void {
+        { if gate.allows() { Chime.cancel(); action() } }
+    }
+
+    private var faces: [FamilyFace] {
+        family.members.map { .init(id: $0.id, name: $0.person.name, photo: $0.photo.map(Image.init(uiImage:))) }
+    }
+
+    private func call(_ face: FamilyFace) {
+        guard let member = family.members.first(where: { $0.id == face.id }) else { return }
+        dictation.cancelQuestions()
+        calling.confirm(member.person)
+    }
+
+    private func home() {
+        if screen == .home { showSettings = true; return }
+        if screen == .reminder { reminders.tapped = nil }  // Home on a sheet doesn't: the person hasn't seen it
+        goHome()
+    }
+
+    private func goHome() {
+        dictation.dropHeldCommand()
+        showsText = false
+        if dictation.isRecording { dictation.discardRecording() } else { dictation.goHome() }
+    }
+
+    /// The speaker button: only with a voice for this message, and never while a confirmed call waits for its own reply.
+    private var listen: (() -> Void)? {
+        guard !dictation.isBusy, calling.outgoing == nil, dictation.canSpeak(shownMessage) else { return nil }
+        return gated { if calling.outgoing == nil { dictation.speak(shownMessage) } }
+    }
+
+    private var said: SaidCard? {
+        guard !dictation.transcript.isEmpty, !dictation.isBusy else { return nil }
+        return SaidCard(text: text, action: gated { showsText = true })
+    }
+
+    @ViewBuilder private var middle: some View {
+        switch screen {
+        case .home:
+            TimelineView(.everyMinute) { _ in  // a reminder that has rung leaves the line, and «سبەی» becomes «ئەمڕۆ»
+                HomeScreen(next: nextReminder, family: faces, canAskForFamily: calling.book.people.isEmpty,
+                           stopListening: dictation.isWakeListening ? gated { dictation.stopWakeListening() } : nil,
+                           call: { face in gated { call(face) }() },
+                           askForFamily: gated { showFamily = true },
+                           openFamily: gated { showPhotos = true },
+                           openReminders: gated { dictation.cancelQuestions(); reminders.showingList = true },
+                           openHistory: gated { showHistory = true })
+            }
         case .listening:
-            RecordingMeter(session: dictation)
+            WordsScreen(level: { dictation.recorder?.level ?? 0 }, words: dictation.preview,
+                        hint: dictation.calibrating ? "Pause briefly, then speak naturally."
+                            : dictation.previewFailed ? "Text will appear when you finish." : nil)
         case .working:
-            CalmCard {
-                VStack(spacing: 18) {
-                    if !dictation.preview.isEmpty {
-                        Text.said(dictation.preview, .title2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-#if DEBUG
-                            .background { if let event = dictation.replayEvent { ReplayFrame(event: event) } }
-#endif
-                    }
-                    ProgressView {
-                        Text(dictation.isTranscribing ? "Writing it down…" : "Checking microphone access…").kurdish(.title3)
-                    }
-                    .controlSize(.large)
-                }
-                .frame(maxWidth: .infinity)
-            }
-        case .call:
-            callReply
-            if dictation.isBusy { ProgressView().controlSize(.large) }
-        case .reminder:
-            reminderReply
-            if dictation.isBusy { ProgressView().controlSize(.large) }
-        case .answer: answerReply
+            WordsScreen(level: nil, words: dictation.transcript.isEmpty ? dictation.preview : text)
+        case .question:
+            QuestionScreen(message: message, face: asked, listen: listen, note: note)
+        case .choice:
+            MessageScreen(message: message, listen: listen, note: note) { if !dictation.isBusy { choices } }
+        case .done:
+            if let done { DoneScreen(done: done, listen: listen, note: note, removeFirst: removeFirst, said: said) }
+        case .message:
+            MessageScreen(message: message, listen: listen, note: note, removeFirst: removeFirst, said: said) { EmptyView() }
+        case .notUnderstood:
+            MessageScreen(message: message, listen: listen, note: note, removeFirst: removeFirst, said: said) { suggestions }
         case .error:
-            CalmCard {
-                ContentUnavailableView {
-                    Label { Text(LocalizedStringKey(dictation.errorMessage)).kurdish(.title3, .semibold) }
-                        icon: { Image(systemName: dictation.microphoneDenied ? "mic.slash" : "exclamationmark.triangle") }
-                } actions: {
-                    if dictation.microphoneDenied {
-                        Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.brandFill)
-                            .controlSize(.large)
-                    }
+            MessageScreen(message: dictation.errorMessage, isKey: true, listen: nil, note: dictation.note) {
+                if dictation.microphoneDenied {
+                    OptionRow(icon: "mic.slash.fill", title: Text("Open Settings").big(27),
+                              action: gated { openURL(URL(string: UIApplication.openSettingsURLString)!) })
                 }
             }
-        case .idle:
-            if history.entries.isEmpty {
-                CalmCard {
-                    Text("Tap the button and speak").kurdish(.headline)
-                    Text(dictation.stopOnPause ? "It stops by itself when you finish." : "Tap again when you finish.")
-                        .kurdish(.body)
-                        .secondaryText()
-                        .padding(.top, 6)
-                }
+        case .text:
+            TranscriptReview(original: dictation.transcript, model: dictation.resultModel, state: $review, note: note,
+                             listen: !dictation.isBusy && dictation.canSpeak(text) ? gated { dictation.speak(text) } : nil,
+                             gated: gated, edit: edit)
+            .id(dictation.transcript)
+        case .reminder:
+            // An older reply stays readable under it.
+            MessageScreen(message: reminders.tapped ?? "", listen: listen, note: message) { EmptyView() }
+        }
+    }
+
+    private var nextReminder: (title: String, when: String)? {
+        guard let (item, date) = Reminder.next(in: reminders.items) else { return nil }
+        // Today needs no day: «سەعات ٥ی ئێوارە».
+        let today = item.frequency == .once && Calendar.current.isDateInToday(date)
+        return (item.title, today ? KurdishTime.clock(date, dialect: .interface)
+                                  : KurdishTime.when(date, frequency: item.frequency, dialect: .interface))
+    }
+
+    /// The person in the call question, with their photo when they are family.
+    private var asked: FamilyFace? {
+        guard calling.confirming, let person = calling.pending else { return nil }
+        let photo = family.members.first { $0.person.phone == person.phone }?.photo
+        return FamilyFace(id: person.phone, name: person.name, photo: photo.map(Image.init(uiImage:)))
+    }
+
+    /// Everything that can be tapped instead of said: names, times of day, or the closest commands.
+    @ViewBuilder private var choices: some View {
+        if calling.waiting {
+            ForEach(calling.choiceTitles, id: \.self) { name in
+                option(name) { calling.pick(name); dictation.speakThenDial() }
+            }
+        } else if reminders.waiting {
+            ForEach(reminders.answers, id: \.self) { word in option(word) { answer(word) } }
+        } else {
+            ForEach(commands.choices.indices, id: \.self) { i in
+                let choice = commands.choices[i]
+                option(choice.spec.title(kurmanji: commands.latin)) { dictation.pickCommand(choice) }
+            }
+            ForEach(commands.people, id: \.phone) { person in
+                option(person.name) { dictation.pickPerson(person) }
             }
         }
     }
 
-    /// «برادەر» listening from the Action Button.
-    private var wakeCard: some View {
-        CalmCard {
-            Text(verbatim: "گوێ دەگرم · بڵێ «برادەر»").kurdish(.title3, .semibold, arabic: true)
-            Button("Stop listening") { dictation.stopWakeListening() }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .padding(.top, 12)
+    private func option(_ title: String, _ action: @escaping () -> Void) -> some View {
+        OptionRow(title: Text.big(title, 27), action: gated(action))
+    }
+
+    /// Three things that always work, after a sentence nothing understood.
+    @ViewBuilder private var suggestions: some View {
+        // Only after a tap: the words leave the phone here, and nowhere else by themselves.
+        if let search = GoogleSearch(text) {
+            OptionRow(icon: "magnifyingglass", title: Text("Search Google").big(27), action: gated { searching = search })
+        }
+        OptionRow(icon: "phone.fill", title: Text("Call").big(27), action: gated {
+            goHome()
+            if family.members.isEmpty { showDialPad = true } else { showPhotos = true }
+        })
+        OptionRow(icon: "bell.fill", title: Text("New reminder").big(27), action: gated {
+            goHome()
+            reminders.draft = Reminder()
+        })
+    }
+
+    /// Yes, no, or another tapped answer to the open question: the same as saying it.
+    private func answer(_ word: String) {
+        if calling.confirming {
+            Task { _ = await calling.receive(word); dictation.speakThenDial() }
+        } else if reminders.waiting {
+            Task { await reminders.receive(word); dictation.speak(reminders.message) }
+        } else if commands.confirming {
+            dictation.answerCommand(word)
+        } else {
+            dictation.answerSwitch(word)
         }
     }
 
-    /// The call question, answered by voice or by tapping: «بەڵێ» / «نەخێر», or a name when several match.
-    private var callReply: some View {
-        let person = calling.confirming ? calling.pending : nil
-        return CallQuestionCard(
-            message: calling.message,
-            photoName: person?.name,
-            photo: person.flatMap { p in family.members.first { $0.person.phone == p.phone }?.photo }.map(Image.init(uiImage:)),
-            confirming: calling.confirming && !dictation.isBusy,
-            choices: dictation.isBusy ? [] : calling.choices.map(\.name),
-            answer: { word in Task { _ = await calling.receive(word); dictation.speakThenDial() } })
+    private var yesNo: [String] {
+        calling.confirming ? calling.answers : reminders.confirming ? reminders.answers : dictation.switchAnswers ?? commands.answers
     }
 
-    private var answerReply: some View {
-        CalmMessageCard(message: Text(verbatim: dictation.answer),
-                        arabic: KurdishType.isArabicScript(dictation.answer)) {
-            if commands.waiting && !dictation.isBusy {
-                VStack(spacing: 12) {
-                    if commands.confirming {
-                        commandButton("بەڵێ", prominent: true) { dictation.answerCommand("بەڵێ") }
-                        commandButton("نەخێر") { dictation.answerCommand("نەخێر") }
+    @ViewBuilder private var bottom: some View {
+        let speak = { if gate.allows() { Chime.start { dictation.startRecording() } } }  // not `gated`: a double tap starts once
+        if dictation.isRecording {
+            MainButton(kind: .stop, title: "Stop", action: gated { dictation.stopRecording() })
+            SecondHint(title: dictation.stopOnPause ? "It stops by itself when you finish." : "Tap again when you finish.")
+        } else if dictation.isBusy {
+            MainButton(kind: .busy, title: dictation.isTranscribing ? "Writing it down…" : "Checking microphone access…")
+            SecondHint(title: "").accessibilityHidden(true)  // keeps the place
+        } else if screen == .question {
+            YesNoButtons(answers: yesNo, calls: calling.confirming) { word in gated { answer(word) }() }
+            // The answer can be said too: this is Speak while yes and no have its place.
+            SecondButton(title: Text("Say yes or no"), icon: "mic.fill", action: speak)
+        } else if screen == .text, dictation.offersConfirm(text) {
+            MainButton(kind: .confirm, title: "This is correct", action: gated { confirm(text) })
+            SecondButton(title: Text("Speak again"), icon: "mic.fill", boxed: true, action: speak)
+        } else {
+            MainButton(kind: .speak, title: [.home, .choice, .done, .message, .reminder].contains(screen) ? "Speak" : "Speak again", action: speak)
+            if screen == .choice {
+                SecondHint(title: "Say your reply")
+            } else if reminders.needsSettings, calling.message.isEmpty, screen == .done || screen == .message {
+                // Before Undo, and never scrolled away: without it the reminder may not be seen or heard.
+                SecondButton(title: Text("Open Settings"), icon: "gearshape.fill", boxed: true,
+                             action: gated { openURL(URL(string: UIApplication.openNotificationSettingsURLString)!) })
+            } else if screen == .done, case let added = reminders.remaining(reminders.added), !added.isEmpty,
+                      let undo = VoiceCommandCatalog.all.first(where: { $0.id == .undo }) {
+                // Deleting asks first, like everywhere else.
+                SecondButton(title: Text(verbatim: undo.title(kurmanji: KurdishText.interfaceIsKurmanji)), icon: "arrow.uturn.backward", boxed: true,
+                             action: gated { reminders.propose(added, remove: true); dictation.speak(reminders.message) })
+            } else {
+                WhatCanISayButton(action: gated { showCommands = true })
+            }
+        }
+    }
+
+    /// The Help button: works on the home and result screens, also while recording or writing down. Asks «بەڵێ» first.
+    private func askForHelp() {
+        dictation.dropHeldCommand()
+        if dictation.isRecording {
+            dictation.discardRecording()
+        } else {
+            dictation.cancelQuestions()
+            if dictation.isBusy { dictation.reset() }
+        }
+        calling.tappedHelp()
+    }
+}
+
+/// Home on a sheet: closes it and clears the screen behind it.
+struct HomeToolbar: ToolbarContent {
+    let goHome: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Button { dismiss(); goHome() } label: {
+                // One text: iOS 26 shows only the house of a label or a stack.
+                Text("\(Image(systemName: "house.fill")) \(Text("Home"))").barText()
+                    .accessibilityLabel(Text("Home"))
+            }
+        }
+    }
+}
+
+/// Everyone in the family, large. A tap asks first, then calls.
+private struct FamilyScreen: View {
+    let family: [FamilyFace]
+    let calling: Calling
+    let goHome: () -> Void
+    let call: (FamilyFace) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 20) {
+                    if family.isEmpty { Text("No family member is chosen yet.").big(27).fixedSize(horizontal: false, vertical: true) }
+                    FamilyGrid(family: family) { face in dismiss(); call(face) }
+                    NavigationLink { FamilySetupView(calling: calling) } label: {
+                        OptionLabel(icon: "person.2.fill", title: Text("Family and emergency contact").big(25))
                     }
-                    ForEach(commands.choices.indices, id: \.self) { i in
-                        let choice = commands.choices[i]
-                        commandButton(choice.spec.title) { dictation.pickCommand(choice) }
-                    }
-                    ForEach(commands.people, id: \.phone) { person in
-                        commandButton(person.name) { dictation.pickPerson(person) }
-                    }
+                    .buttonStyle(.plain)
                 }
+                .padding(20)
             }
+            .background(Color.calmBackground)
+            .navigationTitle("Family")
+            .toolbar { HomeToolbar(goHome: goHome) }
         }
-    }
-
-    @ViewBuilder private func commandButton(_ title: String, prominent: Bool = false, action: @escaping () -> Void) -> some View {
-        let button = Button(action: action) {
-            Text.said(title, .title3, .semibold).frame(maxWidth: .infinity, minHeight: 56)
-        }
-        if prominent { button.buttonStyle(.borderedProminent).tint(.brandFill) } else { button.buttonStyle(.bordered) }
-    }
-
-    private var reminderReply: some View {
-        CalmMessageCard(message: Text(LocalizedStringKey(reminders.message))) {
-#if !ENTRY  // the entry build shows replies as text only
-            if reminders.voiceUnavailable {
-                Text("No matching Kurdish voice is available on this iPhone.").kurdish(.body).secondaryText()
-            } else if !dictation.isBusy {
-                Button { dictation.speak(reminders.message) } label: {
-                    Label("Read reply", systemImage: "speaker.wave.2.fill").kurdish(.title3)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-            }
-#endif
-        }
-    }
-
-    private var controls: some View {
-        RecordBar(recording: dictation.isRecording, level: { dictation.recorder?.level ?? 0 },
-                  title: Text(dictation.isRecording ? "Stop" : reminders.confirming || calling.confirming || commands.confirming ? "Say yes or no" : reminders.waiting || calling.waiting || commands.waiting ? "Say your reply" : hasResult ? "Speak again" : "Speak"),
-                  action: {
-                      if dictation.isRecording {
-                          dictation.stopRecording()
-                      } else {
-                          Chime.start { dictation.startRecording() }
-                      }
-                  }) {
-            if (reminders.waiting || calling.waiting || commands.waiting) && !dictation.isRecording && !dictation.isBusy {
-                Text(reminders.confirming || calling.confirming || commands.confirming ? "Say yes, بەڵێ or erê within 60 seconds." : "Say your reply within 60 seconds.")
-                    .kurdish(.body)
-                    .secondaryText()
-                    .multilineTextAlignment(.center)
-                Button("Discard change") { dictation.cancelQuestions() }.kurdish(.body)
-            } else if !typeSize.isAccessibilitySize && !dictation.isRecording {
-                PrivacyLine()
-            }
-        }
-        .disabled(dictation.isBusy)
-        .foregroundStyle(dictation.isBusy && !strongContrast ? .secondary : .primary)
     }
 }
 
 extension View {
-    /// Design A for lists: inset grouped cards on the calm grey background.
+    /// Inset grouped cards on the calm page colour.
     func calmList() -> some View {
         listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
@@ -589,50 +707,86 @@ extension View {
     }
 }
 
+/// «نەمتوانی پاشەکەوتی بکەم»: shown where it happened, and said by `DictationSession.sayNotSaved`.
+private struct NotSaved: View {
+    var body: some View {
+        Label { Text.big(Phrase.notSaved.text(LanguageSettings().current.replyDialect), 22) }
+            icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.bars) }
+    }
+}
+
+/// A row that deletes one thing the app keeps, after asking.
+private struct DeleteRow: View {
+    let title: LocalizedStringKey
+    let delete: () -> Void
+    @State private var asking = false
+
+    var body: some View {
+        Button { asking = true } label: { Text(title).foregroundStyle(Color.deleteRed) }
+            .alert("Delete this?", isPresented: $asking) {
+                Button("Remove", role: .destructive, action: delete)
+                Button("No", role: .cancel) {}
+            } message: { Text(title) }
+    }
+}
+
 /// What was said, newest first, with what the app did. Kept only on this iPhone.
 private struct HistoryList: View {
     @ObservedObject var history: History
-    @Environment(\.dismiss) private var dismiss
+    let goHome: () -> Void
     @State private var confirmDeleteAll = false
+    @State private var deleting: HistoryEntry?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         NavigationStack {
             CalmList {
+                if history.saveFailed { NotSaved() }
                 ForEach(history.entries) { entry in
                     HStack(alignment: .top, spacing: 14) {
-                        CalmIcon(systemName: Self.icon(entry.action), tint: Self.tint(entry.action))
+                        if !typeSize.isAccessibilitySize {  // the words need the room
+                            CalmIcon(systemName: Self.icon(entry.action), tint: Self.tint(entry.action)).padding(.top, 4)
+                        }
                         VStack(alignment: .leading, spacing: 4) {
-                            Text.said(entry.text, .title3)
+                            Text.big(entry.text, 22)
                             Text(entry.date, format: .dateTime.day().month().hour().minute())
-                                .kurdish(.subheadline)
+                                .big(20, .regular)
                                 .secondaryText()
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        TrashButton { deleting = entry }
                     }
-                    .padding(.vertical, 6)
-                }
-                .onDelete { offsets in
-                    for id in offsets.map({ history.entries[$0].id }) { history.delete(id) }
                 }
             }
+            .alert("Delete this?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { entry in
+                Button("Remove", role: .destructive) { history.delete(entry.id) }
+                Button("No", role: .cancel) {}
+            } message: { Text(verbatim: $0.text) }
             .calmList()
-            .overlay {
+            .overlay(alignment: .top) {
                 if history.entries.isEmpty {
-                    ContentUnavailableView("No history yet", systemImage: "clock",
-                                           description: Text("What you say is saved here, only on this iPhone."))
+                    EmptyNote(icon: "clock", title: "No history yet", detail: "What you say is saved here, only on this iPhone.")
                 }
+            }
+            .onAppear { history.load() }
+            .onChange(of: history.saveFailed) { _, failed in
+                guard failed else { return }
+                AppObjects.dictation.sayNotSaved()
+                _ = history.takeFailure()  // said now
             }
             .navigationTitle("History")
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-                ToolbarItem(placement: .bottomBar) {
-                    Button("Delete All", role: .destructive) { confirmDeleteAll = true }
-                        .disabled(history.entries.isEmpty)
+                HomeToolbar(goHome: goHome)
+                if !history.entries.isEmpty {
+                    ToolbarItem(placement: .bottomBar) {
+                        Button { confirmDeleteAll = true } label: {
+                            Text("Delete All").barText().foregroundStyle(Color.deleteRed)
+                        }
                         .confirmationDialog("Delete all history?", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
                             Button("Delete All", role: .destructive) { history.deleteAll() }
                             Button("No", role: .cancel) {}
                         }
+                    }
                 }
             }
         }
@@ -671,14 +825,12 @@ private struct ActionButtonGuide: View {
         CalmList {
             ForEach(Array(steps.enumerated()), id: \.offset) { number, step in
                 HStack(alignment: .top, spacing: 16) {
-                    CalmIcon(systemName: step.icon, tint: .brand)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: KurdishTime.digits("\(number + 1)", .sorani))
-                            .kurdish(.headline)
-                            .secondaryText()
-                        Text(step.text).kurdish(.title3)
-                            .fixedSize(horizontal: false, vertical: true)
+                    VStack(spacing: 8) {
+                        Text(verbatim: KurdishTime.digits("\(number + 1)", .interface)).big(30, .bold).foregroundStyle(Color.brand)
+                        CalmIcon(systemName: step.icon, tint: .brand)
                     }
+                    Text(step.text).big(22)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 8)
             }
@@ -692,6 +844,9 @@ private struct FamilySetupView: View {
     @ObservedObject var calling: Calling
     @State private var book = FamilyBook()
     @State private var picking: Pick?
+    @State private var removing: Pick?
+    @State private var notSaved = false
+    @State private var confirmRemoveAll = false
 
     enum Pick: Identifiable {
         case role(Role), emergency
@@ -705,54 +860,63 @@ private struct FamilySetupView: View {
 
     var body: some View {
         CalmList {
+            if notSaved { NotSaved() }
+            if calling.hasDamagedBook {
+                Section {
+                    Text("The family list was damaged. Please link everyone again. The damaged copy is kept on this iPhone.").big(22)
+                    DeleteRow(title: "Delete the damaged copy") { _ = calling.deleteDamagedBook() }
+                }
+            }
+            Section {
+                row(.emergency, Text("Emergency contact"), names: book.emergency.map { [$0.name] } ?? [])
+            } footer: {
+                GroupNote("Saying «یارمەتی» asks once, then calls this person. With no one chosen, it calls 112.")
+            }
+            Section {
+                ForEach(Role.choices(for: book.gender), id: \.self) { role in
+                    row(.role(role), Text(verbatim: role.title(kurmanji: KurdishText.interfaceIsKurmanji)), names: (book.roles[role] ?? []).map(\.name))
+                }
+            } header: {
+                GroupTitle("Family")
+            } footer: {
+                GroupNote("Tap a family word, then choose the contact.")
+            }
             Section {
                 NavigationLink {
                     ActionButtonGuide()
                 } label: {
-                    Text("Set up the Action Button").kurdish(.body, .semibold)
-                        .frame(minHeight: 60)
+                    Text("Set up the Action Button").big(22)
                 }
             } footer: {
-                Text("One press on the side button, even when the phone is locked, and the app listens for «برادەر».")
+                GroupNote("One press on the side button, even when the phone is locked, and the app listens for «برادەر».")
             }
             Section {
-                Button { picking = .emergency } label: {
-                    row(Text("Emergency contact"), names: book.emergency.map { [$0.name] } ?? [])
-                }
-                .swipeActions {
-                    if book.emergency != nil {
-                        Button("Remove", role: .destructive) { book.emergency = nil }
+                Button { confirmRemoveAll = true } label: { Text("Remove all family members").foregroundStyle(Color.deleteRed) }
+                    .disabled(book.people.isEmpty)
+                    .opacity(book.people.isEmpty ? 0.4 : 1)
+                    .confirmationDialog("Remove all family members?", isPresented: $confirmRemoveAll, titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) { book.removeFamily() }
+                        Button("No", role: .cancel) {}
+                    } message: {
+                        Text("Your emergency contact and your phone's contacts stay.")
                     }
-                }
-            } footer: {
-                Text("Saying «یارمەتی» asks once, then calls this person. With no one chosen, it calls 112.")
-            }
-            Section {
-                ForEach(Role.choices(for: book.gender), id: \.self) { role in
-                    let linked = book.roles[role] ?? []
-                    Button { picking = .role(role) } label: {
-                        row(Text(verbatim: role.title), names: linked.map(\.name))
-                    }
-                    .swipeActions {
-                        if !linked.isEmpty {
-                            Button("Remove", role: .destructive) { for person in linked { book.unlink(person, from: role) } }
-                        }
-                    }
-                }
-            } header: {
-                Text("Family")
-            } footer: {
-                Text("Tap a family word, then choose the contact. Swipe left to remove.")
             }
         }
         .calmList()
         .navigationTitle("Family")
         .onAppear { book = calling.book }
         .onChange(of: book) {
-            calling.book = book
-            book.save()
-            calling.objectWillChange.send()
+            guard book != calling.book else { return }
+            notSaved = !calling.save(book)
+            if notSaved {
+                book = calling.book
+                AppObjects.dictation.sayNotSaved()
+            }
         }
+        .alert("Delete this?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { pick in
+            Button("Remove", role: .destructive) { remove(pick) }
+            Button("No", role: .cancel) {}
+        } message: { Text(verbatim: names($0)) }
         .sheet(item: $picking) { pick in
             ContactPicker(calling: calling) { person in
                 switch pick {
@@ -763,17 +927,35 @@ private struct FamilySetupView: View {
         }
     }
 
-    private func row(_ title: Text, names: [String]) -> some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                title.kurdish(.body)
-                if !names.isEmpty { Text.said(names.joined(separator: "، "), .body).secondaryText() }
+    /// Tap to choose someone. The bin takes everyone out of this row, after asking.
+    private func row(_ pick: Pick, _ title: Text, names: [String]) -> some View {
+        HStack(spacing: 8) {
+            Button { picking = pick } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    title.big(22)
+                    if !names.isEmpty { Text.big(names.joined(separator: "، "), 20, .regular).secondaryText() }
+                }
+                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            Spacer()
+            .buttonStyle(.plain)
+            if !names.isEmpty { TrashButton { removing = pick } }
         }
-        .frame(minHeight: 60)
-        .contentShape(Rectangle())
-        .foregroundStyle(.primary)
+        .tightRow()
+    }
+
+    private func names(_ pick: Pick) -> String {
+        switch pick {
+        case .role(let role): (book.roles[role] ?? []).map(\.name).joined(separator: "، ")
+        case .emergency: book.emergency?.name ?? ""
+        }
+    }
+
+    private func remove(_ pick: Pick) {
+        switch pick {
+        case .role(let role): for person in book.roles[role] ?? [] { book.unlink(person, from: role) }
+        case .emergency: book.emergency = nil
+        }
     }
 }
 
@@ -782,6 +964,7 @@ private struct ContactPicker: View {
     let calling: Calling
     let pick: (Person) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State private var people: [Person]?
     @State private var denied = false
     @State private var query = ""
@@ -798,8 +981,8 @@ private struct ContactPicker: View {
                     HStack(spacing: 14) {
                         CalmPhoto(name: person.name, photo: nil, size: 48)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text.said(person.name, .title3)
-                            Text(verbatim: person.phone).font(.subheadline).secondaryText()
+                            Text.big(person.name, 22)
+                            Text(verbatim: person.phone).big(20, .regular, arabic: false).secondaryText()
                                 .environment(\.layoutDirection, .leftToRight)
                         }
                     }
@@ -808,10 +991,14 @@ private struct ContactPicker: View {
                 .foregroundStyle(.primary)
             } }
             .calmList()
-            .searchable(text: $query)
-            .overlay {
+            .searchable(text: $query, prompt: Text("Search"))
+            .overlay(alignment: denied ? .top : .center) {
                 if denied {
-                    ContentUnavailableView("Allow Contacts in Settings", systemImage: "person.crop.circle.badge.exclamationmark")
+                    VStack(spacing: 0) {
+                        EmptyNote(icon: "person.crop.circle.badge.exclamationmark", title: "Allow Contacts in Settings")
+                        OptionRow(icon: "gearshape.fill", title: Text("Open Settings").big(25)) { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+                            .padding(.horizontal, 20)
+                    }
                 } else if people == nil {
                     ProgressView()
                 }
@@ -819,7 +1006,7 @@ private struct ContactPicker: View {
             .navigationTitle("Choose a contact")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CloseButton("Cancel") { dismiss() } }
             }
             .task {
                 let found = await calling.contacts()
@@ -843,6 +1030,11 @@ private struct SetupView: View {
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("highContrast") private var highContrast = false
     @AppStorage(Calling.whatsAppKey) private var allowWhatsApp = false
+    @State private var confirmDeleteAll = false
+    /// nil until "Delete all my data" ran; then whether everything is gone.
+    @State private var deletedAll: Bool?
+    @State private var deletions = 0
+    @ObservedObject private var calling = AppObjects.calling
     @State private var homeNote = ""  // the result of «شوێنی ماڵەوە لەبیر بکە»
     @AppStorage("profileAsked") private var profileAsked = false
     /// Sorani until the family member picks another variety here.
@@ -851,6 +1043,7 @@ private struct SetupView: View {
 
     var body: some View {
         NavigationStack {
+            // What the family sets up first is on top; what is rarely needed is at the bottom.
             CalmForm {
                 Section {
                     ForEach(interfaceLanguages, id: \.self) { item in
@@ -865,83 +1058,45 @@ private struct SetupView: View {
                             language = item?.code ?? "en"
                         } label: {
                             HStack {
-                                Text.said(item?.name ?? "English · debug", .title2)
+                                Text.big(item?.name ?? "English · debug", 24)
                                 Spacer()
                                 if selected {
-                                    Image(systemName: "checkmark").font(.title3.weight(.semibold)).foregroundStyle(.tint)
+                                    Image(systemName: "checkmark").font(.system(size: 24, weight: .bold)).foregroundStyle(Color.brand)
                                 }
                             }
-                            .frame(minHeight: 64)
+                            .frame(minHeight: 60)
                             .contentShape(Rectangle())
                         }
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Color.ink)
+                        .tightRow()
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                     Toggle("Switch to the speaker’s dialect", isOn: $followSpeaker)
-                        .frame(minHeight: 44)
                 } header: {
-                    Text("Interface language")
+                    GroupTitle("Interface language")
                 } footer: {
-                    Text("You can change this later in Settings.")
+                    if firstLaunch { GroupNote("You can change this later in Settings.") }
                 }
 
                 ProfileSection()
+                    .id(deletions)  // empty again after "Delete all my data"
 
                 Section {
-                    NavigationLink {
-                        FamilySetupView(calling: AppObjects.calling)
-                    } label: {
-                        Text("Family and emergency contact").kurdish(.body)
-                            .frame(minHeight: 60)
+                    if calling.hasDamagedBook {
+                        Text("The family list was damaged. Please link everyone again. The damaged copy is kept on this iPhone.").big(22)
                     }
-                    if !firstLaunch {
-                        Toggle("WhatsApp calls", isOn: $allowWhatsApp)
-                        if AppObjects.commands.knowsHome || !homeNote.isEmpty {
-                            Button { _ = AppObjects.commands.forgetHome(); homeNote = AppObjects.commands.message } label: {
-                                Text(verbatim: homeNote.isEmpty ? "شوێنی ماڵەوە لەبیر بکە" : homeNote)
-                                    .kurdish(.body, arabic: true).frame(minHeight: 60)
-                            }
-                            .disabled(!AppObjects.commands.knowsHome)
-                        }
+                    NavigationLink {
+                        FamilySetupView(calling: calling)
+                    } label: {
+                        Text("Family and emergency contact").big(22)
                     }
                 } footer: {
-                    Text("Link each family word to a contact, so «call my son» never guesses.")
-                    if !firstLaunch {
-                        Text("WhatsApp uses the internet. When it's off, «call on WhatsApp» makes a normal phone call.")
-                    }
+                    GroupNote("Link each family word to a contact, so «call my son» never guesses.")
                 }
 
                 if !firstLaunch {
                     Section {
-                        Toggle("Stop by itself when the speaker is quiet", isOn: $dictation.stopOnPause)
-                            .frame(minHeight: 44)
-                        Toggle("Keep listening when locked or in another app", isOn: $continueRecording)
-                            .frame(minHeight: 44)
-                        if !reminders.waiting {
-                            Button("Voice level setup") { afterSettings = .calibrate; dismiss() }
-                                .frame(minHeight: 44)
-                        }
-                        if dictation.threshold != nil {
-                            Button("Delete voice level", role: .destructive) { dictation.threshold = nil }
-                                .frame(minHeight: 44)
-                        }
-                    } header: { Text("Listening") }
-
-                    Section {
-                        Picker("Appearance", selection: $appearance) {
-                            Text("Same as iPhone").tag(Appearance.system)
-                            Text("Light").tag(Appearance.light)
-                            Text("Dark").tag(Appearance.dark)
-                        }
-                        .frame(minHeight: 44)
-                        Toggle("High contrast", isOn: $highContrast)
-                            .frame(minHeight: 44)
-                    } header: { Text("Display") } footer: {
-                        Text("Bold text and darker colours. The iPhone’s Increase Contrast and Bold Text settings also work.")
-                    }
-
-                    Section {
-                        Picker("Speech model", selection: $dictation.model) {
+                        Picker("Speech model", selection: Binding(get: { dictation.model }, set: { dictation.pick($0) })) {
                             Text("Detect automatically").tag(SpeechModel.automatic)
                             Text(SpeechModel.soraniLive.displayName).tag(SpeechModel.soraniLive)
                             Text(SpeechModel.omniASR.displayName).tag(SpeechModel.omniASR)
@@ -949,15 +1104,69 @@ private struct SetupView: View {
                             Text(SpeechModel.southern.displayName).tag(SpeechModel.southern)
                             Text(SpeechModel.hawrami.displayName).tag(SpeechModel.hawrami)
                         }
-                        .frame(minHeight: 44)
-                    } header: { Text("Dialect to listen for") } footer: {
-                        Text("Automatic detection is experimental. Choose one dialect if the speaker always uses it.")
+                        .pickerStyle(.inline)  // a menu's words are small, and it cut the longest one off
+                        .labelsHidden()
+                    } header: { GroupTitle("Dialect to listen for") } footer: {
+                        GroupNote("Automatic detection is experimental. Choose one dialect if the speaker always uses it.")
                     }
 
                     Section {
-                        Button("New conversation") { reminders.newConversation(); dictation.reset(); dismiss() }
-                            .frame(minHeight: 44)
+                        Picker("Appearance", selection: $appearance) {
+                            Text("Same as iPhone").tag(Appearance.system)
+                            Text("Light").tag(Appearance.light)
+                            Text("Dark").tag(Appearance.dark)
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                        Toggle("High contrast", isOn: $highContrast)
+                        TextSizeSetting()
+                        ButtonSizeSetting()
+                    } header: { GroupTitle("Display") } footer: {
+                        GroupNote("Bold text and darker colours. The iPhone’s Increase Contrast and Bold Text settings also work.")
                     }
+
+                    Section {
+                        Toggle("Stop by itself when the speaker is quiet", isOn: $dictation.stopOnPause)
+                        Toggle("Keep listening when locked or in another app", isOn: $continueRecording)
+                        if !reminders.waiting {
+                            Button("Voice level setup") { afterSettings = .calibrate; dismiss() }
+                        }
+                        if dictation.threshold != nil {
+                            DeleteRow(title: "Delete voice level") { dictation.threshold = nil }
+                        }
+                    } header: { GroupTitle("Listening") }
+
+                    Section {
+                        Toggle("WhatsApp calls", isOn: $allowWhatsApp)
+                    } footer: {
+                        GroupNote("WhatsApp uses the internet. When it's off, «call on WhatsApp» makes a normal phone call.")
+                    }
+
+                    Section {
+                        NavigationLink {
+                            HealthNotes(commands: AppObjects.commands)
+                        } label: {
+                            Text("Health notes").big(22)
+                        }
+                        Button("New conversation") { reminders.newConversation(); dictation.reset(); dismiss() }
+                        if !homeNote.isEmpty { Text.big(homeNote, 22) }
+                        if AppObjects.commands.knowsHome {
+                            DeleteRow(title: "Forget where home is") {
+                                if !AppObjects.commands.forgetHome() { AppObjects.dictation.sayNotSaved() }
+                                homeNote = AppObjects.commands.message
+                            }
+                        }
+                        Button { confirmDeleteAll = true } label: { Text("Delete all my data").foregroundStyle(Color.deleteRed) }
+                            .alert("Delete all your data?", isPresented: $confirmDeleteAll) {
+                                Button("Delete All", role: .destructive) { Task { await deleteAll() } }
+                                Button("No", role: .cancel) {}
+                            } message: {
+                                Text("This deletes your history, family and emergency contact, name and birth year, notes, lists, health notes, home, reminders, timers, alarms and damaged copies. It can’t be undone. Speech models and settings such as the language stay.")
+                            }
+                        if let deletedAll {
+                            Text(deletedAll ? "Everything was deleted." : "Not everything could be deleted. Try again.").big(22)
+                        }
+                    } header: { GroupTitle("Your data") } footer: { GroupNote("Processed on this iPhone") }
 #if DEBUG
                     Section("Debug · Hawrami samples") {
                         Button("Transcribe sample") { afterSettings = .sample("hawrami-sample"); dismiss() }
@@ -971,31 +1180,64 @@ private struct SetupView: View {
             }
             .calmList()
             .navigationTitle(firstLaunch ? "Welcome" : "Settings")
-            .navigationBarTitleDisplayMode(firstLaunch ? .large : .inline)
             .safeAreaInset(edge: .bottom) {
                 if firstLaunch {
                     // The first-launch screen already asked «دەربارەی خۆت»: no second sheet after Start.
-                    Button { profileAsked = true; setupDone = true } label: {
-                        Text("Start")
-                            .font(.title3.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.brandFill)
-                    .controlSize(.large)
-                    .padding()
+                    MainButton(kind: .confirm, title: "Start") { profileAsked = true; setupDone = true }
+                    .environment(\.mainHeight, 84)
+                    .padding(.horizontal, 20).padding(.vertical, 8)
                     .background(Color.calmBackground)
                 }
             }
             .toolbar {
                 if !firstLaunch {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }
+                    ToolbarItem(placement: .primaryAction) {
+                        CloseButton("Done") { dismiss() }
                     }
                 }
             }
         }
         .disabled(dictation.isBusy || dictation.isRecording)
+    }
+
+    private func deleteAll() async {
+        dictation.forget()
+        let deleted = await PersonalData.deleteAll(history: AppObjects.history, calling: AppObjects.calling, commands: AppObjects.commands, reminders: reminders)
+        homeNote = ""
+        deletedAll = deleted
+        deletions += 1
+    }
+}
+
+/// Every health note and the birth year: each can be deleted on its own.
+private struct HealthNotes: View {
+    let commands: VoiceCommands
+    @State private var records: [HealthRecord] = []
+    @State private var deleting: HealthRecord?
+    @State private var notSaved = false
+
+    var body: some View {
+        CalmList {
+            if notSaved { NotSaved() }
+            ForEach(records, id: \.self) { record in
+                HStack {
+                    Text.big(commands.describe(record), 22).frame(maxWidth: .infinity, alignment: .leading)
+                    TrashButton { deleting = record }
+                }
+            }
+        }
+        .calmList()
+        .overlay(alignment: .top) { if records.isEmpty { EmptyNote(icon: "heart.text.square", title: "No health notes") } }
+        .navigationTitle("Health notes")
+        .onAppear { commands.useInterfaceLanguage(); records = commands.healthRecords }
+        .alert("Delete this?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { record in
+            Button("Remove", role: .destructive) {
+                notSaved = !commands.delete(record)
+                if notSaved { AppObjects.dictation.sayNotSaved() }
+                records = commands.healthRecords
+            }
+            Button("No", role: .cancel) {}
+        } message: { Text(verbatim: commands.describe($0)) }
     }
 }
 
@@ -1003,21 +1245,22 @@ private struct SetupView: View {
 private struct ProfileSection: View {
     @State private var gender = AppObjects.calling.book.gender
     @State private var name = AppObjects.calling.book.name ?? ""
+    @State private var notSaved = false
 
     var body: some View {
         Section {
+            if notSaved { NotSaved() }
             HStack(spacing: 12) {
                 genderButton(.male, "Man")
                 genderButton(.female, "Woman")
             }
             .padding(.vertical, 6)
-            TextField("Name (optional)", text: $name)
-                .font(.title3)
-                .frame(minHeight: 52)
+            TextField("Name (optional)", text: $name, prompt: Text("Name (optional)").foregroundStyle(Color.ink2))
+                .frame(minHeight: 60)
         } header: {
-            Text("About you")
+            GroupTitle("About you")
         } footer: {
-            Text("Stays on this iPhone only.")
+            GroupNote("Stays on this iPhone only.")
         }
         .onChange(of: gender) { saveProfile() }
         .onChange(of: name) { saveProfile() }
@@ -1026,39 +1269,23 @@ private struct ProfileSection: View {
     private func genderButton(_ value: Gender, _ label: LocalizedStringKey) -> some View {
         let selected = gender == value
         return Button { gender = value } label: {
-            Text(label).kurdish(.title3, .semibold)
+            Text(label).big(24)
                 .frame(maxWidth: .infinity, minHeight: 64)
-                .foregroundStyle(selected ? Color.white : Color.primary)
-                .background(selected ? Color.brandFill : Color.calmBackground, in: RoundedRectangle(cornerRadius: 14))
+                .foregroundStyle(selected ? Color.onMain : Color.ink)
+                .background(selected ? Color.mainFill : Color.calmBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func saveProfile() {
-        let calling = AppObjects.calling
-        calling.book.setGender(gender)
+        var book = AppObjects.calling.book
+        book.setGender(gender)
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        calling.book.name = trimmed.isEmpty ? nil : trimmed
-        calling.book.save()
-    }
-}
-
-/// The listening card, with the elapsed time read from the microphone.
-private struct RecordingMeter: View {
-    @ObservedObject var session: DictationSession
-    @State private var elapsed = 0.0
-
-    var body: some View {
-        ListeningCard(elapsed: elapsed, level: { session.recorder?.level ?? 0 }, preview: session.preview,
-                      hint: session.calibrating ? Text("Pause briefly, then speak naturally.")
-                          : session.previewFailed ? Text("Text will appear when you finish.") : nil)
-            .task {
-                while !Task.isCancelled, let recorder = session.recorder {
-                    elapsed = recorder.currentTime
-                    try? await Task.sleep(for: .milliseconds(250))
-                }
-            }
+        book.name = trimmed.isEmpty ? nil : trimmed
+        let told = notSaved
+        notSaved = !AppObjects.calling.save(book)
+        if notSaved, !told { AppObjects.dictation.sayNotSaved() }  // once, not for every letter of the name
     }
 }
 
@@ -1208,47 +1435,52 @@ private struct Spelling {
     }
 }
 
-private struct TranscriptReview<Top: View>: View {
+/// A correction being typed.
+private struct Edit: Identifiable {
+    let id = UUID()
+    let before: DictationSession.Edited
     let original: String
     let model: SpeechModel
-    let top: Top
+    var draft: String
+}
 
-    init(original: String, model: SpeechModel, @ViewBuilder top: () -> Top) {
-        self.original = original
-        self.model = model
-        self.top = top()
-    }
-    @State private var revision: String?
-    @State private var showOriginal = false
-    @State private var editing = false
-    @State private var draft = ""
+private struct TranscriptReview: View {
+    let original: String
+    let model: SpeechModel
+    @Binding var state: Review
+    let note: String
+    let listen: (() -> Void)?
+    let gated: (@escaping () -> Void) -> () -> Void
+    let edit: () -> Void
+    /// With the text it was made for: its range is only valid there.
+    @State private var suggested: (text: String, next: Spelling.Suggestion?)?
+    private var suggestion: Spelling.Suggestion? { suggested?.text == state.revision ? suggested?.next : nil }
     @State private var copied = false
-
-    @State private var suggestion: Spelling.Suggestion?
+    @State private var showMore = false
 
     private func review(_ text: String, from offset: Int = 0) {
-        revision = text
-        suggestion = Spelling(model).next(in: text, after: offset)
+        state.correct(text, checked: offset)
+        suggested = (text, Spelling(model).next(in: text, after: offset))
     }
 
     private func highlighted(_ text: String) -> AttributedString {
         var result = AttributedString(text)
-        if !showOriginal, let suggestion, let range = Range(suggestion.range, in: result) {
+        if showMore, !state.showOriginal, let suggestion, let range = Range(suggestion.range, in: result) {
             result[range].underlineStyle = .single
             result[range].backgroundColor = Color.yellow.opacity(0.3)
         }
         return result
     }
 
-    private var displayed: String { showOriginal ? original : revision ?? original }
-    private var direction: LayoutDirection {
+    private var displayed: String { state.displayed(original) }
+    static func direction(_ text: String, _ model: SpeechModel) -> LayoutDirection {
         if model == .automatic {
-            return displayed.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .leftToRight : .rightToLeft
+            return text.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .leftToRight : .rightToLeft
         }
         return model.latin ? .leftToRight : .rightToLeft
     }
 
-    private static func clean(_ text: String) -> String {
+    static func clean(_ text: String) -> String {
         let result = text.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: #"[ \t]+"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #" +([،؛؟,;!?\.])"#, with: "$1", options: .regularExpression)
@@ -1258,130 +1490,124 @@ private struct TranscriptReview<Top: View>: View {
     }
 
     var body: some View {
-        CalmList {
-            top
-            if let revision, revision != original {
-                Section {
-                    Picker("Text version", selection: $showOriginal) {
-                        Text("Corrected").tag(false)
-                        Text("Original").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .controlSize(.large)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-            }
-            Section {
-                Text(highlighted(displayed))
-                    .font(.title)
-                    .lineSpacing(6)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .environment(\.layoutDirection, direction)
-                    .padding(.vertical, 6)
-            } header: {
-                Text(model.displayName).font(.headline)
-            } footer: {
-#if DEBUG
-                Text(verbatim: model.rawValue)
-#endif
-            }
-            if !showOriginal, let suggestion, let revision {
+        TextScreen(text: highlighted(displayed), length: displayed.count, direction: Self.direction(displayed, model), listen: listen, note: note,
+                   edit: gated(edit), showMore: $showMore) {
+            if !state.showOriginal, let suggestion, let revision = state.revision {
                 let word = String(revision[suggestion.range])
                 let start = revision.distance(from: revision.startIndex, to: suggestion.range.lowerBound)
-                Section {
-                    ForEach(suggestion.options, id: \.self) { option in
-                        Button {
-                            let updated = revision.replacingCharacters(in: suggestion.range, with: option)
-                            review(updated, from: start + option.count)
-                        } label: {
-                            Label { Text(verbatim: option) } icon: { Image(systemName: "arrow.triangle.2.circlepath") }
-                        }
-                        .accessibilityLabel(Text("Replace \(word) with \(option)"))
+                (Text(LocalizedStringKey(suggestion.label)) + Text(verbatim: " · \(word)")).big(22).secondaryText()
+                ForEach(suggestion.options, id: \.self) { option in
+                    OptionRow(icon: "arrow.triangle.2.circlepath", title: Text.big(option, 25)) {
+                        review(revision.replacingCharacters(in: suggestion.range, with: option), from: start + option.count)
                     }
-                    Button { review(revision, from: start + word.count) } label: {
-                        Label("Keep", systemImage: "checkmark")
-                    }
-                } header: {
-                    Text(LocalizedStringKey(suggestion.label)) + Text(verbatim: " · \(word)")
+                    .accessibilityLabel(Text("Replace \(word) with \(option)"))
                 }
-                .font(.title3)
+                OptionRow(icon: "checkmark", title: Text("Keep").big(25)) { review(revision, from: start + word.count) }
             }
-            Section {
-                Button {
-                    UIPasteboard.general.string = displayed
-                    copied = true
-                } label: {
-                    Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
-                }
-                .task(id: copied) {
-                    guard copied else { return }
-                    try? await Task.sleep(for: .seconds(2))
-                    copied = false
-                }
-                ShareLink(item: displayed) {
-                    Label("Share", systemImage: "square.and.arrow.up")
-                }
-                Button {
-                    draft = displayed
-                    editing = true
-                } label: {
-                    Label("Edit", systemImage: "pencil")
-                }
+            OptionRow(icon: copied ? "checkmark" : "doc.on.doc", title: Text(copied ? "Copied" : "Copy").big(25)) {
+                UIPasteboard.general.string = displayed
+                copied = true
             }
-            .font(.title3)
+            .task(id: copied) {
+                guard copied else { return }
+                try? await Task.sleep(for: .seconds(2))
+                copied = false
+            }
+            ShareLink(item: displayed) { OptionLabel(icon: "square.and.arrow.up", title: Text("Share").big(25)) }
+                .buttonStyle(.plain)
+            if let revision = state.revision, revision != original {
+                OptionRow(icon: "doc.text", title: Text(state.showOriginal ? "Corrected" : "Original").big(25)) { state.showOriginal.toggle() }
+            }
+            Text(model.displayName).big(20, .medium).secondaryText()
+#if DEBUG
+            Text(verbatim: model.rawValue).big(20, .medium).secondaryText()
+#endif
         }
-        .calmList()
-        .task(id: original) {
-            guard revision == nil else { return }
+        .task(id: state.revision) {
+            state.follow(original)
+            if let revision = state.revision {  // edited, or back from a reply
+                if suggested?.text != revision { review(revision, from: state.checked) }
+                return
+            }
             let cleaned = Self.clean(original)
             if !cleaned.isEmpty { review(Spelling(model).normalize(cleaned)) }
         }
         .task(id: displayed) { copied = false }
-        .sheet(isPresented: $editing) {
-            NavigationStack {
-                VStack {
-                    TextEditor(text: $draft)
-                        .font(.title2)
-                        .environment(\.layoutDirection, direction)
-                        .autocorrectionDisabled()
-                        .accessibilityLabel(Text("Text"))
-                    if model != .kurmanji && (draft.contains("ي") || draft.contains("ك")) {
-                        Button("Use Kurdish letters (ي → ی, ك → ک)") {
-                            draft = KurdishText.letters(draft)
-                        }
+    }
+}
+
+private struct EditScreen: View {
+    @State var edit: Edit
+    /// A reminder tapped meanwhile: the draft stays, so it is shown here.
+    let tapped: String?
+    let busy: Bool
+    let submit: (Edit) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading) {
+                if let tapped { Text.big(tapped, 24).fixedSize(horizontal: false, vertical: true) }
+                TextEditor(text: $edit.draft)
+                    .font(.title)
+                    .scrollContentBackground(.hidden)
+                    .padding(10)
+                    .card(24)
+                    .environment(\.layoutDirection, TranscriptReview.direction(edit.original, edit.model))
+                    .autocorrectionDisabled()
+                    .accessibilityLabel(Text("Text"))
+                if edit.model != .kurmanji && (edit.draft.contains("ي") || edit.draft.contains("ك")) {
+                    Button("Use Kurdish letters (ي → ی, ك → ک)") {
+                        edit.draft = KurdishText.letters(edit.draft)
                     }
+                    .font(.title3)
+                    .frame(minHeight: 60)
                 }
+            }
+            .padding()
+            .background(Color.calmBackground)
+            .safeAreaInset(edge: .bottom) {
+                // While a wake command is carried out the app can't take the correction yet.
+                let wait = busy || edit.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                MainButton(kind: .confirm, title: "OK, do it") {
+                    edit.draft = TranscriptReview.clean(edit.draft)
+                    submit(edit)
+                }
+                .environment(\.mainHeight, 84)  // the keyboard is open too
+                .disabled(wait)
+                .opacity(wait ? 0.4 : 1)
                 .padding()
-                .navigationTitle("Edit text")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { editing = false }
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") {
-                            review(Self.clean(draft))
-                            showOriginal = false
-                            editing = false
-                        }
-                        .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    }
+            }
+            .navigationTitle("Edit text")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton("Cancel") { dismiss() }
                 }
             }
         }
     }
 }
 
-private enum SpeechModel: String {
-    /// The Whisper specialist for a chosen variety; nil for Sorani, which keeps the default model.
-    init?(chosen variety: KurdishVariety) {
-        switch variety {
-        case .sorani: return nil
-        case .kurmanji, .badini: self = .kurmanji
-        case .southern: self = .southern
-        case .hawrami: self = .hawrami
+private enum SpeechModel: String, CaseIterable {
+    /// The model for the person's dialect, or the one picked by hand (`KurdishVariety.model`).
+    static func chosen(_ settings: LanguageSettings) -> SpeechModel {
+        let name = settings.current.model(picked: settings.pickedModel, installed: Set(allCases.filter(\.installed).map(\.name)))
+        return allCases.first { $0.name == name } ?? .soraniLive
+    }
+
+    /// The case name, as `LanguageSettings` knows it.
+    var name: String { String(describing: self) }
+
+    var installed: Bool {
+        switch self {
+        case .automatic, .omniASR: return OmniASRTranscriber.installed
+        case .soraniLive:
+            let folder = StreamingTranscriber.folder
+            return (try? LiveModel.load(from: folder).missingFiles(in: folder).isEmpty) ?? false
+        case .hawrami: return (try? HawramiTranscriber.file(.hawrami)) != nil
+        case .kurmanji: return (try? HawramiTranscriber.file(.kurmanji)) != nil
+        case .southern: return (try? HawramiTranscriber.file(.southern)) != nil
         }
     }
 
@@ -1408,14 +1634,15 @@ private enum SpeechModel: String {
 
 @MainActor
 private final class DictationSession: NSObject, ObservableObject {
-    @Published var model: SpeechModel = OmniASRTranscriber.installed ? .automatic : .hawrami {
-        didSet { cancelQuestions(); reset() }
-    }
+    /// The model that listens now. Settings changes it with `pick`, a dialect with `useChosenModel`.
+    @Published var model = SpeechModel.chosen(LanguageSettings())
     @Published private(set) var resultModel = SpeechModel.hawrami
     @Published private(set) var preview = ""
     @Published private(set) var previewFailed = false
     // On by default so one tap is enough: the recording ends after a pause.
-    @Published var stopOnPause = true
+    @Published var stopOnPause = UserDefaults.standard.object(forKey: "stopOnPause") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(stopOnPause, forKey: "stopOnPause") }
+    }
     @Published private(set) var calibrating = false
     @Published var threshold = UserDefaults.standard.object(forKey: "voiceLevel") as? Double {
         didSet { UserDefaults.standard.set(threshold, forKey: "voiceLevel") }
@@ -1430,6 +1657,7 @@ private final class DictationSession: NSObject, ObservableObject {
     private var pendingWake = PendingWake()
     private var languageSettings = LanguageSettings()
     private let dialectCheck = DialectCheck()
+    private var detection: Task<Void, Never>?
     static let limit = 29
     @Published private(set) var microphoneDenied = false
     @Published private var isRequestingPermission = false { didSet { runPendingWake() } }
@@ -1445,14 +1673,38 @@ private final class DictationSession: NSObject, ObservableObject {
     private var lastDictation = ""
     /// A fixed Kurdish answer (time, date, battery) to the last request.
     @Published private(set) var answer = ""
+    /// `answer` is the hint for a request nothing understood: it gets the "What can I say?" button.
+    @Published private(set) var hinting = false
+    /// Under the reply: the recording stopped at `limit`, not at the end of the sentence; or what the app did before a correction.
+    @Published private(set) var note = ""
+    @Published private var reviewed = ReviewedText()
+    /// The History entry of the text on the screen: a correction replaces it.
+    private var entry: HistoryEntry.ID?
+    /// Saved before the person corrected the sentence. They still ring, so the screen says so (`Reminders.stillThere`).
+    @Published private(set) var firstReminders: [Reminder] = []
+    /// Someone types, or a tapped reminder waits: no «switch language?» now. A later sentence asks.
+    var holdsSwitch = false
+    /// Said before the next reply, in one go.
+    private var sayFirst = ""
     private let recognizer = LocalRecognizer()
     private let wakeMicrophone = WakeMicrophone()
     private var wakeTask: Task<Void, Never>?
     @Published private(set) var isWakeListening = false
     /// Set while a start waits for the model; Stop clears it, so that start never opens the microphone.
     private var pendingWakeStart: UUID?
+    private var wakeGate = WakeGate()
+    /// See `resumeWakeListening`.
+    private var resumeWake = false
+    /// Counts model passes, so a dropped one no longer reports to `wakeGate`.
+    private var wakePass = 0
+    /// Replies being spoken (or loading) now; wake listening is deaf meanwhile.
+    private var speaking = 0
+    /// Sound from before this moment is ignored.
+    private var deafUntil = ContinuousClock.now
 #if !ENTRY
-    private var speakers: [VoiceVariety: Speaker] = [:]
+    private var speakers: [VoiceVariety: Task<Speaker, Error>] = [:]
+    /// Voices that wouldn't load, so there is no button that does nothing.
+    @Published private var brokenVoices: Set<VoiceVariety> = []
 #endif
     private var speakTask: Task<Void, Never>?
 
@@ -1465,17 +1717,41 @@ private final class DictationSession: NSObject, ObservableObject {
 
     var isBusy: Bool { isTranscribing || isRequestingPermission }
 
-    /// Loads models before the first recording, so their load time is not added to the first words.
-    /// The live Sorani model is always loaded when installed: wake listening and the Action Button use it.
+    /// Loads the chosen model before the first recording, so its load time is not added to the first words, and
+    /// frees OmniASR when another one is chosen. Wake listening loads the live model itself (`prepareLive`).
     func preloadModels() async {
 #if DEBUG
         // Keep command-line benchmarks cold and report their own session startup.
         guard !ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("--") }) else { return }
 #endif
-        if model == .automatic || model == .omniASR {
-            await recognizer.prepare(model: model, url: OmniASRTranscriber.folder)
+        await recognizer.use(model)
+    }
+
+    /// Low memory: the next recording loads its model again.
+    func freeMemory() {
+        detection?.cancel()
+        if isRecording, model == .automatic || model == .omniASR {  // another draft would load OmniASR straight back
+            previewTask?.cancel()
+            previewFailed = true
         }
-        await recognizer.prepare(model: .soraniLive, url: StreamingTranscriber.folder)
+        Task { await recognizer.freeMemory() }
+    }
+
+    /// A model picked by hand in Settings. It stays, also after a restart, until a dialect is chosen.
+    func pick(_ picked: SpeechModel) {
+        cancelQuestions()
+        reset()
+        guard picked.installed else { errorMessage = Self.missingModel; return }
+        languageSettings.pickedModel = picked.name
+        model = picked
+    }
+
+    private static let missingModel = "The speech model is missing from this iPhone."
+
+    /// After a dialect change, or when model files were copied in. Leaves the reply on the screen.
+    private func useChosenModel() {
+        let chosen = SpeechModel.chosen(languageSettings)
+        if model != chosen { model = chosen }
     }
 
     func reset() {
@@ -1483,6 +1759,7 @@ private final class DictationSession: NSObject, ObservableObject {
         replayID = nil
         replayEvent = nil
 #endif
+        detection?.cancel()
         previewTask?.cancel()
         previewTask = nil
         preview = ""
@@ -1490,11 +1767,28 @@ private final class DictationSession: NSObject, ObservableObject {
         transcriptionTask?.cancel()
         transcriptionTask = nil
         isTranscribing = false
+        isRequestingPermission = false  // Home or Help while the microphone is starting: it must not start any more
         transcript = ""
         errorMessage = ""
         microphoneDenied = false
         calling?.message = ""
         answer = ""
+        hinting = false
+        note = ""
+        reviewed = ReviewedText()
+        entry = nil
+        sayFirst = ""
+        guard !questionOpen else { return }  // the recording may be the «بەڵێ» to the corrected reminder
+        firstReminders = []
+        reminders?.recent = []
+    }
+
+    /// One tap back to the home screen: stops the voice, cancels every question and clears the screen, not the History.
+    func goHome() {
+        speakTask?.cancel()  // a confirmed call that isn't dialled yet is dropped too
+        dropHeldCommand()
+        cancelQuestions()
+        reset()
     }
 
     func transcribeSample(_ resource: String) {
@@ -1515,6 +1809,7 @@ private final class DictationSession: NSObject, ObservableObject {
         if isRecording { stopRecording() }
         // Load the live model first: if it can't load, the intent ends the Live Activity as failed
         // instead of showing "listening" while nothing can answer.
+        detection?.cancel()  // it would hold up the model
         let start = UUID()
         pendingWakeStart = start
         do { try await recognizer.prepareLive() } catch {
@@ -1526,35 +1821,80 @@ private final class DictationSession: NSObject, ObservableObject {
         pendingWakeStart = nil
         let audioSession = AVAudioSession.sharedInstance()
         try audioSession.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
+        // iOS mutes system sounds while an app records, and this can last all day: a reminder must still be heard.
+        try? audioSession.setAllowHapticsAndSystemSoundsDuringRecording(true)
         try? audioSession.setPreferredIOBufferDuration(0.01)  // 10 ms buffers: less speech held back from the model
         try audioSession.setActive(true)
-        let blocks = try wakeMicrophone.start()
+        let blocks = try wakeMicrophone.start { [weak self] paused in
+            Task { await self?.showOnLockScreen(.init(paused: paused)) }
+        }
         isWakeListening = true
-        let calibrated = threshold.map { $0 / 32_768 }  // SpeechWindow stores RMS in sample units
+        wakeGate = WakeGate()
+        if let threshold { wakeGate.threshold = threshold / 32_768 }  // SpeechWindow stores RMS in sample units
         wakeTask = Task { [recognizer] in
-            var gate = WakeGate()
-            if let calibrated { gate.threshold = calibrated }
-            var segment: AsyncStream<[Int16]>.Continuation?
+            var audio: AsyncStream<[Int16]>.Continuation?
             var pass: Task<String, Error>?
-            for await block in blocks {
-                let (open, ended) = gate.push(block)
-                if !open.isEmpty, segment == nil {
+            @MainActor func feed(_ samples: [[Int16]]) {
+                if audio == nil, !samples.isEmpty {
                     let (stream, continuation) = AsyncStream<[Int16]>.makeStream()
-                    segment = continuation
-                    pass = Task { try await recognizer.live(stream) { _ in } }
+                    audio = continuation
+                    wakePass += 1
+                    let id = wakePass
+                    pass = Task {
+                        try await recognizer.live(stream, onChunk: { [self] text, samples in
+                            guard wakePass == id else { return }  // a dropped pass may still report
+                            wakeGate.heard(text, samples: samples)
+                        }) { _ in }
+                    }
                 }
-                for samples in open { segment?.yield(samples) }
-                guard ended, let finished = pass else { continue }
-                segment?.finish()
-                segment = nil
+                for block in samples { audio?.yield(block) }
+            }
+            @MainActor func drop() {
+                pass?.cancel()
                 pass = nil
-                if let text = try? await finished.value,
-                   let command = WakeWord.command(in: text, final: true), !command.isEmpty {
-                    await wake(command)
+                audio?.finish()
+                audio = nil
+                wakePass += 1
+            }
+            for await block in blocks {
+                // Deaf to the app's own voice, and to what was said before the last request was carried out:
+                // it can't answer a question that wasn't asked yet. An empty block: the microphone restarted.
+                guard speaking == 0, block.heard > deafUntil, !block.samples.isEmpty else {
+                    wakeGate.deafen()
+                    drop()
+                    continue
+                }
+                let step = wakeGate.push(block.samples, asked: yesNoOpen)
+                feed(step.feed)
+                guard let end = step.end else { continue }
+                var final = ""
+                if end.text == nil {
+                    audio?.finish()
+                    final = (try? await pass?.value) ?? ""
+                }
+                drop()
+                if let request = end.request(final: final, asked: yesNoOpen) {
+                    await wake(request)
+                    deafen()
+                } else {
+                    feed(step.next)
                 }
             }
-            // The stream ends on its own only when the mic couldn't restart after a call or Siri.
+            drop()
+            // The stream ends on its own only when the mic couldn't restart.
             if !Task.isCancelled { stopWakeListening(failed: true) }
+        }
+    }
+
+    /// Only a yes/no question takes an answer without «برادەر».
+    private var yesNoOpen: Bool {
+        calling?.awaitingYes == true || commands?.confirming == true || reminders?.confirming == true
+    }
+
+    /// Only states, never the words: the phone may be locked.
+    private func showOnLockScreen(_ state: ListeningActivity.ContentState) async {
+        for activity in Activity<ListeningActivity>.activities {
+            await activity.update(.init(state: state, staleDate: nil))
         }
     }
 
@@ -1578,6 +1918,7 @@ private final class DictationSession: NSObject, ObservableObject {
 
     /// `failed` leaves "microphone not working" on the Lock Screen for a minute instead of "listening".
     func stopWakeListening(failed: Bool = false) {
+        resumeWake = false
         guard isWakeListening || pendingWakeStart != nil else { return }
         pendingWakeStart = nil
         if isWakeListening {
@@ -1598,36 +1939,91 @@ private final class DictationSession: NSObject, ObservableObject {
         }
     }
 
-    private func wake(_ command: String, heard: Date = .now) async {
+    private func wake(_ request: WakeGate.Request, heard: Date = .now) async {
 #if DEBUG
-        print("EKV_WAKE command=\(command)")
+        print("EKV_WAKE \(request)")
 #endif
-        for activity in Activity<ListeningActivity>.activities {
-            await activity.update(.init(state: .init(heard: true), staleDate: nil))  // never the words: the phone may be locked
-        }
         guard !isRecording, !isBusy else {
-            pendingWake.hold(command, at: heard)
+            // An answer is for the question open now, so it never waits.
+            if case .command(let command) = request { pendingWake.hold(command, at: heard) }
             return
         }
+        Chime.cancel()  // otherwise the recording would wipe the question this may open
         reset()
         resultModel = .soraniLive
-        transcript = command
-        await handle(command, wake: true)
+        transcript = request.text
+        let understood = await handle(request.text, wake: true, recording: "\(heard.timeIntervalSince1970)")
+        if isWakeListening { await showOnLockScreen(.init(heard: understood)) }
+    }
+
+    /// Speak was tapped while the app listened for «برادەر»: listen again once the sentence and its reply are done.
+    func resumeWakeListening() {
+        guard resumeWake, #available(iOS 18.0, *) else { return }
+        Task {
+            await speakTask?.value
+            try? await Task.sleep(for: .seconds(1))  // a confirmed call is dialled first
+            // Otherwise the next change, or coming back to the app, tries again.
+            guard resumeWake, !isRecording, !isBusy, speaking == 0, calling?.outgoing == nil,
+                  UIApplication.shared.applicationState == .active else { return }
+            resumeWake = false
+            _ = try? await StartListeningIntent().perform()  // shows a failure on the Lock Screen
+        }
     }
 
     private func runPendingWake() {
+        resumeWakeListening()
         guard !isRecording, !isBusy, let next = pendingWake.take() else { return }
-        // A question asked meanwhile is newer than the held command: the command must not replace it.
-        guard !questionOpen else { return }
-        Task { await wake(next.command, heard: next.heard) }
+        Task {
+            // A question asked meanwhile is newer than the held command: the command must not replace it.
+            // Help isn't dropped, unless the Help question is already there: the same cry may have opened it.
+            guard !questionOpen || (CallMatcher.asksForHelp(next.command) && calling?.askingHelp != true) else { return }
+            await wake(.command(next.command), heard: next.heard)
+        }
     }
+
+    /// First of all in Help and Home: ending a recording or a transcription would run it, over the Help question.
+    func dropHeldCommand() { pendingWake.drop() }
 
     /// Cancels any waiting question: calling, reminders and «switch language?».
     func cancelQuestions() {
-        reminders?.clear()
-        calling?.clear()
-        dropCommand()
+        Chime.cancel()
+        if commands?.waiting == true { answer = "" }
+        VoiceCommands.cancelQuestions(calling, reminders, commands)
         languageSettings.dropSwitch()
+        deafen(for: .milliseconds(300))  // a yes still being heard was for the old question; the next block then drops it
+    }
+
+    private func deafen(for time: Duration = .zero) { deafUntil = max(deafUntil, .now + time) }
+
+    /// Before "Delete all my data": what was said, the open questions and a held wake command.
+    func forget() {
+        cancelQuestions()
+        reset()
+        speakTask?.cancel()
+        lastDictation = ""
+        dropHeldCommand()
+    }
+
+    func sayNotSaved() { speak(Phrase.notSaved.text(languageSettings.current.replyDialect)) }
+
+    /// After the reply, once: the sentence was handled but isn't in History, because the phone is full.
+    /// While a call or question is open it waits for the next sentence.
+    private func sayHistoryNotSaved() {
+        guard !questionOpen, calling?.outgoing == nil, history?.takeFailure() == true else { return }
+        let note = Phrase.historyNotSaved.text(languageSettings.current.replyDialect)
+        answer = answer.isEmpty ? note : answer + "\n\n" + note
+        let reply = speakTask
+        Task {
+            await reply?.value
+            if reply?.isCancelled != true, !isRecording { speak(note) }
+        }
+    }
+
+    /// A tapped reminder waits: questions nobody answered in time, and «switch language?», make room for it.
+    func makeRoom() {
+        calling?.dropExpired()
+        if commands?.expired == true { commands?.clear(); answer = "" }
+        if switchAnswers != nil { languageSettings.dropSwitch(); answer = "" }
     }
 
     /// Takes an unanswered command question off the screen.
@@ -1636,9 +2032,12 @@ private final class DictationSession: NSObject, ObservableObject {
         commands?.clear()  // also stops a message still being prepared
     }
 
-    /// Settings changed the language: forget the session's dialect count and any waiting switch question.
+    /// Settings changed the language: forget the session's dialect count and any waiting switch question,
+    /// and listen with that dialect's model from now on.
     func languageChosen() {
+        detection?.cancel()
         languageSettings = LanguageSettings()
+        useChosenModel()
     }
 
     /// Says the call reply, then dials a confirmed call, so the call doesn't cut off its own reply.
@@ -1654,20 +2053,46 @@ private final class DictationSession: NSObject, ObservableObject {
         }
     }
 
-    /// Says a reply aloud with the on-device Kurdish voice: Kurmanji for Latin script, otherwise Sorani
+    /// The voice for the app's own words when there is no sentence to follow.
+    private var interfaceVoice: VoiceVariety { KurdishText.interfaceIsKurmanji ? .kurmanji : .sorani }
+
+    private static func voice(for text: String) -> VoiceVariety { KurdishText.isKurmanji(text) == false ? .sorani : .kurmanji }
+
+    /// Whether the speaker button would say something: the voice is on this iPhone, and it loaded if it was tried.
+    func canSpeak(_ text: String) -> Bool {
+#if ENTRY
+        return false
+#else
+        let voice = Self.voice(for: text)
+        return !text.isEmpty && !brokenVoices.contains(voice) && Speaker.installed(voice)
+#endif
+    }
+
+    /// Says a reply aloud with the on-device Kurdish voice: Kurmanji when it starts in Latin script (a name in it may be Arabic), otherwise Sorani
     /// (also used for Southern Kurdish and Hawrami). Works locked while the audio session is active.
     func speak(_ text: String) {
         speakTask?.cancel()
-        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        QuickAnswer.lastReply = text  // so «دووبارە» repeats any reply, not only answers
+        if !sayFirst.isEmpty { text = sayFirst + "\n" + text }
+        sayFirst = ""
+        if ![QuickAnswer.unlockFirst.sorani, QuickAnswer.unlockFirst.kurmanji].contains(text) { QuickAnswer.lastReply = text }  // so «دووبارە» repeats any reply, not only answers
 #if !ENTRY  // the entry build has no Kurdish voice: replies stay on screen as text
-        let variety: VoiceVariety = text.range(of: #"\p{Arabic}"#, options: .regularExpression) == nil ? .kurmanji : .sorani
+        let variety = Self.voice(for: text)
+        speaking += 1
         speakTask = Task {
+            defer {
+                speaking -= 1
+                deafen()
+            }
             do {
-                // shortcut: loads (~0.5 s) and renders on the main actor; move off it if the UI stutters.
-                let speaker = try speakers[variety] ?? Speaker(variety)
-                speakers[variety] = speaker
+                // Loading takes ~0.5 s: off the main actor, and once when two replies ask for the same voice.
+                let loading = speakers[variety] ?? Task.detached(priority: .userInitiated) { try Speaker(variety) }
+                speakers[variety] = loading
+                let speaker: Speaker
+                do { speaker = try await loading.value } catch { speakers[variety] = nil; brokenVoices.insert(variety); throw error }
+                brokenVoices.remove(variety)
+                try Task.checkCancellation()  // a recording or newer reply came while it loaded
                 try await speaker.speak(text)
             } catch {
 #if DEBUG
@@ -1678,38 +2103,39 @@ private final class DictationSession: NSObject, ObservableObject {
 #endif
     }
 
+    /// Asks the first time. iOS can't show the question on a locked phone or in the background: then the answer is no.
+    static func microphoneAllowed() async -> Bool {
+        if AVAudioApplication.shared.recordPermission == .undetermined, UIApplication.shared.applicationState == .background { return false }
+        return await withCheckedContinuation { (request: CheckedContinuation<Bool, Never>) in
+            AVAudioApplication.requestRecordPermission { request.resume(returning: $0) }
+        }
+    }
+
     func startRecording(calibrate: Bool = false) {
         guard !isBusy, !isRecording else { return }
         speakTask?.cancel()
+        let listening = isWakeListening
         stopWakeListening()  // one microphone user at a time
-        // The chosen variety picks its Whisper model, unless a specialist was picked by hand.
-        if model == .automatic || model == .soraniLive, let chosen = SpeechModel(chosen: languageSettings.current) {
-            model = chosen
-        }
-        reset()
+        resumeWake = listening
+        useChosenModel()
+        reset()  // also stops dialect detection, which would hold up the model
+        guard calibrate || model.installed else { errorMessage = Self.missingModel; return }
         reminders?.stopSpeaking()
         isRequestingPermission = true
         Task {
             defer { isRequestingPermission = false }
-            let allowed = await withCheckedContinuation { (request: CheckedContinuation<Bool, Never>) in
-                let complete: @Sendable (Bool) -> Void = { request.resume(returning: $0) }
-                if #available(iOS 17, *) {
-                    AVAudioApplication.requestRecordPermission(completionHandler: complete)
-                } else {
-                    AVAudioSession.sharedInstance().requestRecordPermission(complete)
-                }
-            }
-            guard allowed else {
+            guard await Self.microphoneAllowed() else {
                 microphoneDenied = true
                 errorMessage = "Allow microphone access in Settings to record. You can still transcribe the sample."
                 return
             }
 
-            guard UIApplication.shared.applicationState != .background else { return }
+            guard isRequestingPermission, UIApplication.shared.applicationState != .background else { return }
             let audioSession = AVAudioSession.sharedInstance()
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
             do {
                 try audioSession.setCategory(.record, mode: .measurement)
+                try? audioSession.setAllowHapticsAndSystemSoundsDuringRecording(false)  // seconds only: keep the start buzz out of the recording
                 try? audioSession.setPreferredIOBufferDuration(0.01)
                 try audioSession.setActive(true)
                 let recorder = Microphone(url: url)
@@ -1813,10 +2239,11 @@ private final class DictationSession: NSObject, ObservableObject {
         recorder?.stop()
         let calibration = recorder?.calibratedThreshold
         let setup = calibrating
+        if recorder?.reachedLimit == true, !setup { note = Reply.limit(Self.limit).text(interfaceVoice) }
         calibrating = false
         recorder = nil
         isRecording = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        if !isWakeListening { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }  // it may just have started
         if let error {
             live?.cancel()
             preview = ""
@@ -1847,6 +2274,7 @@ private final class DictationSession: NSObject, ObservableObject {
         transcriptionTask = Task {
             defer {
                 try? FileManager.default.removeItem(at: url)
+                if Task.isCancelled, let probe { try? FileManager.default.removeItem(at: probe) }
                 if !Task.isCancelled {
                     preview = ""
                     isTranscribing = false
@@ -1860,7 +2288,7 @@ private final class DictationSession: NSObject, ObservableObject {
 #endif
                 resultModel = .soraniLive
                 transcript = text
-                await handle(text)
+                await handle(text, recording: url.lastPathComponent)
                 detectDialect(probe)
             } catch {
                 if let probe { try? FileManager.default.removeItem(at: probe) }
@@ -1871,21 +2299,104 @@ private final class DictationSession: NSObject, ObservableObject {
         }
     }
 
+    /// Everything a correction must know about the text it corrects.
+    struct Edited {
+        fileprivate let transcript: String, model: SpeechModel, reviewed: ReviewedText, entry: HistoryEntry.ID?
+        /// `reviewed`, with what the reminders did.
+        fileprivate let kept: ReviewedText
+        fileprivate let reminders: [Reminder]
+    }
+
+    func edited() -> Edited {
+        var kept = reviewed
+        if let reply = reminders?.settled { kept.keep(reply) }
+        let recent = reminders?.recent ?? []
+        return Edited(transcript: transcript, model: resultModel, reviewed: reviewed, entry: entry, kept: kept,
+                      reminders: firstReminders + recent.filter { item in !firstReminders.contains { $0.id == item.id } })
+    }
+
+    func offersConfirm(_ text: String) -> Bool {
+        !isBusy && !isRecording && reviewed.offers(text, waiting: commands?.waiting == true)
+    }
+
+    /// «ئەمە ڕاستە», or a saved correction: the text is a new request, never the answer to an open question.
+    /// `ReviewedText` keeps it from running twice.
+    /// `before`: the text being corrected, from when the person began to type. A wake command may have taken the screen since.
+    func confirm(_ text: String, from before: Edited? = nil) {
+        guard !isBusy, !isRecording else { return }
+        let before = before ?? edited()
+        let moved = before.transcript != transcript
+        if moved { (transcript, resultModel) = (before.transcript, before.model) }
+        (reviewed, entry) = (before.reviewed, before.entry)
+        let step = reviewed.step(text)
+        if moved, step == .sayAgain { return }  // nothing was corrected
+        let shown = [calling?.message, reminders?.message, answer].compactMap { $0 }.first { !$0.isEmpty }
+        if step == .sayAgain, let shown {  // without a reply (a closed reminder editor, "stop") it is safe to run again
+            if calling?.outgoing == nil { speak(shown) }  // otherwise it is being said, and then the call is dialled
+            return
+        }
+        reviewed = before.kept
+        firstReminders = before.reminders
+        reminders?.recent = before.reminders
+        detection?.cancel()  // its question would seem to come from this text
+        speakTask?.cancel()
+        cancelQuestions()
+        note = ""
+        hinting = false
+        if case .done(let reply) = step {
+            reviewed.run(text)
+            answer = Reply.earlier(reply).text(interfaceVoice)
+            speak(answer)
+            return
+        }
+        isTranscribing = true
+        transcriptionTask = Task {
+            defer { if !Task.isCancelled { isTranscribing = false } }
+            if let earlier = reviewed.takeEarlier() {
+                sayFirst = Reply.earlier(earlier).text(interfaceVoice)
+                note = sayFirst
+            }
+            if let still = reminders?.stillThere(firstReminders) {  // the screen shows it as long as it is true
+                sayFirst = still
+                note = ""
+            }
+            await handle(text, confirmed: true)
+            sayFirst = ""
+        }
+    }
+
     /// The answer buttons of a command question do the same as saying it.
     func answerCommand(_ word: String) {
-        tapped { commands, context in await commands.receive(word, context: context) }
+        tapped(keeps: word == commands?.answers.first) { commands, context in await commands.receive(word, context: context) }
     }
 
     func pickCommand(_ match: CommandMatch) {
-        tapped { commands, context in await commands.pick(match, context: context) }
+        tapped(keeps: Routing.leavesSomething(.run(match))) { commands, context in await commands.pick(match, context: context) }
     }
 
     func pickPerson(_ person: Person) {
         tapped { commands, context in await commands.pick(person, context: context) }
     }
 
-    /// Runs like a recording being written down: the Speak button waits, and Cancel stops it.
-    private func tapped(_ work: @escaping @MainActor (VoiceCommands, VoiceCommands.Context) async -> VoiceCommands.Outcome) {
+    /// The buttons under «switch language?», in the language it was asked in. nil when it isn't open.
+    var switchAnswers: [String]? {
+        guard let variety = languageSettings.pendingSwitch, !answer.isEmpty, !questionOpen else { return nil }
+        return CallMatcher.yesNo(kurmanji: variety.replyDialect == .kurmanji)
+    }
+
+    func answerSwitch(_ word: String) {
+        guard !isBusy, !isRecording, switchAnswers != nil else { return }
+        isTranscribing = true
+        transcriptionTask = Task {
+            defer { if !Task.isCancelled { isTranscribing = false } }
+            await handle(word, rerouted: true)  // the answer is not a new text to confirm
+            sayHistoryNotSaved()
+        }
+    }
+
+    /// Runs like a recording being written down: the Speak button waits, and Home stops it.
+    /// `keeps`: it changes something that stays, unless it asks first.
+    private func tapped(keeps: Bool = false, _ work: @escaping @MainActor (VoiceCommands, VoiceCommands.Context) async -> VoiceCommands.Outcome) {
         guard let commands, !isBusy, !isRecording else { return }
         isTranscribing = true
         transcriptionTask = Task {
@@ -1895,6 +2406,8 @@ private final class DictationSession: NSObject, ObservableObject {
             guard commands.waiting else { answer = ""; return }  // older than 60 s
             let outcome = await work(commands, context)
             guard !Task.isCancelled else { return }
+            if outcome != .cancelled { reviewed.answered = true }
+            if keeps, outcome != .cancelled, !commands.waiting { reviewed.keep(commands.message) }
             // A choice with a `canonical` sentence belongs to the older code.
             if let sentence = finish(outcome) { await handle(sentence, rerouted: true) }
         }
@@ -1933,89 +2446,139 @@ private final class DictationSession: NSObject, ObservableObject {
         return nil
     }
 
-    /// Routing order: fixed commands, calling, then reminders, then fixed answers; reminders and fixed answers such as
+    /// Routing order: Help, fixed commands, calling, then reminders, then fixed answers; reminders and fixed answers such as
     /// prayer time skip calling (see `Routing`). Every final transcript is saved to history.
-    private func handle(_ said: String, wake: Bool = false, rerouted: Bool = false) async {
-        var text = SpokenTime.repair(said)  // misheard «بیرم بخەرەوە», «تایمەر» and lengths of time
+    /// False when nothing understood the sentence.
+    /// `confirmed`: the person typed the text or said it is correct (`confirm`).
+    @discardableResult
+    private func handle(_ said: String, wake: Bool = false, rerouted: Bool = false, confirmed: Bool = false, recording: String? = nil) async -> Bool {
+        if !rerouted { reviewed.run(said) }
+        let understood = await route(said, wake: wake, rerouted: rerouted, confirmed: confirmed, recording: recording)
+        guard !rerouted else { return understood }
+        // The screen may already show something else.
+        if !Task.isCancelled, confirmed || said == transcript { reviewed.answered = understood || (confirmed && commands?.waiting != true) }
+        sayHistoryNotSaved()
+        return understood
+    }
+
+    private func route(_ said: String, wake: Bool, rerouted: Bool, confirmed: Bool, recording: String?) async -> Bool {
+        func record(_ action: HistoryEntry.Action = .none) {
+            entry = history?.record(text: said, action: action, replacing: confirmed ? entry : nil)
+        }
+        hinting = false
+        var text = confirmed ? said : SpokenTime.repair(said)  // misheard «بیرم بخەرەوە», «تایمەر» and lengths of time
         answer = ""
+        if CallMatcher.asksForHelp(text) {  // drops every other question; `Calling` keeps or replaces its own
+            reminders?.clear()
+            dropCommand()
+            languageSettings.dropSwitch()
+        }
         // A call, reminder or command question comes first: its «بەڵێ» must never switch the language instead.
         if let variety = languageSettings.pendingSwitch, !questionOpen {
             if let yes = CallMatcher.answer(text) {
                 languageSettings.answerSwitch(yes: yes)
-                if yes { UserDefaults.standard.set(variety.code, forKey: "interfaceLanguage") }
-                history?.record(text: said)
+                if yes {
+                    UserDefaults.standard.set(variety.code, forKey: "interfaceLanguage")
+                    useChosenModel()
+                }
+                record()
                 let voice: VoiceVariety = (yes ? variety : languageSettings.current).voice == "kurmanji" ? .kurmanji : .sorani
                 answer = (yes ? Reply.done : Reply.cancelled).text(voice)
                 speak(answer)
-                return
+                return true
             }
             languageSettings.dropSwitch()  // another request instead of yes or no
         }
         var commandDropped = ""
-        if !rerouted, let commands,
-           Routing.commandsFirst(text, commands.find(text), waiting: commands.waiting, otherQuestion: otherQuestionOpen) {
+        var found = rerouted ? nil : await commands?.find(text)
+        if confirmed, let first = found {
+            let repaired = Routing.asWritten(text, first)
+            if repaired != text {
+                text = repaired
+                found = await commands?.find(text)
+            }
+        }
+        guard !Task.isCancelled, !isRecording, !isRequestingPermission else { return false }  // a new recording came meanwhile
+        if let found, let commands,
+           !(calling?.askingHelp == true && CallMatcher.isCry(text)),  // «دڵم دێشێت» never opens an app over the Help question
+           Routing.commandsFirst(text, found, waiting: commands.waiting, otherQuestion: otherQuestionOpen) {
             calling?.clear()
             calling?.message = ""
             reminders?.clear()
-            let outcome = await commands.receive(text, context: commandContext())
-            guard !Task.isCancelled else { return }
+            let agreed = commands.confirming && CallMatcher.answer(text) == true
+            let outcome = await commands.receive(text, found: found, context: commandContext())
+            guard !Task.isCancelled else { return false }
             if outcome == .notMine {
                 commandDropped = commands.message
             } else if let sentence = finish(outcome) {
                 text = sentence
             } else {
-                history?.record(text: said, action: .answer)
-                return
+                record(.answer)
+                if outcome != .cancelled, !commands.waiting, agreed || Routing.leavesSomething(found) { reviewed.keep(commands.message) }
+                return outcome != .cancelled && commands.choices.isEmpty  // «کامیان؟» is only a guess
             }
         }
         // A yes/no question gets a reply that isn't yes or no: it is dropped and the sentence routed anew.
         let callAsked = calling?.waiting == true
         let asked = callAsked || reminders?.waiting == true
-        if let calling, Routing.callingFirst(text, callWaiting: calling.waiting), await calling.receive(text) {
+        if let calling, Routing.callingFirst(text, callWaiting: calling.waiting), await calling.receive(text, recording: recording) {
             reminders?.clear()
-            history?.record(text: said, action: .call)
+            record(.call)
             speakThenDial()
-            return
+            return true
         }
         let dropped = callAsked ? calling?.message ?? "" : commandDropped
         calling?.message = ""
         if let reminders {
             await reminders.receive(text)
             if reminders.waiting || !reminders.message.isEmpty || reminders.draft != nil || reminders.showingList {
-                history?.record(text: said, action: .reminder)
+                record(.reminder)
                 speak(reminders.message)
-                return
+                return true
             }
         }
+        var understood = false
         if let reply = QuickAnswer.answer(text) {
-            history?.record(text: said, action: .answer)
+            record(.answer)
             if reply.action == .stop {
                 speakTask?.cancel()
                 stopWakeListening()
-                return
+                return true
             }
             answer = reply.text
             speak(reply.text)
-            if let failure = reply.action?.perform() {
+            if let failure = reply.action?.perform(kurmanji: KurdishText.isKurmanji(text) == true) {
                 answer = failure
                 speak(failure)
             }
+            understood = true
         } else {
-            history?.record(text: said)
+            record()
             lastDictation = said
             if asked || !dropped.isEmpty {  // nothing else understood it either: say the question was dropped
                 answer = dropped.isEmpty ? Phrase.nothingChanged.text(reminders?.dialect ?? .sorani) : dropped
                 speak(answer)
+            } else if confirmed {
+                hinting = true
+                answer = (history?.saveFailed == false ? Reply.saved : .hint).text(interfaceVoice)
+                speak(answer)
+            } else if Routing.looksLikeRequest(text) {
+                hinting = true
+                answer = Reply.hint.text(interfaceVoice)
+                speak(answer)
+            } else {
+                speak(note)  // nothing when the sentence ended by itself
             }
         }
         // Wake commands always use the Sorani live model: not a dialect signal. While `DialectCheck` runs, it decides.
-        if !wake, !dialectCheck.needed { askLanguageSwitch(KurdishVariety.heard(recognizer: String(describing: resultModel), text: text)) }
+        if !wake, !confirmed, !dialectCheck.needed { askLanguageSwitch(KurdishVariety.heard(recognizer: String(describing: resultModel), text: text)) }
+        return understood
     }
 
     /// After two sentences in another dialect, asks once, in that dialect, whether to switch (`LanguageSettings`).
     /// Only when detection chose the model, and when Settings → "Switch to the speaker's dialect" is on.
     private func askLanguageSwitch(_ heard: KurdishVariety?) {
-        guard model == .automatic || model == .soraniLive, !questionOpen,
+        guard model == .automatic || model == .soraniLive, !questionOpen, !holdsSwitch,
               UserDefaults.standard.object(forKey: "followSpeakerDialect") as? Bool ?? true,
               case .ask(let variety) = languageSettings.heard(heard)
         else { return }
@@ -2024,16 +2587,23 @@ private final class DictationSession: NSObject, ObservableObject {
         let reply = speakTask
         Task {
             await reply?.value  // after the answer, not over it
+            guard reply?.isCancelled != true, languageSettings.pendingSwitch != nil, !isRecording, calling?.outgoing == nil else { return }
             speak(question)
         }
     }
 
     /// After the reply: runs `DialectDetector` on the first sentences (`DialectCheck`) and feeds the ask-once switch.
+    /// Only while nothing else goes on: `reset` cancels it when a recording starts, and a later sentence tries again.
     private func detectDialect(_ probe: URL?) {
-        guard let probe else { return }
-        Task { [recognizer] in
+        guard let probe, !Task.isCancelled else { return }
+        let sentence = transcriptionTask, reply = speakTask
+        detection = Task(priority: .utility) { [recognizer] in
             defer { try? FileManager.default.removeItem(at: probe) }
-            guard let variety = await recognizer.detect(probe) else { return }
+            await sentence?.value
+            await reply?.value
+            guard !isRecording, !isBusy, !isWakeListening, !questionOpen,
+                  UIApplication.shared.applicationState == .active,
+                  let variety = await recognizer.detect(probe), !Task.isCancelled, !isBusy, !holdsSwitch else { return }
             dialectCheck.done()
             askLanguageSwitch(variety)
         }
@@ -2044,6 +2614,7 @@ private final class DictationSession: NSObject, ObservableObject {
         isTranscribing = true
         transcriptionTask = Task {
             defer {
+                if Task.isCancelled, let probe { try? FileManager.default.removeItem(at: probe) }
                 if !Task.isCancelled {
                     preview = ""
                     isTranscribing = false
@@ -2059,7 +2630,7 @@ private final class DictationSession: NSObject, ObservableObject {
 #endif
                 resultModel = used
                 transcript = text
-                if temporaryRecording { await handle(text) }
+                if temporaryRecording { await handle(text, recording: url.lastPathComponent) }
                 detectDialect(probe)
             } catch {
                 if let probe { try? FileManager.default.removeItem(at: probe) }
@@ -2188,7 +2759,7 @@ private final class DictationSession: NSObject, ObservableObject {
                 return
             }
             for input in inputs {
-                if drafts { model = input.folder == "bundle" ? .hawrami : .omniASR }
+                if drafts { model = input.folder == "bundle" ? .hawrami : .omniASR; reset() }
                 let folder = input.folder == "bundle" ? Bundle.main.bundleURL :
                     URL.documentsDirectory.appendingPathComponent(input.folder)
                 await start(folder.appendingPathComponent(input.file), input.sha256, input.frames, expecting: "end").value
@@ -2276,9 +2847,8 @@ private final class DictationSession: NSObject, ObservableObject {
         for clip in clips {
             if regional {
                 model = clip.lastPathComponent.hasPrefix("1") ? .southern : .kurmanji
-            } else {
-                reset()
             }
+            reset()
             let start = ProcessInfo.processInfo.systemUptime
             transcribe(clip, temporaryRecording: false)
             let run = transcriptionTask
@@ -2329,7 +2899,7 @@ private final class DictationSession: NSObject, ObservableObject {
         var right = 0, worst = Duration.zero
         for spec in VoiceCommandCatalog.all where spec.id != nil {
             let start = ContinuousClock.now
-            let found = commands.find(spec.title)
+            let found = await commands.find(spec.title)
             worst = max(worst, ContinuousClock.now - start)
             if case .run(let match) = found, match.spec.id == spec.id { right += 1 } else { print("EKV_COMMAND_MISS \(spec.title)") }
         }
@@ -2480,12 +3050,28 @@ private struct DraftTranscript {
 // Keep native model allocations serial while Reset makes the recorder available immediately.
 /// Shown by Shortcuts or the Action Button when wake listening can't start: "the voice model didn't load".
 private struct LiveModelUnavailable: LocalizedError {
-    var errorDescription: String? { "مۆدێلی دەنگ بار نەبوو." }
+    var errorDescription: String? { KurdishText.interfaceIsKurmanji ? "Modela deng nehat barkirin." : "مۆدێلی دەنگ بار نەبوو." }
 }
 
 private actor LocalRecognizer {
-    private var whisper: (url: URL, decoder: HawramiTranscriber)?
+    private var whisper: (url: URL, model: SpeechModel, decoder: HawramiTranscriber)?
     private var streaming: StreamingTranscriber?
+    /// Stands for "the next recording" in `whisper.url`: a decoder loaded before anyone speaks.
+    private static let nextRecording = URL.documentsDirectory
+
+    /// Makes `model` ready, after freeing what another choice left in memory. Never in the middle of a decode:
+    /// OmniASR and Whisper decodes don't suspend this actor.
+    func use(_ model: SpeechModel) {
+        guard !Task.isCancelled else { return }  // another model was chosen meanwhile
+        if model != .automatic && model != .omniASR { OmniASRTranscriber.unload() }
+        if whisper?.url == Self.nextRecording, whisper?.model != model { whisper = nil }
+        prepare(model: model, url: Self.nextRecording)
+    }
+
+    func freeMemory() {
+        OmniASRTranscriber.unload()
+        release(Self.nextRecording)
+    }
 
     func prepare(model: SpeechModel, url: URL) {
         guard !Task.isCancelled else { return }
@@ -2508,11 +3094,15 @@ private actor LocalRecognizer {
     }
 
     private func whisperDecoder(_ model: SpeechModel, url: URL) throws -> HawramiTranscriber {
-        if let whisper, whisper.url == url { return whisper.decoder }
+        if let ready = whisper, ready.model == model,
+           url == Self.nextRecording || [url, Self.nextRecording].contains(ready.url) {
+            if url != Self.nextRecording { whisper?.url = url }  // this recording takes it, and frees it at its end
+            return ready.decoder
+        }
         whisper = nil
         let variant: HawramiTranscriber.Model = model == .hawrami ? .hawrami : model == .kurmanji ? .kurmanji : .southern
         let decoder = try HawramiTranscriber(model: variant)
-        whisper = (url, decoder)
+        whisper = (url, model, decoder)
         return decoder
     }
 
@@ -2528,8 +3118,12 @@ private actor LocalRecognizer {
     }
 
     /// Feeds live blocks through the streaming model and returns its final text.
-    func live(_ blocks: AsyncStream<[Int16]>, onText: @escaping @MainActor (String) -> Void) async throws -> String {
-        let text = KurdishText.transcript(try await streamingDecoder().run(blocks) { partial in
+    /// `onChunk` gets the text after every decoded chunk, also when no word changed, and the chunk's length in samples.
+    func live(_ blocks: AsyncStream<[Int16]>, onChunk: (@MainActor (String, Int) -> Void)? = nil,
+              onText: @escaping @MainActor (String) -> Void) async throws -> String {
+        let decoder = try streamingDecoder()
+        let text = KurdishText.transcript(try await decoder.run(blocks) { partial in
+            await onChunk?(KurdishText.transcript(partial.text), decoder.model.chunkSamples)
             if partial.changed { await onText(KurdishText.transcript(partial.text)) }
         })
         guard !text.isEmpty else { throw HawramiTranscriber.Failure.emptyTranscript }
@@ -2558,6 +3152,7 @@ private actor LocalRecognizer {
                   let confidence = decoder.confidence else { continue }
             heard[variety] = .init(text: text, confidence: confidence)
         }
+        guard !Task.isCancelled else { return nil }  // the last model may have been cut off
         return detector.pick(heard).kurdish
     }
 
@@ -2613,22 +3208,26 @@ private actor LocalRecognizer {
 
     private func decodeRaw(_ buffer: AVAudioPCMBuffer, model: SpeechModel, url: URL, isDraft: Bool) throws -> String {
         try Task.checkCancellation()
-        if whisper?.url != url { whisper = nil }
+        if let whisper, whisper.url != url, whisper.url != Self.nextRecording { self.whisper = nil }
         switch model {
         case .soraniLive:
             return try streamingDecoder().transcribe(buffer)
         case .hawrami, .kurmanji, .southern:
             return try whisperDecoder(model, url: url).transcribe(buffer, isDraft: isDraft)
         case .automatic, .omniASR:
+            let latin = LanguageSettings().current.keepsLatin(model: model.name)
 #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--transcribe-kurmanji") {  // Kurmanji clips, whatever the phone's dialect
+                return try OmniASRTranscriber.transcribe(buffer, latin: true)
+            }
             if ProcessInfo.processInfo.arguments.contains("--check-missing-model") {
                 let empty = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
                 try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: false)
                 defer { try? FileManager.default.removeItem(at: empty) }
-                return try OmniASRTranscriber.transcribe(buffer, folder: empty)
+                return try OmniASRTranscriber.transcribe(buffer, folder: empty, latin: latin)
             }
 #endif
-            return try OmniASRTranscriber.transcribe(buffer)
+            return try OmniASRTranscriber.transcribe(buffer, latin: latin)
         }
     }
 }

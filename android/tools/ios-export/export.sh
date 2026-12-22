@@ -9,5 +9,5 @@ perl -0pe 's/(#else\s+return )nil(\s+#endif\s+\}\s+\}\s+extension QuickAnswer\.A
 swiftc -O "$app"/{VoiceCommand,VoiceCommandCatalog,CommandMatcher,Routing,SpokenTime,WakeWord,VoiceCommands,Calling,Reminders,KurdishText,LanguageSettings,Theme,DesignA}.swift \
   "$out/Assistant.swift" "$root/.scratch/reminders/MacTheme.swift" "$words/matcher/corrupt.swift" "$here"/{extra,main}.swift -o "$out/export" 2> >(grep error >&2)
 hashes=()
-for f in VoiceCommandCatalog CommandMatcher SpokenTime Routing VoiceCommands; do hashes+=("$f.swift=$(shasum -a 256 "$app/$f.swift" | cut -d' ' -f1)"); done
+for f in VoiceCommandCatalog CommandMatcher SpokenTime Routing VoiceCommands Calling Reminders WakeWord; do hashes+=("$f.swift=$(shasum -a 256 "$app/$f.swift" | cut -d' ' -f1)"); done
 TZ=Asia/Baghdad "$out/export" "$words/words-to-check.md" "$words/matcher/confusions.tsv" "$core/main/resources/commands.json" "$core/test/resources/ios-results.json" $hashes

@@ -21,8 +21,6 @@ import androidx.compose.ui.unit.sp
 object Ekv {
     /** Filled buttons, photo circles and the orb: one fill in both modes, so white on it stays AA (7.6:1). */
     val BrandFill = Color(0xFF0F5E59)
-    /** The orb's gold mic and glow: the app's one accent. Nowhere else. */
-    val OrbGold = Color(0xFFE3B661)
     val CallGreen = Color(0xFF1E7B3A)
     val HelpFill = Color(0xFFC4281C)
 }
@@ -46,7 +44,7 @@ private val Dark = darkColorScheme(
 )
 
 /**
- * The iOS text styles (largeTitle 34 … footnote 13), scaled by the phone's font size. Arabic-script Kurdish
+ * The iOS text styles, but never under 20 sp (owner, for older people), scaled by the phone's font size. Arabic-script Kurdish
  * (ە ێ ۆ ڵ ڕ) gets 0.35× extra line spacing so marks never touch or clip; Latin Kurmanji 0.18×, as on iOS.
  */
 private fun kurdishType(arabic: Boolean): Typography {
@@ -57,11 +55,11 @@ private fun kurdishType(arabic: Boolean): Typography {
         headlineLarge = style(28, FontWeight.SemiBold),     // title
         headlineMedium = style(22),                         // title2
         titleLarge = style(20),                             // title3
-        titleMedium = style(17, FontWeight.SemiBold),       // headline
-        bodyLarge = style(17),                              // body
-        bodyMedium = style(15),                             // subheadline
-        bodySmall = style(13),                              // footnote
-        labelLarge = style(17, FontWeight.SemiBold),        // buttons
+        titleMedium = style(20, FontWeight.SemiBold),       // headline
+        bodyLarge = style(20),                              // body
+        bodyMedium = style(20),                             // subheadline
+        bodySmall = style(20),                              // footnote
+        labelLarge = style(20, FontWeight.SemiBold),        // buttons
     )
 }
 

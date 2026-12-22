@@ -1,5 +1,12 @@
 # Simple UI for older users · 2026-12-14
 
+> **Since 22 December 2026** (this page is a dated log; these replace what it says below):
+> - Help is a button in the bottom bar, always there, also with no emergency contact. The red tile in the family grid is gone.
+> - **Home** (on a result) or **What can I say?** (on the home screen) sits opposite Help. Home replaces Clear.
+> - Live Sorani is the default model. The app stops after 3 seconds of quiet.
+> - The reminder screens are in Kurdish.
+> - None of this has run on a physical iPhone yet.
+
 Branch `claude/simple-ui-daeb16`. View layer only: `EveryKurdishVoiceApp.swift` views, a new `Localizable.xcstrings`, and two lines in `App.xcconfig` (string extraction on). Recognition, `Microphone.swift`, `Reminders.swift` and calling/answer code are untouched.
 
 ## What changed
@@ -75,7 +82,7 @@ Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui
 - History cleared on the phone (before and after tests; verified `[]`).
 - Screenshots: `iphone-main.jpg`, `iphone-family-setup.jpg`, `iphone-settings.jpg`. Grid shows "show family photos" until Contacts is allowed and a role is linked.
 
-## 2026-12-14 — review fixes on `integration` (review: /Users/barzy/code/vi/.scratch/reviews/2026-12-14-integration.md)
+## 2026-12-14 — review fixes on `integration` (review: .scratch/reviews/2026-12-14-integration.md)
 
 - Item 3: new `Routing.callingFirst`: reminders and fixed answers (prayer time) skip calling unless a call is waiting or the sentence names a role, a number or help. Check: `.scratch/simple-ui/routing/main.swift` (12/12, red first).
 - Item 6: `Calling.dial` now only records `outgoing`; `DictationSession.speakThenDial()` speaks the reply, then `placeCall()` dials. Tapped «بەڵێ» uses it too.
@@ -88,7 +95,7 @@ Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui
 ## 2026-12-14 — second merge of review fixes + re-review
 
 - Merged calling db74804, spoken-replies 15b213e (+1e4da15), answers 1f082b6, reminders c6a7548, ui-polish 8c20d9b. Kept `placeCall()` (speak, then dial) on top of calling's `opener`.
-- Re-review: /Users/barzy/code/vi/.scratch/reviews/2026-12-14-integration-2.md. New bugs fixed test-first (routing check 15/15).
+- Re-review: .scratch/reviews/2026-12-14-integration-2.md. New bugs fixed test-first (routing check 15/15).
 - Mac: calling 144, reminders 127, answers 98, routing 15, wake, history 13, TTS text, family picker: all pass. Generic iOS build OK. Not installed: phone away.
 
 ## 2026-12-14 — owner answers and code items (Mac only, phone away)
@@ -118,7 +125,7 @@ Local branch `integration` = `main` (live Sorani, 3 s pause) + `claude/simple-ui
 
 ## 2026-12-14 — installed for the owner
 
-- Build 190279c (`main` plus the test-path commit), signed Debug, installed on the iPhone 17 Pro Max (00008150-000C0D9E3621401C) with `phone-test`. No automated runs: the owner tests by voice.
+- Build 190279c (`main` plus the test-path commit), signed Debug, installed on the iPhone 17 Pro Max with `phone-test`. No automated runs: the owner tests by voice.
 - On the phone: Sorani and Kurmanji voices (`Documents/tts`), the live Sorani model (`Documents/streaming`), OmniASR, Kurmanji and Southern Whisper. History is empty (`[]`). App open on the main screen.
 
 ## 2026-12-14 — Action Button not found (owner step 6), `diagnosing-bugs`

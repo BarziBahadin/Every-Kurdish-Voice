@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Deterministic first-word diagnosis for the live Sorani streaming model (Mac, no pacing).
 
 For each clip, feeds audio in 10 ms blocks exactly like mac_bench.py and records, in AUDIO time

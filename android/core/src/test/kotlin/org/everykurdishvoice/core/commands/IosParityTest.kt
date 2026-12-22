@@ -3,29 +3,37 @@ package org.everykurdishvoice.core.commands
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.everykurdishvoice.core.answers.QuickAnswer
+import org.everykurdishvoice.core.calling.CallMatcher
+import org.everykurdishvoice.core.reminders.ReminderParser
 import org.everykurdishvoice.core.reminders.SpokenTime
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import java.security.MessageDigest
+import java.time.Instant
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** ~1,600 Kurdish sentences (titles, words-to-check.md, real, misheard, negated, ordinary) must do the same here as on iOS. */
+/** ~1,600 Kurdish sentences (titles, words-to-check.md, real, misheard, negated, ordinary) must do the same here as on iOS. The commands themselves: [IosCommandParityTest]. */
 class IosParityTest {
+    @Serializable private data class Request(
+        val title: String, val date: Double? = null, val frequency: String, val end: Double? = null, val others: List<Double>, val known: Double? = null,
+    )
     @Serializable private data class Match(val name: String, val rest: String, val score: Double)
     @Serializable private data class Result(
         val text: String, val kind: String, val matches: List<Match>, val first: Boolean, val beside: Boolean,
         val repaired: String, val numbers: List<String>, val seconds: Double? = null,
+        val help: Boolean, val asksForHelp: Boolean, val clearHelp: Boolean, val only112: Boolean, val answer: Boolean? = null, val roomAnswer: Boolean? = null,
+        val callingFirst: Boolean, val commandsAsked: Boolean, val reminder: Request? = null,
     )
     @Serializable private data class Export(val sources: Map<String, String>, val results: List<Result>)
 
     private val ios = Json.decodeFromString(Export.serializer(), checkNotNull(javaClass.getResourceAsStream("/ios-results.json")).bufferedReader().readText())
     private val answers = QuickAnswer(battery = { 50 })
     private val now = ZonedDateTime.now()
-    private val matcher = CommandMatcher(CommandCatalog.all)
 
     private fun same(what: String, differs: (Result) -> String?) {
         val wrong = ios.results.mapNotNull { r -> differs(r)?.let { "«${r.text}»: $it" } }
@@ -33,22 +41,24 @@ class IosParityTest {
         assertTrue(wrong.isEmpty(), "$what differs from iOS for ${wrong.size} of ${ios.results.size}:\n" + wrong.take(15).joinToString("\n"))
     }
 
-    @Test fun `every sentence finds the same commands with the same free words and score`() = same("match") { r ->
-        val (kind, found) = when (val result = matcher.match(r.text)) {
-            is CommandResult.Run -> "run" to listOf(result.match)
-            is CommandResult.Choose -> "choose" to result.matches
-            CommandResult.None -> "none" to emptyList()
-        }
-        val here = found.map { Match(it.spec.id?.key ?: it.spec.canonical!!, it.rest, it.score) }
-        val equal = kind == r.kind && here.size == r.matches.size && here.zip(r.matches).all { (a, b) -> a.name == b.name && a.rest == b.rest && abs(a.score - b.score) < 1e-9 }
-        if (equal) null else "$kind $here, iOS ${r.kind} ${r.matches}"
+    @Test fun `help, yes, no and 112 are heard the same`() = same("calling") { r ->
+        val here = listOf(CallMatcher.isHelp(r.text), CallMatcher.asksForHelp(r.text), CallMatcher.isClearHelp(r.text), CallMatcher.isOnly112(r.text), CallMatcher.answer(r.text), CallMatcher.roomAnswer(r.text))
+        val there = listOf(r.help, r.asksForHelp, r.clearHelp, r.only112, r.answer, r.roomAnswer)
+        if (here == there) null else "help, asks, clear, 112, yes: $here, iOS $there"
     }
 
-    @Test fun `every sentence goes to the same code`() = same("routing") { r ->
-        val found = matcher.match(r.text)
-        fun first(beside: Boolean) = commandsFirst(r.text, found, waiting = false, otherQuestion = beside, now = now) { answers.peek(it, now) != null }
-        val here = first(false) to first(true)
-        if (here == r.first to r.beside) null else "$here, iOS ${r.first to r.beside}"
+    @Test fun `help and calls reach calling the same`() = same("calling first") { r ->
+        val here = callingFirst(r.text, callWaiting = false, now = now) { answers.peek(it, now) != null }
+        if (here == r.callingFirst) null else "calling: $here, iOS ${r.callingFirst}"
+    }
+
+    @Test fun `reminders get the same date, repeat, title and other times`() = same("reminder") { r ->
+        val monday = ZonedDateTime.of(2026, 12, 14, 10, 0, 0, 0, ZoneId.of("Asia/Baghdad"))
+        fun seconds(at: Instant?) = at?.epochSecond?.toDouble()
+        val here = ReminderParser.parse(SpokenTime.repair(r.text), monday)?.let {
+            Request(it.title, seconds(it.date), it.frequency.name.lowercase(), seconds(it.end), it.others.map { o -> o.epochSecond.toDouble() }, seconds(it.known))
+        }
+        if (here == r.reminder) null else "$here, iOS ${r.reminder}"
     }
 
     @Test fun `reminder and timer sentences are repaired the same`() = same("repair") { r ->

@@ -1,9 +1,10 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Hawrami decoding variants on the 100 frozen challenge clips (Mac, one job at a time).
 Usage: <venv python> -I decode.py <work dir holding hawrami.tsv> <config,config> [prompt]"""
 import csv,io,json,subprocess,sys
 from pathlib import Path
 import pyarrow.parquet as pq, soundfile as sf
-ROOT=Path('/Users/barzy/code/vi'); S=Path(sys.argv[1]); W=S/'wavs'; W.mkdir(exist_ok=True)
+ROOT=Path(__file__).resolve().parents[4]; S=Path(sys.argv[1]); W=S/'wavs'; W.mkdir(exist_ok=True)
 CLI=ROOT/'.scratch/offline-whisper/local/build/bin/whisper-cli'; MODEL=ROOT/'ios/EveryKurdishVoice/LocalAssets/hawrami-base.bin'
 rows=list(csv.DictReader(open(S/'hawrami.tsv',encoding='utf-8'),delimiter='\t',quoting=csv.QUOTE_NONE))
 audio=pq.read_table(ROOT/'.scratch/test-audio'/rows[0]['source'],columns=['audio']).column('audio').to_pylist()

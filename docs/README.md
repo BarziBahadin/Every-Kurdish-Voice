@@ -13,6 +13,7 @@ Start here. Pages are grouped by who needs them.
 | Score a model or train one | [engine/](../engine/README.md) |
 | Compare recordings in a browser on the Mac | [web/](../web/README.md) |
 | Test a change, or fix a problem | [Testing and troubleshooting](testing.md) |
+| See what the audit found, what is fixed and what is open | [Audit and fix plan, 22 Dec 2026](audit-2026-12-22.md) |
 | See what is planned | [Roadmap](roadmap.md), the single current plan, and [task list](wbs.md) |
 
 ## Competition entry
@@ -28,6 +29,6 @@ Start here. Pages are grouped by who needs them.
 
 ## History
 
-These pages record earlier plans. They're kept for reference and may be out of date. Where they differ from the [roadmap](roadmap.md), the roadmap wins.
+Earlier plans are in [`archive/`](archive/). They may be out of date; the [roadmap](roadmap.md) wins.
 
-[Implementation plan](implementation-plan.md) · [Project recap](project-recap.md) · [Release status](release-status.md) · [Startup checklist](startup-checklist.md) · [Week 1](week-one-plan.md) · [Week 2](week-two-review.md) · [Daily prompts](daily-prompt-plan.md) · [Ovanya gap checklist](ovanya-gap-checklist.md) · [Challenge gaps](challenge-gaps.md) · [Core model](core-model.md) · [Streaming research](streaming-research.md) · [Android plan](android-plan.md) · [Repository layout](repo-layout.md)
+[First roadmap](archive/roadmap-2026-12-14.md) · [Implementation plan](archive/implementation-plan.md) · [Project recap](archive/project-recap.md) · [Release status](archive/release-status.md) · [Startup checklist](archive/startup-checklist.md) · [Week 1](archive/week-one-plan.md) · [Week 2](archive/week-two-review.md) · [Daily prompts](archive/daily-prompt-plan.md) · [Ovanya gap checklist](archive/ovanya-gap-checklist.md) · [Challenge gaps](archive/challenge-gaps.md) · [Core model](archive/core-model.md) · [Streaming research](archive/streaming-research.md) · [Repository layout](archive/repo-layout.md) · [Android plan](android-plan.md)

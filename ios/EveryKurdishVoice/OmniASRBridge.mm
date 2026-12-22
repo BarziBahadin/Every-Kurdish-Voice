@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <numeric>
 #include <stdexcept>
 #include <vector>
@@ -21,12 +22,17 @@ Ort::SessionOptions sessionOptions() {
     return options;
 }
 
+// LocalRecognizer serializes every use, so the graph is never freed during a decode.
+std::unique_ptr<Ort::Session> loadedSession;
+
 Ort::Session &modelSession(NSURL *folder) {
-    // LocalRecognizer serializes requests. Reuse the loaded graph for subsequent recordings.
-    static Ort::Env environment(ORT_LOGGING_LEVEL_WARNING, "EveryKurdishVoice");
+    // Reuse the loaded graph for subsequent recordings.
+    static Ort::Env &environment = *new Ort::Env(ORT_LOGGING_LEVEL_WARNING, "EveryKurdishVoice");  // outlives the session at exit
     NSURL *graph = [folder URLByAppendingPathComponent:@"model.onnx"];
-    static Ort::Session session(environment, graph.fileSystemRepresentation, sessionOptions());
-    return session;
+    if (!loadedSession) {
+        loadedSession = std::make_unique<Ort::Session>(environment, graph.fileSystemRepresentation, sessionOptions());
+    }
+    return *loadedSession;
 }
 
 // `allowed` has one byte per token: OmniASR is multilingual, so without it Kurdish speech it is unsure of
@@ -56,6 +62,10 @@ NSArray<NSNumber *> *decode(const Ort::Value &logits, const uint8_t *allowed) {
 }  // namespace
 
 @implementation OmniASRBridge
++ (void)unload {
+    loadedSession.reset();
+}
+
 + (BOOL)prepareModelFolder:(NSURL *)folder error:(NSError **)error {
     try {
         modelSession(folder);

@@ -10,7 +10,7 @@ import UIKit
 
 extension VoiceCommands {
     /// The real phone. `contacts` is `Calling.contacts`, so there is one Contacts reader.
-    convenience init(match: @escaping (String) -> CommandResult, contacts: @escaping @MainActor () async -> [Person]?) {
+    convenience init(match: @escaping @Sendable (String) -> CommandResult, contacts: @escaping @MainActor () async -> [Person]?) {
         self.init(match: match, opener: { await UIApplication.shared.open($0) }, device: .live(contacts: contacts))
     }
 }
@@ -38,6 +38,10 @@ extension VoiceCommands.Device {
                      if PhoneAlarm.isRinging(id) { try AlarmManager.shared.stop(id: id) } else { try AlarmManager.shared.cancel(id: id) }
                  } catch { print("Alarm not cancelled: \(error)") }
              },
+             cancelAllAlarms: {
+                 guard #available(iOS 26.1, *) else { return true }
+                 return PhoneAlarm.cancelAll()
+             },
              isRinging: { id in
                  if #available(iOS 26.1, *) { PhoneAlarm.isRinging(id) } else { false }
              },
@@ -56,7 +60,8 @@ extension VoiceCommands.Device {
              freeSpace: {
                  (try? URL.homeDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
                      .volumeAvailableCapacityForImportantUsage
-             })
+             },
+             volume: { Int((AVAudioSession.sharedInstance().outputVolume * 100).rounded()) })
     }
 }
 
@@ -67,6 +72,19 @@ private enum PhoneAlarm {
 
     static func isRinging(_ id: UUID) -> Bool {
         (try? AlarmManager.shared.alarms)?.contains { $0.id == id && $0.state == .alerting } ?? false
+    }
+
+    static func cancelAll() -> Bool {
+        guard AlarmManager.shared.authorizationState == .authorized else { return true }  // never allowed: none set
+        do {
+            for alarm in try AlarmManager.shared.alarms {
+                if alarm.state == .alerting { try AlarmManager.shared.stop(id: alarm.id) } else { try AlarmManager.shared.cancel(id: alarm.id) }
+            }
+            return true
+        } catch {
+            print("Alarms not cancelled: \(error)")
+            return false
+        }
     }
 
     static func schedule(_ id: UUID, at date: Date, title: String) async -> VoiceCommands.Scheduled {
@@ -153,26 +171,26 @@ struct CommandCamera: View {
         ZStack {
             Color.black.ignoresSafeArea()
             CameraPreview(session: camera.session).ignoresSafeArea()
-                .accessibilityLabel("وێنەی کامێرا")
+                .accessibilityLabel(Text("Camera picture"))
             VStack(spacing: 24) {
                 HStack {
                     Spacer()
-                    Button { dismiss() } label: { Label("داخستن", systemImage: "xmark").font(.title2.bold()).padding(16) }
+                    Button { dismiss() } label: { Label("Close", systemImage: "xmark").font(.title2.bold()).padding(16) }
                         .background(.black.opacity(0.6), in: .capsule)
                 }
                 Spacer()
                 if !camera.note.isEmpty {
-                    Text(camera.note).font(.title2.bold()).multilineTextAlignment(.center)
+                    Text(LocalizedStringKey(camera.note)).font(.title2.bold()).multilineTextAlignment(.center)
                         .padding(16).background(.black.opacity(0.6), in: .rect(cornerRadius: 16))
                 }
                 if use == .magnify {
-                    Slider(value: $zoom, in: 1...8) { Text("گەورەکردن") }
+                    Slider(value: $zoom, in: 1...8) { Text("Magnify") }
                         minimumValueLabel: { Image(systemName: "minus.magnifyingglass").font(.largeTitle) }
                         maximumValueLabel: { Image(systemName: "plus.magnifyingglass").font(.largeTitle) }
                         .onChange(of: zoom) { _, value in camera.zoom(value) }
                         .padding(16).background(.black.opacity(0.6), in: .capsule)
                     Button { camera.toggleLight() } label: {
-                        Label("چرا", systemImage: "flashlight.on.fill").font(.title.bold()).padding(20)
+                        Label("Lamp", systemImage: "flashlight.on.fill").font(.title.bold()).padding(20)
                     }
                     .background(.black.opacity(0.6), in: .capsule)
                 } else {
@@ -180,14 +198,13 @@ struct CommandCamera: View {
                         Circle().fill(.white).frame(width: 88, height: 88)
                             .overlay(Circle().stroke(.white, lineWidth: 4).padding(-8))
                     }
-                    .accessibilityLabel("وێنە بگرە")
+                    .accessibilityLabel(Text("Take a photo"))
                     .padding(.bottom, 24)
                 }
             }
             .foregroundStyle(.white)
             .padding()
         }
-        .environment(\.layoutDirection, .rightToLeft)
         .task { await camera.start(use, zoom: zoom) }
         .onDisappear { camera.stop() }
     }
@@ -213,6 +230,7 @@ private struct CameraPreview: UIViewRepresentable {
 
 @MainActor
 private final class CameraSession: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate {
+    /// A key of the string catalog, or a Kurdish sentence.
     @Published var note = ""
     let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
@@ -224,7 +242,7 @@ private final class CameraSession: NSObject, ObservableObject, AVCapturePhotoCap
     func start(_ use: VoiceCommands.CameraUse, zoom: Double) async {
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: use == .selfie ? .front : .back),
               let input = try? AVCaptureDeviceInput(device: device), session.canAddInput(input), session.canAddOutput(output) else {
-            note = "کامێرا کار ناکات."
+            note = "The camera isn’t working."
             return
         }
         self.device = device
@@ -250,7 +268,7 @@ private final class CameraSession: NSObject, ObservableObject, AVCapturePhotoCap
 
     func toggleLight() {
         guard let device else { return }
-        note = QuickAnswer.Action.setTorch(on: device.torchMode != .on, camera: device, kurmanji: false) ?? ""
+        note = QuickAnswer.Action.setTorch(on: device.torchMode != .on, camera: device, kurmanji: KurdishText.interfaceIsKurmanji) ?? ""
     }
 
     func takePhoto() {
@@ -267,16 +285,16 @@ private final class CameraSession: NSObject, ObservableObject, AVCapturePhotoCap
 
     /// Into the phone's Photos, where the family will look for it. Add-only permission, asked at the first photo.
     private func save(_ data: Data?) async {
-        guard let data else { note = "وێنەکە نەگیرا. دووبارە هەوڵ بدەوە."; return }
+        guard let data else { note = "No photo was taken. Try again."; return }
         guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
-            note = "بۆ هەڵگرتنی وێنە، ڕێگە بدە بە وێنەکان لە ڕێکخستنەکان."
+            note = "To save photos, allow Photos in Settings."
             return
         }
         do {
             try await Self.add(data)
-            note = "وێنەکە هەڵگیرا."
+            note = "The photo is saved."
         } catch {
-            note = "وێنەکە هەڵنەگیرا."
+            note = "The photo wasn’t saved."
             print("Photo not saved: \(error)")
         }
     }
@@ -305,31 +323,6 @@ struct ShareScreen: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-/// «وێنەی خێزانەکەم پیشان بدە»: big faces with names.
-struct FamilyPhotosScreen: View {
-    let people: [(id: String, name: String, photo: Image?)]
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 28) {
-                    if people.isEmpty {
-                        Text.said("هێشتا کەسێک لە خێزان دیاری نەکراوە.", .title3, .semibold)
-                    }
-                    ForEach(people, id: \.id) { person in
-                        CalmPhoto(name: person.name, photo: person.photo, size: 240)
-                        Text.said(person.name, .title, .bold)
-                    }
-                }
-                .frame(maxWidth: .infinity).padding()
-            }
-            .background(Color.calmBackground)
-            .toolbar { Button { dismiss() } label: { Text(verbatim: "داخستن") } }
-        }
-    }
-}
-
 /// «ژمارەکان پیشان بدە»: a phone keypad with very large digits. The iPhone asks once more before it calls.
 struct DialPadScreen: View {
     @State private var number = ""
@@ -337,38 +330,65 @@ struct DialPadScreen: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             HStack {
-                Button { if !number.isEmpty { number.removeLast() } } label: { Image(systemName: "delete.left").font(.largeTitle) }
-                    .accessibilityLabel(Text(verbatim: "سڕینەوە"))
-                Text(verbatim: number.isEmpty ? " " : number).font(.system(size: 40, weight: .bold)).minimumScaleFactor(0.5).lineLimit(1)
-                    .frame(maxWidth: .infinity)
-                Button { dismiss() } label: { Image(systemName: "xmark").font(.largeTitle) }
-                    .accessibilityLabel(Text(verbatim: "داخستن"))
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(spacing: 14), count: 3), spacing: 14) {
-                ForEach(["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"], id: \.self) { key in
-                    Button { number += key } label: {
-                        Text(verbatim: key).font(.system(size: 48, weight: .bold)).frame(maxWidth: .infinity, minHeight: 88)
+                Spacer()
+                Button { dismiss() } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "xmark").font(.system(size: 24, weight: .bold)).accessibilityHidden(true)
+                        Text("Close").big(22).lineLimit(1)
                     }
-                    .buttonStyle(.bordered)
+                    .frame(minWidth: 60, minHeight: 60)
+                    .foregroundStyle(Color.brand)
+                    .contentShape(Rectangle())
                 }
             }
+            VStack(spacing: 12) {
+                HStack {
+                    Text(verbatim: number.isEmpty ? " " : number).font(.system(size: 44, weight: .bold)).minimumScaleFactor(0.5).lineLimit(1)
+                        .frame(maxWidth: .infinity)
+                    Button { if !number.isEmpty { number.removeLast() } } label: {
+                        Image(systemName: "delete.left").font(.system(size: 32, weight: .semibold)).foregroundStyle(Color.brand)
+                            .frame(width: 64, height: 64).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(Text("Delete a digit"))
+                }
+                .padding(.leading, 12)
+                .card(24)
+                LazyVGrid(columns: Array(repeating: GridItem(spacing: 12), count: 3), spacing: 12) {
+                    ForEach(["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"], id: \.self) { key in
+                        Button { number += key } label: {
+                            Text(verbatim: key).font(.system(size: 48, weight: .bold)).frame(maxWidth: .infinity, minHeight: 88)
+                                .background(Color.calmCard, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        }
+                    }
+                }
+            }
+            .environment(\.layoutDirection, .leftToRight)  // digits read left to right
             Button {
                 var link = URLComponents()
                 link.scheme = "tel"
                 link.path = number
                 if let url = link.url { openURL(url) }
             } label: {
-                Image(systemName: "phone.fill").font(.system(size: 40)).frame(maxWidth: .infinity, minHeight: 72)
+                HStack(spacing: 14) {
+                    Image(systemName: "phone.fill").font(.system(size: 36)).accessibilityHidden(true)
+                    Text("Call").big(30, .bold).lineLimit(1).minimumScaleFactor(0.5)
+                }
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 84)
+                .foregroundStyle(.white)
+                .background(Color.callGreen, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.callGreen)
             .disabled(number.isEmpty)
-            .accessibilityLabel(Text(verbatim: "پەیوەندی بکە"))
+            .opacity(number.isEmpty ? 0.4 : 1)
+            Spacer(minLength: 0)
         }
-        .padding()
-        .environment(\.layoutDirection, .leftToRight)  // digits read left to right
+        .buttonStyle(.plain)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+        .foregroundStyle(Color.ink)
+        .background(Color.calmBackground.ignoresSafeArea())
     }
 }
 

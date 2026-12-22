@@ -1,0 +1,1369 @@
+# Ways an older person might ask for each command. Written for the benchmark on 22 December 2026, before its
+# first run, without copying the catalogue's wording. NOT CHECKED by a native speaker.
+# [command id from VoiceCommandID], then: dialect, a space, the sentence.
+# ckb Sorani · kmr Kurmanji · bad Badini, Arabic letters · bad-latn Badini as the Kurmanji model writes it, in Latin
+# letters · sdh Southern · hac Hawrami. Don't change a sentence because it fails, and don't put it in the catalogue.
+
+[openWhatsApp]
+ckb کوڕم واتساپم بۆ بکەوە
+ckb دەمەوێت بچمە ناو واتساپ
+ckb واتساپەکەم نیشان بدە با بزانم کێ نامەی ناردووە
+ckb تکایە واتساپ ئیش پێ بکە
+kmr Ka WhatsAppê ji min re veke
+kmr Ez dixwazim têkevim WhatsAppê
+kmr WhatsAppa min bide pêş min
+bad کا واتساپێ بۆ من ڤەکە
+bad من دڤێت بچمە د واتساپێ دا
+bad-latn Ka WhatsAppê bo min veke
+bad-latn Min divêt biçme di WhatsAppê da
+sdh واتساپەگەم ئڕام باز بکە
+hac واتساپەکەیم پەی کەرەوە
+
+[openCamera]
+ckb کامێراکەم بۆ بخە کار
+ckb دەمەوێت وێنەیەک بگرم کامێراکە بکەوە
+ckb کوا کامێراکە با وێنەی ئەم گوڵە بگرم
+ckb بێ زەحمەت کامێرای مۆبایلەکە بکەرەوە
+kmr Kamerayê ji min re veke ez ê wêneyekî bigirim
+kmr Ka kamera li ku ye, veke
+kmr Ez dixwazim wêneyekî bikişînim
+bad کامێرایێ بۆ من ڤەکە دێ وێنەکێ گرم
+bad من دڤێت وێنەیەکێ بگرم
+bad-latn Kamerayê bo min veke dê wêneyekî girim
+bad-latn Min divêt wêneyekî bigirim
+sdh کامێراگە ئڕام باز بکە
+hac کامێراکەی پەیم کەرەوە
+
+[goHome]
+ckb ڕێگای ماڵی خۆمانم پێ بڵێ
+ckb ون بووم دەمەوێت بگەڕێمەوە ماڵ
+ckb چۆن بچمەوە ماڵەکەی خۆم
+ckb بمبەرەوە بۆ ماڵی خۆمان
+kmr Ez winda bûm, min bigihîne mala min
+kmr Riya mala me nîşanî min bide
+kmr Ez dixwazim vegerim malê
+bad من بەڤە بۆ مالا مە
+bad ڕێکا مالێ نیشا من بدە ئەز بەرزە بوویمە
+bad-latn Min beve bo mala me
+bad-latn Rêka malê nîşa min bide ez berze bûyme
+sdh ڕێ ماڵەگەم نیشانم بە
+sdh بوەرەم ئڕا ماڵ
+hac ڕاو یانەیم نیشان دە
+hac بەرەم پەی یانەی
+
+[setTimer]
+ckb دوای پێنج خولەک ئاگادارم بکەوە چاکە لەسەر ئاگرە
+ckb تایمەرێکی پازدە خولەکیم بۆ دانێ
+ckb بیست دەقیقەم بۆ حساب بکە با برنجەکە نەسووتێت
+ckb تایمەر بخە سەر نیو سەعات
+kmr Ji min re pênc deqeyan taymerekê çêke
+kmr Piştî deh deqeyan zengil lê bixe, xwarin li ser agir e
+kmr Taymerê bike bîst deqe
+bad تایمەرەکێ بۆ پێنج دەقیقەیان بۆ من چێکە
+bad پشتی دەه دەقیقەیان من ئاگەهدار بکە
+bad-latn Taymerekê bo pênc deqîqeyan bo min çêke
+bad-latn Piştî deh deqîqeyan min agehdar bike
+sdh تایمەر بنە ئڕا دە دەیقە
+hac تایمەری بنیەرە پەی پەنج دەقێ
+
+[sendFine]
+ckb نامەیەک بۆ کچەکەم بنووسە بڵێ خراپ نیم و خەمی منی نەبێت
+ckb بە کوڕەکەم ڕابگەیەنە کە حاڵم باشە
+ckb بڵێ بە منداڵەکان دایکتان باشە
+ckb بۆ خوشکم بنێرە کە ساغ و سەلامەتم
+kmr Ji keça min re binivîse ku ez baş im
+kmr Ji zarokan re bêje bila xema min nexwin, ez rind im
+kmr Ji birayê min re peyamekê bişîne ez qenc im
+bad بێژە کچا من بلا خەما من نەخۆت ئەز یێ باشم
+bad بۆ برایێ من بنڤیسە ئەز یێ ساخم
+bad-latn Bêje kiça min bila xema min nexot ez yê başim
+bad-latn Bo birayê min binivîse ez yê saxim
+sdh وە کوڕەگەم بۊش حاڵم خاسە
+hac واچە بە کوڕەکەیم حاڵم خاسا
+
+[sendCallMe]
+ckb بە کوڕەکەم بڵێ تەلەفۆنێکم بۆ بکات
+ckb نامە بۆ کچەکەم بنێرە با زەنگم بۆ لێ بدات
+ckb بڵێ بە براکەم کە کاتی هەبوو قسەم لەگەڵ بکات بە تەلەفۆن
+ckb بنووسە بۆ ئەحمەد پەیوەندیم پێوە بکە
+kmr Ji kurê min re bêje bila li min vegere bi telefonê
+kmr Peyamê bişîne keça min bila gazî min bike
+kmr Ji Ehmed re binivîse telefonekê ji min re veke
+bad بێژە کوڕێ من بلا تەلەفۆنەکێ بۆ من بکەت
+bad نامەکێ بۆ کچا من فرێکە بلا پەیوەندیێ ب من بکەت
+bad-latn Bêje kurê min bila telefonekê bo min biket
+bad-latn Nameyekê bo kiça min firêke bila peywendiyê bi min biket
+sdh وە کوڕەگەم بۊش زەنگ بەێدە پێم
+hac واچە بە کوڕەکەیم با زەنگم پەی دۆ
+
+[sendOnMyWay]
+ckb بە کچەکەم بڵێ من کەوتوومەتە ڕێ
+ckb بنووسە ئێستا لە ڕێگادام دەگەمە لاتان
+ckb پێیان بڵێ دەرچووم و خەریکە دێم
+ckb بۆ کوڕەکەم بنێرە وا بەرەو لای ئێوە دێم
+kmr Ji keça min re bêje ez bi rê ketime
+kmr Binivîse ez ji malê derketim û têm
+kmr Ji wan re bêje ez niha di rê de me
+bad بێژە کچا من ئەز یا ب ڕێڤە
+bad بێژە وان ئەز ژ مال دەرکەفتم و دهێم
+bad-latn Bêje kiça min ez ya bi rêve
+bad-latn Bêje wan ez ji mal derkeftim û dihêm
+sdh بۊش ها لە ڕێم و تیەم
+hac واچە ڕاوەنا و مەو
+
+[sendWhereAreYou]
+ckb لە کوڕەکەم بپرسە ئێستا لە کوێیە
+ckb بنووسە بۆ کچەکەم ئەوە لە کوێ مایتەوە
+ckb پرسیار لە براکەم بکە بزانە لە چ شوێنێکە
+ckb بڵێ ڕۆڵە ئێستا تۆ لە کوێیت
+kmr Ji kurê min bipirse ka ew li ku ye
+kmr Ji keça min re binivîse tu li ku mayî
+kmr Bipirse birayê min niha li kîjan derê ye
+bad پسیارێ ژ کوڕێ من بکە کا یێ ل کیڤەیە
+bad بۆ کچا من بنڤیسە تو ل کیڤە مای
+bad-latn Pisyarê ji kurê min bike ka yê li kîve ye
+bad-latn Bo kiça min binivîse tu li kîve may
+sdh لە کوڕەگەم بپرس ها لە کوو
+hac جە کوڕەکەیم پەرسە جە کۆنی
+
+[sendNeedYou]
+ckb بە کوڕەکەم بڵێ ئیشێکم پێیەتی با بێت
+ckb بنووسە بۆ کچەکەم پێویستم پێیەتی
+ckb پێی بڵێ یارمەتی تۆم دەوێت
+ckb بۆ براکەم بنێرە کارێکی گرنگم پێتە
+kmr Ji kurê min re bêje karê min pê heye
+kmr Ji keça min re binivîse hewcedariya min bi wê heye
+kmr Bêje birayê min tu ji min re lazim î
+bad بێژە کوڕێ من شولەکا من یا پێ هەی
+bad بۆ برایێ من بنڤیسە من پێتڤی ب تە هەیە
+bad-latn Bêje kurê min şuleka min ya pê hey
+bad-latn Bo birayê min binivîse min pêtvî bi te heye
+sdh وە کوڕەگەم بۊش کارێ پێد دێرم
+
+[sendLocation]
+ckb بۆ کوڕەکەم بنێرە من ئێستا لە کوێم
+ckb شوێنەکەم بدە بە کچەکەم با بێت بە دوامدا
+ckb لۆکەیشنم بۆ براکەم ڕەوانە بکە
+ckb جێگەی ئێستام پیشانی کوڕەکەم بدە
+kmr Ji kurê min re bişîne ku ez niha li ku me
+kmr Cihê ku ez lê me ji keça min re bişîne
+kmr Lokasyona min bide birayê min
+bad لۆکەیشنا من بۆ کوڕێ من فرێکە
+bad جهێ ئەز لێ بۆ کچا من بهنێرە
+bad-latn Lokeyşina min bo kurê min firêke
+bad-latn Cihê ez lê bo kiça min bihinêre
+sdh جاگەم ئڕا کوڕەگەم کل بکە
+hac یاگەکەیم پەی کوڕەکەیم کیاندە
+
+[callAgain]
+ckb جارێکی دیکە زەنگی بۆ لێ بدەوە
+ckb هەمان ژمارە بگرەوە وەڵامی نەدایەوە
+ckb دیسانەوە تەلەفۆنی بۆ بکە
+ckb ئەو کەسەی ئێستا قسەم لەگەڵ کرد بۆم بگرەوە
+kmr Careke din lê vegere, bersiv neda
+kmr Dîsa telefonî wî bike
+kmr Heman hejmarê ji nû ve bigere
+bad جارەکا دی تەلەفۆنێ بۆ بکە
+bad دیسا پەیوەندیێ پێ بکەڤە بەرسڤ نەدا
+bad-latn Careka dî telefonê bo bike
+bad-latn Dîsa peywendiyê pê bikeve bersiv neda
+sdh دووارە زەنگ پێ بە
+hac دیسان زەنگش پەی دەرە
+
+[videoCall]
+ckb دەمەوێت کوڕەکەم ببینم بە ڤیدیۆ قسەی لەگەڵ بکەم
+ckb بە ڤیدیۆ زەنگ بۆ کچەکەم لێ بدە
+ckb تەلەفۆنێکی وێنەیی بۆ نەوەکەم بکە
+ckb ڤیدیۆکۆڵێک بۆ براکەم بکە
+kmr Bi kamerayê bi kurê min re biaxivim
+kmr Keça min bi vîdeoyê bigere, dixwazim rûyê wê bibînim
+kmr Telefoneke bi dîmen ji neviyê min re bike
+bad ب ڤیدیۆیێ پەیوەندیێ ب کوڕێ من بکە
+bad من دڤێت کچا خۆ ب ڤیدیۆ ببینم
+bad-latn Bi vîdyoyê peywendiyê bi kurê min bike
+bad-latn Min divêt kiça xo bi vîdyo bibînim
+sdh وە ڤیدیۆ زەنگ بە کوڕەگەم بە
+hac بە ڤیدیۆ زەنگ دەرە پەی کوڕەکەیم
+
+[familyPhotos]
+ckb دەمەوێت سەیری وێنەی منداڵەکانم بکەم
+ckb وێنەی نەوەکانم بۆ بهێنە
+ckb کوا ڕەسمەکانی ماڵەوەمان
+ckb با چاوێک بە وێنەکانی کەس و کارمدا بخشێنم
+kmr Ez dixwazim li wêneyên neviyên xwe binêrim
+kmr Ka resimên malbata me
+kmr Wêneyên zarokên min derxe
+bad من دڤێت بەرێ خۆ بدەمە وێنێن زارۆکێن خۆ
+bad کا وێنێن مالباتا مە
+bad-latn Min divêt berê xo bideme wêneyên zarokên xo
+bad-latn Ka wêneyên malbata me
+sdh ئەکس مناڵەگانم نیشانم بە
+hac وێنەو زاڕۆڵەکام نیشان دە
+
+[tookMedicine]
+ckb ئێستا حەبەکانم خوارد
+ckb دەرمانی بەیانیم خوارد بینووسە
+ckb دەواکەم قووت دا
+ckb لەبیرت بێت دەرمانەکانم خواردن
+kmr Min hebên xwe xwarin
+kmr Min niha dermanê sibehê vexwar
+kmr Binivîse, min dermanê xwe girt
+bad من نوکە حەبێن خۆ خوارن
+bad من دەرمانێ سپێدێ خوار
+bad-latn Min nuke hebên xo xwarin
+bad-latn Min dermanê sipêdê xwar
+sdh ئێرنگە دەواگانم خواردم
+hac ئیسە دەواکام وەردێ
+
+[didTakeMedicine]
+ckb بیرم نەماوە ئەمڕۆ دەرمانم خواردووە یان نا
+ckb من حەبەکانم خواردبوو
+ckb بزانە ئەم بەیانییە دەوام خواردووە
+ckb کەی دەرمانەکەم خواردووە
+kmr Nayê bîra min, min îro hebê xwe xwariye an na
+kmr Gelo min dermanê sibehê vexwariye
+kmr Min kengî dermanê xwe xwariye
+bad نائێتە بیرا من کا من ئەڤرۆ دەرمان خواریە یان نە
+bad من حەبێن خۆ خوارینە
+bad-latn Naête bîra min ka min evro derman xwariye yan ne
+bad-latn Min hebên xo xwarîne
+sdh ئمڕوو دەواگەم خواردمە یا نە
+hac ئارۆ دەواکەم واردەن یا نە
+
+[wakeMe]
+ckb بەیانی سەعات شەش بێدارم بکەوە
+ckb بۆ نوێژی بەیانی لە خەو هەڵمستێنە
+ckb سبەینێ زوو خەبەرم بکەوە سەعات پێنج و نیو
+ckb زەنگێک دابنێ با سەعات حەوت هەستم
+kmr Sibê saet di şeşan de min ji xewê şiyar bike
+kmr Ji bo nimêja sibehê min rake
+kmr Saet pêncan alarmekê deyne ez ê rabim
+bad سوبەهی دەمژمێر شەش من ژ خەو هشیار کە
+bad بۆ نڤێژا سپێدێ من ڕاکە
+bad-latn Subehî demjimêr şeş min ji xew hişyar ke
+bad-latn Bo nivêja sipêdê min rake
+sdh سوو سەعات شەش هەڵمسن
+sdh ساعەت حەفت لە خەو بێدارم بکە
+hac سەوای سەعات شەش هۆرمزنە
+
+[stopTimer]
+ckb بەسە زەنگی تایمەرەکە ببڕە
+ckb تایمەرم پێویست نەما لای ببە
+ckb تایمەرەکە هەڵوەشێنەوە
+ckb با تایمەرەکە بوەستێت
+kmr Bes e, taymerê bigire
+kmr Taymer êdî ne lazim e, betal bike
+kmr Dengê taymerê bibire
+bad بەسە تایمەری ڕاگرە
+bad تایمەر نەڤێت بەتال بکە
+bad-latn Bes e taymerî rabigre
+bad-latn Taymer nevêt betal bike
+sdh تایمەرەگە بوسن
+hac تایمەرەکەی بمدرنە
+
+[timeLeft]
+ckb هێشتا چەند خولەک ماوە بۆ تەواوبوون
+ckb تایمەرەکە کەی تەواو دەبێت
+ckb چەندی تر دەبێت چاوەڕێ بکەم تا لێ بدات
+ckb چەندە ماوە لە تایمەرەکە
+kmr Hîn çend deqe man ku taymer biqede
+kmr Taymer kengî xilas dibe
+kmr Divê ez hîn çiqasî bisekinim
+bad هێشتا چەند دەقیقە ماینە تایمەر ب دوماهی بێت
+bad تایمەر کەنگی خلاس دبیت
+bad-latn Hêşta çend deqîqe mayne taymer bi dumahî bêt
+bad-latn Taymer kengî xilas dibît
+sdh چەن دەیقە مەنیە تایمەر تەمام بوود
+hac چنە مەنەن تایمەرەکە تەمام بۆ
+
+[today]
+ckb ئەمڕۆ بەرنامەم چییە
+ckb ئیشەکانی ئەمڕۆم پێ بڵێ
+ckb ئەمڕۆ دەبێت چی بکەم
+ckb بیرم بهێنەوە ئەمڕۆ چ ئیشێکم لەسەرە
+kmr Bernameya min a îro çi ye
+kmr Divê ez îro çi bikim
+kmr Karên min ên îro ji min re bêje
+bad بەرنامێ من یێ ئەڤرۆ چیە
+bad ئەڤرۆ دڤێت ئەز چ بکەم
+bad-latn Bernamê min yê evro çiye
+bad-latn Evro divêt ez çi bikem
+sdh ئمڕوو چ کارێ دێرم
+hac ئارۆ چێش کەروو
+
+[nextPrayer]
+ckb نوێژی دوای ئەمە سەعات چەندە
+ckb کەی بانگ دەدەن
+ckb ئێستا نۆرەی کام نوێژە
+ckb نوێژی داهاتوو چ کاتێکە
+kmr Bangê bê kengî didin
+kmr Niha dora kîjan nimêjê ye
+kmr Nimêja piştî vê saet di çendan de ye
+bad نڤێژا د ڤێ پاش دا کەنگیە
+bad کەنگی دێ بانگ دەن
+bad-latn Nivêja di vê paş da kengiye
+bad-latn Kengî dê bang den
+sdh نماز دیاینێ کەیە
+hac نماو دمایی کەین
+
+[untilPrayer]
+ckb چەند خولەکم ماوە تا بانگ بدات
+ckb زۆری ماوە بۆ نوێژ
+ckb چەندی پێ دەچێت تا نوێژی ئێوارە
+ckb تا بانگ چەند کاتم هەیە دەستنوێژ بگرم
+kmr Heta bangê çiqas wext heye
+kmr Çend deqe man ji nimêjê re
+kmr Gelek maye heta ezanê
+bad هەتا بانگی چەند دەم مایە
+bad چەند دەقیقە بۆ نڤێژێ ماینە
+bad-latn Heta bangî çend dem maye
+bad-latn Çend deqîqe bo nivêjê mayne
+sdh چەن دەیقە مەنیە تا ئەزان
+hac چنە مەنەن تا بانگی
+
+[qibla]
+ckb ڕووم لە چ لایەک بکەم بۆ نوێژ
+ckb ئاراستەی قیبلەم پێ بڵێ
+ckb قیبلە بەرەو کام لایە
+ckb مەککە دەکەوێتە کوێ دەمەوێت نوێژ بکەم
+kmr Ez ê berê xwe bidim ku ji bo nimêjê
+kmr Alîyê qibleyê ji min re bêje
+kmr Qible dikeve kîjan alî
+bad دێ بەرێ خۆ دەمە کیڤە بۆ نڤێژێ
+bad ئالیێ قیبلێ بۆ من بێژە
+bad-latn Dê berê xo deme kîve bo nivêjê
+bad-latn Aliyê qiblê bo min bêje
+sdh قبڵە ها لە کام لا
+hac قیبلە چکۆن
+
+[tomorrow]
+ckb بەیانی دەکاتە چ ڕۆژێک
+ckb ڕۆژی سبەی چییە شەممەیە یان یەکشەممە
+ckb پێم بڵێ سبەینێ چەند شەممەیە
+ckb سبەی کام ڕۆژی هەفتەیە
+kmr Roja sibê çi ye, şemî ye an yekşem
+kmr Sibê dibe kîjan roja hefteyê
+kmr Ji min re bêje sibe çi ye
+bad سوبەهی دبیتە کیژ ڕۆژ
+bad ڕۆژا سوبەهی شەمبیە یان ئێکشەمبی
+bad-latn Subehî dibîte kîj roj
+bad-latn Roja subehî şembî ye yan êkşembî
+sdh سوو چەن شەمەس
+hac سەوای چ ڕۆێوەن
+
+[untilNewroz]
+ckb زۆری ماوە بۆ جەژنی نەورۆز
+ckb چەند ڕۆژی دیکە نەورۆز دێت
+ckb نەورۆز ئەمساڵ دەکەوێتە کەی
+ckb تا نەورۆز چەند ڕۆژمان ماوە
+kmr Heta Newrozê çend roj hene
+kmr Newroz îsal dikeve kîjan rojê
+kmr Gelek maye ji cejna Newrozê re
+bad هەتا نەورۆزێ چەند ڕۆژ هەنە
+bad نەورۆز ئەڤ ساڵە کەنگی دهێت
+bad-latn Heta Newrozê çend roj hene
+bad-latn Newroz ev sale kengî dihêt
+sdh تا نەورۆز چەن ڕووژ مەنیە
+hac تا نەورۆزی چن ڕۆێ مەنێنێ
+
+[ramadan]
+ckb ڕۆژوو کەی دەست پێ دەکات
+ckb چەندی ماوە بۆ مانگی ڕەمەزان
+ckb ئەمساڵ ڕەمەزان دەکەوێتە چ مانگێک
+ckb کەی بەڕۆژوو دەبین
+kmr Rojî kengî dest pê dike
+kmr Îsal Remezan dikeve kîjan mehê
+kmr Em ê kengî bi rojî bibin
+bad ڕۆژی کەنگی دەستپێدکەت
+bad چەند مایە بۆ مەها ڕەمەزانێ
+bad-latn Rojî kengî destpêdiket
+bad-latn Çend maye bo meha remezanê
+sdh مانگ ڕەمەزان کەی تیەێد
+hac ڕەمەزان کەی مەی
+
+[eid]
+ckb چەند ڕۆژمان ماوە بۆ جەژن
+ckb جەژنی قوربان دەکەوێتە چ ڕۆژێک
+ckb کەی دەبێتە جەژنی ڕەمەزان
+ckb ئەمساڵ جەژن لە چ کاتێکدایە
+kmr Çend roj man heta cejnê
+kmr Cejna Qurbanê dikeve kîjan rojê
+kmr Îsal cejn kengî tê
+bad جەژنا قوربانێ دکەڤیتە کیژ ڕۆژێ
+bad چەند ڕۆژ ماینە بۆ جەژنێ
+bad-latn Cejna Qurbanê dikevîte kîj rojê
+bad-latn Çend roj mayne bo cejnê
+sdh جەژن قوربان کەیە
+hac جەژنە کەی مەی
+
+[writeNote]
+ckb ئەمەم بۆ بنووسە کلیلەکە لای دراوسێیە
+ckb شتێکم هەیە بۆم یادداشت بکە
+ckb بینووسە با لەبیرم نەچێت پارەی کارەبا بدەم
+ckb تێبینییەکی نوێم بۆ تۆمار بکە
+kmr Vê ji min re binivîse, mifte li cem cîran e
+kmr Tiştekî not bike da ku ez ji bîr nekim
+kmr Nîşeyeke nû ji min re çêke
+bad ڤێ بۆ من بنڤیسە کلیل ل دەڤ جیرانیە
+bad تێبینیەکا نوی بۆ من تۆمار بکە
+bad-latn Vê bo min binivîse kilîl li dev cîranî ye
+bad-latn Têbîniyeka nû bo min tomar bike
+sdh ئیە ئڕام بنۊس تا لە هۊرم نەچوود
+hac ئینەیم پەی بنویسە با ویرم نەشۆ
+
+[showNotes]
+ckb ئەوانەی نووسیومن بۆم بخوێنەوە
+ckb تێبینییە کۆنەکانم کوان
+ckb دەمەوێت سەیری یاداشتەکانم بکەم
+ckb چیم نووسیوە لە تێبینییەکاندا
+kmr Notên min ji min re bixwîne
+kmr Min çi nivîsîbû, ka bibînim
+kmr Ez dixwazim li nîşeyên xwe binêrim
+bad تێبینیێن خۆ من دڤێت ببینم
+bad ئەو تشتێ من نڤیسی بۆ من بخوینە
+bad-latn Têbîniyên xo min divêt bibînim
+bad-latn Ew tiştê min nivîsî bo min bixwîne
+sdh یاداشتەگانم ئڕام بخوەن
+hac یاداشتەکام پەیم وانە
+
+[deleteNote]
+ckb ئەو تێبینییەی ئێستا نووسیم لای بەرە
+ckb تێبینی ئاخیرم ناوێت بیسڕەوە
+ckb ئەوەی دوایی کە نووسیم بیکوژێنەوە
+ckb کۆتا یاداشتم فڕێ بدە
+kmr Nota dawî ku min nivîsî nemîne, jê bibe
+kmr Nîşeya herî dawî paqij bike
+kmr Ew nota ku min niha nivîsî bavêje
+bad تێبینیا دویماهیێ من نەڤێت ژێ ببە
+bad ئەو تێبینیا من نوکە نڤیسی پاقژ بکە
+bad-latn Têbîniya dwîmahiyê min nevêt jê bibe
+bad-latn Ew têbîniya min nuke nivîsî paqij bike
+sdh یاداشت ئاخر حەزف بکە
+
+[addToList]
+ckb شیر و هێلکەم بۆ بخە ناو لیستی کڕین
+ckb لە لیستەکەدا بنووسە برنجمان نەماوە
+ckb چا و شەکر زیاد بکە بۆ لیستی بازاڕ
+ckb تەماتەش بخەرە نێو لیستەکە
+kmr Şîr û hêkan bixe lîsteya min
+kmr Li lîsteya bazarê binivîse birinc
+kmr Çay jî bila di lîsteyê de be
+bad شیر و هێکان بکە د لیستا من دا
+bad برنج ژی ل سەر لیستا بازاڕی بنڤیسە
+bad-latn Şîr û hêkan bike di lîsta min da
+bad-latn Birinc jî li ser lîsta bazarî binivîse
+sdh شیر بنۊس لە لیستەگەم
+hac شۆت بنویسە دلێ لیستەکەیم
+
+[showList]
+ckb دەبێت چی بکڕم لە بازاڕ
+ckb لیستی کڕینەکەم بۆ بخوێنەوە
+ckb چیم نووسیوە بۆ کڕین
+ckb با بزانم لیستەکە چی تێدا نووسراوە
+kmr Divê ez çi ji bazarê bikirim
+kmr Lîsteya kirînê ji min re bixwîne
+kmr Min çi xistiye lîsteyê
+bad دڤێت چ ژ بازاڕی بکڕم
+bad لیستا کڕینێ بۆ من بخوینە
+bad-latn Divêt çi ji bazarî bikirrim
+bad-latn Lîsta kirrînê bo min bixwîne
+sdh لیستەگەم ئڕام بخوەن
+hac لیستەکەیم پەیم وانە
+
+[clearList]
+ckb هەموو شتەکانم کڕی لیستەکە خاوێن بکەوە
+ckb هیچ لە لیستەکەدا مەهێڵە
+ckb لیستی بازاڕم پێویست نەما بیسڕەوە
+ckb لیستەکە بەتاڵ بکە با لە سەرەتاوە دەست پێ بکەم
+kmr Min her tişt kirî, lîsteyê paqij bike
+kmr Lîsteya bazarê êdî ne lazim e, jê bibe
+kmr Bila di lîsteyê de tiştek nemîne
+bad من هەمی تشت کڕین لیستێ پاقژ بکە
+bad لیستا بازاڕی هەمیێ ڕاکە
+bad-latn Min hemî tişt kirrîn lîstê paqij bike
+bad-latn Lîsta bazarî hemiyê rake
+sdh لیستەگە خاڵی بکە
+
+[nearPharmacy]
+ckb پێویستم بە دەرمانە لە کوێ دەرمانخانە هەیە
+ckb دەرمانخانەیەکی نزیکم بۆ بدۆزەوە
+ckb کام سەیدەلییە لێرەوە نزیکە
+ckb بۆ کڕینی دەرمان بچمە کوێ
+kmr Li vê derê dermanxaneyek heye
+kmr Ji min re dermanxaneyeke nêz bibîne
+kmr Ji bo kirîna derman ez herim ku
+bad دەرمانخانەکا نێزیک بۆ من ببینە
+bad ل ڤێرێ سەیدەلی هەیە
+bad-latn Dermanxaneka nêzîk bo min bibîne
+bad-latn Li vêrê seydelî heye
+sdh داروخانە نزیک ها لە کوو
+hac دەواخانەی نزیک چکۆن
+
+[nearHospital]
+ckb دەبێت بچم بۆ خەستەخانە کامیان نزیکە
+ckb نەخۆشخانەیەک لەم ناوە هەیە
+ckb لێرەوە بۆ نەخۆشخانە لە کوێوە بڕۆم
+ckb خەستەخانەیەکی نزیکم پێ بڵێ
+kmr Divê ez herim nexweşxaneyê, kîjan nêzîk e
+kmr Li van deran nexweşxane heye
+kmr Nexweşxaneyeke nêz ji min re bibîne
+bad دڤێت بچمە نەخۆشخانێ کیژ نێزیکە
+bad خەستەخانەکا نێزیک بۆ من ببینە
+bad-latn Divêt biçme nexoşxanê kîj nêzîk e
+bad-latn Xestexaneka nêzîk bo min bibîne
+sdh بیمارستان نزیک ها لە کوو
+hac نەوەشخانەی نزیک چکۆن
+
+[nearMosque]
+ckb دەمەوێت نوێژ بکەم مزگەوتێک لێرە هەیە
+ckb لە کوێ مزگەوت هەیە لەم گەڕەکە
+ckb مزگەوتێکی نزیکم بۆ بدۆزەوە
+ckb بۆ نوێژی هەینی بچمە کام مزگەوت نزیک بێت
+kmr Ez dixwazim nimêj bikim, li vir mizgeft heye
+kmr Mizgefteke nêz ji min re bibîne
+kmr Kîjan camî nêzî min e
+bad من دڤێت نڤێژێ بکەم مزگەفتەک ل ڤێرێ هەیە
+bad مزگەفتەکا نێزیک بۆ من ببینە
+bad-latn Min divêt nivêjê bikem mizgeftek li vêrê heye
+bad-latn Mizgefteka nêzîk bo min bibîne
+sdh مزگەوت نزیک ها لە کوو
+hac مزگی نزیک چکۆن
+
+[nearShop]
+ckb دەمەوێت شت بکڕم دوکانێک لێرە نزیک هەیە
+ckb لە کوێ شیر و نان بکڕم
+ckb بەقاڵێکی نزیکم پێ بڵێ
+ckb مارکێتێک بدۆزەوە لەم دەوروبەرە
+kmr Li vê taxê dikanek heye
+kmr Ez dixwazim tiştan bikirim, market li ku ye
+kmr Ji min re beqalekî nêz bibîne
+bad من دڤێت تشتان بکڕم دکانەکا نێزیک هەیە
+bad مارکێتەکێ ل ڤان دەوروبەران ببینە
+bad-latn Min divêt tiştan bikirrim dikaneka nêzîk heye
+bad-latn Marketekê li van dewruberan bibîne
+sdh دوکان نزیک ها لە کوو
+hac دوکانی نزیک چکۆن
+
+[nearPetrol]
+ckb بەنزینی سەیارەکەم خەریکە تەواو دەبێت لە کوێ پڕی بکەم
+ckb بەنزینخانەیەکی نزیکم بۆ بدۆزەوە
+ckb لەم ڕێگایە بەنزینخانە هەیە
+ckb دەمەوێت بەنزین تێ بکەم
+kmr Benzîna erebeyê qediya, ez li ku dagirim
+kmr Benzînxaneyeke nêz ji min re bibîne
+kmr Li ser vê rêyê petrol heye
+bad بەنزینا ترومبێلێ خلاس بوو ل کیڤە تژی بکەم
+bad بەنزینخانەکا نێزیک بۆ من ببینە
+bad-latn Benzîna trumbêlê xilas bû li kîve tijî bikem
+bad-latn Benzînxaneka nêzîk bo min bibîne
+sdh پەمپ بەنزین ها لە کوو
+hac بەنزینخانەی نزیک چکۆن
+
+[whereAmI]
+ckb نازانم ئێرە چ شوێنێکە
+ckb پێم بڵێ ئێستا لە چ گەڕەکێکم
+ckb ون بووم ئەمە کوێیە
+ckb ئێستا لە کام شارم
+kmr Ez nizanim ev der çi cih e
+kmr Ez winda bûme, ev ku ye
+kmr Ez niha li kîjan taxê me
+bad ئەز نزانم ئەڤە چ جهە
+bad ئەز نوکە ل کیڤەمە
+bad-latn Ez nizanim eve çi cihe
+bad-latn Ez nuke li kîve me
+sdh من ئێرنگە ها لە کووم
+hac من ئیسە جە کۆنا
+
+[openYouTube]
+ckb دەمەوێت سەیری یوتیوب بکەم
+ckb یوتیوبم بۆ دابگیرسێنە
+ckb بمبە ناو یوتیوب
+ckb کوڕم یوتیوبەکە بکەوە با گۆرانی ببینم
+kmr Ez dixwazim li YouTubeê binêrim
+kmr Ka YouTubeê ji min re veke
+kmr Têkeve YouTube
+bad من دڤێت بەرێ خۆ بدەمە یوتیوبێ
+bad کا یوتیوبێ بۆ من ڤەکە
+bad-latn Min divêt berê xo bideme YouTubeê
+bad-latn Ka YouTubeê bo min veke
+sdh یوتیوب ئڕام باز بکە
+hac یوتیوبیم پەی کەرەوە
+
+[openFacebook]
+ckb با بچینە سەر فەیسبووک
+ckb فەیسبووکەکەم بۆ بکەوە
+ckb دەمەوێت بزانم لە فەیسبووک چی هەیە
+ckb فەیسبووک ئیش پێ بکە
+kmr Ez dixwazim li Facebookê binêrim
+kmr Facebooka min ji min re veke
+kmr Ka em herin ser Facebookê
+bad من دڤێت بچمە د فەیسبووکێ دا
+bad فەیسبووکا من ڤەکە
+bad-latn Min divêt biçme di Facebookê da
+bad-latn Facebooka min veke
+sdh فەیسبووکەگەم ئڕام باز بکە
+hac فەیسبووکەکەیم پەی کەرەوە
+
+[openMessenger]
+ckb مەسنجەرەکەم بۆ بکەوە
+ckb دەمەوێت نامەکانی مەسنجەر ببینم
+ckb بڕۆ ناو مەسنجەر
+kmr Messengera min veke
+kmr Ez dixwazim peyamên Messengerê bibînim
+bad مەسنجەرا من بۆ من ڤەکە
+bad-latn Messengera min bo min veke
+sdh مەسنجەر ئڕام باز بکە
+
+[openViber]
+ckb ڤایبەرەکەم بۆ بکەوە
+ckb دەمەوێت بچمە سەر ڤایبەر
+ckb ڤایبەرم بۆ ئیش پێ بکە
+kmr Viberê ji min re veke
+kmr Ez dixwazim têkevim Viberê
+bad ڤایبەرێ بۆ من ڤەکە
+bad-latn Viberê bo min veke
+sdh ڤایبەر ئڕام باز بکە
+
+[openInstagram]
+ckb ئینستاگرامەکەم بۆ بکەوە
+ckb دەمەوێت سەیری ئینستاگرام بکەم
+ckb بچۆ ناو ئینستا
+kmr Instagramê ji min re veke
+kmr Ez dixwazim li Instagramê binêrim
+bad ئینستاگرامێ بۆ من ڤەکە
+bad-latn Instagramê bo min veke
+sdh ئینستاگرام ئڕام باز بکە
+
+[openTikTok]
+ckb تیکتۆکم بۆ بکەوە
+ckb دەمەوێت سەیری ڤیدیۆی تیکتۆک بکەم
+ckb بچۆ سەر تیکتۆک
+kmr TikTokê ji min re veke
+kmr Ez dixwazim li TikTokê binêrim
+bad تیکتۆکێ بۆ من ڤەکە
+bad-latn TikTokê bo min veke
+sdh تیکتۆک ئڕام باز بکە
+
+[selfie]
+ckb وێنەیەکی خۆمم بۆ بگرە
+ckb با وێنەی دەموچاوی خۆم بگرم
+ckb دەمەوێت سێلفییەک بگرم
+ckb وێنەیەکم بگرە بینێرم بۆ منداڵەکان
+kmr Wêneyekî min bigire
+kmr Ez dixwazim selfiyekê bikişînim
+kmr Resimê rûyê min bikşîne
+bad وێنەیەکێ من بگرە
+bad من دڤێت سێلفیەکێ بگرم
+bad-latn Wêneyekî min bigire
+bad-latn Min divêt selfiyekê bigirim
+sdh ئەکسێ لە خوەم بگر
+hac وێنێوە جە وێم گێرە
+
+[isCharging]
+ckb تەلەفۆنەکەم خستووەتە سەر شەحن ئایا کار دەکات
+ckb بزانە شەحنی پێدا دێت یان نا
+ckb کارەبا دەچێتە ناو مۆبایلەکە
+ckb ئێستا مۆبایلەکەم لەسەر شەحنە
+kmr Telefona min niha li ser şarjê ye
+kmr Ka binêre şarj digire an na
+kmr Kabloya şarjê kar dike
+bad موبایلا من نوکە ل سەر شەحنێیە
+bad کا شەحن دچیتێ یان نە
+bad-latn Mobayla min nuke li ser şehnê ye
+bad-latn Ka şehn diçîtê yan ne
+sdh گووشیەگەم ها لە شارژ
+
+[isOnline]
+ckb ئینتەرنێتەکەم کار ناکات بۆم سەیر بکە
+ckb ئێستا هێڵی ئینتەرنێتم هەیە
+ckb وایفایەکە بەستراوەتەوە
+ckb بزانە نێتمان هەیە یان بڕاوە
+kmr Înterneta min kar dike an na
+kmr Ez niha bi înternetê ve girêdayî me
+kmr Wifi girêdayî ye
+bad ئینتەرنێتا من کار دکەت یان نە
+bad وایفای یا گرێدایە
+bad-latn Înterneta min kar diket yan ne
+bad-latn Wayfay ya girêdaye
+sdh ئینتەرنێتم کار کەێد
+hac ئینتەرنێتەکەم کار کەرۆ
+
+[freeSpace]
+ckb مۆبایلەکەم پڕ بووە یان جێی تێدا ماوە
+ckb چەند شوێنی بەتاڵ لە تەلەفۆنەکەمدا هەیە
+ckb جێی وێنەی زیاترم هەیە
+ckb میمۆرییەکە چەندی تێدا ماوە
+kmr Telefona min tije bûye an hîn cih heye
+kmr Çiqas cihê vala di telefonê de heye
+kmr Ji bo wêneyên nû cih maye
+bad موبایلا من تژی بوویە یان هێشتا جهـ هەیە
+bad چەند جهێ ڤالا د موبایلێ دا هەیە
+bad-latn Mobayla min tijî bûye yan hêşta cih heye
+bad-latn Çend cihê vala di mobaylê da heye
+sdh گووشیەگەم چەنێ جا دێرێد
+
+[biggerText]
+ckb چاوم باش نابینێت پیتەکان گەورەتر بکە
+ckb ناتوانم بیخوێنمەوە زۆر وردە
+ckb با نووسینەکان درشت بن
+ckb خەتەکەم بۆ گەورە بکەوە
+kmr Çavên min baş nabînin, tîpan mezin bike
+kmr Nivîs pir hûr e, ez nikarim bixwînim
+kmr Bila nivîs girtir be
+bad چاڤێن من باش نابینن پیتان مەزن بکە
+bad نڤیسین گەلەک هویرە ئەز نەشێم بخوینم
+bad-latn Çavên min baş nabînin pîtan mezin bike
+bad-latn Nivîsîn gelek hwîre ez neşêm bixwînim
+sdh خەتەگە ئڕام گەورا بکە
+hac خەتەکەی گەورەتەر کەرە
+
+[smallerText]
+ckb پیتەکان زۆر گەورەن کەمێک بچووکیان بکەوە
+ckb با نووسینەکە وردتر بێت
+ckb خەتەکە لە شاشەکە دەرچووە بچووکی بکە
+kmr Tîp zêde mezin in, hinekî piçûk bike
+kmr Bila nivîs hûrtir be
+bad پیت گەلەک د مەزنن پیچەکێ بچویک بکە
+bad-latn Pît gelek di mezinin pîçekê biçwîk bike
+sdh خەتەگە بۊچگتر بکە
+hac خەتەکەی وردتەر کەرە
+
+[darkScreen]
+ckb ڕووناکی شاشەکە چاوم ئازار دەدات ڕەشی بکە
+ckb با شاشەکە تاریک بێت بۆ شەو
+ckb ڕەنگی شاشە بکە بە ڕەش
+kmr Ronahiya ekranê çavên min diêşîne, reş bike
+kmr Ji bo şevê ekranê tarî bike
+kmr Rengê ekranê bila reş be
+bad ڕەنگێ شاشێ بلا ڕەش بیت
+bad-latn Rengê şaşê bila reş bît
+sdh شاشەگە سیە بکە
+hac شاشەکەی سیاوە کەرە
+
+[lightScreen]
+ckb شاشەکە زۆر ڕەشە با سپی بێتەوە
+ckb ڕەنگی شاشە بکەوە بە سپی
+ckb شاشەکەم وەک ڕۆژ لێ بکە
+kmr Ekran pir reş e, bila spî be
+kmr Rengê ekranê bike spî
+bad ڕەنگێ شاشێ بلا سپی بیت
+bad-latn Rengê şaşê bila sipî bît
+sdh شاشەگە چەرمێ بکە
+hac شاشەکەی چەرمێ کەرە
+
+[copyText]
+ckb ئەوەی ئێستا گوتم کۆپی بکە با لە شوێنێکی تر دایبنێم
+ckb ئەم نووسراوەم بۆ لەبەر بگرەوە
+ckb دەقەکە هەڵبگرە بۆ لکاندن
+kmr Tiştê ku min niha got kopî bike
+kmr Vê nivîsê ji min re kopî bike
+bad ئەوا من گۆتی کۆپی بکە
+bad-latn Ewa min gotî kopî bike
+sdh ئەوە وەتم کۆپی بکە
+hac ئانەی واتم کۆپی کەرە
+
+[shareText]
+ckb ئەوەی گوتم بۆ کەسێکی بنێرە
+ckb ئەم نووسراوە لەگەڵ هاوڕێکانم بەش بکە
+ckb قسەکانم بۆ کوڕەکەم ڕەوانە بکە
+kmr Tiştê ku min got ji yekî re bişîne
+kmr Vê nivîsê bi hevalên min re parve bike
+bad ئەوا من گۆتی بۆ ئێکێ فرێکە
+bad-latn Ewa min gotî bo êkê firêke
+sdh ئەوە وەتم کل بکە
+hac ئانەی واتم کیاندە
+
+[showHistory]
+ckb پێشتر چیم گوتووە نیشانم بدە
+ckb دەمەوێت قسە کۆنەکانی خۆم ببینمەوە
+ckb ئەوانەی دوێنێ گوتم کوان
+ckb تۆماری قسەکانم بکەرەوە
+kmr Min berê çi gotibû, ka nîşan bide
+kmr Ez dixwazim gotinên xwe yên kevn bibînim
+kmr Tiştên ku min duh gotin li ku ne
+bad من بەری نوکە چ گۆتبوو نیشا من بدە
+bad من دڤێت ئاخفتنێن خۆ یێن کەڤن ببینم
+bad-latn Min berî nuke çi gotibû nîşa min bide
+bad-latn Min divêt axiftinên xo yên kevin bibînim
+sdh وەرجە ئیە چە وەتمە نیشانم بە
+
+[sendGoodMorning]
+ckb بەیانی باش بۆ کچەکەم بنێرە
+ckb سڵاوی بەیانی بگەیەنە بە کوڕەکەم
+ckb بنووسە بۆ خوشکم ڕۆژت باش بەیانیت بەخێر
+kmr Sibexêrê ji keça min re bişîne
+kmr Ji xwişka min re binivîse sibeha te bi xêr be
+kmr Bêje kurê min roj baş
+bad سپێدە باش بۆ کچا من فرێکە
+bad بۆ خویشکا من بنڤیسە سپێدا تە ب خێر
+bad-latn Sipêde baş bo kiça min firêke
+bad-latn Bo xwîşka min binivîse sipêda te bi xêr
+sdh وە دۊەتەگەم بۊش سوو بەخێر
+hac واچە بە کناچەکەیم سەباحت وەش بۆ
+
+[sendGoodNight]
+ckb شەو باش بۆ کوڕەکەم بنێرە
+ckb بە منداڵەکان بڵێ شەوتان خۆش بێت
+ckb بنووسە بۆ کچەکەم خەوی خۆش
+kmr Şevbaşê ji kurê min re bişîne
+kmr Ji zarokan re bêje şeva we xweş be
+kmr Ji keça min re binivîse xewa te xweş
+bad شەڤ باش بۆ کوڕێ من فرێکە
+bad بێژە زارۆکان شەڤا هەوە خۆش بیت
+bad-latn Şev baş bo kurê min firêke
+bad-latn Bêje zarokan şeva hewe xoş bît
+sdh وە کوڕەگەم بۊش شەو خوەش
+hac واچە بە کوڕەکەیم شەوت وەش بۆ
+
+[sendThanks]
+ckb سوپاسی کوڕەکەم بکە
+ckb بە کچەکەم بڵێ دەستی خۆش بێت
+ckb بنووسە بۆ دراوسێکەم زۆر مەمنوونی بووم
+ckb نامەی سوپاس بۆ براکەم بنێرە
+kmr Ji kurê min re bêje destê te sax be
+kmr Ji cîranê min re binivîse gelek sipas
+kmr Spasiya min bigihîne keça min
+bad بێژە کوڕێ من دەستێن تە ساخ بن
+bad بۆ جیرانێ من بنڤیسە گەلەک سوپاس
+bad-latn Bêje kurê min destên te sax bin
+bad-latn Bo cîranê min binivîse gelek supas
+sdh وە کوڕەگەم بۊش دەسد خوەش
+hac واچە بە کوڕەکەیم دەستت وەش بۆ
+
+[sendArrived]
+ckb بە منداڵەکان بڵێ بە سەلامەتی گەیشتمەوە
+ckb بنووسە بۆ کچەکەم من گەیشتوومەتە ماڵەوە
+ckb کوڕەکەم ئاگادار بکە کە گەیشتووم
+kmr Ji zarokan re bêje ez bi silametî gihîştim malê
+kmr Ji keça min re binivîse ez gihame
+kmr Xeber bide kurê min ku ez gihîştime
+bad بێژە زارۆکان ئەز ب سلامەتی گەهشتمە مال
+bad بۆ کچا من بنڤیسە ئەز یا گەهشتیم
+bad-latn Bêje zarokan ez bi silametî gehiştime mal
+bad-latn Bo kiça min binivîse ez ya gehiştîm
+sdh وە مناڵەگان بۊش ڕەسیمە ماڵ
+hac واچە بە زاڕۆڵەکا یاوانا یانە
+
+[sendLate]
+ckb بە کوڕەکەم بڵێ کەمێک دوا دەکەوین با چاوەڕێ نەکات
+ckb بنووسە درەنگتر دەگەمە لاتان
+ckb پێیان بڵێ ئەمشەو درەنگ دەگەڕێمەوە
+kmr Ji kurê min re bêje ez ê hinekî dereng bimînim
+kmr Binivîse ez îşev dereng vedigerim
+kmr Ji wan re bêje bila li benda min nemînin, ez dereng im
+bad بێژە کوڕێ من ئەز دێ پیچەکێ گیرۆ بم
+bad بنڤیسە ئەز ئەڤ شەڤە درەنگ دزڤڕم
+bad-latn Bêje kurê min ez dê pîçekê gîro bim
+bad-latn Binivîse ez ev şeve dereng dizivirrim
+sdh وە کوڕەگەم بۊش دێر تیەم
+hac واچە بە کوڕەکەیم درەنگ مەو
+
+[sendDinner]
+ckb بە کوڕەکەم بڵێ ئەمشەو نان لای ئێمە بخوات
+ckb منداڵەکان بانگهێشت بکە بۆ شێوی ئەمشەو
+ckb بنووسە بۆ کچەکەم وەرن بۆ نانخواردنی ئێوارە
+kmr Ji kurê min re bêje bila îşev li ba me şîvê bixwe
+kmr Zarokan vexwîne şîva îşev
+kmr Ji keça min re binivîse werin em bi hev re şîvê bixwin
+bad بێژە کوڕێ من بلا ئەڤ شەڤە شیڤێ ل دەڤ مە بخۆت
+bad بۆ کچا من بنڤیسە وەرن بۆ شیڤا ئێڤاری
+bad-latn Bêje kurê min bila ev şeve şîvê li dev me bixot
+bad-latn Bo kiça min binivîse werin bo şîva êvarî
+sdh وە کوڕەگەم بۊش بان ئڕا شام
+
+[sendBread]
+ckb بە کوڕەکەم بڵێ لە ڕێگا نان بکڕێت
+ckb بنووسە بۆ کچەکەم کە دێیتەوە نان لەگەڵ خۆت بێنە
+ckb پێی بڵێ نانمان نەماوە با چەند نانێک بهێنێت
+kmr Ji kurê min re bêje bila di rê de nan bikire
+kmr Ji keça min re binivîse dema tu hatî nan bi xwe re bîne
+kmr Bêje nanê me nemaye, bila hinekî bîne
+bad بێژە کوڕێ من بلا نانی بکڕیت و بینیت
+bad بۆ کچا من بنڤیسە نان ل مال نەمایە
+bad-latn Bêje kurê min bila nanî bikirrît û bînît
+bad-latn Bo kiça min binivîse nan li mal nemaye
+sdh وە کوڕەگەم بۊش نان بارێد
+hac واچە بە کوڕەکەیم نان بارۆ
+
+[sendBringMedicine]
+ckb بە کچەکەم بڵێ دەرمانەکانم تەواو بوون بۆم بهێنێت
+ckb بنووسە بۆ کوڕەکەم لە دەرمانخانە دەواکەم بۆ وەربگرێت
+ckb پێی بڵێ حەبی زەختەکەم بۆ بهێنێت
+kmr Ji keça min re bêje dermanên min qediyan, bila bîne
+kmr Ji kurê min re binivîse ji dermanxaneyê hebên min bîne
+kmr Bêje bila hebên tansiyonê ji min re bîne
+bad بێژە کچا من دەرمانێن من خلاس بوون بلا بینیت
+bad بۆ کوڕێ من بنڤیسە حەبێن من ژ دەرمانخانێ بینە
+bad-latn Bêje kiça min dermanên min xilas bûn bila bînît
+bad-latn Bo kurê min binivîse hebên min ji dermanxanê bîne
+sdh وە دۊەتەگەم بۊش دەواگانم بارێد
+hac واچە بە کناچەکەیم دەواکام بارۆ
+
+[sendAtDoctor]
+ckb بە کوڕەکەم بڵێ ئێستا لە عیادەی دکتۆرەکەم
+ckb بنووسە بۆ کچەکەم هاتووم بۆ لای دکتۆر
+ckb پێیان بڵێ لە نۆرەی پزیشک دانیشتووم
+kmr Ji kurê min re bêje ez niha li ba bijîşk im
+kmr Ji keça min re binivîse ez hatime cem doxtor
+kmr Bêje ez li klînîkê li benda doktor im
+bad بێژە کوڕێ من ئەز نوکە ل عیادا دکتۆریمە
+bad بۆ کچا من بنڤیسە ئەز یا هاتیمە دەڤ نۆژداری
+bad-latn Bêje kurê min ez nuke li eyada diktorî me
+bad-latn Bo kiça min binivîse ez ya hatîme dev nojdarî
+sdh وە کوڕەگەم بۊش هامە لای دکتۆر
+hac واچە بە کوڕەکەیم لاو دکتۆریەنا
+
+[sendUnwell]
+ckb بە کچەکەم بڵێ ئەمڕۆ حاڵم تێکچووە
+ckb بنووسە بۆ کوڕەکەم هەست بە نەخۆشی دەکەم
+ckb پێیان بڵێ تەندروستیم باش نییە ئەمڕۆ
+kmr Ji keça min re bêje îro halê min xirab e
+kmr Ji kurê min re binivîse ez xwe nexweş hîs dikim
+kmr Bêje îro ez ne rind im
+bad بێژە کچا من ئەڤرۆ حالێ من یێ خرابە
+bad بۆ کوڕێ من بنڤیسە ئەز یێ نەخۆشم
+bad-latn Bêje kiça min evro halê min yê xirab e
+bad-latn Bo kurê min binivîse ez yê nexoşim
+sdh وە دۊەتەگەم بۊش حاڵم خراوە
+hac واچە بە کناچەکەیم نەوەشەنا
+
+[writePressure]
+ckb زەختم پێوا سیانزە بە هەشت بوو تۆماری بکە
+ckb پەستانم ئەمڕۆ چواردە بە نۆیە بۆم بنووسە
+ckb ئەمە ژمارەی فشاری خوێنمە سەد و سی بە هەشتا
+kmr Tansiyona min îro sêzde bi heşt e, qeyd bike
+kmr Min tansiyona xwe pîva, çardeh bi neh, binivîse
+kmr Zexta min binivîse sed û sî bi heştê
+bad زەختێ من ئەڤرۆ سێزدە ب هەشتە بۆ من بنڤیسە
+bad من زەختێ خۆ پیڤا چاردە ب نەهـ تۆمار بکە
+bad-latn Zextê min evro sêzde bi heşt e bo min binivîse
+bad-latn Min zextê xo pîva çarde bi neh tomar bike
+sdh فشارم سیانزە وە هەشتە بنۊسەی
+hac فشارەکەم سیانزە بە هەشتا بنویسەش
+
+[showPressure]
+ckb زەختم لەم ڕۆژانەدا چەند بووە
+ckb دوایین جار فشاری خوێنم چەند بوو
+ckb دەمەوێت پێوانەکانی پەستانم ببینم
+kmr Tansiyona min cara dawî çend bû
+kmr Van rojan tansiyona min çawa bû
+kmr Ez dixwazim pîvanên tansiyona xwe bibînim
+bad زەختێ من جارا دویماهیێ چەند بوو
+bad من دڤێت زەختێ خۆ ببینم
+bad-latn Zextê min cara dwîmahiyê çend bû
+bad-latn Min divêt zextê xo bibînim
+sdh فشارم ئاخرین جار چەن بۊ
+
+[writeSugar]
+ckb شەکرم پێوا سەد و چل بوو تۆماری بکە
+ckb ئەمڕۆ شەکرەکەم دوو سەدە بینووسە
+ckb ئەنجامی شەکرم لەلای خۆت هەڵبگرە سەد و بیست
+kmr Şekirê min îro sed û çil e, qeyd bike
+kmr Min şekirê xwe pîva, du sed derket, binivîse
+bad شەکرا من ئەڤرۆ سەد و چلە تۆمار بکە
+bad-latn Şekra min evro sed û çil e tomar bike
+sdh قەندم سەد و چلە بنۊسەی
+hac قەندەکەم سەد و چلا بنویسەش
+
+[showSugar]
+ckb شەکرم دوایین جار چەند بوو
+ckb شەکرەکەم لەم هەفتەیەدا چۆن بووە
+ckb پێوانەکانی شەکرم بۆ بهێنە پێشەوە
+kmr Şekirê min cara dawî çend bû
+kmr Vê hefteyê şekirê min çawa bû
+bad شەکرا من جارا دویماهیێ چەند بوو
+bad-latn Şekra min cara dwîmahiyê çend bû
+sdh قەندم ئاخرین جار چەن بۊ
+
+[drankWater]
+ckb پەرداخێک ئاوم خواردەوە بینووسە
+ckb ئێستا ئاوم نۆش کرد
+ckb یەک پەرداخی تر ئاو خورا
+kmr Min qedehek av vexwar, binivîse
+kmr Niha min piyaneke din av vexwar
+bad من پەرداخەکا ئاڤێ ڤەخوار
+bad من نوکە ئاڤ ڤەخوار بنڤیسە
+bad-latn Min perdaxeka avê vexwar
+bad-latn Min nuke av vexwar binivîse
+sdh لیوانێ ئاو خواردم
+hac پەرداخێوە ئاویم واردەوە
+
+[waterToday]
+ckb ئەمڕۆ ئاوی چەندم خواردۆتەوە
+ckb چەند پەرداخ ئاوم خواردەوە ئەمڕۆ
+ckb ئایا ئەمڕۆ بەشی پێویست ئاوم خواردووەتەوە
+kmr Îro min çend qedeh av vexwariye
+kmr Gelo min îro têra xwe av vexwar
+bad ئەڤرۆ من چەند پەرداخ ئاڤ ڤەخوارینە
+bad-latn Evro min çend perdax av vexwarîne
+sdh ئمڕوو چەن لیوان ئاو خواردمە
+hac ئارۆ چن پەرداخێ ئاویم واردەنەوە
+
+[doctorVisit]
+ckb ژوانی دکتۆرەکەم چ ڕۆژێکە
+ckb کەی دەبێت بچمە لای دکتۆر
+ckb نۆرەی پزیشکم لەبیر چووە کەیە
+kmr Ez ê kengî herim cem doktor
+kmr Roja çûna min a cem bijîşk kîjan e
+kmr Civana min a doktor di çi rojê de ye
+bad ئەز دێ کەنگی چمە دەڤ دکتۆری
+bad ژڤانێ من یێ نۆژداری چ ڕۆژە
+bad-latn Ez dê kengî çime dev diktorî
+bad-latn Jivanê min yê nojdarî çi roje
+sdh کەی بایەد بچمە لای دکتۆر
+hac کەی مشۆ بلوو لاو دکتۆری
+
+[yesterday]
+ckb دوێنێ چەند شەممە بوو
+ckb ڕۆژەکەی دوێنێ چی بوو
+ckb لەبیرم نییە دوێنێ کام ڕۆژی هەفتە بوو
+kmr Roja duh çi bû
+kmr Duh kîjan roja hefteyê bû
+kmr Nayê bîra min duh şemî bû an yekşem
+bad دوهی کیژ ڕۆژ بوو
+bad ڕۆژا دوهی چ بوو
+bad-latn Dwihî kîj roj bû
+bad-latn Roja dwihî çi bû
+sdh دۊەکە چەن شەمە بۊ
+hac هیزی چ ڕۆێوە بێ
+
+[month]
+ckb ئێستا لە کام مانگی ساڵداین
+ckb ئەم مانگە ناوی چییە
+ckb مانگی چەندە ئێستا
+kmr Niha em di çi mehê de ne
+kmr Navê vê mehê çi ye
+kmr Ev meh kîjan e
+bad ئەم نوکە د کیژ هەیڤێ داینە
+bad ناڤێ ڤێ هەیڤێ چیە
+bad-latn Em nuke di kîj heyvê da ne
+bad-latn Navê vê heyvê çiye
+sdh ئیسە چ مانگێگە
+hac ئیسە چ مانگێوەن
+
+[season]
+ckb ئێستا پایزە یان زستان
+ckb لە کام وەرزی ساڵداین
+ckb ئەم وەرزە ناوی چییە
+kmr Niha payîz e an zivistan
+kmr Em di kîjan demsalê de ne
+kmr Navê vê demsalê çi ye
+bad نوکە پایزە یان زڤستانە
+bad ئەم د کیژ وەرزی داینە
+bad-latn Nuke payîze yan zivistane
+bad-latn Em di kîj werzî da ne
+sdh ئیسە چ فەسڵێگە
+hac ئیسە چ وەرزێوەن
+
+[sunrise]
+ckb بەیانی خۆر سەعات چەند دەردەکەوێت
+ckb کەی ڕۆژ دەبێتەوە
+ckb هەتاو کەی دەردێت
+kmr Sibê roj di saet çendan de derdikeve
+kmr Tav kengî hiltê
+kmr Kengî dinya ronî dibe
+bad سوبەهی ڕۆژ کەنگی دهەلێت
+bad کەنگی دنیا ڕوهن دبیت
+bad-latn Subehî roj kengî dihelêt
+bad-latn Kengî dinya rohn dibît
+sdh خوەر کەی دەر تیەێد
+hac وەر کەی هۆرمەی
+
+[sunset]
+ckb ئەمڕۆ خۆر سەعات چەند دەچێتە ئاوا
+ckb کەی تاریک دادێت
+ckb خۆرئاوا ئەمڕۆ لە چ کاتێکدایە
+kmr Îro roj di saet çendan de ava dibe
+kmr Kengî tarî dikeve erdê
+kmr Rojava îro kengî ye
+bad ئەڤرۆ ڕۆژ کەنگی ئاڤا دبیت
+bad کەنگی دنیا تاری دبیت
+bad-latn Evro roj kengî ava dibît
+bad-latn Kengî dinya tarî dibît
+sdh خوەر کەی ئاوا بوود
+hac وەر کەی ئاوا بۆ
+
+[timeAbroad]
+ckb کوڕەکەم لە سویدە ئێستا لەوێ سەعات چەندە
+ckb لە لەندەن کات چەندە
+ckb ئێستا لە ئەمریکا شەوە یان ڕۆژ
+kmr Kurê min li Swêdê ye, niha li wir saet çend e
+kmr Li Londonê demjimêr çend e
+kmr Niha li Amerîkayê şev e an roj
+bad کوڕێ من ل سویدێیە نوکە ل وێرێ دەمژمێر چەندە
+bad ل لەندەن دەمژمێر چەندە
+bad-latn Kurê min li Swêdê ye nuke li wêrê demjimêr çend e
+bad-latn Li Lenden demjimêr çend e
+sdh ئیسە لە سوید ساعەت چەنە
+hac ئیسە جە سوید سەعات چنن
+
+[age]
+ckb من ئێستا چەند ساڵم تەمەنە
+ckb ساڵی سی و هەشت لەدایک بووم تەمەنم دەبێتە چەند
+ckb بزانە من پیرم چەند ساڵم
+kmr Ez niha çend salî bûme
+kmr Ez di sala sî û heştan de hatime dinyayê, emrê min çend e
+kmr Temenê min dike çend
+bad ژیێ من بوویە چەند
+bad ئەز نوکە چەند سالیمە
+bad-latn Jiyê min bûye çend
+bad-latn Ez nuke çend salî me
+sdh من چەن ساڵمە
+hac من چن ساڵێنا
+
+[untilFriday]
+ckb چەند ڕۆژی تر هەینییە
+ckb جومعە کەی دێت
+ckb زۆری ماوە بۆ ڕۆژی هەینی
+kmr Heta roja înê çend roj man
+kmr În kengî tê
+kmr Çend rojên din în e
+bad هەتا ئەینیێ چەند ڕۆژ ماینە
+bad ڕۆژا ئەینیێ کەنگی دهێت
+bad-latn Heta eyniyê çend roj mayne
+bad-latn Roja eyniyê kengî dihêt
+sdh تا جمعە چەن ڕووژ مەنیە
+hac تا جومعەی چن ڕۆێ مەنێنێ
+
+[stopwatch]
+ckb لە ئێستاوە کاتم بۆ بگرە
+ckb با بزانم چەندم پێ دەچێت دەست بکە بە ژماردن
+ckb کاتگرەکە دەست پێ بکە
+kmr Ji niha ve demê bigire
+kmr Dest bi jimartina demê bike
+bad ژ نوکە دەمی بۆ من حساب بکە
+bad-latn Ji nuke demî bo min hesab bike
+sdh وەخت ئڕام بگر
+
+[nearBakery]
+ckb لە کوێ نانی گەرم دەفرۆشن
+ckb نانەوایەک لەم گەڕەکە هەیە
+ckb فڕنێکی نزیکم بۆ بدۆزەوە
+kmr Li ku nanê germ difiroşin
+kmr Firneke nêz ji min re bibîne
+kmr Li vê taxê nanpêj heye
+bad ل کیڤە نانێ گەرم دفرۆشن
+bad فڕنەکا نێزیک بۆ من ببینە
+bad-latn Li kîve nanê germ difiroşin
+bad-latn Firneka nêzîk bo min bibîne
+sdh نانەوایی نزیک ها لە کوو
+hac نانەواخانەی نزیک چکۆن
+
+[nearBank]
+ckb دەمەوێت پارە ڕابکێشم بانکێک لێرە هەیە
+ckb بانکێکی نزیکم بۆ بدۆزەوە
+ckb کام بانک لێرەوە نزیکە
+kmr Ez dixwazim pere bikişînim, bank li ku ye
+kmr Bankeke nêz ji min re bibîne
+bad من دڤێت پارەیان ڕاکێشم بانکەکا نێزیک هەیە
+bad-latn Min divêt pareyan rakêşim bankeka nêzîk heye
+sdh بانک نزیک ها لە کوو
+hac بانکی نزیک چکۆن
+
+[nearDoctor]
+ckb عیادەیەکی دکتۆر لەم نزیکانە هەیە
+ckb دکتۆرێکم بۆ بدۆزەوە لێرەوە دوور نەبێت
+ckb لە کوێ پزیشک هەیە لەم گەڕەکە
+kmr Li van deran doktorek heye
+kmr Bijîşkekî nêz ji min re bibîne
+bad دکتۆرەکێ نێزیک بۆ من ببینە
+bad ل ڤێرێ عیادەکا نۆژداری هەیە
+bad-latn Diktorekê nêzîk bo min bibîne
+bad-latn Li vêrê eyadeka nojdarî heye
+sdh دکتۆر نزیک ها لە کوو
+hac دکتۆری نزیک چکۆن
+
+[nearRestaurant]
+ckb برسیمە لە کوێ نان بخۆم
+ckb چێشتخانەیەکی خۆش لێرە نزیک هەیە
+ckb ڕێستۆرانتێکم بۆ بدۆزەوە
+kmr Ez birçî me, li ku xwarin bixwim
+kmr Restoraneke nêz ji min re bibîne
+bad ئەز یێ برسیمە ل کیڤە خوارنێ بخۆم
+bad خوارنگەهەکا نێزیک بۆ من ببینە
+bad-latn Ez yê birsî me li kîve xwarinê bixom
+bad-latn Xwaringeheka nêzîk bo min bibîne
+sdh ڕستوران نزیک ها لە کوو
+
+[nearPark]
+ckb دەمەوێت پیاسە بکەم پارکێک لێرە هەیە
+ckb باخچەیەکی نزیکم بۆ بدۆزەوە
+ckb لە کوێ پارکی منداڵان هەیە
+kmr Ez dixwazim bimeşim, park li ku ye
+kmr Parkeke nêz ji min re bibîne
+bad پارکەکا نێزیک بۆ من ببینە
+bad-latn Parkeka nêzîk bo min bibîne
+sdh پارک نزیک ها لە کوو
+hac پارکی نزیک چکۆن
+
+[goTo]
+ckb ڕێگای سلێمانیم پێ بڵێ
+ckb دەمەوێت بچم بۆ دهۆک لە کوێوە بڕۆم
+ckb بمبە بازاڕی قەیسەری
+kmr Riya Amedê nîşanî min bide
+kmr Ez dixwazim herim Dihokê, ji ku ve herim
+kmr Min bigihîne bazara Qamişloyê
+bad ڕێکا زاخۆ نیشا من بدە
+bad من بەڤە بۆ ئامێدیێ
+bad-latn Rêka Zaxo nîşa min bide
+bad-latn Min beve bo Amêdiyê
+sdh ڕێ کرماشان نیشانم بە
+hac ڕاو هەڵەبجەی نیشانم دە
+
+[openTelegram]
+ckb تێلێگرامەکەم بۆ بکەوە
+ckb دەمەوێت بچمە ناو تێلێگرام
+kmr Telegramê ji min re veke
+kmr Ez dixwazim têkevim Telegramê
+bad تێلێگرامێ بۆ من ڤەکە
+bad-latn Telegramê bo min veke
+sdh تێلێگرام ئڕام باز بکە
+
+[openSnapchat]
+ckb سناپچاتەکەم بۆ بکەوە
+ckb دەمەوێت بچمە ناو سناپ
+kmr Snapchatê ji min re veke
+kmr Ez dixwazim têkevim Snapchatê
+bad سناپچاتێ بۆ من ڤەکە
+bad-latn Snapchatê bo min veke
+sdh سناپچات ئڕام باز بکە
+
+[searchGoogle]
+ckb لە گووگڵدا بۆم بدۆزەوە نرخی زێڕ چەندە
+ckb گووگڵ بکە بزانە دۆڵمە چۆن دروست دەکرێت
+ckb سەیری گووگڵ بکە بۆ هەواڵی هەولێر
+kmr Li Googleê binêre bihayê zêr çend e
+kmr Ji min re di Googleê de li çêkirina dolmeyê bigere
+bad د گووگڵێ دا ل نرخێ زێڕی بگەڕە
+bad بۆ من گووگڵ بکە کا دۆلمە چاوا چێدبیت
+bad-latn Di Googleê da li nirxê zêrî bigere
+bad-latn Bo min Google bike ka dolme çawa çêdibît
+sdh لە گووگڵ نرخ تەڵا ئڕام بگەرد
+hac جە گووگڵی گێڵە پەی نرخو تەڵای
+
+[searchYouTube]
+ckb لە یوتیوب گۆرانییەکی حەسەن زیرەکم بۆ بدۆزەوە
+ckb دەمەوێت لە یوتیوب گوێ لە قورئان بگرم
+ckb یوتیوب سەیر بکە بۆ گۆرانی کۆن
+kmr Li YouTubeê stranên Şivan ji min re bibîne
+kmr Ez dixwazim li YouTubeê li dengbêjan guhdarî bikim
+bad د یوتیوبێ دا سترانەکا تەحسین تەها بۆ من ببینە
+bad-latn Di YouTubeê da straneka Tehsîn Teha bo min bibîne
+sdh لە یوتیوب گوورانی ئڕام بگەرد
+hac جە یوتیوبی گێڵە پەی گۆرانی
+
+[magnify]
+ckb ئەم نووسینە وردەی سەر دەرمانەکە نابینم گەورەی بکە بە کامێرا
+ckb زەڕەبینم بۆ بکەرەوە
+ckb دەمەوێت ئەمە لە نزیکەوە ببینم
+ckb وەک چاویلکە شتەکان گەورە بکەوە
+kmr Ez vî tiştê hûr nabînim, bi kamerayê mezin bike
+kmr Mercekê ji min re veke
+kmr Ez dixwazim vê ji nêz ve bibînim
+bad ئەز ڤی تشتێ هویر نابینم مەزن بکە
+bad من دڤێت ڤی ژ نێزیک ببینم
+bad-latn Ez vî tiştê hwîr nabînim mezin bike
+bad-latn Min divêt vî ji nêzîk bibînim
+sdh زەڕەبین ئڕام باز بکە
+
+[findPhone]
+ckb مۆبایلەکەم لێ ون بووە
+ckb نازانم تەلەفۆنەکەم لە کوێ داناوە
+ckb مۆبایل دەنگت لێوە بێت با بتدۆزمەوە
+kmr Telefona min winda bûye
+kmr Ez nizanim min telefona xwe li ku danî
+kmr Telefon, dengekî derxe da ku ez te bibînim
+bad موبایلا من بەرزە بوویە
+bad ئەز نزانم من موبایلا خۆ ل کیڤە دانایە
+bad-latn Mobayla min berze bûye
+bad-latn Ez nizanim min mobayla xo li kîve danaye
+sdh گووشیەگەم گوم بۊە
+hac مۆبایلەکەم چکۆن
+
+[dialPad]
+ckb دەمەوێت خۆم ژمارەکە لێ بدەم
+ckb ژمارەی گەورەم بۆ دابنێ بۆ تەلەفۆنکردن
+ckb تەختەی ژمارەکانم بۆ بکەرەوە
+kmr Ez dixwazim bi xwe hejmarê lê bixim
+kmr Hejmarên mezin ji min re derxe ji bo telefonê
+bad من دڤێت بخۆ ژمارێ لێ بدەم
+bad-latn Min divêt bixo jimarê lê bidem
+sdh توام خوەم ژمارە بگرم
+
+[emergencyNumbers]
+ckb ژمارەی ئیسعاف چەندە
+ckb لە کاتی تەنگانەدا زەنگ بۆ کوێ لێ بدەم
+ckb ژمارەی پۆلیس و ئاگرکوژێنەوەم پێ بڵێ
+kmr Hejmara ambulansê çend e
+kmr Di rewşa acîl de ez li kîjan hejmarê bigerim
+kmr Hejmara polîs ji min re bêje
+bad ژمارا ئیسعافێ چەندە
+bad ژمارا پۆلیسی بۆ من بێژە
+bad-latn Jimara îsafê çend e
+bad-latn Jimara polîsî bo min bêje
+sdh ژمارەی ئورژانس چەنە
+
+[listenAgain]
+ckb باش تێنەگەیشتیت با دووبارەی بکەمەوە گوێم لێ بێت
+ckb جارێکی دیکە گوێم لێ بگرەوە
+ckb گوێ بگرە دیسان دەڵێمەوە
+kmr Te şaş fêm kir, dîsa li min guhdarî bike
+kmr Ez ê careke din bêjim, guh bide min
+bad تە خەلەت تێگەهشت جارەکا دی گوهێ خۆ بدە من
+bad-latn Te xelet têgehişt careka dî guhê xo bide min
+sdh دووارە گووش بگر
+hac دیسان گۆش گێرە
+
+[changeDialect]
+ckb من بە بادینی قسە دەکەم زمانەکە بگۆڕە
+ckb با بە هەورامی قسەم لەگەڵ بکات
+ckb زاراوەکە بکە بە کرمانجی
+ckb شێوەی قسەکردنەکە بگۆڕە
+kmr Ez bi kurmancî diaxivim, zimên biguherîne
+kmr Zaravayê bike soranî
+kmr Bila bi soranî bi min re biaxive
+bad ئەز ب بادینی دئاخڤم زمانی بگوهۆڕە
+bad زاراڤی بکە بادینی
+bad-latn Ez bi badînî diaxivim zimanî biguhorre
+bad-latn Zaravî bike badînî
+sdh زوانەگە بگوەڕن
+hac زوانەکەی بفاڕە
+
+[dollars]
+ckb پەنجا دۆلار دەکاتە چەند دینار
+ckb سەد دۆلارم هەیە بە دینار چەندە
+ckb دۆلارم بۆ بگۆڕە بە دینار دوو سەد دۆلار
+kmr Pêncî dolar dike çend dînar
+kmr Sed dolarê min heye, bi dînaran çiqas dike
+bad پێنجی دۆلار دکەتە چەند دینار
+bad سەد دۆلار ب دیناران چەندە
+bad-latn Pêncî dolar diket e çend dînar
+bad-latn Sed dolar bi dînaran çend e
+sdh پەنجا دۆلار چەن دینارە
+hac پەنجا دۆلار چن دینارێ کەرۆ
+
+[showCommands]
+ckb چیت پێ دەکرێت
+ckb دەتوانم چیت لێ داوا بکەم
+ckb لیستی فەرمانەکانم بۆ بخوێنەوە
+ckb فێرم بکە چی بڵێم
+kmr Tu dikarî çi bikî
+kmr Ez dikarim çi ji te bixwazim
+kmr Hemû fermanên xwe ji min re bêje
+bad تو دشێی چ بکەی
+bad هەمی فەرمانێن خۆ بۆ من بێژە
+bad-latn Tu dişêy çi bikey
+bad-latn Hemî fermanên xo bo min bêje
+sdh تۊەنی چە بکەی
+hac تاوی چێش کەری
+
+[undo]
+ckb هەڵەم کرد وەک پێشتری لێ بکەوە
+ckb نا ئەوەم نەدەویست بیگەڕێنەوە دواوە
+ckb پەشیمانم لەوەی کردم
+kmr Min şaşî kir, wekî berê lê bike
+kmr Na, min ew nedixwest, vegerîne
+bad من خەلەت کر وەکی بەرێ لێ بکە
+bad-latn Min xelet kir wekî berê lê bike
+sdh ئشتبا کردم بگەردنەی
+hac هەڵەم کەرد گێڵنەشوە

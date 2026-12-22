@@ -50,3 +50,15 @@ What was decided, when, by whom and why. Newest at the bottom. Open decisions li
 - **2026-12-15** · Owner: forget the submission and its deadline; there is no information on how to submit. Don't ask for the rules again. Work continues on the app and models. The tag `entry-v1` stays.
 - **2026-12-15** · Train Kurmanji on free Kaggle with the open Common Voice 15 copy (no Mozilla account). Owner: "Yes, start it".
 - **2026-12-17** · Voice commands: 100, in code only, all dialects at once, after the button and «برادەر». Only calls, messages and deleting ask «بەڵێ». Unsure → the 3 closest as buttons. The app writes a message, the person taps Send. Permissions asked at first use. A command that keeps being confused is reworded or removed. Owner, in the grilling.
+- **2026-12-22** · Saying Help again («یارمەتی») while the app is asking the Help question places that call at once, without «بەڵێ». The only exception to "calls always ask"; it applies only to the Help question. Approved by the owner.
+- **2026-12-22** · Answering a question without «برادەر»: only a strict yes or no, alone, for 60 s, and never the app's own voice. Help from the room still needs «برادەر» or the button. Part of the audit plan the owner approved (step 4.2). Known risk: a TV saying only «بەڵێ» in those 60 s.
+- **2026-12-22** · Android keeps calling from a locked phone after a yes, as before; an iPhone can't, so it asks to unlock first. Manager's choice, easy to undo.
+- **2026-12-22** · «دەرمانەکەم خوارد» (I took my medicine) asks for a yes before it logs a dose, unless «ئێستا» (now) or «تازە» (just now) is said. Manager decision.
+- **2026-12-22** · Without «برادەر», only «بەڵێ», «ئەرێ», "erê", "belê" and their spellings count as yes. «باشە», «تەواو» and "ok" don't: people say them all day. Manager decision.
+- **2026-12-22** · Locked phone: no saved reminder is read aloud, even when it is named. Manager decision.
+- **2026-12-22** · After a tap on Speak, listening for «برادەر» starts again by itself. Manager decision.
+- **2026-12-22** · Reminders stay normal notifications; they don't ring like an alarm (owner). Known limit: silent mode mutes them and Do Not Disturb can hide them.
+- **2026-12-22** · New look chosen: `.scratch/ui-v3/round-2.png` (one big button in a fixed place, two large family photos, calm teal on a warm background, red only for Help). Build it on iPhone, then Android (owner).
+- **2026-12-22** · Store release plan (owner): the App Store and Play Store download is 200 MB at most; setup then downloads only the chosen dialect's model from our own server. Planned, not built. All models together are about 1.3 GB.
+- **2026-12-22** · The app never fills the family list from Contacts by itself; only people someone chose are shown, and family setup has "Remove all family members" (owner; checked on their iPhone).
+- **2026-12-22** · When the app doesn't understand, it offers Google's results inside the app, without an API. Only after a tap, because the words then leave the phone (owner asked for the search; the tap is the manager's choice).

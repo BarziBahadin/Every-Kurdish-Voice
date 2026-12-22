@@ -3,7 +3,7 @@
 Native Android app: Kotlin, Jetpack Compose, Material 3. Same rules as the iPhone app: never online, Kurdish
 interface with large text, at most two taps, «بەڵێ» before calls, messages and deleting, 3 s pause, history stays on the phone.
 
-**Status (17 Dec 2026): builds on the Mac (`assembleDebug`, arm64 APK with sherpa-onnx 1.13.4) and all 423 `core` tests pass. Not yet run on a phone.**
+**Status (22 Dec 2026): builds on the Mac (`assembleDebug`, arm64 APK with sherpa-onnx 1.13.4). 574 of 576 `core` tests pass, 1 is skipped and 1 fails on purpose:** `IosParityTest` notices that the iPhone's rules for calls, Help and reminders are newer than Android's. It has the new design, both size sliders, 213 commands and loads the speech model in the background. One short trial on an Android 10 phone passed; the [full check](../docs/testing.md#check-on-an-android-phone) is open.
 How it fits with the iPhone app: [architecture](../docs/architecture.md).
 
 ## Build on the Mac (no Android Studio)
@@ -29,30 +29,50 @@ Install only on a real Android phone with USB debugging on. **No emulator** (pro
 | `core/.../reminders` | `ReminderParser`, `ReminderCommand`, `KurdishTime`, `Phrase`, `ReminderConversation`. From `Reminders.swift`. |
 | `core/.../answers` | `QuickAnswer` (time, dates, Kurdish and Hijri calendars, prayer times, sums, torch, brightness, repeat, stop). From `Assistant.swift`. |
 | `core/.../wake` | `WakeWord` («برادەر») and `WakeGate`. From `WakeWord.swift`. |
-| `core/.../commands` | The 100 fixed voice commands ([spec](../.scratch/voice-commands/spec.md)): words (`commands.json`), `CommandMatcher`, `VoiceCommands` (the conversation), `CommandAnswers`, `CommandStore` (notes, lists, health log). From `VoiceCommand*.swift` and `CommandMatcher.swift`. |
+| `core/.../commands` | 213 of the iPhone's 214 fixed voice commands ([spec](../.scratch/voice-commands/spec.md)): words (`voice-commands.json`), `CommandMatcher`, `VoiceCommands` (the conversation), `CommandAnswers`, `CommandStore` (notes, lists, health log). From `VoiceCommand*.swift` and `CommandMatcher.swift`. |
 | `core/.../history` | `HistoryLog`, one local JSON file. From `History.swift`. |
-| `core/Router.kt` | Routing order as on iOS: time repair → the 100 commands → calling → reminders → fixed answers. |
+| `core/Router.kt` | Routing order as on iOS: time repair → Help → the fixed commands → calling → reminders → fixed answers. |
 | `app/` | Android: one activity, Compose screens, ViewModel + StateFlow, manual DI (`AppContainer`). |
 | `app/.../wake/WakeService.kt` | Foreground service with a visible notification: hears «برادەر» with the screen locked. |
 | `app/.../commands` | What the commands need from Android: `PhoneDevice` (intents, location, battery), `Alarms`, `CameraSession`, `FindPhoneSound`, `PermissionAsker`. |
-| `tools/ios-export` | Writes the command words and the iOS results from the Swift code; see below. |
+| `tools/command-export` | Writes the command words, and what the iOS matcher and routing do with them, from the Swift code; see below. |
+| `tools/ios-export` | Writes the iOS results for reminders, numbers, calling and Help. |
 | `app/.../reminders` | AlarmManager alarms, notification, re-set after reboot. |
 | `app/src/sherpa`, `app/src/nosherpa` | Speech engine bridge. The build picks `sherpa` only when the AAR is present. |
 
 ## Voice commands stay the same as on iOS
 
-The Swift code is the source. After any change to `VoiceCommandCatalog`, `CommandMatcher`, `SpokenTime`, `Routing` or
-`VoiceCommands.swift`, run this (about 80 s, Mac only):
+The Swift code is the source. After a change to `VoiceCommandCatalog` or `CommandMatcher`, port the matcher change by hand, then run (Mac only, a few minutes; without a git ref it uses this folder's iOS code):
+
+```bash
+android/tools/command-export/export.sh [git ref]
+```
+
+It writes `core/src/main/resources/voice-commands.json` (words, groups and "try this first" list) and
+`core/src/test/resources/voice-commands-ios.json` (over 4,400 sentences: every title, example and a random wording of every
+command, politely, reordered, misheard; `IosCommandParityTest` compares each one).
+
+For `SpokenTime`, `Routing`, `VoiceCommands.swift` (numbers) or `Calling.swift`:
 
 ```bash
 android/tools/ios-export/export.sh
 ```
 
-It writes `core/src/main/resources/commands.json` (the words the app uses) and `core/src/test/resources/ios-results.json`
-(1,619 sentences with the result of the iOS code). `IosParityTest` compares every one, and fails when those Swift files
-changed without a new export. `VoiceCommandsTest` is the iOS check `.scratch/voice-commands/actions`, adjusted for Android.
+It writes `core/src/test/resources/ios-results.json` for `IosParityTest`: reminders, numbers, Help, the strict yes, 112. It also
+writes `commands.json`, the old list of 100, which the app no longer reads.
+
+`VoiceCommandsTest` is the iOS check
+`.scratch/voice-commands/actions`, adjusted for Android; `CallSafetyTest` is round 5 of `.scratch/calling/main.swift`
+(its sentence lists are copied into `SafetySentences.kt` and `extra.swift`).
+
+**Left out:** "how is the weather?", which opens the weather app on the iPhone (`leftOut` in `tools/command-export/main.swift`). No Android intent opens a weather app on every phone, and this app can't look the weather up. The matcher knows the words, so the question isn't taken for another command.
 
 What differs from iOS, on purpose:
+
+- **Calendar, photos, music, messages, email:** open the phone's own app of that kind. Without one it says «… نەکرایەوە».
+- **Volume:** says how loud it is and to press the side button. It doesn't change it: Android would allow that, the iPhone doesn't, and the apps should match.
+- **Smallest text:** the two smaller steps are 90 % and 80 % of the phone's size, on the iPhone 88 % and 76 %.
+- **Decimals:** "2.05" is read as 2.05; iOS reads 2.5 (`SpokenAmounts`).
 
 - **Alarms:** AlarmManager plus a notification that rings until stopped (5 minutes at most). The first use opens the phone's "Alarms & reminders" page.
 - **"Is the internet on?":** the app has no network permission, so it only says «نەخێر» when airplane mode is on and Wi-Fi off; otherwise it opens the phone's internet page.
@@ -60,6 +80,8 @@ What differs from iOS, on purpose:
 - **Camera:** photos open the phone's camera app. Selfie and magnifier are our own screen, with Kurdish words.
 - **Video calls:** Google Meet instead of FaceTime; with WhatsApp, the chat opens.
 - **Find my phone:** also turns the alarm volume up, and back after. iOS doesn't allow that.
+- **Calls from a locked phone:** with the phone permission Android calls straight away; «سەرەتا مۆبایلەکە بکەرەوە» is said only when the call can't open (no phone permission and the app not on screen).
+- **Same recording twice:** iOS passes a recording id so one recording heard twice isn't a second Help. Android has one microphone user at a time, so it needs none.
 
 ## Big files (not in Git)
 
@@ -86,8 +108,15 @@ Without the AAR the app still builds and runs: answers, reminders, calling and h
 - **Regular expressions:** Android uses ICU, not Java's engine. `(?U)` crashes there while every Mac test passes; write `\p{Nd}` for digits (`AppManifestTest` guards it).
 - **No network:** the manifest removes `INTERNET` and `ACCESS_NETWORK_STATE`, and the build fails
   (`check<Variant>NoNetwork`) if the merged manifest ever contains a network permission.
-- **Nothing leaves the phone:** `allowBackup=false` and `data_extraction_rules.xml` exclude everything from cloud backup and device transfer.
+- **Google, only after a tap:** when the app doesn't understand, it offers «لە گووگڵ بگەڕێ». A tap gives the words on the screen, never the voice, to the phone's browser, which asks Google; Google's own privacy rules apply. The app itself still has no internet permission.
+- **Nothing else leaves the phone by itself:** `allowBackup=false` and `data_extraction_rules.xml` exclude everything from cloud backup and device transfer.
 - **Kurdish interface:** release builds always use Sorani (`Locales.kt`); debug builds follow the phone, so English is for debugging only.
+- **Help first:** a cry for help («یارمەتیم بکە», «کەوتووم», "ez ketim", «ئیسعاف»…) goes to the Help question before commands, reminders and answers, whatever question is open. Said again while that question is open, a clear Help calls at once (owner, 2026-12-22). The red Help button on the main page and on every question asks «بەڵێ» first; 112 when there is no emergency contact.
+- **One strict yes:** `CallMatcher.answer` — short, starts with a yes word, nothing else in it. Used for calls, commands and reminders.
+- **The room is not the user:** while a question is open the wake service hears without «برادەر», but only a strict yes or no counts; anything else, Help from the television included, needs «برادەر» or a tap. An unanswered call question ends after 60 s.
+- **Honest calling:** if the phone app or WhatsApp doesn't open, it says «پەیوەندی نەکرا.»; without the phone permission only the dial pad opens, and the reply says the number is ready to press call.
+- **Lock screen:** the main page shows over the lock screen without family names; History, reminders, settings, family setup and photos ask to unlock first.
+- **Reminders (issue 03):** compound numbers, month names (also Kurdish months), several times under one «بەڵێ» (all saved or none), change by voice («بیرخستنەوەی دەرمان بگۆڕە بۆ سەعات ٦»: the new one is saved before the old one goes), numbered buttons for «کامیان؟». An unclear time is never guessed as today: the app asks again. A locked phone doesn't read saved reminders aloud. `IosParityTest` compares date, repeat, title and other times with iOS.
 - **Confirm first:** calls, messages, reminders and deletions all wait for «بەڵێ» (spoken or the big button). The app never sends a message: it fills one in and the person taps Send (no `SEND_SMS`; `AppManifestTest`).
 - **Permissions at first use:** camera, location and alarms are asked when a command first needs them.
 
@@ -100,15 +129,22 @@ Without the AAR the app still builds and runs: answers, reminders, calling and h
 
 ## Not done yet
 
-- **Never run on a phone.** Needs a physical Android phone (owner has none yet).
+- **The iPhone's newest rules** for calls, Help and misheard reminders (iPhone code `d2ea066`).
+- **A full phone check.** One short trial was done; the sliders, start times and one ignored tap still need a real phone.
 - Kurdish dialect detection and the Whisper/CTC models for Kurmanji, Southern Kurdish and Hawrami (iOS has them; Android needs whisper.cpp / ONNX Runtime builds).
 - The LLM answer model (Qwen Sorani on llama.cpp). Only fixed answers are ported.
-- Reminder editor screen (a reminder heard without a time is kept as a draft and the user is asked again).
+- Reminder editor screen (a reminder heard without a time is kept as a `draft` and the user is asked again; iOS opens its editor).
+- The iOS-only 64-notification limit: Android rings a course until its end, so it says the real count, never «تەنها ٣٠ جار».
+- «ئۆڤانیا بیرخستنەوەی داهاتوو» (next reminder): planned for the last round (05–07).
+- Two weekdays said: iOS now keeps the first day said (in `main`); after the next export, drop the "either day" allowance in `IosParityTest`.
 - The old «ئۆڤانیا …» reminder commands and the "morning or evening?" follow-up.
-- Family photos grid on the home screen; first-launch dialect choice.
 - Prayer times use Erbil until a command has found the phone's place (qibla, sending the place); kept in memory only, as on iOS.
 - Battery and heat test of the wake-word service. From the locked screen Android may block opening WhatsApp or the dial pad (no call is made then); normal calls with the phone permission work.
-- **Re-sync with iOS:** calling, reminders and answers synced with `main` at 190279c (2026-12-14); commands, time repair and routing at dd4800b (2026-12-17). Later iOS changes need porting again.
+- **Re-sync with iOS:** reminders and answers synced with `main` at 190279c (2026-12-14); commands, time repair and routing at dd4800b (2026-12-17); calling and Help (issue 01) at 754c4d4 (2026-12-22); reminders (issue 03) at 758336b (2026-12-22); issues 05, 06, 07, corrected text, reminder delivery and misheard numbers at 9ba3d16 (2026-12-22). The 114 new commands at f21619f (2026-12-22).
+- The first-word fix (blank penalty, `FirstWordRace`) needs the iOS models; not on Android (owner to decide).
+- `Phrase.late`: iOS says it only when Scheduled Summary is on; Android has no such setting.
+- Android can't list the alarms it set: delete-all cancels the ones it knows; a lost reminder alarm shows nothing.
+- Reminders keep their clock time in a new time zone («at 8» stays 8:00; `Reminder.kept`). Reminders saved before 22 Dec can't be corrected.
 - **PendingWake:** ported to `core/` but not wired in; the wake service pauses while the screen listens, so nothing is heard while busy yet.
 - A wake-up alarm is set again after a restart only once the phone has been unlocked (Android keeps app files closed until then).
 - Notes on the selfie and magnifier screens are Sorani only, as on iOS.

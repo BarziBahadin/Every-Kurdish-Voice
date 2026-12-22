@@ -41,6 +41,13 @@ enum class Phrase(private val sorani: String, private val kurmanji: String, priv
     FUTURE_TIME("ئەو کاتە ڕابردووە. کاتێکی تر بڵێ.", "Ew dem derbas bûye. Demeke din bêje.", "ئەو دەمە بۆریە. دەمەکێ دی بێژە."),
     PAST_TIME("کاتەکەی ڕابردووە", "dem derbas bûye", "دەم بۆریە"),
     TIME_UNCLEAR("کاتەکەم تێنەگەیشت، هیچ نەگۆڕا.", "Min dem fêm nekir, tiştek nehat guhertin.", "من دەم تێنەگەهشت، چ نەهاتە گوهۆڕین."),
+    /** On a locked phone, instead of [TIME_UNCLEAR]: the example is one the app understands. */
+    SAY_TIME(
+        "کاتەکەم تێنەگەیشت. دووبارە بیڵێ، لەگەڵ کاتەکەی. بۆ نموونە: بیرم بخەرەوە سەعات نۆ نان بکڕم.",
+        "Min dem fêm nekir. Dîsa bêje, bi demê re. Mînak: bîne bîra min saet neh nan bikirim.",
+        "من دەم تێنەگەهشت. دیسا بێژە، دگەل دەمی. بۆ نموونە: بینە بیرا من سەعەت نەه نانی بکڕم.",
+    ),
+    NO_MORE("بیرخستنەوەی ترت نییە.", "Bîranînek din tune.", "چ بیرئینانێن دی نینن."),
     NO_MATCH("بیرخستنەوەیەکی وام نەدۆزییەوە.", "Min bîranînek wisa nedît.", "من بیرئینانەکا وەسا نەدیت."),
     WHICH_NUMBER("کامیان؟ ژمارەکەی بڵێ.", "Kîjan? Hejmarê bêje.", "کیژ؟ ژمارێ بێژە."),
     EDIT_HELP(
@@ -57,6 +64,22 @@ enum class Phrase(private val sorani: String, private val kurmanji: String, priv
         "هەمی بیرئینانێن تە ژێ ببەم؟ %s دانەنە. بێژە ئەرێ.",
     ),
     CANCELLED_ALL("باشە، هەموو بیرخستنەوەکان سڕانەوە.", "Baş e, hemû bîranîn hatin jêbirin.", "باشە، هەمی بیرئینان هاتنە ژێبرن."),
+    FAILED("ببورە، نەمتوانی دایبنێم. دووبارە هەوڵ بدەرەوە.", "Bibore, min nikarî ew deyne. Dîsa biceribîne.", "ببورە، من نەشیا دانم. دیسا هەوڵ بدە."),
+    UNLOCK_FIRST("سەرەتا مۆبایلەکە بکەرەوە.", "Pêşî telefonê veke.", "ئێکەم مۆبایلێ ڤەکە."),
+    NOT_SAVED("نەمتوانی پاشەکەوتی بکەم. لەوانەیە مۆبایلەکە پڕ بێت.", "Min nikarî tomar bikim. Dibe ku telefon tijî be.", "من نەشیا پاشکەفت بکەم. دبیت مۆبایل تژی بیت."),
+    HISTORY_NOT_SAVED(
+        "نەمتوانی قسەکەت لە مێژوودا پاشەکەوت بکەم. لەوانەیە مۆبایلەکە پڕ بێت.",
+        "Min nikarî gotina te di dîrokê de tomar bikim. Dibe ku telefon tijî be.",
+        "من نەشیا ئاخفتنا تە د دیرۆکێ دا پاشکەفت بکەم. دبیت مۆبایل تژی بیت.",
+    ),
+    /** Notifications are on, but the reminder channel is off or silent. */
+    QUIET(
+        "ئاگاداربە: لەوانەیە بیرخستنەوەکان نەبینیت یان نەبیستیت. لە ڕێکخستنەکانی مۆبایلەکەت، پیشاندان و دەنگی ئاگادارکردنەوەکان بکەرەوە.",
+        "Hişyar be: dibe ku tu bîranînan nebînî an nebihîzî. Di mîhengên telefonê de, nîşandan û dengê agahdariyan veke.",
+        "هشیار بە: دبیت تو بیرئینانان نەبینی یان گوهـ لێ نەبی. د ڕێکخستنێن مۆبایلێ دا، نیشادان و دەنگێ ئاگەهداریان ڤەکە.",
+    ),
+    /** Before the summary of the reminder saved from a sentence that was then corrected. */
+    STILL_THERE("بیرخستنەوەی پێشوو هێشتا ماوە:", "Bîranîna berê hîn heye:", "بیرئینانا بەرێ هێشتا مایە:"),
     DUPLICATE("ئەم بیرخستنەوەیەت پێشتر هەیە، دووبارەم نەکردەوە.", "Ev bîranîn jixwe heye, min dubare nekir.", "ئەڤ بیرئینانە یا هەی، من دووبارە نەکر.");
 
     fun text(dialect: Dialect): String = when (dialect) {
@@ -75,10 +98,10 @@ object KurdishTime {
         Dialect.KURMANJI to listOf("Yekşem", "Duşem", "Sêşem", "Çarşem", "Pêncşem", "În", "Şemî"),
         Dialect.BADINI to listOf("یەکشەمب", "دووشەمب", "سێشەمب", "چارشەمب", "پێنجشەمب", "ئەینی", "شەمبی"),
     )
-    private val soraniMonths = listOf(
+    internal val soraniMonths = listOf(
         "کانوونی دووەم", "شوبات", "ئازار", "نیسان", "ئایار", "حوزەیران", "تەممووز", "ئاب", "ئەیلوول", "تشرینی یەکەم", "تشرینی دووەم", "کانوونی یەکەم",
     )
-    private val kurmanjiMonths = listOf("Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Berfanbar")
+    internal val kurmanjiMonths = listOf("Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Berfanbar")
 
     fun digits(text: String, dialect: Dialect) = if (dialect == Dialect.KURMANJI) text else Text.easternDigits(text)
 

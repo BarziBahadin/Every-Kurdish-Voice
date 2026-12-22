@@ -6,7 +6,7 @@ How to read it:
 
 - **[V]** = I read it on the owner's page, its API, or the host's computed statistics. **[S]** = only a secondary source says it.
 - "HF stats" = hours worked out from Hugging Face's own statistics (clip count × mean length).
-- **Clean** = has transcripts, the licence is CC0 or CC BY, and I found no sign of scraped broadcasts. Only clean hours are counted. CC BY-SA, NC and ND are outside the challenge's licence list ([challenge-gaps.md](challenge-gaps.md)).
+- **Clean** = has transcripts, the licence is CC0 or CC BY, and I found no sign of scraped broadcasts. Only clean hours are counted. CC BY-SA, NC and ND are outside the challenge's licence list ([challenge-gaps.md](archive/challenge-gaps.md)).
 
 ## Summary
 

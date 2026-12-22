@@ -6,25 +6,29 @@ import UIKit
 import AppKit  // the Mac renders the real screens for review (.scratch/ui-v2/render-screens.sh)
 #endif
 
-/// Deep teal with one warm gold accent on the orb: the owner chose v5 "deep teal" on 2026-12-14 (after indigo); gold was cut back
-/// to the orb alone in the "de-AI" pass the same day.
+/// Calm teal on a warm page, red only for Help and gold only for Stop: `.scratch/ui-v3/round-2.png`, chosen by the owner on 2026-12-22.
 /// Every text colour is measured against its background (WCAG AA) in `.scratch/ui-v2/check/`.
 enum Palette {
     // Light
-    static let lightBackground: UInt32 = 0xF2F6F5, lightCard: UInt32 = 0xFFFFFF
-    static let lightInk: UInt32 = 0x111114, lightInk2: UInt32 = 0x52615F, lightInk2High: UInt32 = 0x34413F
+    static let lightBackground: UInt32 = 0xF7F4EE, lightCard: UInt32 = 0xFFFFFF
+    static let lightInk: UInt32 = 0x15201E, lightInk2: UInt32 = 0x4A5653, lightInk2High: UInt32 = 0x34413F
     static let lightBrand: UInt32 = 0x0F5E59, lightBrandHigh: UInt32 = 0x0A4541
-    static let lightRed: UInt32 = 0xC4281C
+    static let lightToneTeal: UInt32 = 0xD3E3DF, lightToneWarm: UInt32 = 0xE9DCC6
+    static let lightBars: UInt32 = 0xA06F12
     // Dark
-    static let darkBackground: UInt32 = 0x061A19, darkCard: UInt32 = 0x0C2826
-    static let darkInk: UInt32 = 0xFFFFFF, darkInk2: UInt32 = 0xAFC8C5, darkInk2High: UInt32 = 0xD6E6E4
-    /// Light enough to read on the dark card (filled buttons use `brandFill`).
-    static let darkBrand: UInt32 = 0x31A196
-    static let darkRed: UInt32 = 0xFF6961
+    static let darkBackground: UInt32 = 0x0B1716, darkCard: UInt32 = 0x17302D
+    static let darkInk: UInt32 = 0xF3F7F6, darkInk2: UInt32 = 0xB9CBC8, darkInk2High: UInt32 = 0xD6E6E4
+    /// Links and icons. Filled buttons with white text use `brandFill`.
+    static let darkBrand: UInt32 = 0xA5DDD6
+    /// The big button, with dark words on it.
+    static let darkMain: UInt32 = 0x8FD3CA, darkOnMain: UInt32 = 0x08211F
+    static let darkToneTeal: UInt32 = 0x24504B, darkToneWarm: UInt32 = 0x4D4230
     // Either mode
-    /// The orb's gold mic and glow: the app's one accent, on the flat teal orb in both modes.
-    static let orbGold: UInt32 = 0xE3B661
-    static let callGreen: UInt32 = 0x1E7B3A
+    static let helpRed: UInt32 = 0xC4281C
+    /// Words and symbols that delete, on the dark card and page (the fixed red is too dark there).
+    static let darkRed: UInt32 = 0xFF9A90
+    static let gold: UInt32 = 0xE3B661
+    static let callGreen: UInt32 = 0x1B7237
     /// The call icon in dark mode (the fixed green is too dark on the dark card).
     static let darkGreen: UInt32 = 0x3DBE6A
     static let white: UInt32 = 0xFFFFFF
@@ -42,36 +46,42 @@ enum Palette {
         return (max(x, y) + 0.05) / (min(x, y) + 0.05)
     }
 
-    /// Every text or symbol colour on the background it is drawn on. 4.5 for text, 3 for large bold text and symbols.
+    /// Every text or symbol colour on the background it is drawn on. 4.5 for text, 3 for symbols.
     static let pairs: [(name: String, fg: UInt32, bg: UInt32, min: Double)] = [
-        ("light text on background", lightInk, lightBackground, 4.5),
+        ("light text on page", lightInk, lightBackground, 4.5),
         ("light text on card", lightInk, lightCard, 4.5),
-        ("light grey text on background", lightInk2, lightBackground, 4.5),
+        ("light grey text on page", lightInk2, lightBackground, 4.5),
         ("light grey text on card", lightInk2, lightCard, 4.5),
-        ("light high-contrast grey on background", lightInk2High, lightBackground, 7),
+        ("light high-contrast grey on page", lightInk2High, lightBackground, 7),
+        ("light teal text on page", lightBrand, lightBackground, 4.5),
         ("light teal text on card", lightBrand, lightCard, 4.5),
-        ("light teal text on background", lightBrand, lightBackground, 4.5),
         ("light high-contrast teal on card", lightBrandHigh, lightCard, 7),
-        ("white on the teal panel and buttons", white, lightBrand, 4.5),
-        ("light red Help label on background", lightRed, lightBackground, 4.5),
-        ("white SOS on the Help circle", white, lightRed, 3),
-        ("light teal icon on card", lightBrand, lightCard, 3),
-        ("light grey icon on card", lightInk2, lightCard, 3),
+        ("light initial on teal tone", lightBrand, lightToneTeal, 4.5),
+        ("light initial on warm tone", lightBrand, lightToneWarm, 4.5),
+        ("light bars on page", lightBars, lightBackground, 3),
         ("light green call icon on card", callGreen, lightCard, 3),
-        ("dark text on background", darkInk, darkBackground, 4.5),
+        ("dark text on page", darkInk, darkBackground, 4.5),
         ("dark text on card", darkInk, darkCard, 4.5),
-        ("dark grey text on background", darkInk2, darkBackground, 4.5),
+        ("dark grey text on page", darkInk2, darkBackground, 4.5),
         ("dark grey text on card", darkInk2, darkCard, 4.5),
         ("dark high-contrast grey on card", darkInk2High, darkCard, 7),
+        ("dark teal text on page", darkBrand, darkBackground, 4.5),
         ("dark teal text on card", darkBrand, darkCard, 4.5),
-        ("dark teal text on background", darkBrand, darkBackground, 4.5),
-        ("white on filled buttons (both modes)", white, lightBrand, 4.5),
-        ("dark red Help label on background", darkRed, darkBackground, 4.5),
-        ("dark teal icon on card", darkBrand, darkCard, 3),
-        ("dark grey icon on card", darkInk2, darkCard, 3),
+        ("dark initial on teal tone", darkBrand, darkToneTeal, 4.5),
+        ("dark initial on warm tone", darkBrand, darkToneWarm, 4.5),
+        ("dark bars on page", gold, darkBackground, 3),
         ("dark green call icon on card", darkGreen, darkCard, 3),
-        ("gold mic and stop on the orb", orbGold, lightBrand, 3),
-        ("white on the green call button", white, callGreen, 3),
+        ("Speak, light", white, lightBrand, 4.5),
+        ("Speak, dark", darkOnMain, darkMain, 4.5),
+        ("Stop", lightInk, gold, 4.5),
+        ("Help", white, helpRed, 4.5),
+        ("light delete on card", helpRed, lightCard, 4.5),
+        ("light delete on page", helpRed, lightBackground, 4.5),
+        ("dark delete on card", darkRed, darkCard, 4.5),
+        ("dark delete on page", darkRed, darkBackground, 4.5),
+        ("light warning sign on card", lightBars, lightCard, 3),
+        ("dark warning sign on card", gold, darkCard, 3),
+        ("Yes", white, callGreen, 4.5),
     ]
 }
 
@@ -87,14 +97,21 @@ extension Color {
                               lightHigh: Palette.lightInk2High, darkHigh: Palette.darkInk2High)
     static let ink2Strong = dynamic(light: Palette.lightInk2High, dark: Palette.darkInk2High,
                                     lightHigh: Palette.lightInk2High, darkHigh: Palette.darkInk2High)
-    static let helpRed = dynamic(light: Palette.lightRed, dark: Palette.darkRed, lightHigh: Palette.lightRed, darkHigh: Palette.darkRed)
     static let callGreen = fixed(Palette.callGreen)
     /// A call in History: green that reads on the card in both modes.
     static let callIcon = dynamic(light: Palette.callGreen, dark: Palette.darkGreen, lightHigh: Palette.callGreen, darkHigh: Palette.darkGreen)
-    /// Filled buttons, photo initials and the Help circle: one fill in both modes, so white on it stays AA (7.6:1).
+    /// Filled buttons with white words: one fill in both modes (7.6:1).
     static let brandFill = fixed(Palette.lightBrand)
-    static let helpFill = fixed(Palette.lightRed)
-    static let orbGold = fixed(Palette.orbGold)
+    static let helpFill = fixed(Palette.helpRed)
+    static let deleteRed = kurdish(light: Palette.helpRed, dark: Palette.darkRed)
+    static let stopGold = fixed(Palette.gold)
+    static let onGold = fixed(Palette.lightInk)
+    static let ink = kurdish(light: Palette.lightInk, dark: Palette.darkInk)
+    static let mainFill = kurdish(light: Palette.lightBrand, dark: Palette.darkMain)
+    static let onMain = kurdish(light: Palette.white, dark: Palette.darkOnMain)
+    static let toneTeal = kurdish(light: Palette.lightToneTeal, dark: Palette.darkToneTeal)
+    static let toneWarm = kurdish(light: Palette.lightToneWarm, dark: Palette.darkToneWarm)
+    static let bars = kurdish(light: Palette.lightBars, dark: Palette.gold)
 
     static func fixed(_ v: UInt32) -> Color {
         Color(red: Double(v >> 16 & 0xFF) / 255, green: Double(v >> 8 & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
@@ -176,19 +193,29 @@ enum Chime {
     /// Plays the start sound, then calls `then`, so the sound is not cut off by, or recorded into, the microphone.
     /// A second tap while the sound plays is ignored, so a double tap starts listening once.
     @MainActor static func start(then: @escaping () -> Void) {
-        guard !playing else { return }
-        playing = true
-        AudioServicesPlaySystemSoundWithCompletion(1113) {
-            DispatchQueue.main.async { playing = false; then() }
+        guard waiting == nil else { return }
+        let id = UUID()
+        waiting = id
+        play {
+            DispatchQueue.main.async {
+                guard waiting == id else { return }
+                waiting = nil
+                then()
+            }
         }
     }
 
-    @MainActor private static var playing = false
+    /// Help, Home or an answer while the sound plays: `then` never runs, so no recording wipes the newer question.
+    @MainActor static func cancel() { waiting = nil }
+
+    @MainActor private static var waiting: UUID?
+    /// The start sound. The Mac tests replace it.
+    @MainActor static var play: (@escaping @Sendable () -> Void) -> Void = { AudioServicesPlaySystemSoundWithCompletion(1113, $0) }
 
     static func stop() { AudioServicesPlaySystemSound(1114) }
 }
 
-/// Smooths the microphone level: rises fast and falls slowly, so the orb and bars do not flicker between syllables.
+/// Smooths the microphone level: rises fast and falls slowly, so the bars do not flicker between syllables.
 final class LevelSmoother {
     private var value = 0.0
     func next(_ input: Double) -> Double {

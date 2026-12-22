@@ -1,5 +1,6 @@
 package org.everykurdishvoice.app.commands
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.pm.PackageManager
 import kotlinx.coroutines.CompletableDeferred
@@ -15,9 +16,10 @@ class PermissionAsker(private val context: Context) {
 
     fun granted(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
-    /** True when one of [permissions] is allowed. [stopWaiting] ends it early. */
+    /** True when one of [permissions] is allowed. [stopWaiting] ends it early. Never on a locked phone: nobody would see the question. */
     suspend fun ask(vararg permissions: String): Boolean {
         if (permissions.any(::granted)) return true
+        if (context.getSystemService(KeyguardManager::class.java).isKeyguardLocked) return false
         val answer = CompletableDeferred<Unit>().also { waiting = it }
         withContext(Dispatchers.Main) { launch?.invoke(arrayOf(*permissions)) ?: answer.complete(Unit) }
         withTimeoutOrNull(60_000) { answer.await() }

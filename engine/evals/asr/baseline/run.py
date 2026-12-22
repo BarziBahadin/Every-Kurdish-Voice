@@ -1,3 +1,4 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Run today's app models on the frozen challenge sets, on the Mac, one job.
 
 Usage, from the main checkout's root:

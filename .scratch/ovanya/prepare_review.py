@@ -1,3 +1,4 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Verify public development fixtures, audit split overlap and prepare iPhone review."""
 
 import csv

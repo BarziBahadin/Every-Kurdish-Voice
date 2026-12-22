@@ -20,7 +20,7 @@ How much worse the **live Sorani model** gets in noise and over a phone line.
 
 - A noisy street (5 dB) nearly doubles character errors. A phone call alone costs about half as much again as clean.
 - **Phone line plus noise is the weak spot:** a call from the street triples the errors (44% CER). The model was trained on clean 16 kHz speech.
-- The fix is in the training plan (`docs/challenge-gaps.md`): add noise and phone-band copies to the training audio. Rerun this test after any new model to see the gain.
+- The fix is in the training plan (`docs/archive/challenge-gaps.md`): add noise and phone-band copies to the training audio. Rerun this test after any new model to see the gain.
 
 ## How the copies are made
 

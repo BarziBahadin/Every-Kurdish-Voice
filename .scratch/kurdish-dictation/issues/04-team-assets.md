@@ -10,4 +10,4 @@ What exact checkpoint revision, evaluation scripts, cleared audio and transcript
 
 ## Comments
 
-13 December 2026. [Private snapshot](../../../docs/release-status.md) prepared with source, local dependencies, models, hashes and notices. The connected GitHub integration exposed no repositories. Registered roles, reviewers, costs, permissions and organization access remain unconfirmed.
+13 December 2026. [Private snapshot](../../../docs/archive/release-status.md) prepared with source, local dependencies, models, hashes and notices. The connected GitHub integration exposed no repositories. Registered roles, reviewers, costs, permissions and organization access remain unconfirmed.

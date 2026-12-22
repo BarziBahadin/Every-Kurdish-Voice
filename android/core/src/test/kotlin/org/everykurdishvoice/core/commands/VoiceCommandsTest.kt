@@ -1,6 +1,7 @@
 package org.everykurdishvoice.core.commands
 
 import kotlinx.coroutines.runBlocking
+import org.everykurdishvoice.core.KurdishText
 import org.everykurdishvoice.core.answers.Place
 import org.everykurdishvoice.core.calling.FamilyBook
 import org.everykurdishvoice.core.calling.Person
@@ -55,6 +56,7 @@ class VoiceCommandsTest {
         var unlocked = true
         var undecided = false
         var ringing = mutableSetOf<String>()
+        var alarmsStick = false
         /** Runs while the phone is busy: in the middle of every permission, place, alarm or open. */
         var meanwhile: (() -> Unit)? = null
         val app = VoiceCommands({ table[it] ?: CommandResult.None }, File(folder, "commands.json"), this, { now })
@@ -70,14 +72,18 @@ class VoiceCommandsTest {
             return alarmResult
         }
         override fun cancelAlarm(id: String) { alarms -= id; ringing -= id }
+        override fun cancelAllAlarms(): Boolean { if (alarmsStick) return false; alarms.clear(); ringing.clear(); return true }
         override fun isRinging(id: String) = id in ringing
         override suspend fun contacts(): List<Person>? { contactsAsked++; meanwhile?.invoke(); return contacts }
         override fun battery() = battery
         override fun offline() = offline
         override fun freeSpace() = 12_400_000_000
+        var volume: Int? = null
+        override fun volume() = volume
         override suspend fun open(what: Opening): Boolean {
             opened += when (what) {
                 is Opening.App -> "app:" + what.packages[0]
+                is Opening.OwnApp -> "own:" + what.kind
                 is Opening.Sms -> "sms:${what.number}&body=${what.body}"
                 is Opening.Link -> URLDecoder.decode(what.uri, "UTF-8")
                 is Opening.VideoCall -> "video:" + what.number
@@ -178,7 +184,10 @@ class VoiceCommandsTest {
             SendCallMe to "پەیوەندیم پێوە بکە", SendOnMyWay to "لە ڕێگام", SendWhereAreYou to "لە کوێیت", SendNeedYou to "پێویستم پێتە",
             SendGoodMorning to "بەیانیت باش", SendGoodNight to "شەوت باش", SendThanks to "سوپاس", SendArrived to "گەیشتم",
             SendLate to "دوا دەکەوم", SendDinner to "نانی ئێوارە", SendBread to "نان بهێنە", SendBringMedicine to "دەرمانەکەم",
-            SendAtDoctor to "دکتۆر", SendUnwell to "باش نیم",
+            SendAtDoctor to "دکتۆر", SendUnwell to "باش نیم", SendHowAreYou to "چۆنی", SendWhenComing to "کەی دێیت", SendComeHere to "وەرە بۆ لام",
+            SendMissYou to "بیرت دەکەم", SendHappyEid to "جەژنت پیرۆز", SendHappyNewroz to "نەورۆزت پیرۆز", SendHappyBirthday to "لەدایکبوونت پیرۆز",
+            SendCondolence to "سەرەخۆشی", SendGetWell to "چاک ببیتەوە", SendAtHome to "لە ماڵەوەم", SendCantTalk to "ناتوانم قسە بکەم",
+            SendCallLater to "دواتر", SendPickMeUp to "بەدوامدا", SendWater to "ئاو بهێنە",
         )
         for ((id, body) in words) {
             val p = Phone()
@@ -242,6 +251,16 @@ class VoiceCommandsTest {
         expect(!p.app.waiting && p.opened.size == 2, "no closes the choices")
         p.hear("؟"); p.app.pick(three[0], p.context)
         expect(p.opened.size == 3, "a tap runs it")
+        // Asked in Kurmanji: Kurmanji titles, said or tapped, and a request for the older code stays Kurmanji.
+        val light = CommandMatch(CommandSpec(title = "چراکە هەڵکە", slots = emptyList(), canonical = "چراکە هەڵکە", kurmanji = "Çirayê vêxe"), "", 1.0)
+        val camera = CommandMatch(CommandSpec(OpenCamera, "کامێرا بکەرەوە", emptyList(), kurmanji = "Kamera veke"), "", 1.0)
+        p.table["tiştek"] = CommandResult.Choose(listOf(light, camera)); p.table["چی"] = CommandResult.Choose(listOf(light, camera))
+        p.hear("tiştek")
+        expect("Çirayê vêxe" in p.reply && "چرا" !in p.reply && p.app.yesNo == listOf("Erê", "Na"), "Kurmanji choices", p.reply)
+        expect(p.hear("Çirayê") == Outcome.Reroute("Çirayê vêxe"), "a Kurmanji word picks, and stays Kurmanji", p.reply)
+        p.hear("چی")
+        expect("چراکە هەڵکە" in p.reply && p.app.yesNo == listOf("بەڵێ", "نەخێر"), "Sorani choices", p.reply)
+        expect(p.app.pick(light, p.context) == Outcome.Reroute("چراکە هەڵکە"), "Sorani stays Sorani")
         p.table["؟"] = CommandResult.Choose(listOf(p.match(SendFine, rest = "بە کوڕەکەم")))
         p.hear("؟"); p.app.pick(p.app.choices[0], p.context)
         expect(p.app.confirming && p.opened.size == 3, "a tapped message still asks «بەڵێ»")
@@ -283,7 +302,7 @@ class VoiceCommandsTest {
         p.say(WriteSugar, rest = "سەد و چل"); p.say(ShowSugar); has(p, "سەد و چل", label = "sugar as said")
 
         p.say(DidTakeMedicine); has(p, "هیچم تۆمار نەکردووە", label = "no record is not a no")
-        p.say(TookMedicine); p.now = p.now.plusSeconds(3600); p.say(DidTakeMedicine)
+        p.say(TookMedicine, "ئێستا دەرمانەکەم خوارد", rest = "ئێستا"); p.now = p.now.plusSeconds(3600); p.say(DidTakeMedicine)
         has(p, "سەعات ١١ی بەیانی", label = "taken at 11")
         p.say(DrankWater); p.say(DrankWater); p.say(WaterToday); has(p, "٢", label = "two glasses")
         p.now = at(12, 18, 9)
@@ -399,7 +418,9 @@ class VoiceCommandsTest {
         val p = Phone()
         for ((id, query) in listOf(NearPharmacy to "pharmacy", NearHospital to "hospital", NearMosque to "mosque", NearShop to "grocery",
                             NearPetrol to "gas station", NearBakery to "bakery", NearBank to "bank", NearDoctor to "doctor",
-                            NearRestaurant to "restaurant", NearPark to "park")) {
+                            NearRestaurant to "restaurant", NearPark to "park", NearDentist to "dentist", NearOptician to "optician", NearPolice to "police station",
+                            NearCafe to "cafe", NearHotel to "hotel", NearToilet to "public toilet", NearBusStation to "bus station", NearButcher to "butcher",
+                            NearGreengrocer to "greengrocer", NearMechanic to "car repair", NearBarber to "barber", NearExchange to "currency exchange")) {
             p.say(id)
             expect(p.opened.lastOrNull().orEmpty() == "geo:0,0?q=$query", "$id", p.opened.lastOrNull().orEmpty())
     }
@@ -414,9 +435,23 @@ class VoiceCommandsTest {
         p.say(GoHome); expect(p.opened.lastOrNull() == "https://www.google.com/maps/dir/?api=1&destination=36.19,44.01", "directions home", p.opened.lastOrNull() ?: "")
         p.app.forgetHome(); p.say(GoHome); expect(p.app.confirming, "home can be forgotten")
         p.app.clear()
+        p.say(SaveHome); expect(p.app.confirming && !p.app.knowsHome, "«this is my home» asks: it replaces the old one")
+        p.hear("بەڵێ"); expect(p.app.knowsHome, "then saves it")
+
+        val opened = p.opened.size
+        p.say(FindCar); expect(p.opened.size == opened, "no car saved: the map stays shut"); has(p, "نازانم", label = "and says so")
+        p.location = Located.Failed; p.say(SaveCar); p.say(FindCar); expect(p.opened.size == opened, "no place found: nothing saved")
+        p.location = Located.At(Place(36.2, 44.02)); p.say(SaveCar); has(p, "ئۆتۆمبێل", label = "car saved")
+        p.location = Located.At(Place(35.5, 45.4)); p.say(FindCar)
+        val walk = "https://www.google.com/maps/dir/?api=1&destination=36.2,44.02&travelmode=walking"
+        expect(p.opened.last() == walk, "walks back to the car", p.opened.last())
+        p.say(SaveCar); p.say(Undo); expect(!p.app.confirming, "undo puts the old place back at once"); p.say(FindCar)
+        expect(p.opened.last() == walk, "the first place again", p.opened.last())
 
         for ((id, link) in listOf(OpenWhatsApp to "app:com.whatsapp", OpenYouTube to "app:com.google.android.youtube", OpenFacebook to "app:com.facebook.katana", OpenMessenger to "app:com.facebook.orca",
-                           OpenViber to "app:com.viber.voip", OpenInstagram to "app:com.instagram.android", OpenTikTok to "app:com.zhiliaoapp.musically", OpenTelegram to "app:org.telegram.messenger", OpenSnapchat to "app:com.snapchat.android")) {
+                           OpenViber to "app:com.viber.voip", OpenInstagram to "app:com.instagram.android", OpenTikTok to "app:com.zhiliaoapp.musically", OpenTelegram to "app:org.telegram.messenger", OpenSnapchat to "app:com.snapchat.android",
+                           OpenGoogleMaps to "app:com.google.android.apps.maps", OpenTranslate to "app:com.google.android.apps.translate", OpenCalendar to "own:CALENDAR", OpenPhotos to "own:GALLERY",
+                           OpenMusic to "own:MUSIC", OpenMessages to "own:MESSAGING", OpenEmail to "own:EMAIL", OpenBrowser to "https:")) {
             p.say(id); expect(p.opened.lastOrNull().orEmpty().startsWith(link), "$id", p.opened.lastOrNull() ?: "")
     }
         p.opens = false; p.say(OpenViber); expect(p.reply == "ڤایبەر نەکرایەوە.", "app missing is said, without guessing why", p.reply); p.opens = true
@@ -444,9 +479,12 @@ class VoiceCommandsTest {
 
         for ((id, action) in listOf(FamilyPhotos to AppAction.FamilyPhotos, ShowHistory to AppAction.History, BiggerText to AppAction.BiggerText, SmallerText to AppAction.SmallerText,
                              DarkScreen to AppAction.DarkScreen, LightScreen to AppAction.LightScreen, ListenAgain to AppAction.ListenAgain, ChangeDialect to AppAction.ChangeDialect,
-                             DialPad to AppAction.DialPad, FindPhone to AppAction.FindPhone)) {
+                             DialPad to AppAction.DialPad, FindPhone to AppAction.FindPhone, NormalText to AppAction.NormalText, OpenSettings to AppAction.Settings,
+                             KeepScreenOn to AppAction.KeepScreenOn, LetScreenSleep to AppAction.LetScreenSleep)) {
             expect(p.say(id) == Outcome.App(action), "$id")
     }
+        p.volume = 35; p.say(Volume); has(p, "٣٥", "دوگمە", label = "how loud, and which button changes it")
+        p.volume = null; p.say(Volume); expect(p.reply.contains("دوگمە") && !p.reply.contains("سەدا"), "unknown volume isn't invented", p.reply)
         expect(p.say(CopyText) == Outcome.Handled, "nothing to copy")
         p.context = p.context.copy(transcript = "سڵاو")
         expect(p.say(CopyText) == Outcome.App(AppAction.Copy("سڵاو")), "copy")
@@ -471,6 +509,83 @@ class VoiceCommandsTest {
         q.say(TookMedicine, "دوێنێ دەرمانەکەم خوارد", rest = "دوێنێ"); q.app.pick(q.app.choices[0], q.context)
         has(q, "نووسیم", label = "a tap on the choice logs it")
         q.say(DrankWater, "دایکم ئاوی خواردەوە", rest = "دایکم"); expect(q.app.choices.size == 2, "the same for water")
+    }
+
+    // From .scratch/voice-commands/actions/main.swift (issue 07).
+    @Test fun `A question is never a dose - the recogniser writes no question mark`() = runBlocking<Unit> {
+        for (text in listOf("دەرمانم خوارد؟", "ئایا دەرمانم خوارد", "ئایا دەرمانەکەم خوارد", "دەرمانم خوارد یان نا", "ئەرێ من دەرمانێ خۆ خوار", "gelo min dermanê xwe xwar", "ma min dermanê xwe xwar")) {
+            val p = Phone()
+            p.say(TookMedicine, text, rest = if (text.startsWith("ئایا")) "ئایا" else "")
+            expect(!p.app.waiting && (p.reply.contains("نازانم") || p.reply.contains("nizanim")), "a question gets an answer: $text", p.reply)
+            p.say(DidTakeMedicine); has(p, "هیچم تۆمار نەکردووە", label = "and logs nothing: $text")
+        }
+        for (text in listOf("دەرمانم خوارد", "دەرمانەکەم خوارد", "min dermanê xwe xwar")) {
+            val p = Phone()
+            p.say(TookMedicine, text)
+            expect(p.app.confirming, "statement or question? It asks: $text", p.reply)
+            p.hear("نەخێر"); p.say(DidTakeMedicine); has(p, "هیچم تۆمار نەکردووە", label = "no logs nothing: $text")
+            p.now = p.now.plusSeconds(30); p.say(TookMedicine, text); p.now = p.now.plusSeconds(40)
+            p.hear("بەڵێ"); expect(p.reply.contains("١١") || p.reply.contains("11"), "yes logs it: $text", p.reply)
+            p.say(DidTakeMedicine); has(p, "سەعات ١١ی بەیانی.", label = "once, at the time it was said: $text")
+        }
+        val p = Phone()
+        p.say(TookMedicine, "ئێستا دەرمانم خوارد", rest = "ئێستا"); expect(!p.app.waiting && p.reply.contains("نووسیم"), "«now» is no question", p.reply)
+        p.say(DrankWater, "ئایا ئاوم خواردەوە", rest = "ئایا"); has(p, "هیچ ئاوێکم تۆمار نەکردووە", label = "the same for water")
+        p.say(TookMedicine, "ئایا دایکم دەرمانی خوارد", rest = "ئایا دایکم"); expect(p.app.choices.size == 2, "a question about mum isn't answered with my dose", p.reply)
+    }
+
+    @Test fun `Health stays private on a locked phone`() = runBlocking<Unit> {
+        val p = Phone()
+        p.context = p.context.copy(reminders = listOf(reminder("بچم بۆ لای دکتۆر", at(12, 20, 10))))
+        p.unlocked = false
+        for (id in listOf(DoctorVisit, DidTakeMedicine)) {
+            p.say(id); expect(p.reply == "سەرەتا مۆبایلەکە بکەرەوە.", "locked: $id", p.reply)
+        }
+        p.say(TookMedicine, "ئێستا دەرمانەکەم خوارد", rest = "ئێستا"); expect(p.reply == "نووسیم.", "locked: only «saved»", p.reply)
+        p.say(TookMedicine, "ئایا دەرمانم خوارد", rest = "ئایا"); expect(p.reply == "سەرەتا مۆبایلەکە بکەرەوە.", "locked: the question too", p.reply)
+        p.unlocked = true
+        p.say(DidTakeMedicine); has(p, "سەعات ١١", label = "and it was saved")
+    }
+
+    @Test fun `Deleting one health note, and everything`() = runBlocking<Unit> {
+        val p = Phone()
+        p.hear("شەکرەکەم بسڕەوە"); has(p, "هیچ تۆمارێک نییە", label = "nothing to delete"); expect(!p.app.waiting, "and no question")
+        p.say(WritePressure, rest = "١٢٠ لەسەر ٨٠"); p.say(WritePressure, rest = "١٨ لەسەر ١١"); p.say(WriteSugar, rest = "١١٠")
+        p.hear("پەستانی خوێنم بسڕەوە")
+        expect(p.app.confirming && p.reply.contains("١٨ لەسەر ١١") && !p.reply.contains("١٢٠"), "asks about the newest, by its value", p.reply)
+        p.hear("نەخێر"); expect(p.app.healthRecords.size == 3, "no keeps it")
+        p.hear("پەستانی خوێنم بسڕەوە"); p.hear("بەڵێ"); p.say(ShowPressure)
+        expect(p.reply.contains("١٢٠ لەسەر ٨٠") && !p.reply.contains("١٨ لەسەر"), "yes deletes only that one", p.reply)
+        p.hear("بیسڕەوە"); has(p, "١٢٠ لەسەر ٨٠", label = "right after hearing it, «بیسڕەوە» is enough"); expect(p.app.confirming, "and still asks")
+        p.hear("نا"); expect(p.hear("بیسڕەوە") == Outcome.NotMine, "later it means nothing here")
+        p.say(ShowSugar); p.now = p.now.plusSeconds(61); expect(p.hear("سڕینەوە") == Outcome.NotMine, "nor after a minute")
+        p.say(TookMedicine, "ئێستا دەرمانم خوارد"); p.say(DidTakeMedicine); p.hear("سڕینەوە"); p.hear("بەڵێ")
+        p.say(DidTakeMedicine); has(p, "هیچم تۆمار نەکردووە", label = "a dose logged by mistake can go")
+        p.say(Age, "لە ١٩٥٠ لەدایکبووم تەمەنم چەندە"); p.hear("ساڵی لەدایکبوونم بسڕەوە"); has(p, "١٩٥٠", label = "the birth year is named")
+        p.hear("بەڵێ"); p.say(Age, "تەمەنم چەندە"); has(p, "نازانم", label = "and forgotten")
+        p.hear("şekirê min jê bibe"); has(p, "şekir ١١٠", label = "Kurmanji")
+        p.hear("na")
+        p.unlocked = false; p.hear("شەکرەکەم بسڕەوە"); expect(p.reply == "سەرەتا مۆبایلەکە بکەرەوە." && !p.app.waiting, "locked: it would read the value aloud", p.reply); p.unlocked = true
+        for (text in listOf("شەکر لە لیستەکەم بسڕەوە", "بیرخستنەوەی دەرمانەکەم بسڕەوە", "تێبینی دەرمان بسڕەوە", "بیسڕەوە", "دوێنێ شەکرمان کڕی", "یارمەتی")) {
+            expect(p.hear(text) == Outcome.NotMine, "not a health note: $text", p.reply)
+        }
+
+        p.say(WritePressure, rest = "١٣٠ لەسەر ٨٥")
+        expect(p.app.healthRecords.map { it.kind } == listOf(HealthRecord.Kind.PRESSURE, HealthRecord.Kind.PRESSURE, HealthRecord.Kind.SUGAR), "Settings lists them, newest first", p.app.healthRecords)
+        val old = p.app.healthRecords[1]
+        p.folder.setWritable(false)
+        expect(!p.app.delete(old) && old in p.app.healthRecords, "full phone: not deleted, and it says so")
+        p.hear("شەکرەکەم بسڕەوە"); p.hear("بەڵێ"); has(p, "نەمتوانی", label = "by voice too")
+        p.folder.setWritable(true)
+        expect(p.app.delete(old) && old !in p.app.healthRecords && p.app.healthRecords.size == 2, "any one of them can go")
+
+        p.say(SetTimer, "تایمەر بۆ ١٠ خولەک دابنێ"); p.say(WakeMe, "سەعات ٧ هەڵمبستێنە"); p.say(WriteNote, rest = "کلیل")
+        p.alarms["lost"] = p.now.plusSeconds(60) // one the app lost track of
+        p.alarmsStick = true; expect(!p.app.deleteAll(), "an alarm that stays is reported")
+        p.alarmsStick = false; expect(p.app.deleteAll() && p.alarms.isEmpty(), "every alarm goes", p.alarms)
+        expect(p.folder.listFiles()!!.isEmpty(), "and the file")
+        p.say(ShowNotes); has(p, "نییە", label = "nothing comes back"); p.say(Undo); has(p, "نییە", label = "not by undo either")
+        p.say(WriteNote, rest = "نوێ"); p.say(ShowNotes); has(p, "نوێ", label = "and new notes work")
     }
 
     @Test fun `clear stops work in progress`() = runBlocking<Unit> {
@@ -513,6 +628,7 @@ class VoiceCommandsTest {
             OpenWhatsApp, OpenCamera, Selfie, Magnify, GoHome, GoTo, NearBank, WhereAmI, SendFine, SendLocation, VideoCall, ShareText,
             FamilyPhotos, ShowHistory, DialPad, ChangeDialect, ShowCommands, Today, SearchGoogle, SearchYouTube,
             ShowNotes, ShowList, ShowPressure, ShowSugar, DeleteNote, Undo,
+            SendMissYou, NearPolice, OpenPhotos, OpenMessages, OpenSettings, FindCar, SaveHome,
         )
         for (id in blocked) {
             expect(p.say(id, rest = if (id == SendFine) "بە کوڕەکەم" else "هەولێر") == Outcome.Handled && p.reply == "سەرەتا مۆبایلەکە بکەرەوە.", "locked: $id", p.reply)
@@ -553,6 +669,206 @@ class VoiceCommandsTest {
         expect(!p.app.waiting, "after another change the note is not the last thing")
     }
 
+    @Test fun `More dates, prayer times and religious days`() = runBlocking<Unit> {
+        val p = Phone()
+        p.say(DayAfterTomorrow); has(p, "شەممە، ١٩ی کانوونی یەکەم", label = "the day after tomorrow")
+        for ((text, day) in listOf("١٥ی ئازار چ ڕۆژێکە" to "دووشەممە، ١٥ی ئازاری ٢٠٢٧", "بیست و پێنجی کانوونی یەکەم چ ڕۆژێکە" to "هەینی، ٢٥ی کانوونی یەکەمی ٢٠٢٦",
+                            "یەکی کانوونی دووەم چ ڕۆژێکە" to "هەینی، ١ی کانوونی دووەمی ٢٠٢٧", "15ê Adarê çi roj e" to "Duşem, 15 Adar 2027")) {
+            p.say(WeekdayOf, text); has(p, day, label = text)
+        }
+        for (text in listOf("چ ڕۆژێکە", "٣١ی نیسان چ ڕۆژێکە")) { p.say(WeekdayOf, text); has(p, "بۆ نموونە", label = "no such date: $text") }
+        p.say(DayOrNight); has(p, "ڕۆژە", label = "11 in the morning")
+        p.now = at(12, 17, 20); p.say(DayOrNight); has(p, "شەوە", label = "8 in the evening")
+        p.now = at(12, 17, 11)
+        p.say(UntilNewYear); has(p, "١٥ ڕۆژ", label = "1 January")
+
+        // 1448: Mawlid was in August 2026, so the next ones are in 1449; the new year is 6 June 2027.
+        p.say(EidFitr); has(p, "جەژنی ڕەمەزان", "٩ی ئازار", "ڕۆژێک جیاواز", label = "Eid al-Fitr")
+        p.say(EidAdha); has(p, "جەژنی قوربان", "١٦ی ئایار", "ڕۆژێک جیاواز", label = "Eid al-Adha, not the nearer Eid")
+        p.say(Arafah); has(p, "عەرەفە", "١٥ی ئایار", label = "the day before it")
+        p.say(HijriNewYear); has(p, "٦ی حوزەیران", label = "1 Muharram 1449")
+        p.say(Ashura); has(p, "١٥ی حوزەیران", label = "10 Muharram")
+        p.say(Mawlid); has(p, "ئابی ٢٠٢٧", label = "12 Rabi al-awwal")
+        p.say(Iftar); has(p, "٤:٥١", "هەولێر", label = "iftar is sunset")
+        p.say(Suhoor); has(p, "سبەی", "بەیانی", label = "suhoor ends at the next dawn prayer")
+
+        p.say(SaveBirthday, "لەدایکبوونی کچەکەم بنووسە", rest = "کچەکەم"); p.say(Birthdays); has(p, "نییە", label = "no date heard: nothing saved")
+        p.say(SaveBirthday, "لەدایکبوونی کچەکەم بنووسە ١٥ی ئازار", rest = "کچەکەم ١٥ی ئازار"); has(p, "کچەکەم", "١٥ی ئازار", label = "birthday saved")
+        p.say(SaveBirthday, "لەدایکبوونی ئازاد بنووسە ٢٠ی کانوونی یەکەم", rest = "ئازاد ٢٠ی کانوونی یەکەم")
+        p.say(Birthdays)
+        expect(p.reply.indexOf("ئازاد") < p.reply.indexOf("کچەکەم") && p.reply.contains("٣ ڕۆژ"), "the next one first", p.reply)
+        p.now = at(12, 21, 9); p.say(Birthdays)
+        expect(p.reply.indexOf("ئازاد") > p.reply.indexOf("کچەکەم"), "it comes back next year", p.reply)
+        p.hear("لەدایکبوونەکە بسڕەوە"); has(p, "ئازاد", label = "the newest can be deleted"); p.hear("بەڵێ")
+        p.say(Birthdays); expect(!p.reply.contains("ئازاد"), "and is gone", p.reply)
+    }
+
+    @Test fun `More about timers`() = runBlocking<Unit> {
+        val p = Phone()
+        p.say(ExtendTimer, "٥ خولەک زیاد بکە بۆ تایمەرەکە"); expect(p.alarms.isEmpty(), "no timer: none is made"); has(p, "نییە", label = "and it says so")
+        p.say(SetTimer, "تایمەر بۆ ١٠ خولەک دابنێ"); p.now = p.now.plusSeconds(180)
+        p.say(ExtendTimer, "تایمەرەکە زیاد بکە"); expect(p.alarms.values.firstOrNull() == at(12, 17, 11, 10), "no length: asks"); has(p, "چەند", label = "for how long")
+        p.say(ExtendTimer, "٥ خولەک زیاد بکە بۆ تایمەرەکە"); expect(p.alarms.size == 1 && p.alarms.values.firstOrNull() == at(12, 17, 11, 15), "five more minutes", p.alarms)
+        has(p, "١٢ خولەک", label = "says what is left now")
+        // SpokenTime adds «دابنێ» to a timer with a length of time: it must still mean "more".
+        p.say(SetTimer, "تایمەر ٥ خولەک زیاد بکە دابنێ"); expect(p.alarms.values.firstOrNull() == at(12, 17, 11, 20), "more, not a new timer", p.alarms)
+        p.alarmResult = Scheduled.FAILED; p.say(ExtendTimer, "٥ خولەک زیاد بکە بۆ تایمەرەکە"); expect(p.alarms.values.firstOrNull() == at(12, 17, 11, 20), "a failure keeps the old one", p.alarms)
+        p.alarmResult = Scheduled.DONE; p.say(Undo); expect(p.alarms.size == 1, "undo doesn't stop a timer that was only made longer")
+
+        p.say(ShowWake); has(p, "نییە", label = "no wake-up alarm"); p.say(CancelWake); expect(!p.app.waiting, "nothing to cancel")
+        p.say(WakeMe, "سەعات ٧ هەڵمبستێنە"); p.say(ShowWake); has(p, "سەعات ٧ی بەیانی", label = "wake-up time")
+        p.say(CancelWake); expect(p.app.confirming && p.alarms.size == 2, "asks first"); p.hear("بەڵێ")
+        expect(p.alarms.size == 1, "only the wake-up goes", p.alarms); p.say(ShowWake); has(p, "نییە", label = "gone")
+    }
+
+    @Test fun `Sums, units, money`() = runBlocking<Unit> {
+        val p = Phone()
+        val sums = listOf(
+            Triple(Percent, "لە سەدا ١٠ی ٢٠٠ دەکاتە چەند", "٢٠"), Triple(Percent, "ji sedî 10 ê 200 dike çend", "20"), Triple(Percent, "٥٠ هەزار لە سەدا بیستی چەندە", "١٠ هەزار"),
+            Triple(Percent, "٢٠٪ی ٢ ملیۆن", "٤٠٠ هەزار"), Triple(Percent, "لە سەدا دوو و نیوی ١٠٠", "٢.٥"),
+            Triple(Discount, "لە سەدا ٢٠ داشکاندن لە ٥٠ هەزار چەندە", "٤٠ هەزار"), Triple(Split, "١٠٠ هەزار بەسەر ٤ کەس دابەش بکە", "٢٥ هەزار"), Triple(Split, "١٠٠ بەسەر ٣ کەس دابەش بکە", "٣٣.٣٣"),
+            Triple(Zakat, "زەکاتی ١٠ ملیۆن چەندە", "٢٥٠ هەزار"), Triple(Zakat, "زەکاتی ملیۆنێک چەندە", "٢٥ هەزار"),
+            Triple(Miles, "٥ میل چەند کیلۆمەترە", "٨.٠٥"), Triple(Miles, "١٠ کیلۆمەتر چەند میلە", "٦.٢١"), Triple(Miles, "چەند کیلۆمەترە ٥ میل", "٨.٠٥"),
+            Triple(Pounds, "١٠ پاوند چەند کیلۆیە", "٤.٥٤"), Triple(Pounds, "٧٠ کیلۆ چەند پاوندە", "١٥٤.٣٢"),
+            Triple(Fahrenheit, "١٠٠ فەهرەنهایت چەند سیلیزییە", "٣٧.٧٨"), Triple(Fahrenheit, "٣٧ پلەی سیلیزی چەند فەهرەنهایتە", "٩٨.٦"),
+            Triple(Mithqal, "٣ مسقاڵ چەند گرامە", "١٥"), Triple(Mithqal, "نیو مسقاڵ چەند گرامە", "٢.٥"), Triple(Mithqal, "٢٠ گرام چەند مسقاڵە", "٤"),
+            Triple(Donum, "٢ دۆنم چەند مەترە", "٥ هەزار"), Triple(Donum, "٣ و نیو دۆنم چەند مەترە", "٨ هەزار و ٧٥٠"), Triple(Donum, "2.5 donim çend metre ye", "6 hezar û 250"),
+        )
+        for ((id, text, answer) in sums) { p.say(id, text); expect((" " + p.reply).contains(" $answer ") || p.reply.contains(" $answer."), text, p.reply) }
+        has(p, "2500", label = "says which donum")
+        p.say(Miles, "2.05 میل چەند کیلۆمەترە"); has(p, "٢.٠٥ میل", "٣.٣ کیلۆمەتر", label = "a zero after the point counts")
+        for ((id, text) in listOf(Percent to "لە سەدا چەندە", Discount to "داشکاندن چەندە", Split to "پارەکە دابەش بکە", Split to "١٠٠ هەزار بەسەر ٠ کەس دابەش بکە", Zakat to "زەکات چەندە")) {
+            p.say(id, text); has(p, "بۆ نموونە", label = "numbers missing: $text")
+        }
+        p.say(Euros, "سەد یۆرۆ بکە بە دینار"); has(p, "نرخ", label = "no euro rate yet")
+        p.say(Dollars, "نرخی سەد دۆلار ١٥٠ هەزار دینارە"); p.say(Euros, "سەد یۆرۆ بکە بە دینار"); has(p, "نرخ", label = "the dollar's rate isn't the euro's")
+        p.say(Euros, "نرخی سەد یۆرۆ ١٧٠ هەزارە"); p.say(Euros, "١٠ یۆرۆ بکە بە دینار"); has(p, "١٧ هەزار دینار", label = "euros")
+        p.say(Dollars, "٣٠٠ هەزار دینار چەند دۆلارە"); has(p, "٢٠٠ دۆلار", label = "dinars to dollars")
+        p.say(Dollars, "دوو ملیۆن دینار دەکاتە چەند دۆلار"); has(p, "١ هەزار و ٣٣٣.٣٣ دۆلار", label = "a million")
+        p.say(Undo); expect(p.app.confirming, "the euro rate can be undone"); has(p, "یۆرۆ", label = "by name")
+    }
+
+    @Test fun `More health notes - written and read back as said, never judged`() = runBlocking<Unit> {
+        val p = Phone()
+        val notes = listOf(
+            listOf(WriteWeight, ShowWeight) to ("٧٠ کیلۆ" to HealthRecord.Kind.WEIGHT), listOf(WriteTemperature, ShowTemperature) to ("سی و هەشت و نیو" to HealthRecord.Kind.TEMPERATURE), listOf(WritePain, ShowPain) to ("ئەژنۆم زۆر" to HealthRecord.Kind.PAIN),
+            listOf(WriteSleep, ShowSleep) to ("٦ سەعات" to HealthRecord.Kind.SLEEP), listOf(WriteSteps, ShowSteps) to ("٣ هەزار" to HealthRecord.Kind.STEPS), listOf(WritePulse, ShowPulse) to ("٧٢" to HealthRecord.Kind.PULSE),
+            listOf(WriteDoctorQuestion, ShowDoctorQuestions) to ("چەند بڕۆم" to HealthRecord.Kind.QUESTION), listOf(WriteBloodGroup, ShowBloodGroup) to ("ئۆ پۆزەتیڤ" to HealthRecord.Kind.BLOOD),
+        )
+        p.say(HealthSummary); has(p, "نییە", label = "no health notes yet")
+        p.say(ShareHealth); expect(!p.app.waiting, "nothing to share")
+        for ((ids, said) in notes) {
+            val (write, show) = ids
+            val (text, kind) = said
+            p.say(show); has(p, "نییە", label = "$show: nothing yet")
+            p.say(write); p.say(show); has(p, "نییە", label = "$write without words saves nothing")
+            p.say(write, rest = text); expect(p.reply == "نووسیم: $text.", "$write repeats, never judges", p.reply)
+            p.say(show); has(p, text, "ئەمڕۆ سەعات ١١ی بەیانی", label = "$show")
+            expect(p.app.healthRecords.any { it.kind == kind && it.text == text }, "$kind is under Health notes in Settings")
+            p.hear("بیسڕەوە"); has(p, text, label = "«بیسڕەوە» right after hearing $kind"); expect(p.app.confirming, "asks"); p.hear("نا")
+        }
+        for (id in listOf(WriteWeight, WriteSleep, WriteSteps, WritePulse, WriteTemperature)) {
+            val count = p.app.healthRecords.size
+            p.say(id, rest = "زۆر"); expect(p.app.healthRecords.size == count, "$id needs a number", p.reply)
+        }
+        p.say(WriteBloodGroup, rest = "ئەی نێگەتیڤ"); p.say(ShowBloodGroup); expect(!p.reply.contains("ئۆ پۆزەتیڤ") && p.reply.contains("ئەی نێگەتیڤ"), "one blood group only", p.reply)
+        p.say(WriteBloodGroup, rest = "بی"); p.say(Undo); expect(!p.app.waiting, "undo brings the old one back"); p.say(ShowBloodGroup); has(p, "ئەی نێگەتیڤ", label = "back")
+        p.say(WriteWeight, rest = "٧١ کیلۆ"); p.say(Undo); has(p, "٧١ کیلۆ", label = "undo names the weight"); p.hear("بەڵێ")
+        p.say(ShowWeight); expect(p.reply.contains("٧٠") && !p.reply.contains("٧١"), "and only that one goes", p.reply)
+        for ((text, kind) in listOf("کێشەکەم بسڕەوە" to HealthRecord.Kind.WEIGHT, "ئازارەکەم بسڕەوە" to HealthRecord.Kind.PAIN, "هەنگاوەکانم بسڕەوە" to HealthRecord.Kind.STEPS, "گرووپی خوێنم بسڕەوە" to HealthRecord.Kind.BLOOD, "xewa min jê bibe" to HealthRecord.Kind.SLEEP)) {
+            p.hear(text); expect(p.app.confirming, "delete by name: $text", p.reply); p.hear("بەڵێ")
+            expect(p.app.healthRecords.none { it.kind == kind }, "gone: $kind")
+        }
+        p.say(WritePressure, rest = "١٢٠ لەسەر ٨٠"); p.say(WritePressure, rest = "١٣٠ لەسەر ٨٥")
+        p.say(HealthSummary); expect(p.reply.contains("١٣٠ لەسەر ٨٥") && !p.reply.contains("١٢٠ لەسەر") && p.reply.contains("٧٢"), "the newest of each kind", p.reply)
+        expect(p.say(ShareHealth) == Outcome.Handled && p.app.confirming && !p.reply.contains("١٣٠"), "sharing asks, without reading it all aloud", p.reply)
+        val text = ((p.hear("بەڵێ") as Outcome.App).action as AppAction.Share).text
+        expect(text.contains("١٣٠ لەسەر ٨٥") && text.contains("١٢٠ لەسەر ٨٠") && text.contains("٧٢"), "the share sheet gets the notes", text)
+        p.unlocked = false
+        for (id in listOf(ShowWeight, ShowTemperature, ShowPain, ShowSleep, ShowSteps, ShowPulse, ShowDoctorQuestions, ShowBloodGroup, HealthSummary, ShareHealth)) {
+            p.say(id); expect(p.reply == "سەرەتا مۆبایلەکە بکەرەوە." && !p.app.waiting, "locked: $id", p.reply)
+        }
+        p.unlocked = true
+        expect(p.app.deleteAll() && p.app.healthRecords.isEmpty(), "and Delete everything takes them all")
+    }
+
+    @Test fun `Lists, notes, things, debts and spending`() = runBlocking<Unit> {
+        val p = Phone()
+        p.say(ShareList); expect(!p.app.waiting, "empty list: nothing to send"); p.say(RemoveFromList, rest = "نان"); expect(!p.app.waiting, "nothing to take off")
+        p.say(AddToList, rest = "نان و شیر و شەکر"); p.say(RemoveFromList, rest = "شەکرەکە")
+        has(p, "شەکر", label = "names what goes"); expect(p.app.confirming && !p.reply.contains("نان"), "asks first", p.reply)
+        p.hear("نا"); p.say(ShowList); has(p, "شەکر", label = "no keeps it")
+        p.say(RemoveFromList, rest = "شەکرەکە"); p.hear("بەڵێ"); p.say(ShowList); expect(p.reply.contains("نان") && p.reply.contains("شیر") && !p.reply.contains("شەکر"), "one thing goes", p.reply)
+        p.say(RemoveFromList, rest = "هێلکە"); expect(!p.app.waiting, "not on the list"); has(p, "هێلکە", "نییە", label = "said so")
+        p.say(RemoveFromList); expect(!p.app.waiting, "asks what")
+        p.say(ClearList, "نان لە لیستەکەم بسڕەوە", rest = "نان لە"); has(p, "نان", label = "«clear» with one thing named means that thing"); expect(!p.reply.contains("هەموو"), "not the whole list", p.reply)
+        p.hear("نا"); p.say(RemoveFromList, rest = "نان"); p.hear("بەڵێ"); p.say(Undo); expect(!p.app.waiting, "undo puts it back"); p.say(ShowList); has(p, "نان", label = "back")
+        p.say(ShareList); expect(p.app.confirming, "sending the list asks"); expect(p.hear("بەڵێ") == Outcome.App(AppAction.Share("نان\nشیر")), "then the share sheet", p.reply)
+
+        for (id in listOf(ReadLastNote, FindNote, ShareNote, ClearNotes)) { p.say(id, rest = "کلیل"); expect(!p.app.waiting && p.reply.contains("نییە"), "no notes: $id", p.reply) }
+        p.say(WriteNote, rest = "کلیلەکە لای ئازادە"); p.say(WriteNote, rest = "سبەی میوان دێن")
+        p.say(ReadLastNote); expect(p.reply.contains("میوان") && !p.reply.contains("کلیل"), "only the last", p.reply)
+        p.say(FindNote, rest = "دەربارەی کلیل"); expect(p.reply.contains("ئازاد") && !p.reply.contains("میوان"), "the one about the key", p.reply)
+        p.say(FindNote, rest = "پارە"); has(p, "نەدۆزییەوە", label = "none about money"); p.say(FindNote); expect(!p.reply.contains("ئازاد"), "asks what to look for", p.reply)
+        p.say(ShareNote); expect(p.app.confirming, "sending a note asks"); expect(p.hear("بەڵێ") == Outcome.App(AppAction.Share("سبەی میوان دێن")), "the last note")
+        p.say(ClearNotes); expect(p.app.confirming, "all notes: asks"); has(p, "٢", label = "and says how many"); p.hear("نەخێر"); p.say(ReadLastNote); has(p, "میوان", label = "no keeps them")
+        p.say(ClearNotes); p.hear("بەڵێ"); p.say(ShowNotes); has(p, "نییە", label = "yes deletes them"); p.say(Undo); p.say(ShowNotes); has(p, "میوان", "کلیل", label = "undo brings them back")
+
+        p.say(WhereThing, "کلیلەکەم لە کوێ دانا", rest = "کلیلەکەم"); has(p, "نازانم", label = "not told yet")
+        p.say(RememberThing); expect(!p.reply.contains("دەبێت:"), "nothing to remember: asks", p.reply)
+        p.say(RememberThing, rest = "کلیلەکە لەسەر مێزەکەیە"); p.say(RememberThing, rest = "پاسپۆرتەکە لە کەوانتەرەکەدایە"); p.say(RememberThing, rest = "کلیلەکە لە گیرفانمدایە")
+        p.say(WhereThing, "کلیلەکەم لە کوێ دانا", rest = "کلیلەکەم"); expect(p.reply.contains("گیرفان") && !p.reply.contains("مێز") && !p.reply.contains("پاسپۆرت"), "the newest about the key", p.reply)
+        p.say(WhereThing, "پاسپۆرتم لە کوێیە"); has(p, "کەوانتەر", label = "without free words the sentence itself is searched")
+        p.say(WhereThing, "چاویلکەکەم لە کوێ دانا", rest = "چاویلکەکەم"); has(p, "نازانم", label = "never guesses")
+
+        p.say(ShowDebts); has(p, "نییە", label = "no debts"); p.say(DeleteDebt); expect(!p.app.waiting, "none to delete")
+        p.say(WriteDebt, rest = "ئازاد"); p.say(ShowDebts); has(p, "نییە", label = "a debt needs an amount")
+        p.say(WriteDebt, rest = "ئازاد ٥٠ هەزار"); p.say(WriteDebt, rest = "شیلان بیست هەزار"); p.say(ShowDebts); has(p, "ئازاد ٥٠ هەزار", "شیلان بیست هەزار", label = "debts as said")
+        p.say(DeleteDebt); has(p, "شیلان", label = "names the last"); p.hear("بەڵێ"); p.say(ShowDebts); expect(p.reply.contains("ئازاد") && !p.reply.contains("شیلان"), "one paid", p.reply)
+
+        p.say(ShowSpending); has(p, "نییە", label = "nothing spent"); p.say(WriteSpending, rest = "نان"); p.say(ShowSpending); has(p, "نییە", label = "needs an amount")
+        p.now = at(11, 30, 10); p.say(WriteSpending, rest = "٩٩ هەزار بۆ جل"); p.now = at(12, 17, 11)
+        p.say(WriteSpending, rest = "١٠ هەزار بۆ نان"); p.say(WriteSpending, rest = "پێنج هەزار بۆ ٢ شیر"); p.say(ShowSpending)
+        expect(p.reply.contains("١٥ هەزار") && !p.reply.contains("٩٩"), "this month's sum", p.reply)
+        p.say(DeleteSpending); has(p, "پێنج هەزار", label = "the last spending"); p.hear("بەڵێ"); p.say(ShowSpending); has(p, "١٠ هەزار", label = "the rest stays")
+        expect(p.app.healthRecords.isEmpty(), "none of this is a health note", p.app.healthRecords)
+        p.unlocked = false
+        for (id in listOf(ShareList, RemoveFromList, ReadLastNote, FindNote, ShareNote, ClearNotes, WhereThing, ShowDebts, DeleteDebt, ShowSpending, DeleteSpending, Birthdays)) {
+            p.say(id, rest = "کلیل"); expect(p.reply == "سەرەتا مۆبایلەکە بکەرەوە." && !p.app.waiting, "locked: $id", p.reply)
+        }
+    }
+
+    @Test fun `About me and my family`() = runBlocking<Unit> {
+        val p = Phone()
+        p.say(ShowMyNumber); has(p, "نازانم", label = "own number unknown"); p.say(SaveMyNumber, rest = "نازانم"); p.say(ShowMyNumber); has(p, "نازانم", label = "no digits, nothing saved")
+        p.say(SaveMyNumber, "ژمارەی خۆم بنووسە ٠٧٥٠ ١٢٣ ٤٥ ٦٧", rest = "٠٧٥٠ ١٢٣ ٤٥ ٦٧"); p.say(ShowMyNumber); has(p, "٠٧٥٠١٢٣٤٥٦٧", label = "own number")
+        p.say(ShowAddress); has(p, "نازانم", label = "address unknown"); p.say(SaveAddress); expect(!p.reply.contains("نووسیم"), "asks for it")
+        p.say(SaveAddress, rest = "هەولێر گەڕەکی ئازادی"); p.say(SaveAddress, rest = "سلێمانی"); p.say(ShowAddress); expect(p.reply.contains("سلێمانی") && !p.reply.contains("هەولێر"), "one address", p.reply)
+        p.hear("ناونیشانەکەم بسڕەوە"); has(p, "سلێمانی", label = "can be deleted"); p.hear("بەڵێ"); p.say(ShowAddress); has(p, "نازانم", label = "and is gone")
+        p.say(FamilyNames); has(p, "ڕێکخستنەکان", label = "no family yet: where to add it")
+        p.context = p.context.copy(book = family)
+        p.say(FamilyNames); has(p, "ئازاد", "نەسرین", label = "names")
+        p.say(FamilyNumber, "ژمارەی کوڕەکەم چەندە", rest = "کوڕەکەم"); expect(p.reply.contains("ئازاد") && p.reply.contains("٠٧٥٠١١١٢٢٢٢") && !p.reply.contains("نەسرین"), "my son's number", p.reply)
+        p.say(FamilyNumber, "ژمارەی براکەم چەندە", rest = "براکەم"); expect(!p.reply.contains("٠٧٥٠"), "not in the family list: no guess", p.reply)
+        expect(p.opened.isEmpty() && !p.app.waiting, "nobody is called")
+        p.unlocked = false
+        for (id in listOf(ShowMyNumber, ShowAddress, FamilyNames, FamilyNumber)) { p.say(id, rest = "کوڕەکەم"); expect(p.reply == "سەرەتا مۆبایلەکە بکەرەوە.", "locked: $id", p.reply) }
+    }
+
+    @Test fun `Small pleasant things`() = runBlocking<Unit> {
+        val p = Phone()
+        p.say(RiddleAnswer); has(p, "مەتەڵ", label = "no riddle asked yet")
+        for (id in listOf(Proverb, Riddle, Story)) {
+            val said = List(3) { p.say(id); p.reply }
+            expect(said.toSet().size == 3 && said.none { it.isEmpty() }, "$id: a new one every time", said)
+        }
+        p.say(Riddle); val riddle = p.reply; p.say(RiddleAnswer); expect(p.reply != riddle && p.reply.contains("وەڵام"), "its answer", p.reply)
+        p.say(Proverb, "gotineke pêşiyan bêje"); expect(KurdishText.isKurmanji(p.reply), "Kurmanji proverb", p.reply)
+        repeat(20) { p.say(Dice); expect("١٢٣٤٥٦".count { it in p.reply } == 1, "one to six", p.reply) }
+        val sides = List(60) { p.say(Coin); p.reply }.toSet()
+        expect(sides.size == 2, "both sides of a coin", sides)
+    }
+
     @Test fun `Home for Settings`() = runBlocking<Unit> {
         val p = Phone()
         p.say(GoHome); p.hear("بەڵێ")
@@ -571,6 +887,15 @@ class VoiceCommandsTest {
         assertEquals(listOf("کاتەکە تەواو بوو", "کاتی هەستانە"), fresh.app.alarms().map { it.title })
         fresh.now = fresh.now.plusMinutes(11)
         assertEquals(listOf("کاتی هەستانە"), fresh.app.alarms().map { it.title })
+    }
+
+    @Test fun `a file from before the new notes still opens`() = runBlocking<Unit> {
+        val folder = Files.createTempDirectory("commands").toFile().also { folders += it }
+        File(folder, "commands.json").writeText("""{"records":{"notes":[{"text":"کلیل","date":1}],"pressure":[{"text":"١٢٠ لەسەر ٨٠","date":1}],"home":{"latitude":36.0,"longitude":44.0}},"timers":{}}""")
+        val p = Phone(folder)
+        p.say(WriteWeight, rest = "٧٠ کیلۆ")
+        for (words in listOf("کلیل" to ShowNotes, "١٢٠ لەسەر ٨٠" to ShowPressure, "٧٠ کیلۆ" to ShowWeight)) { Phone(folder).let { it.say(words.second); has(it, words.first, label = "kept") } }
+        expect(Phone(folder).app.knowsHome, "home too")
     }
 
     @Test fun `every command does something`() = runBlocking<Unit> {

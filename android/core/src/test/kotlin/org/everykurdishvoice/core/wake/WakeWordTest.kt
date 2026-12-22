@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -42,17 +43,16 @@ class WakeWordTest {
     }
 
     @Test
-    fun `gate stays shut in quiet, opens with pre-roll, closes after 2 s of quiet`() {
+    fun `gate stays shut in quiet, opens with pre-roll, closes after 3 s of quiet`() {
         val gate = WakeGate()
         val quiet = ShortArray(1600)
         val loud = ShortArray(1600) { 3000 }
-        repeat(20) { assertTrue(gate.push(quiet).blocks.isEmpty()) }
+        repeat(20) { assertTrue(gate.push(quiet).feed.isEmpty()) }
         val opened = gate.push(loud)
         assertTrue(gate.open)
-        assertTrue(opened.blocks.sumOf { it.size } >= WakeGate.PRE_ROLL_LIMIT)
-        var ended = false
-        repeat(20) { if (!ended) ended = gate.push(quiet).segmentEnded }
-        assertTrue(ended)
+        assertTrue(opened.feed.sumOf { it.size } >= WakeGate.PRE_ROLL_LIMIT)
+        repeat(29) { assertNull(gate.push(quiet).end, "closes before 3 s of quiet") }
+        assertNotNull(gate.push(quiet).end)
         assertFalse(gate.open)
     }
 }

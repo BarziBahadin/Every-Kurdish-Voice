@@ -10,8 +10,9 @@ import kotlin.test.assertTrue
 /** Copied from .scratch/voice-commands/matcher/main.swift (without its speed bench). */
 class CommandMatcherTest {
     private val open = listOf("بکەرەوە", "ڤەکە", "veke")
-    private fun spec(id: CommandId?, vararg slots: List<String>, title: String = "", rest: Boolean = false, careful: Boolean = false, canonical: String? = null) =
-        CommandSpec(id, title, slots.toList(), rest, careful, canonical)
+    private fun spec(id: CommandId?, vararg slots: List<String>, title: String = "", rest: Boolean = false, careful: Boolean = false, canonical: String? = null,
+                     may: List<String> = emptyList(), unless: List<String> = emptyList()) =
+        CommandSpec(id, title, slots.toList(), rest, careful, may, unless, canonical)
     private fun matcher(vararg specs: CommandSpec) = CommandMatcher(specs.toList())
     private fun l(vararg words: String) = words.toList()
 
@@ -118,10 +119,51 @@ class CommandMatcherTest {
     }
 
     @Test fun `deleting needs a closer match than opening`() {
-        fun pair(careful: Boolean) = matcher(spec(ClearList, l("لیست"), l("بسڕەوە"), careful = careful))
-        assertNotNull(ran("لیست بسڕەوە", pair(true)))
-        assertNotNull(ran("لست بصحەوە", pair(false)))
-        assertNull(ran("لست بصحەوە", pair(true)))
+        fun pair(careful: Boolean) = matcher(spec(ClearList, l("یادداشتەکان"), l("بسڕەوە"), careful = careful))
+        assertNotNull(ran("یادداشتەکان بسڕەوە", pair(true)))
+        val misheard = listOf("یاداشتکن بصڕەوە", "یاداستەکن بصرەوە", "یادشتکن بسرەو", "یاداشتەکن بصحەوە", "ێادشتەکا بسحەوە", "یدشتەکان بصرەفە")
+        assertTrue(misheard.any { ran(it, pair(false)) != null && ran(it, pair(true)) == null })
+        assertTrue(misheard.all { ran(it, pair(false)) != null || ran(it, pair(true)) == null })
         nothing("کامێرا", matcher())
+    }
+
+    @Test fun `polite words and words around a request cost nothing`() {
+        val polite = matcher(spec(OpenCamera, l("کامێرا", "kamera"), l("بکەرەوە", "بکەیتەوە", "veke")), spec(WriteNote, l("تێبینی", "not"), l("بنووسە", "binivîse"), rest = true))
+        for (text in listOf("تکایە کامێرا بکەرەوە", "دەتوانیت کامێراکەم بۆ بکەیتەوە", "بێ زەحمەت کامێرا بکەرەوە", "دەمەوێت کامێراکە بکەیتەوە", "ji kerema xwe kamera veke", "tu dikarî kamera veke"))
+            assertEquals(OpenCamera, ran(text, polite)?.spec?.id, text)
+        assertTrue("دەمەوێت" in ran("تێبینی بنووسە دەمەوێت سبەی بچم", polite)!!.rest)
+        assertNull(ran("دەمەوێت کامێرایەکی نوێ بکڕم بۆ کچەکەم", polite))
+        for (text in listOf("ئەرێ گیان دەتوانیت ئێستا کامێرام بۆ بکەیتەوە", "ez dixwazim niha kamera veke ji min re", "ئەز دخوازم کامێرێ بۆ من ڤەکە")) assertEquals(OpenCamera, ran(text)?.spec?.id, text)
+        nothing("ئەرێ گیان دەمەوێت ئێستا")
+        nothing("ez dixwazim niha")
+    }
+
+    @Test fun `words that change nothing, words that mean something else, and free words that weren't said`() {
+        val write = l("بنووسە", "بڵێ")
+        val remove = l("بسڕەوە", "لابە")
+        val m = matcher(
+            spec(NearBank, l("نزیکترین", "لە کوێیە", "پیشان بدە", "nîşanî min bide"), l("بانک", "bank"), may = l("لێرە", "دەمەوێت بچمە")),
+            spec(WhereThing, l("پارەکەم لە کوێیە", "لە کوێ دانا"), rest = true), spec(GoTo, l("min bibe", "بمبە بۆ"), rest = true),
+            spec(WriteNote, l("تێبینی"), write, rest = true),
+            spec(SendBread, write, l("نان"), l("بهێنە", "بکڕە"), rest = true, careful = true, may = l("نامە"), unless = l("تێبینی")),
+            spec(ClearList, l("لیستەکەم"), remove, careful = true, may = l("هەموو")), spec(RemoveFromList, l("لە لیستەکەم"), remove, rest = true, careful = true),
+        )
+        for ((text, id) in listOf(
+            "نزیکترین بانک لە کوێیە" to NearBank, "بانک لێرە لە کوێیە" to NearBank, "تێبینی بنووسە نان بکڕە" to WriteNote, "بۆ کوڕەکەم بنووسە نان بکڕە" to SendBread,
+            "لیستەکەم بسڕەوە" to ClearList, "هەموو لیستەکەم بسڕەوە" to ClearList, "شەکر لە لیستەکەم لابە" to RemoveFromList, "min bibe Hewlêrê" to GoTo,
+        )) assertEquals(id, ran(text, m)?.spec?.id, text)
+        assertTrue(ran("bazarê nîşanî min bide", m)?.spec?.id != GoTo)
+        assertEquals("بۆ کوڕەکەم", ran("نامە بۆ کوڕەکەم بنووسە نان بکڕە", m)?.rest)
+    }
+
+    /** "Last night I had a strange dream" offered to send the person's place: two poor matches and three "free" words. */
+    @Test fun `a strange dream sends nothing`() {
+        val m = matcher(
+            spec(SendLocation, l("شوێنەکەم", "شوێنی خۆم", "شوێنم", "لە کوێم", "شوێنی ئێستام"), l("بنێرە", "بنێریت", "بینێریت"), rest = true, careful = true),
+            spec(SendFine, l("بڵێ", "بنێرە"), l("من باشم", "باشم"), rest = true, careful = true),
+        )
+        for (text in listOf("دوێنێ شەو خەوێکی سەیرم بینی", "شوێنێکی خۆشم بینی", "باشە منیش بینیم")) nothing(text, m)
+        assertEquals(SendLocation, ran("شوێنەکەم بۆ کوڕەکەم بنێرە", m)?.spec?.id)
+        assertTrue(m.match("شوینەکم بۆ کوڕەکەم بنیرە") != CommandResult.None)
     }
 }

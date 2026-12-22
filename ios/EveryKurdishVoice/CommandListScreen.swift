@@ -1,19 +1,31 @@
 import SwiftUI
 
-/// «هەموو فەرمانەکان پیشان بدە»: every fixed command, in the words that work.
+/// "What can I say?": the most useful commands first, then every command in groups that open with a tap,
+/// in the words that work, in the language of the interface.
 struct CommandListScreen: View {
-    @Environment(\.dismiss) private var dismiss
+    let goHome: () -> Void
+    private let latin = KurdishText.interfaceIsKurmanji
 
     var body: some View {
         NavigationStack {
             CalmList {
-                ForEach(VoiceCommandCatalog.all.map(\.title), id: \.self) { title in
-                    Text.said(title, .title3).frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                Section { commands(VoiceCommandCatalog.useful) }
+                ForEach(VoiceCommandCatalog.groups, id: \.title) { group in
+                    DisclosureGroup { commands(group.specs) } label: {
+                        Text.said(latin ? group.kurmanji : group.title, .title3, .bold).frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                    }
                 }
             }
             .calmList()
-            .toolbar { Button { dismiss() } label: { Text(verbatim: "داخستن").kurdish(.body, arabic: true) } }
+            .navigationTitle("What can I say?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { HomeToolbar(goHome: goHome) }
         }
-        .environment(\.layoutDirection, .rightToLeft)  // the sentences are Sorani
+    }
+
+    private func commands(_ specs: [CommandSpec]) -> some View {
+        ForEach(specs.map { $0.title(kurmanji: latin) }, id: \.self) { title in
+            Text.said(title, .title3).frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        }
     }
 }

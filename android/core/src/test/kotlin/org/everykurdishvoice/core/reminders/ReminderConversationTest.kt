@@ -1,6 +1,8 @@
 package org.everykurdishvoice.core.reminders
 
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.test.assertEquals
@@ -86,6 +88,29 @@ class ReminderConversationTest {
     @Test
     fun `not a reminder is not handled`() {
         assertFalse(talk.receive("کاتژمێر چەندە"))
+    }
+
+    /** From .scratch/reminders/ConversationTests.swift: "Delete all my data". */
+    @Test
+    fun `delete all takes every reminder and the open question`() {
+        talk.receive("بیرم بخەرەوە سەعات ٥ دەرمانەکەم بخۆم"); talk.receive("بەڵێ")
+        talk.receive("بیرم بخەرەوە ڕۆژانە سەعات ٩ی بەیانی حەب بخۆم")
+        assertTrue(talk.confirming, "a question is open")
+        assertTrue(talk.deleteAll() && store.all().isEmpty(), "all reminders go")
+        assertTrue(!talk.waiting && talk.message.isEmpty(), "and the question")
+        talk.receive("بەڵێ")
+        assertTrue(store.all().isEmpty(), "a late yes adds nothing")
+    }
+
+    @Test
+    fun `a damaged reminders file is kept aside, and delete all takes it too`(@TempDir dir: File) {
+        val file = File(dir, "reminders.json").apply { writeText("[{\"title\"") }
+        val files = FileReminderStore(file)
+        assertTrue(files.all().isEmpty())
+        files.save(Reminder(title = "دەرمان", at = now.plusHours(1).toInstant().toEpochMilli(), frequency = Frequency.ONCE))
+        assertEquals(1, FileReminderStore(file).all().size)
+        assertEquals("[{\"title\"", dir.listFiles()!!.single { "damaged" in it.name }.readText())
+        assertTrue(files.deleteAll() && dir.listFiles()!!.isEmpty())
     }
 
     private class MemoryStore : ReminderStore {

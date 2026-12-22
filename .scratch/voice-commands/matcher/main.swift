@@ -163,9 +163,11 @@ check(ran("هەڵمبستێ نە", verbs)?.spec.id == .wakeMe, "a split ending i
 check(ran("نەخێر کامێراکە بکەرەوە، نا", verbs)?.rest == "نەخێر نا" || offered("نەخێر کامێراکە بکەرەوە، نا", verbs).first?.spec.id == .openCamera, "نەخێر and نا are leftover")
 check(ran("na kamera veke", verbs)?.rest == "na", "na is leftover")
 // Deleting needs a closer match than opening, for the same kind of mistake
-let pair = { (careful: Bool) in CommandMatcher(specs: [CommandSpec(id: .clearList, title: "", slots: [["لیست"], ["بسڕەوە"]], careful: careful)]) }
-check(ran("لیست بسڕەوە", pair(true)) != nil, "careful, said well")
-check(ran("لست بصحەوە", pair(false)) != nil && ran("لست بصحەوە", pair(true)) == nil, "careful needs a closer match")
+let pair = { (careful: Bool) in CommandMatcher(specs: [CommandSpec(id: .clearList, title: "", slots: [["یادداشتەکان"], ["بسڕەوە"]], careful: careful)]) }
+check(ran("یادداشتەکان بسڕەوە", pair(true)) != nil, "careful, said well")
+let misheard = ["یاداشتکن بصڕەوە", "یاداستەکن بصرەوە", "یادشتکن بسرەو", "یاداشتەکن بصحەوە", "ێادشتەکا بسحەوە", "یدشتەکان بصرەفە"]
+check(misheard.contains { ran($0, pair(false)) != nil && ran($0, pair(true)) == nil }, "careful needs a closer match")
+check(misheard.allSatisfy { ran($0, pair(false)) != nil || ran($0, pair(true)) == nil }, "and never a looser one")
 check(CommandMatcher(specs: []).match("کامێرا").short == "none", "no commands")
 
 // MARK: Size: build and match time, and whether the candidate cut loses what comparing every command finds
@@ -220,6 +222,75 @@ extension CommandResult {
         case .none: nil
         }
     }
+}
+
+// Polite words cost nothing: «تکایە», «دەتوانیت», "ji kerema xwe".
+do {
+    let polite = CommandMatcher(specs: [CommandSpec(id: nil, title: "کامێرا", slots: [["کامێرا", "kamera"], ["بکەرەوە", "بکەیتەوە", "veke"]]),
+                                        CommandSpec(id: nil, title: "تێبینی", slots: [["تێبینی", "not"], ["بنووسە", "binivîse"]], takesRest: true)])
+    for text in ["تکایە کامێرا بکەرەوە", "دەتوانیت کامێراکەم بۆ بکەیتەوە", "بێ زەحمەت کامێرا بکەرەوە", "دەمەوێت کامێراکە بکەیتەوە", "ji kerema xwe kamera veke", "tu dikarî kamera veke"] {
+        if case .run(let found) = polite.match(text) { check(found.spec.title == "کامێرا", "polite: \(text)") } else { check(false, "polite: \(text) → \(polite.match(text))") }
+    }
+    if case .run(let found) = polite.match("تێبینی بنووسە دەمەوێت سبەی بچم") { check(found.rest.contains("دەمەوێت"), "free words stay as said: \(found.rest)") } else { check(false, "note") }
+    if case .run = polite.match("دەمەوێت کامێرایەکی نوێ بکڕم بۆ کچەکەم") { check(false, "wanting a camera opens nothing") } else { check(true, "") }
+}
+
+// Words that change nothing, words that mean something else, and free words that weren't said
+do {
+    let place = ["نزیکترین", "لە کوێیە", "پیشان بدە", "nîşanî min bide"], write = ["بنووسە", "بڵێ"], remove = ["بسڕەوە", "لابە"]
+    let m = CommandMatcher(specs: [
+        CommandSpec(id: .nearBank, title: "", slots: [place, ["بانک", "bank"]], may: ["لێرە", "دەمەوێت بچمە"]),
+        CommandSpec(id: .whereThing, title: "", slots: [["پارەکەم لە کوێیە", "لە کوێ دانا"]], takesRest: true),
+        CommandSpec(id: .goTo, title: "", slots: [["min bibe", "بمبە بۆ"]], takesRest: true),
+        CommandSpec(id: .writeNote, title: "", slots: [["تێبینی"], write], takesRest: true),
+        CommandSpec(id: .sendBread, title: "", slots: [write, ["نان"], ["بهێنە", "بکڕە"]], takesRest: true, careful: true, may: ["نامە"], unless: ["تێبینی"]),
+        CommandSpec(id: .clearList, title: "", slots: [["لیستەکەم"], remove], careful: true, may: ["هەموو"]),
+        CommandSpec(id: .removeFromList, title: "", slots: [["لە لیستەکەم"], remove], takesRest: true, careful: true),
+    ])
+    for (text, id) in [("نزیکترین بانک لە کوێیە", VoiceCommandID.nearBank), ("بانک لێرە لە کوێیە", .nearBank), ("تێبینی بنووسە نان بکڕە", .writeNote),
+                       ("بۆ کوڕەکەم بنووسە نان بکڕە", .sendBread), ("لیستەکەم بسڕەوە", .clearList), ("هەموو لیستەکەم بسڕەوە", .clearList),
+                       ("شەکر لە لیستەکەم لابە", .removeFromList), ("min bibe Hewlêrê", .goTo)] {
+        check(ran(text, m)?.spec.id == id, "\(text) → \(id), got \(m.match(text).short)")
+    }
+    check(ran("bazarê nîşanî min bide", m)?.spec.id != .goTo, "show me is not take me")
+    check(ran("نامە بۆ کوڕەکەم بنووسە نان بکڕە", m)?.rest == "بۆ کوڕەکەم", "only the name is left: \(m.match("نامە بۆ کوڕەکەم بنووسە نان بکڕە").short)")
+}
+
+// "Last night I had a strange dream" offered to send the person's location: two poor matches and three "free" words.
+do {
+    let m = CommandMatcher(specs: [
+        CommandSpec(id: .sendLocation, title: "", slots: [["شوێنەکەم", "شوێنی خۆم", "شوێنم", "لە کوێم", "شوێنی ئێستام"], ["بنێرە", "بنێریت", "بینێریت"]], takesRest: true, careful: true),
+        CommandSpec(id: .sendFine, title: "", slots: [["بڵێ", "بنێرە"], ["من باشم", "باشم"]], takesRest: true, careful: true),
+    ])
+    for text in ["دوێنێ شەو خەوێکی سەیرم بینی", "شوێنێکی خۆشم بینی", "باشە منیش بینیم"] { check(m.match(text).short == "none", "no message from «\(text)»: \(m.match(text).short)") }
+    check(ran("شوێنەکەم بۆ کوڕەکەم بنێرە", m)?.spec.id == .sendLocation, "a real request still sends")
+    check(!offered("شوینەکم بۆ کوڕەکەم بنیرە", m).isEmpty || ran("شوینەکم بۆ کوڕەکەم بنیرە", m) != nil, "and with wrong letters")
+}
+
+// Words around a request don't hide it, but a slot that wasn't said stays unsaid
+for text in ["ئەرێ گیان دەتوانیت ئێستا کامێرام بۆ بکەیتەوە", "ez dixwazim niha kamera veke ji min re", "ئەز دخوازم کامێرێ بۆ من ڤەکە"] { runs(text, .openCamera) }
+nothing("ئەرێ گیان دەمەوێت ئێستا")
+nothing("ez dixwazim niha")
+
+// Many ways to say each command must not make it slow: only the wordings that share letters with what was said are compared.
+do {
+    let few = syntheticSpecs(200)
+    var random = SeededRandom(9)
+    let extra = syntheticSpecs(4_000).map { $0.slots[0] }.joined().map { $0 }
+    let many = few.map { spec in
+        CommandSpec(id: nil, title: spec.title, slots: spec.slots.map { $0 + (0..<18).map { _ in extra.randomElement(using: &random)! } })
+    }
+    func median(_ m: CommandMatcher, _ texts: [String]) -> Double { texts.map { t in ms(clock.measure { _ = m.match(t) }) }.sorted()[texts.count / 2] }
+    let texts = (0..<300).map { _ in errors.corrupt(few.randomElement(using: &random)!.slots.map { $0[0] }.joined(separator: " "), 0.13, &random) }
+    let a = CommandMatcher(specs: few), b = CommandMatcher(specs: many)
+    _ = median(a, texts)
+    let short = median(a, texts), long = median(b, texts)
+    print(String(format: "200 commands: %.3f ms with 2 wordings a slot, %.3f ms with 20", short, long))
+    check(long < 4 * short, "ten times the wordings cost less than four times the time")
+    var whole = b
+    whole.limits.wordings = .max
+    let same = texts.filter { b.match($0).first == whole.match($0).first }.count
+    check(Double(same) >= 0.99 * Double(texts.count), "comparing fewer wordings finds the same command: \(same)/\(texts.count)")
 }
 
 print("\(passed) passed, \(failed) failed")

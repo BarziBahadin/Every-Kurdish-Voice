@@ -37,6 +37,7 @@ final class VoiceCommands: ObservableObject {
         case familyPhotos, history, biggerText, smallerText, darkScreen, lightScreen
         case copy(String), share(String)
         case listenAgain, changeDialect, todayReminders, dialPad, findPhone, commandList
+        case normalText, settings, keepScreenOn, letScreenSleep
     }
 
     enum CameraUse: String, Identifiable {
@@ -59,6 +60,8 @@ final class VoiceCommands: ObservableObject {
         var schedule: @MainActor (UUID, Date, _ title: String) async -> Scheduled
         /// Also silences it while it rings.
         var cancelAlarm: @MainActor (UUID) -> Void
+        /// Also alarms this app no longer has on file. False when one is still set.
+        var cancelAllAlarms: @MainActor () -> Bool
         var isRinging: @MainActor (UUID) -> Bool
         /// nil without permission.
         var contacts: @MainActor () async -> [Person]?
@@ -66,6 +69,8 @@ final class VoiceCommands: ObservableObject {
         var online: @MainActor () async -> Bool
         /// Bytes.
         var freeSpace: @MainActor () -> Int64?
+        /// Per cent. No app may change it.
+        var volume: @MainActor () -> Int? = { nil }
     }
 
     @Published var message = ""
@@ -75,6 +80,7 @@ final class VoiceCommands: ObservableObject {
 
     var confirming: Bool { question != nil && inTime }
     var waiting: Bool { asked && inTime }
+    var expired: Bool { asked && !inTime }
     private var asked: Bool { question != nil || !choices.isEmpty || !people.isEmpty }
     private var inTime: Bool { (0...60).contains(now().timeIntervalSince(askedAt)) }
 
@@ -88,7 +94,8 @@ final class VoiceCommands: ObservableObject {
         case send(Sending, to: Person?)
         case call(Person)
         case share(String)
-        case deleteNote(UUID), clearList, saveHome, cancelWake, undo
+        case deleteNote(UUID), clearNotes, clearList, removeItem(String), saveHome, cancelWake, undo
+        case logDose(Date), delete(HealthRecord)
     }
 
     private let match: (String) -> CommandResult
@@ -115,7 +122,16 @@ final class VoiceCommands: ObservableObject {
     private var lastPlace: QuickAnswer.Place?
     /// The sentence the command came from; a chosen command uses the sentence heard before the choice.
     private var heard = ""
-    private var latin = false
+    /// Replies and buttons are Kurmanji.
+    private(set) var latin = false
+    /// The yes and no buttons.
+    var answers: [String] { CallMatcher.yesNo(kurmanji: latin) }
+    /// The command was chosen from the shown ones, so the sentence itself needn't be clear.
+    private var picked = false
+    /// The health note just read out, and until when a bare «بیسڕەوە» means it.
+    private var shown: (kind: HealthRecord.Kind, until: Date)?
+    /// Which proverb, riddle and story came last, and the riddle's answer. In memory only.
+    private var told: (proverb: Int?, riddle: Int?, story: Int?, answer: String?) = (nil, nil, nil, nil)
     /// Changes on `clear()` and with every new sentence. Work that waited for something (place, contacts, permission)
     /// compares it and stops if it changed.
     private var turn = 0
@@ -133,8 +149,12 @@ final class VoiceCommands: ObservableObject {
         self.calendar = calendar
     }
 
-    /// What the words mean, without doing anything: for `Routing`.
-    func find(_ text: String) -> CommandResult { match(text) }
+    /// What the words mean, without doing anything: for `Routing`. Off the main actor, because matching can take a while.
+    func find(_ text: String) async -> CommandResult {
+        if let deletion = deletion(text) { return deletion }
+        let match = match
+        return await Task.detached(priority: .userInitiated) { match(text) }.value
+    }
 
     /// Drops any open question and stops work in progress. Like `Calling.clear()`, it leaves `message` alone.
     func clear() {
@@ -161,12 +181,14 @@ final class VoiceCommands: ObservableObject {
     // MARK: Conversation
 
     /// Silence or an empty transcript drops an open question, and so does any sentence that doesn't answer it;
-    /// that sentence is then a new request. An answer after 60 s is too late.
-    func receive(_ text: String, context: Context) async -> Outcome {
-        let found = match(text)
+    /// that sentence is then a new request. An answer after 60 s is too late. `found` is what `find` said, if already asked.
+    func receive(_ text: String, found: CommandResult? = nil, context: Context) async -> Outcome {
+        let found = found ?? deletion(text) ?? match(text)
+        shown = nil
+        picked = false
         var clearCommand = false
         if case .run = found { clearCommand = true }
-        if !clearCommand, CallMatcher.isHelp(text) {  // never keep a cry for help from Calling
+        if CallMatcher.asksForHelp(text) {  // never keep a cry for help from Calling
             clear()
             message = ""
             return .notMine
@@ -205,7 +227,7 @@ final class VoiceCommands: ObservableObject {
     private func offer(_ matches: [CommandMatch]) {
         choices = matches
         askedAt = now()
-        let titles = matches.map(\.spec.title).joined(separator: "، ")
+        let titles = matches.map { $0.spec.title(kurmanji: latin) }.joined(separator: "، ")
         say("کامیان؟ \(titles)", "Kîjan? \(titles)")
     }
 
@@ -213,6 +235,7 @@ final class VoiceCommands: ObservableObject {
     @discardableResult
     func pick(_ match: CommandMatch, context: Context) async -> Outcome {
         clear()
+        picked = true
         message = ""
         return await finished { await run(match, context) }
     }
@@ -228,7 +251,7 @@ final class VoiceCommands: ObservableObject {
 
     private func hear(_ text: String) {
         heard = text
-        latin = Dialect.of(text) == .kurmanji
+        latin = KurdishText.isKurmanji(text) == true
     }
 
     /// The answer to an open question, or nil when the sentence is something else.
@@ -240,7 +263,7 @@ final class VoiceCommands: ObservableObject {
             return .handled
         }
         if let question {
-            guard !clearCommand, isYes(text) else { return nil }
+            guard !clearCommand, CallMatcher.answer(text) == true else { return nil }
             clear()
             return await finished { await perform(question, context) }
         }
@@ -259,12 +282,6 @@ final class VoiceCommands: ObservableObject {
         return await pick(choice, context: context)
     }
 
-    /// A yes starts with a yes word and is short: «تەلەفۆن بکە» holds «بکە» but is a request.
-    private func isYes(_ text: String) -> Bool {
-        let words = CallMatcher.words(text)
-        return words.count <= 4 && CallMatcher.answer(text) == true && CallMatcher.yesWords.contains(words[0])
-    }
-
     /// Which of the shown commands was said: its place, words from its title only, or the command itself again.
     private func chosen(_ text: String, _ found: CommandResult) -> CommandMatch? {
         func shown(_ other: CommandMatch) -> CommandMatch? {
@@ -277,9 +294,9 @@ final class VoiceCommands: ObservableObject {
         if words.count <= 2, let place = places.firstIndex(where: { !$0.isDisjoint(with: words) }), place < choices.count {
             return choices[place]
         }
-        let titled = choices.filter { Set(words).isSubset(of: CallMatcher.words($0.spec.title)) }
+        let titled = choices.filter { Set(words).isSubset(of: CallMatcher.words($0.spec.title + " " + ($0.spec.kurmanji ?? ""))) }
         if titled.count == 1 { return titled[0] }
-        if choices.count == 1, isYes(text) { return choices[0] }
+        if choices.count == 1, CallMatcher.answer(text) == true { return choices[0] }
         if case .choose(let matches) = found, let best = matches.first { return shown(best) }
         return nil
     }
@@ -307,6 +324,8 @@ final class VoiceCommands: ObservableObject {
             return .app(.share(text))
         case .deleteNote(let id):
             save({ $0.notes.removeAll { $0.id == id } }, "تێبینییەکەم سڕییەوە.", "Min not jê bir.")
+        case .clearNotes: save({ $0.notes = [] }, "هەموو تێبینییەکانم سڕییەوە.", "Min hemû not jê birin.")
+        case .removeItem(let item): save({ records in records.list.firstIndex(of: item).map { _ = records.list.remove(at: $0) } }, "«\(item)»م لە لیستەکە لابرد.", "Min «\(item)» ji lîsteyê derxist.")
         case .clearList: save({ $0.list = [] }, "لیستەکەم سڕییەوە.", "Min lîste vala kir.")
         case .saveHome:
             guard let place = await locate() else { break }
@@ -316,6 +335,9 @@ final class VoiceCommands: ObservableObject {
             if let wake = store.timers.wake { device.cancelAlarm(wake.id) }
             if store.change(timers: { $0.wake = nil }) { say("زەنگی هەستانم لابرد.", "Min alarma şiyarbûnê rakir.") } else { failedToSave() }
         case .undo: undone()
+        case .logDose(let date): logDose(date)
+        case .delete(let record):
+            if delete(record) { say("سڕییەوە.", "Min jê bir.") } else { failedToSave() }
         }
         return .handled
     }
@@ -339,6 +361,47 @@ final class VoiceCommands: ObservableObject {
         .sendBringMedicine: ("تکایە دەرمانەکەم بهێنە.", "Ji kerema xwe dermanê min bîne."),
         .sendAtDoctor: ("لای دکتۆرم.", "Ez li cem doktor im."),
         .sendUnwell: ("باش نیم.", "Ez ne baş im."),
+        .sendHowAreYou: ("چۆنی؟", "Tu çawa yî?"),
+        .sendWhenComing: ("کەی دێیت؟", "Tu kengî têyî?"),
+        .sendComeHere: ("تکایە وەرە بۆ لام.", "Ji kerema xwe were cem min."),
+        .sendMissYou: ("بیرت دەکەم.", "Min bêriya te kiriye."),
+        .sendHappyEid: ("جەژنت پیرۆز بێت.", "Cejna te pîroz be."),
+        .sendHappyNewroz: ("نەورۆزت پیرۆز بێت.", "Newroza te pîroz be."),
+        .sendHappyBirthday: ("ڕۆژی لەدایکبوونت پیرۆز بێت.", "Rojbûna te pîroz be."),
+        .sendCondolence: ("سەرەخۆشیت لێ دەکەم.", "Serê te sax be."),
+        .sendGetWell: ("هیوادارم زوو چاک ببیتەوە.", "Derbasbûyî be."),
+        .sendAtHome: ("لە ماڵەوەم.", "Ez li malê me."),
+        .sendCantTalk: ("ئێستا ناتوانم قسە بکەم.", "Ez niha nikarim biaxivim."),
+        .sendCallLater: ("دواتر تەلەفۆنت بۆ دەکەم.", "Ez ê paşê telefonî te bikim."),
+        .sendPickMeUp: ("تکایە وەرە بەدوامدا.", "Ji kerema xwe were min bibe."),
+        .sendWater: ("تکایە ئاو بهێنە.", "Ji kerema xwe av bîne."),
+    ]
+
+    /// What opens, and its name in Sorani and Kurmanji. The iPhone's own apps have no documented links for this, except Messages:
+    /// if one stops working, the reply says that it didn't open.
+    private static let apps: [VoiceCommandID: (String, String, String)] = [
+        .openWhatsApp: ("whatsapp://", "واتساپ", "WhatsApp"), .openYouTube: ("youtube://", "یوتیوب", "YouTube"),
+        .openFacebook: ("fb://", "فەیسبووک", "Facebook"), .openMessenger: ("fb-messenger://", "مەسنجەر", "Messenger"),
+        .openViber: ("viber://", "ڤایبەر", "Viber"), .openInstagram: ("instagram://", "ئینستاگرام", "Instagram"),
+        .openTikTok: ("tiktok://", "تیکتۆک", "TikTok"), .openTelegram: ("tg://", "تێلێگرام", "Telegram"),
+        .openSnapchat: ("snapchat://", "سناپچات", "Snapchat"), .openCalendar: ("calshow:", "ڕۆژژمێر", "salnameyê"),
+        .openPhotos: ("photos-redirect://", "ئەلبوومی وێنەکان", "albûma wêneyan"), .openMusic: ("music://", "بەرنامەی گۆرانی", "muzîkê"),
+        .openMessages: ("sms:", "نامەکان", "peyaman"), .openEmail: ("message://", "ئیمەیڵ", "emailê"),
+        .openGoogleMaps: ("comgooglemaps://", "گووگڵ ماپ", "Google Maps"), .openTranslate: ("googletranslate://", "وەرگێڕی گووگڵ", "wergêra Google"),
+        .openBrowser: ("https://www.google.com", "ئینتەرنێت", "înternetê"),
+    ]
+
+    /// What Maps searches for, and its name in Sorani and Kurmanji.
+    private static let places: [VoiceCommandID: (String, String, String)] = [
+        .nearPharmacy: ("pharmacy", "دەرمانخانە", "dermanxane"), .nearHospital: ("hospital", "نەخۆشخانە", "nexweşxane"),
+        .nearMosque: ("mosque", "مزگەوت", "mizgeft"), .nearShop: ("grocery", "دوکان", "dikan"), .nearPetrol: ("gas station", "بەنزینخانە", "benzînxane"),
+        .nearBakery: ("bakery", "نانەواخانە", "nanpêjxane"), .nearBank: ("bank", "بانک", "bank"), .nearDoctor: ("doctor", "دکتۆر", "doktor"),
+        .nearRestaurant: ("restaurant", "چێشتخانە", "xwaringeh"), .nearPark: ("park", "پارک", "park"),
+        .nearDentist: ("dentist", "پزیشکی ددان", "doktorê diranan"), .nearOptician: ("optician", "چاویلکەفرۆش", "berçavkfiroş"),
+        .nearPolice: ("police station", "بنکەی پۆلیس", "polîsxane"), .nearCafe: ("cafe", "چایخانە", "çayxane"), .nearHotel: ("hotel", "هوتێل", "otêl"),
+        .nearToilet: ("public toilet", "تەوالێت", "tuwalet"), .nearBusStation: ("bus station", "گەراج", "otogar"), .nearButcher: ("butcher", "قەسابخانە", "qesab"),
+        .nearGreengrocer: ("greengrocer", "سەوزەفرۆش", "fêkîfiroş"), .nearMechanic: ("car repair", "فیتەر", "mekanîk"),
+        .nearBarber: ("barber", "سەرتاشخانە", "berber"), .nearExchange: ("currency exchange", "سەڕاف", "sarraf"),
     ]
 
     /// Words around a name that are not a name.
@@ -448,22 +511,37 @@ final class VoiceCommands: ObservableObject {
 
     /// These open or show something, or read private notes and values aloud: only with the phone unlocked.
     /// The emergency numbers, calling again, timers and "find my phone" must also work on a locked phone.
-    private static let needUnlocked: Set<VoiceCommandID> = Set(messages.keys).union([
-        .sendLocation, .videoCall, .shareText, .openWhatsApp, .openYouTube, .openFacebook, .openMessenger, .openViber, .openInstagram,
-        .openTikTok, .openTelegram, .openSnapchat, .searchGoogle, .searchYouTube, .openCamera, .selfie, .magnify,
-        .nearPharmacy, .nearHospital, .nearMosque, .nearShop, .nearPetrol, .nearBakery, .nearBank, .nearDoctor, .nearRestaurant, .nearPark,
-        .whereAmI, .goTo, .goHome, .familyPhotos, .showHistory, .dialPad, .changeDialect, .showCommands, .today,
-        .showNotes, .showList, .showPressure, .showSugar, .deleteNote,
+    private static let needUnlocked: Set<VoiceCommandID> = Set(messages.keys).union(apps.keys).union(places.keys).union(showing.keys).union([
+        .sendLocation, .videoCall, .shareText, .openWeather, .searchGoogle, .searchYouTube, .openCamera, .selfie, .magnify,
+        .findCar, .saveHome, .openSettings, .birthdays, .healthSummary, .shareHealth, .shareList, .removeFromList, .readLastNote, .findNote, .shareNote,
+        .clearNotes, .whereThing, .deleteDebt, .showSpending, .deleteSpending, .showMyNumber, .showAddress, .familyNames, .familyNumber, .whereAmI, .goTo, .goHome, .familyPhotos, .showHistory, .dialPad, .changeDialect, .showCommands, .today,
+        .showNotes, .showList, .deleteNote, .didTakeMedicine, .doctorVisit,
     ])
 
     private func run(_ match: CommandMatch, _ context: Context) async -> Outcome {
-        guard let id = match.spec.id else {
-            return match.spec.canonical.map { .reroute($0) } ?? .notMine
+        if match.spec.title == Self.deletionTitle, let kind = HealthRecord.Kind(rawValue: match.rest) {
+            askToDelete(kind)
+            return .handled
         }
+        guard var id = match.spec.id else {
+            return match.spec.canonical.map { .reroute(latin ? match.spec.kurmanji ?? $0 : $0) } ?? .notMine
+        }
+        // «ئێستا دەرمانم خوارد» looks like «ئایا دەرمانم خوارد» to the matcher.
+        if id == .didTakeMedicine, !picked, saysNow, !isQuestion(heard), !["خواردو", "xwariye", "خواریە"].contains(where: heard.contains) { id = .tookMedicine }
         if Self.needUnlocked.contains(id), !needsUnlocked() { return .handled }
         let whatsApp = context.whatsAppAllowed && CallMatcher.isWhatsApp(heard)
         if let words = Self.messages[id] {
             await address(Sending(what: .text(latin ? words.1 : words.0), whatsApp: whatsApp), rest: match.rest, context)
+            return .handled
+        }
+        if let (link, sorani, kurmanji) = Self.apps[id] {
+            say("\(sorani) دەکەمەوە.", "Ez \(kurmanji) vedikim.")
+            await open(link, "\(sorani) نەکرایەوە.", "\(kurmanji) venebû.")
+            return .handled
+        }
+        if let (query, sorani, kurmanji) = Self.places[id] {
+            say("بەدوای نزیکترین \(sorani) دەگەڕێم لە نەخشە.", "Ez li nexşeyê li \(kurmanji) ya herî nêzîk digerim.")
+            await openMaps("search?query=\(Self.encoded(query))")
             return .handled
         }
         switch id {
@@ -478,27 +556,12 @@ final class VoiceCommands: ObservableObject {
             let name = context.book.roles.values.joined().first { Calling.dialable($0.phone) == Calling.dialable(number) }?.name ?? number
             put(.call(Person(name: name, phone: Calling.dialable(number))), "دووبارە پەیوەندی بە \(name) بکەم؟", "Dîsa telefonî \(name) bikim?")
 
-        case .openWhatsApp: await openApp("whatsapp://", "واتساپ", "WhatsApp")
-        case .openYouTube: await openApp("youtube://", "یوتیوب", "YouTube")
-        case .openFacebook: await openApp("fb://", "فەیسبووک", "Facebook")
-        case .openMessenger: await openApp("fb-messenger://", "مەسنجەر", "Messenger")
-        case .openViber: await openApp("viber://", "ڤایبەر", "Viber")
-        case .openInstagram: await openApp("instagram://", "ئینستاگرام", "Instagram")
-        case .openTikTok: await openApp("tiktok://", "تیکتۆک", "TikTok")
-        case .openTelegram: await openApp("tg://", "تێلێگرام", "Telegram")
-        case .openSnapchat: await openApp("snapchat://", "سناپچات", "Snapchat")
-
         case .openCamera: await showCamera(.photo)
         case .selfie: await showCamera(.selfie)
         case .magnify: await showCamera(.magnify)
         default: return await runMore(id, match.rest, context)
         }
         return .handled
-    }
-
-    private func openApp(_ link: String, _ sorani: String, _ kurmanji: String) async {
-        say("\(sorani) دەکەمەوە.", "Ez \(kurmanji) vedikim.")
-        await open(link, "\(sorani) نەکرایەوە.", "\(kurmanji) venebû.")
     }
 
     /// Opens a link; the two sentences are said if it doesn't open.
@@ -526,11 +589,14 @@ final class VoiceCommands: ObservableObject {
 
 extension VoiceCommands {
     /// Only these read or write the local file; the rest work even when it can't be opened.
-    private static let usesFile: Set<VoiceCommandID> = [
+    private static let usesFile: Set<VoiceCommandID> = Set(writing.keys).union(showing.keys).union([
         .goHome, .setTimer, .tookMedicine, .didTakeMedicine, .wakeMe, .stopTimer, .timeLeft, .writeNote, .showNotes, .deleteNote,
-        .addToList, .showList, .clearList, .writePressure, .showPressure, .writeSugar, .showSugar, .drankWater, .waterToday,
-        .age, .stopwatch, .dollars, .undo,
-    ]
+        .addToList, .showList, .clearList, .drankWater, .waterToday,
+        .age, .stopwatch, .dollars, .undo, .saveCar, .findCar,
+        .saveBirthday, .birthdays, .extendTimer, .showWake, .cancelWake, .euros,
+        .healthSummary, .shareHealth, .shareList, .removeFromList, .readLastNote, .findNote, .shareNote, .clearNotes, .rememberThing, .whereThing,
+        .deleteDebt, .showSpending, .deleteSpending, .saveMyNumber, .showMyNumber,
+    ])
 
     private var dialect: Dialect { latin ? .kurmanji : .sorani }
     private func n(_ number: Int) -> String { KurdishTime.digits("\(number)", dialect) }
@@ -542,10 +608,26 @@ extension VoiceCommands {
 
     private func runMore(_ id: VoiceCommandID, _ rest: String, _ context: Context) async -> Outcome {
         if Self.usesFile.contains(id), !store.load() {
-            say("نەمتوانی نووسراوەکانت بخوێنمەوە. مۆبایلەکە بکەرەوە و دووبارە هەوڵ بدەوە.", "Min nikarî tomarên te bixwînim. Dîsa biceribîne.")
+            cannotRead()
             return .handled
         }
         let records = store.records
+        if let (sorani, kurmanji, month, day) = Self.holyDays[id] {
+            holy(sorani, kurmanji, next(hijri, DateComponents(month: month, day: day)))
+            return .handled
+        }
+        if let (kind, sorani, kurmanji) = Self.writing[id] {
+            write(rest, kind, sorani, kurmanji)
+            return .handled
+        }
+        if let (kind, sorani, kurmanji) = Self.showing[id] {
+            show(kind, sorani, kurmanji)
+            return .handled
+        }
+        if let change = Self.conversions[id] {
+            convert(change)
+            return .handled
+        }
         switch id {
         // Notes and shopping
         case .writeNote:
@@ -574,30 +656,126 @@ extension VoiceCommands {
             guard !records.list.isEmpty else { say("لیستەکەت بەتاڵە.", "Lîsteya te vala ye."); break }
             say("لیستەکەت:\n", "Lîsteya te:\n")
             message += records.list.joined(separator: "\n")
+        case .shareList:
+            guard !records.list.isEmpty else { say("لیستەکەت بەتاڵە.", "Lîsteya te vala ye."); break }
+            put(.share(records.list.joined(separator: "\n")), "لیستەکەت بنێرم؟", "Lîsteya te bişînim?")
+        case .removeFromList: removeFromList(rest)
+        case .readLastNote:
+            guard let last = records.notes.last else { say("هیچ تێبینییەک نییە.", "Tu not tune ye."); break }
+            say("\(last.text) (\(when(last.date)))", "\(last.text) (\(when(last.date)))")
+        case .findNote:
+            guard !records.notes.isEmpty else { say("هیچ تێبینییەک نییە.", "Tu not tune ye."); break }
+            let about = topics(rest)
+            guard !about.isEmpty else { say("تێبینی دەربارەی چی؟ بۆ نموونە بڵێ: تێبینی کلیل بدۆزەرەوە.", "Not li ser çi? Mînak bêje: nîşeya kilîtê bibîne."); break }
+            let found = records.notes.filter { !topics($0.text).isDisjoint(with: about) }.suffix(5)
+            if found.isEmpty { say("هیچ تێبینییەکم نەدۆزییەوە دەربارەی \(trimmed(rest)).", "Min not li ser \(trimmed(rest)) nedît.") }
+            else { say("دۆزیمەوە:", "Min dît:"); message += found.reversed().map { "\n\($0.text) (\(when($0.date)))" }.joined() }
+        case .shareNote:
+            guard let last = records.notes.last else { say("هیچ تێبینییەک نییە.", "Tu not tune ye."); break }
+            put(.share(last.text), "ئەم تێبینییە بنێرم: \(last.text)؟", "Vê notê bişînim: \(last.text)?")
+        case .clearNotes:
+            guard !records.notes.isEmpty else { say("هیچ تێبینییەک نییە.", "Tu not tune ye."); break }
+            put(.clearNotes, "هەموو تێبینییەکانت بسڕمەوە؟ \(n(records.notes.count)) تێبینین.", "Hemû notên te jê bibim? \(n(records.notes.count)) not in.")
+        case .rememberThing:
+            let text = trimmed(rest, ["کە", "ku", "تکایە"])
+            guard !text.isEmpty else { say("چیم لەبیر بێت؟ بۆ نموونە بڵێ: لەبیرت بێت کلیلەکە لەسەر مێزەکەیە.", "Çi li bîra min be? Mînak bêje: bila li bîra te be kilît li ser maseyê ye."); break }
+            save({ $0.keep(.thing, .init(text: text, date: now())) }, "لەبیرم دەبێت: \(text).", "Ew ê li bîra min be: \(text).")
+        case .whereThing:
+            let about = topics(rest.isEmpty ? heard : rest)
+            guard let thing = records.log(.thing).last(where: { !topics($0.text).isDisjoint(with: about) }) else {
+                say("نازانم، پێت نەگوتووم. جاری داهاتوو بڵێ: لەبیرت بێت کلیلەکە لەسەر مێزەکەیە.", "Ez nizanim, te ji min re negotiye. Cara din bêje: bila li bîra te be kilît li ser maseyê ye.")
+                break
+            }
+            say("پێت گوتم: \(thing.text) (\(when(thing.date))).", "Te ji min re got: \(thing.text) (\(when(thing.date))).")
+        case .deleteDebt: askToDelete(.debt)
+        case .deleteSpending: askToDelete(.spending)
+        case .showSpending:
+            let month = records.log(.spending).filter { calendar.isDate($0.date, equalTo: now(), toGranularity: .month) }
+            guard !month.isEmpty else { say("ئەم مانگە هیچ خەرجییەکی نووسراو نییە.", "Vê mehê tu xerc nehatiye nivîsîn."); break }
+            let sum = number(month.reduce(0) { $0 + (KurdishNumbers.quantities(in: $1.text).map(\.value).max() ?? 0) })
+            say("ئەم مانگە بەپێی نووسینەکانت \(sum) خەرجت کردووە:", "Li gor nivîsên te, te vê mehê \(sum) xerc kiriye:")
+            message += month.suffix(5).reversed().map { "\n\($0.text)" }.joined()
+
+        // The person and the family
+        case .saveMyNumber:
+            guard let number = CallMatcher.number(in: rest) else { say("ژمارەکە بڵێ، بۆ نموونە: ژمارەی خۆم بنووسە ٠٧٥٠ ١٢٣ ٤٥ ٦٧.", "Hejmarê bêje, mînak: hejmara min a xwe binivîse 0750 123 45 67."); break }
+            save({ $0.keep(.number, .init(text: Calling.dialable(number), date: now())) }, "نووسیم: \(phone(number)).", "Min nivîsî: \(phone(number)).")
+        case .showMyNumber:
+            guard let number = records.log(.number).last else { say("ژمارەکەت نازانم. بڵێ: ژمارەی خۆم بنووسە، پاشان ژمارەکە.", "Ez hejmara te nizanim. Bêje: hejmara min a xwe binivîse, paşê hejmarê."); break }
+            shown = (.number, now() + 60)
+            say("ژمارەی خۆت: \(phone(number.text)).", "Hejmara te: \(phone(number.text)).")
+        case .showAddress:
+            guard let address = records.log(.address).last else { say("ناونیشانەکەت نازانم. بڵێ: ناونیشانم بنووسە، پاشان ناونیشانەکە.", "Ez navnîşana te nizanim. Bêje: navnîşana min binivîse, paşê navnîşanê."); break }
+            shown = (.address, now() + 60)
+            say("ناونیشانەکەت: \(address.text).", "Navnîşana te: \(address.text).")
+        case .familyNames, .familyNumber:
+            let family = Role.allCases.flatMap { role in (context.book.roles[role] ?? []).map { (role, $0) } }
+            guard !family.isEmpty else { say("هێشتا کەس دیاری نەکراوە. لە ڕێکخستنەکان خێزانەکەت زیاد بکە.", "Hîn kes nehatiye hilbijartin. Di Mîhengan de malbata xwe zêde bike."); break }
+            if id == .familyNames {
+                say("خێزانەکەت:", "Malbata te:")
+                message += family.map { "\n\($0.0.title(kurmanji: latin)): \($0.1.name)" }.joined()
+                break
+            }
+            var seen = Set<String>()
+            let named = CallMatcher.find(rest, in: family.map(\.1), book: context.book).filter { seen.insert(Calling.dialable($0.phone)).inserted }
+            if named.isEmpty { say("ژمارەی ئەو کەسەم لە خێزانەکەتدا نەدۆزییەوە.", "Min hejmara wî kesî di malbata te de nedît.") }
+            else { message = named.map { "\($0.name): \(phone($0.phone))" }.joined(separator: "\n") }
+
+        // Small pleasant things
+        case .proverb: message = another(latin ? Self.proverbsKurmanji : Self.proverbs, &told.proverb)
+        case .riddle:
+            let riddle = another(latin ? Self.riddlesKurmanji : Self.riddles, &told.riddle)
+            told.answer = riddle.1
+            say(riddle.0 + " ئەگەر نەتزانی، بڵێ: وەڵامی مەتەڵەکە چییە؟", riddle.0 + " Heke tu nizanibî, bêje: bersiva mamikê çi ye?")
+        case .riddleAnswer:
+            if let answer = told.answer { say("وەڵامەکە: \(answer).", "Bersiv: \(answer).") }
+            else { say("هێشتا مەتەڵم نەگوتووە. بڵێ: مەتەڵێکم بۆ بڵێ.", "Min hîn mamik negotiye. Bêje: mamikekê bêje.") }
+        case .story: message = another(latin ? Self.storiesKurmanji : Self.stories, &told.story)
+        case .dice: let side = n(Int.random(in: 1...6)); say("زارەکە: \(side).", "Zar: \(side).")
+        case .coin: Bool.random() ? say("شێر.", "Şêr.") : say("خەت.", "Xet.")
         case .clearList:
             guard !records.list.isEmpty else { say("لیستەکەت بەتاڵە.", "Lîsteya te vala ye."); break }
+            // «نان لە لیستەکەم بسڕەوە»: one thing, not everything.
+            if !topics(rest).isDisjoint(with: records.list.map(Self.stem)) { removeFromList(rest); break }
             put(.clearList, "هەموو لیستەکەت بسڕمەوە؟", "Hemû lîsteyê jê bibim?")
 
         // Health: written down and read back as said. Never judged: this is not medical advice.
-        case .writePressure: write(rest, to: \.pressure, "پەستانی خوێنم بنووسە ١٢٠ لەسەر ٨٠", "tansiyona min binivîse 120 ser 80")
-        case .writeSugar: write(rest, to: \.sugar, "شەکرەکەم بنووسە ١١٠", "şekirê min binivîse 110")
-        case .showPressure: show(records.pressure, "پەستانی خوێنت", "Tansiyona te")
-        case .showSugar: show(records.sugar, "شەکرەکەت", "Şekirê te")
+        case .healthSummary:
+            let newest = HealthRecord.Kind.health.compactMap { kind in healthRecords.first { $0.kind == kind } }
+            guard !newest.isEmpty else { say("هیچ تۆمارێکی تەندروستی نییە.", "Tu tomara tenduristiyê tune ye."); break }
+            say("تۆمارەکانی تەندروستیت:", "Tomarên tenduristiya te:")
+            message += newest.map { "\n" + describe($0) }.joined()
+        case .shareHealth:
+            let all = healthRecords.filter { HealthRecord.Kind.health.contains($0.kind) }
+            guard !all.isEmpty else { say("هیچ تۆمارێکی تەندروستی نییە.", "Tu tomara tenduristiyê tune ye."); break }
+            let text = HealthRecord.Kind.health.flatMap { kind in all.filter { $0.kind == kind }.prefix(10) }.map(describe).joined(separator: "\n")
+            put(.share(text), "تۆمارەکانی تەندروستیت بنێرم؟", "Tomarên tenduristiya te bişînim?")
         case .tookMedicine:
-            if isAboutSomethingElse(rest) { offer([choice(.tookMedicine, "دەرمانەکەم خوارد"), choice(.didTakeMedicine, "دەرمانم خواردووە؟")]); break }
-            save({ $0.medicine.append(now()) }, "نووسیم: \(when(now())) دەرمانت خوارد.", "Min nivîsî: te \(when(now())) derman xwar.")
+            if picked { logDose(now()); break }
+            if isAboutSomethingElse(rest) { offer([choice(.tookMedicine, "دەرمانەکەم خوارد", "Min dermanê xwe xwar"), choice(.didTakeMedicine, "دەرمانم خواردووە؟", "Ma min dermanê xwe xwariye?")]); break }
+            if isQuestion(heard) { return await run(choice(.didTakeMedicine, "", ""), context) }
+            // Without a question mark "I took it" and "did I take it?" are the same words: a wrong dose on file is dangerous.
+            if !saysNow {
+                put(.logDose(now()), "دەرمانەکەت ئێستا خوارد؟ بینووسم؟", "Te dermanê xwe niha xwar? Binivîsim?")
+                break
+            }
+            logDose(now())
         case .didTakeMedicine:
             let times = records.medicine.filter { calendar.isDate($0, inSameDayAs: now()) }
                 .map { KurdishTime.clock($0, dialect: dialect, calendar: calendar) }
+            if !times.isEmpty { shown = (.medicine, now() + 60) }
             if times.isEmpty {
                 say("ئەمڕۆ هیچم تۆمار نەکردووە. نازانم خواردووتە یان نا.", "Îro min tiştek tomar nekiriye. Ez nizanim te xwariye an na.")
             } else {
                 say("ئەمڕۆ پێت گوتم دەرمانت خواردووە: \(times.joined(separator: "، ")).", "Îro te got te derman xwariye: \(times.joined(separator: ", ")).")
             }
+        case .drankWater where !picked && isQuestion(heard) && !isAboutSomethingElse(rest):
+            return await run(choice(.waterToday, "", ""), context)
         case .drankWater, .waterToday:
             var count = records.water.filter { calendar.isDate($0, inSameDayAs: now()) }.count
-            if id == .drankWater, isAboutSomethingElse(rest) {
-                offer([choice(.drankWater, "ئاوم خواردەوە"), choice(.waterToday, "چەند ئاوم خواردووەتەوە؟")])
+            if id == .waterToday, count > 0 { shown = (.water, now() + 60) }
+            if id == .drankWater, !picked, isAboutSomethingElse(rest) {
+                offer([choice(.drankWater, "ئاوم خواردەوە", "Min av vexwar"), choice(.waterToday, "چەند ئاوم خواردووەتەوە؟", "Min çiqas av vexwar?")])
             } else if id == .drankWater {
                 count += 1
                 save({ $0.water.append(now()) }, "نووسیم. ئەمڕۆ \(n(count)) جار ئاوت خواردووەتەوە.", "Min nivîsî. Îro te \(n(count)) caran av vexwariye.")
@@ -624,7 +802,16 @@ extension VoiceCommands {
             else { say("هیچ بیرخستنەوەیەکی دکتۆر نییە.", "Tu bîranîna doktor tune ye.") }
 
         // Timers
-        case .setTimer: await setAlarm(wake: false)
+        case .setTimer:
+            // SpokenTime adds «دابنێ» to every timer with a length of time, also to "five more minutes".
+            if ["زیاد", "زیات", "درێژ", "زێدە", "zêde", "dirêj"].contains(where: heard.lowercased().contains), running(store.timers.timer) != nil { await extendTimer() }
+            else { await setAlarm(wake: false) }
+        case .extendTimer: await extendTimer()
+        case .showWake:
+            if let wake = live(store.timers.wake) { say("زەنگی هەستانت: \(when(wake.end)).", "Alarma te: \(when(wake.end)).") }
+            else { say("هیچ زەنگێکی هەستان نییە.", "Tu alarma şiyarbûnê tune ye.") }
+        case .cancelWake:
+            if let wake = live(store.timers.wake) { askCancelWake(wake) } else { say("هیچ زەنگێکی هەستان نییە.", "Tu alarma şiyarbûnê tune ye.") }
         case .wakeMe: await setAlarm(wake: true)
         case .stopTimer: stopTimer()
         case .timeLeft:
@@ -652,6 +839,39 @@ extension VoiceCommands {
         // Dates
         case .tomorrow: say("سبەی \(fullDate(day(1))).", "Sibê \(fullDate(day(1))).")
         case .yesterday: say("دوێنێ \(fullDate(day(-1))) بوو.", "Duh \(fullDate(day(-1))) bû.")
+        case .dayAfterTomorrow: say("دووسبەی \(fullDate(day(2))).", "Dusibe \(fullDate(day(2))).")
+        case .weekdayOf:
+            guard let (date, _) = spokenDay(heard) else { say("چ ڕۆژێک؟ بۆ نموونە بڵێ: ١٥ی ئازار چ ڕۆژێکە؟", "Kîjan roj? Mînak bêje: 15ê Adarê çi roj e?"); break }
+            say("\(fullDate(date)).", "\(fullDate(date)).")
+        case .dayOrNight:
+            guard let sun = sunHours(0) else { noSun(); break }
+            let clock = KurdishTime.clock(now(), dialect: dialect, calendar: calendar)
+            if (sun.rise..<sun.set).contains(now()) { say("ئێستا ڕۆژە، \(clock).", "Niha roj e, \(clock).") } else { say("ئێستا شەوە، \(clock).", "Niha şev e, \(clock).") }
+        case .untilNewYear:
+            let days = days(to: next(calendar, DateComponents(month: 1, day: 1)))
+            if days == 0 { say("ئەمڕۆ سەری ساڵە! ساڵی نوێت پیرۆز بێت.", "Îro serê salê ye! Sala te ya nû pîroz be.") }
+            else { say("\(n(days)) ڕۆژ ماوە بۆ سەری ساڵ.", "\(n(days)) roj mane ji bo serê salê.") }
+        case .saveBirthday:
+            guard let (date, others) = spokenDay(rest) else {
+                say("ناو و ڕۆژەکەی بڵێ، بۆ نموونە: لەدایکبوونی کچەکەم بنووسە ١٥ی ئازار.", "Nav û rojê bêje, mînak: rojbûna keça min binivîse 15ê Adarê.")
+                break
+            }
+            let name = trimmed(others, Self.filler.union(["ڕۆژی", "ڕۆژ", "roja", "de", "di"]))
+            guard !name.isEmpty else { say("لەدایکبوونی کێ؟ هەموو ڕستەکە پێکەوە بڵێ.", "Rojbûna kê? Hemû hevokê bi hev re bêje."); break }
+            save({ $0.keep(.birthday, .init(text: name, date: date)) }, "نووسیم: لەدایکبوونی \(name)، \(dayAndMonth(date)).", "Min nivîsî: rojbûna \(name), \(dayAndMonth(date)).")
+        case .birthdays:
+            let all = records.log(.birthday).map { note in (note.text, next(calendar, calendar.dateComponents([.month, .day], from: note.date))) }.sorted { $0.1 < $1.1 }
+            guard !all.isEmpty else { say("هیچ لەدایکبوونێک نییە. بۆ نموونە بڵێ: لەدایکبوونی کچەکەم بنووسە ١٥ی ئازار.", "Tu rojbûn tune ye. Mînak bêje: rojbûna keça min binivîse 15ê Adarê."); break }
+            say("لەدایکبوونەکان:", "Rojbûn:")
+            message += all.prefix(8).map { name, date in
+                let days = days(to: date)
+                return "\n\(name): \(dayAndMonth(date))، " + (days == 0 ? (latin ? "îro ye" : "ئەمڕۆیە") : latin ? "\(n(days)) roj mane" : "\(n(days)) ڕۆژ ماوە")
+            }.joined()
+        case .iftar, .suhoor:
+            let iftar = id == .iftar  // Fajr ends the meal, sunset ends the fast: the times the app already gives for prayer
+            guard let time = (prayers(0) + prayers(1)).enumerated().first(where: { $0.offset % 5 == (iftar ? 3 : 0) && $0.element > now() })?.element else { noSun(); break }
+            if iftar { say("بەربانگ لەگەڵ بانگی ئێوارەیە: \(when(time))\(hereOrErbil).", "Fitar bi ezana êvarê re ye: \(when(time))\(hereOrErbil).") }
+            else { say("پارشێو تا بانگی بەیانییە: \(when(time))\(hereOrErbil).", "Paşîv heta ezana sibê ye: \(when(time))\(hereOrErbil).") }
         case .untilNewroz:
             let date = next(calendar, DateComponents(month: 3, day: 21))
             let days = days(to: date)
@@ -688,20 +908,16 @@ extension VoiceCommands {
                 say("ساڵی لەدایکبوونت نازانم. بۆ نموونە بڵێ: لە ١٩٥٠ لەدایکبووم، تەمەنم چەندە؟", "Ez sala jidayikbûna te nizanim. Mînak bêje: ez di 1950 de ji dayik bûm, ez çend salî me?")
                 break
             }
+            shown = (.birthYear, now() + 60)
             say("لە \(n(born)) لەدایکبوویت. ئەمساڵ دەبیتە \(n(year - born)) ساڵ.", "Tu di \(n(born)) de ji dayik bûyî. Îsal tu dibî \(n(year - born)) salî.")
-        case .dollars: dollars()
+        case .dollars: money(\.dinarsPer100Dollars, "دۆلار", "dolar", ["دۆلار", "dolar"])
+        case .euros: money(\.dinarsPer100Euros, "یۆرۆ", "euro", ["یۆرۆ", "ئیرۆ", "euro", "ewro"])
+        case .percent: percent(off: false)
+        case .discount: percent(off: true)
+        case .split: split()
+        case .zakat: zakat()
 
         // Places: Apple's documented Maps links; without a source or centre Maps starts from where the phone is.
-        case .nearPharmacy: await near("pharmacy", "دەرمانخانە", "dermanxane")
-        case .nearHospital: await near("hospital", "نەخۆشخانە", "nexweşxane")
-        case .nearMosque: await near("mosque", "مزگەوت", "mizgeft")
-        case .nearShop: await near("grocery", "دوکان", "dikan")
-        case .nearPetrol: await near("gas station", "بەنزینخانە", "benzînxane")
-        case .nearBakery: await near("bakery", "نانەواخانە", "nanpêjxane")
-        case .nearBank: await near("bank", "بانک", "bank")
-        case .nearDoctor: await near("doctor", "دکتۆر", "doktor")
-        case .nearRestaurant: await near("restaurant", "چێشتخانە", "xwaringeh")
-        case .nearPark: await near("park", "پارک", "park")
         case .whereAmI:
             say("لە نەخشە پیشانت دەدەم لە کوێیت.", "Ez li ser nexşeyê nîşan didim tu li ku yî.")
             await openMaps("place?place-id=my-location")
@@ -722,6 +938,21 @@ extension VoiceCommands {
                 put(.saveHome, "نازانم ماڵەکەت لە کوێیە. ئەگەر ئێستا لە ماڵەوەیت، ئێرە پاشەکەوت بکەم؟",
                     "Ez nizanim mala te li ku ye. Heke tu niha li malê yî, vê derê tomar bikim?")
             }
+        case .saveHome: put(.saveHome, "ئێرە وەک ماڵەکەت پاشەکەوت بکەم؟", "Vê derê wek mala te tomar bikim?")
+        case .saveCar:
+            guard let place = await locate() else { break }
+            save({ $0.car = [place.latitude, place.longitude] }, "شوێنی ئۆتۆمبێلەکەتم پاشەکەوت کرد. دواتر بپرسە: ئۆتۆمبێلەکەم لە کوێیە؟",
+                 "Min cihê erebeya te tomar kir. Paşê bipirse: erebeya min li ku ye?")
+        case .findCar:
+            guard let car = records.car, car.count == 2 else {
+                say("نازانم ئۆتۆمبێلەکەت لە کوێیە. کە داتنا، بڵێ: ئۆتۆمبێلەکەم لێرە دانا.", "Ez nizanim erebeya te li ku ye. Dema te danî, bêje: min erebeya xwe li vir danî.")
+                break
+            }
+            say("ڕێگای ئۆتۆمبێلەکەت پیشان دەدەم.", "Ez riya erebeya te nîşan didim.")
+            await openMaps("directions?destination=\(car[0]),\(car[1])&mode=walking")
+        case .openWeather:
+            say("من بێ ئینتەرنێتم و کەشوهەوا نازانم. بەرنامەی کەشوهەوا دەکەمەوە.", "Ez bê înternet im û rewşa hewayê nizanim. Ez bernameya hewayê vedikim.")
+            await open("weather://", "بەرنامەی کەشوهەوا نەکرایەوە.", "Bernameya hewayê venebû.")
         case .searchGoogle, .searchYouTube:
             let words = trimmed(rest)
             guard !words.isEmpty else { say("بەدوای چیدا بگەڕێم؟ هەموو ڕستەکە پێکەوە بڵێ.", "Li çi bigerim? Hemû hevokê bi hev re bêje."); break }
@@ -758,6 +989,13 @@ extension VoiceCommands {
         case .familyPhotos: return app(.familyPhotos, "ئەمە خێزانەکەتە.", "Ev malbata te ye.")
         case .showHistory: return app(.history, "ئەمە مێژووەکەیە.", "Ev dîrok e.")
         case .biggerText: return app(.biggerText, "نووسینەکەم گەورەتر کرد.", "Min nivîs mezintir kir.")
+        case .normalText: return app(.normalText, "نووسینەکەم وەک خۆی لێ کردەوە.", "Min nivîs wek berê kir.")
+        case .openSettings: return app(.settings, "ئەمە ڕێکخستنەکانن.", "Ev mîheng in.")
+        case .keepScreenOn: return app(.keepScreenOn, "شاشەکە هەڵکراو دەمێنێتەوە تا بەرنامەکە کراوەیە. پاتری زووتر تەواو دەبێت.", "Heta ku bername vekirî be, ekran jî vekirî dimîne. Batarya zûtir diqede.")
+        case .letScreenSleep: return app(.letScreenSleep, "باشە، شاشەکە خۆی دەکوژێتەوە.", "Baş e, ekran bi xwe vedimire.")
+        case .volume:
+            let now = device.volume().map { ("دەنگەکە لە سەدا \(n($0))ە. ", "Deng ji sedî \(n($0)) e. ") } ?? ("", "")
+            say(now.0 + "من ناتوانم بیگۆڕم. دوگمەی لای مۆبایلەکە دابگرە.", now.1 + "Ez nikarim wî biguherînim. Bişkoka li kêleka telefonê bitikîne.")
         case .smallerText: return app(.smallerText, "نووسینەکەم بچووکتر کرد.", "Min nivîs biçûktir kir.")
         case .darkScreen: return app(.darkScreen, "شاشەکەم ڕەش کرد.", "Min ekran reş kir.")
         case .lightScreen: return app(.lightScreen, "شاشەکەم سپی کرد.", "Min ekran spî kir.")
@@ -770,24 +1008,60 @@ extension VoiceCommands {
             guard !text.isEmpty else { say("هێشتا هیچ قسەیەک نییە.", "Hîn tu gotin tune ye."); break }
             if id == .copyText { return app(.copy(text), "قسەکەتم کۆپی کرد.", "Min gotina te kopî kir.") }
             put(.share(text), "ئەمە بنێرم: «\(text)»؟", "Vê bişînim: «\(text)»?")
-        default: return .notMine  // unreachable: every other command is in `run`, and the tests cover all 100
+        default: return .notMine  // unreachable: every other command is in `run`, and the tests cover them all
         }
         return .handled
     }
 
-    private func choice(_ id: VoiceCommandID, _ title: String) -> CommandMatch {
-        CommandMatch(spec: CommandSpec(id: id, title: title, slots: []), rest: "", score: 0)
+    private func phone(_ number: String) -> String { KurdishTime.digits(Calling.dialable(number), dialect) }
+
+    private func removeFromList(_ rest: String) {
+        let list = store.records.list, about = topics(rest)
+        guard !list.isEmpty else { return say("لیستەکەت بەتاڵە.", "Lîsteya te vala ye.") }
+        guard !about.isEmpty else { return say("چی لابەم؟ بۆ نموونە بڵێ: نان لە لیستەکەم لابە.", "Çi derxim? Mînak bêje: nan ji lîsteyê derxe.") }
+        guard let item = list.first(where: { !topics($0).isDisjoint(with: about) }) else {
+            return say("\(trimmed(rest)) لە لیستەکەتدا نییە.", "\(trimmed(rest)) di lîsteya te de tune ye.")
+        }
+        put(.removeItem(item), "«\(item)» لە لیستەکەت لابەم؟", "«\(item)» ji lîsteyê derxim?")
+    }
+
+    /// The next one of a list, starting anywhere, so nobody hears the same one twice in a row.
+    private func another<T>(_ all: [T], _ last: inout Int?) -> T {
+        let next = last.map { $0 + 1 } ?? Int.random(in: all.indices)
+        last = next
+        return all[next % all.count]
+    }
+
+    private func choice(_ id: VoiceCommandID, _ title: String, _ kurmanji: String) -> CommandMatch {
+        CommandMatch(spec: CommandSpec(id: id, title: title, slots: [], kurmanji: kurmanji), rest: "", score: 0)
     }
 
     /// «دەرمانەکەی دایکم خوارد», «دوێنێ دەرمانەکەم خوارد»: not the person's own dose now, so it must not be written down.
     private func isAboutSomethingElse(_ rest: String) -> Bool {
-        let small: Set = ["ئێستا", "هەر", "ئەمڕۆ", "تازە", "وا", "بەڵێ", "ئا", "خۆم", "برادەر", "پەرداخێک", "پەرداخ", "niha", "îro", "erê", "xwe", "bradar"]
+        let small: Set = ["ئێستا", "هەر", "ئەمڕۆ", "تازە", "وا", "بەڵێ", "ئا", "خۆم", "برادەر", "پەرداخێک", "پەرداخ", "niha", "îro", "erê", "xwe", "bradar",
+                          "ئایا", "ئەرێ", "یان", "نا", "نەء", "gelo", "ma", "an", "na"]
         return CallMatcher.words(rest).contains { !Self.filler.contains($0) && !small.contains($0) }
+    }
+
+    /// «ئایا دەرمانم خوارد», «… یان نا»; the recogniser writes no question mark.
+    private func isQuestion(_ text: String) -> Bool {
+        let words = CallMatcher.words(text)
+        return text.contains { "؟?".contains($0) } || words.contains { ["ئایا", "gelo"].contains($0) } || ["ئەرێ", "ma"].contains(words.first)
+            || ["یان نا", "an na"].contains { words.joined(separator: " ").hasSuffix($0) }
+    }
+
+    private var saysNow: Bool { ["ئێستا", "تازە"].contains(where: CallMatcher.words(heard).contains) }
+
+    /// On a locked phone it says only that it was saved.
+    private func logDose(_ date: Date) {
+        let locked = !device.unlocked()
+        save({ $0.medicine.append(date) }, locked ? "نووسیم." : "نووسیم: \(when(date)) دەرمانت خوارد.",
+             locked ? "Min nivîsî." : "Min nivîsî: te \(when(date)) derman xwar.")
     }
 
     private func app(_ action: AppAction, _ sorani: String, _ kurmanji: String) -> Outcome {
         switch action {
-        case .biggerText, .smallerText, .darkScreen, .lightScreen, .copy: store.forgetChange()
+        case .biggerText, .smallerText, .normalText, .darkScreen, .lightScreen, .keepScreenOn, .letScreenSleep, .copy: store.forgetChange()
         default: break
         }
         say(sorani, kurmanji)
@@ -804,6 +1078,9 @@ extension VoiceCommands {
 
     // MARK: The local file
 
+    private func cannotRead() {
+        say("نەمتوانی نووسراوەکانت بخوێنمەوە. مۆبایلەکە بکەرەوە و دووبارە هەوڵ بدەوە.", "Min nikarî tomarên te bixwînim. Dîsa biceribîne.")
+    }
     private func failedToSave() { say("نەمتوانی پاشەکەوتی بکەم.", "Min nikarî tomar bikim.") }
 
     @discardableResult
@@ -811,6 +1088,84 @@ extension VoiceCommands {
         let saved = store.load() && store.change(edit)
         if saved { say(sorani, kurmanji) } else { failedToSave() }
         return saved
+    }
+
+    // MARK: Deleting health notes
+
+    /// Health notes and the birth year, newest first: for Settings and «بیسڕەوە».
+    var healthRecords: [HealthRecord] {
+        guard store.load() else { return [] }
+        let records = store.records
+        func notes(_ kind: HealthRecord.Kind, _ log: [CommandStore.Note]) -> [HealthRecord] {
+            log.reversed().map { .init(kind: kind, text: $0.text, date: $0.date, note: $0.id) }
+        }
+        let dated = HealthRecord.Kind.health.flatMap { notes($0, records.log($0)) }
+            + records.medicine.map { .init(kind: .medicine, date: $0) } + records.water.map { .init(kind: .water, date: $0) }
+        return (records.birthYear.map { [.init(kind: .birthYear, text: n($0))] } ?? [])
+            + dated.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+    }
+
+    private func newest(_ kind: HealthRecord.Kind) -> HealthRecord? {
+        healthRecords.first { $0.kind == kind } ?? store.records.log(kind).last.map { .init(kind: kind, text: $0.text, date: $0.date, note: $0.id) }
+    }
+
+    /// What a record is, in words: «پەستانی خوێن ١٢٠ لەسەر ٨٠، ئەمڕۆ سەعات ١١ی بەیانی».
+    func describe(_ record: HealthRecord) -> String {
+        let words = record.kind.words, name = latin ? words.kurmanji : words.sorani
+        if record.kind == .birthday { return (latin ? "rojbûna \(record.text)" : "لەدایکبوونی \(record.text)") }  // its date is the birthday
+        return ([record.text.isEmpty ? name : "\(name) \(record.text)"] + (record.date.map { [when($0)] } ?? [])).joined(separator: latin ? ", " : "، ")
+    }
+
+    /// After a yes. False when it can't be saved; it is then still there.
+    func delete(_ record: HealthRecord) -> Bool {
+        store.load() && store.change {
+            switch record.kind {
+            case .pressure: $0.pressure.removeAll { $0.id == record.note }
+            case .sugar: $0.sugar.removeAll { $0.id == record.note }
+            case .medicine: if let i = $0.medicine.lastIndex(where: { $0 == record.date }) { $0.medicine.remove(at: i) }
+            case .water: if let i = $0.water.lastIndex(where: { $0 == record.date }) { $0.water.remove(at: i) }
+            case .birthYear: $0.birthYear = nil
+            default: $0.drop(record.kind, record.note)
+            }
+        }
+    }
+
+    private static let deletionTitle = "سڕینەوەی تۆمار"
+
+    /// «شەکرەکەم بسڕەوە», or only «بیسڕەوە» right after hearing the readings. Not one of the fixed commands, so it is found here.
+    private func deletion(_ text: String) -> CommandResult? {
+        // Letters the models mix up count as one: ڕ/ر, ۆ/و, ێ/ی.
+        let words = CallMatcher.words(text).map { String($0.map { ["ڕ": "ر", "ۆ": "و", "ێ": "ی"][$0] ?? $0 }) }
+        let phrase = " " + words.joined(separator: " ") + " "
+        let verbs = [" بسرەوە ", " بیسرەوە ", " سرینەوە ", " سرینەوەی ", " jê bibe ", " ژی ببە "]
+        guard words.count <= 6, let verb = verbs.first(where: phrase.contains) else { return nil }
+        let rest = phrase.replacingOccurrences(of: verb, with: " ").split(separator: " ").map(String.init)
+        // The list, the notes and reminders have their own commands.
+        guard !rest.contains(where: { w in ["لیست", "lîste", "تیبینی", "not", "بیرخستنەوە", "بیرئینان", "bîranîn", "تایمەر", "زەنگ"].contains(where: w.hasPrefix) }) else { return nil }
+        let small: Set = ["ئەوە", "ئەمە", "تومارەکە", "ئەو", "ئەم", "تومارە", "وی", "wê", "ev", "vê", "tomarê", "تکایە", "دوایین", "ya", "dawî"]
+        var named = HealthRecord.Kind.allCases.first { kind in rest.contains { w in kind.words.roots.contains(where: w.hasPrefix) } }
+        // «لەدایکبوونی کچەکەم», not «ساڵی لەدایکبوونم».
+        if named == .birthYear, !rest.contains(where: { w in ["سال", "ساڵ", "تەمەن", "sal", "temen"].contains(where: w.hasPrefix) }), store.load(), !store.records.log(.birthday).isEmpty { named = .birthday }
+        let last = shown.flatMap { now() <= $0.until && rest.allSatisfy(small.contains) ? $0.kind : nil }
+        guard let kind = named ?? last else { return nil }
+        return .run(CommandMatch(spec: CommandSpec(id: nil, title: Self.deletionTitle, slots: [], careful: true), rest: kind.rawValue, score: 1))
+    }
+
+    /// Asks about the newest one; the others can be deleted in Settings.
+    private func askToDelete(_ kind: HealthRecord.Kind) {
+        guard needsUnlocked() else { return }  // it reads the value aloud
+        guard store.load() else { return cannotRead() }
+        guard let record = newest(kind) else { return say("هیچ تۆمارێک نییە بۆ سڕینەوە.", "Tu tomar tune ye.") }
+        put(.delete(record), "ئەمە بسڕمەوە: \(describe(record))؟", "Vê jê bibim: \(describe(record))?")
+    }
+
+    /// Everything this class keeps: notes, lists, health notes, birth year, home, timers and alarms. False when something is still there.
+    func deleteAll() -> Bool {
+        clear()
+        message = ""
+        (heard, shown, lastPlace, camera, told) = ("", nil, nil, nil, (nil, nil, nil, nil))
+        let silenced = device.cancelAllAlarms()
+        return store.deleteAll() && silenced
     }
 
     // MARK: Undo
@@ -845,33 +1200,85 @@ extension VoiceCommands {
             let items = current.list.dropFirst(before.list.count).joined(separator: "، ")
             return (items, items)
         }
-        if current.pressure.count > before.pressure.count, let reading = current.pressure.last { return ("پەستانی خوێن \(reading.text)", "tansiyon \(reading.text)") }
-        if current.sugar.count > before.sugar.count, let reading = current.sugar.last { return ("شەکر \(reading.text)", "şekir \(reading.text)") }
         if current.medicine.count > before.medicine.count { return ("تۆماری خواردنی دەرمان", "tomara derman") }
         if current.water.count > before.water.count { return ("تۆماری ئاو خواردنەوە", "tomara avê") }
         if current.home != nil, before.home == nil { return ("شوێنی ماڵەوە", "cihê malê") }
+        if current.car != nil, before.car == nil { return ("شوێنی ئۆتۆمبێلەکە", "cihê erebeyê") }
         if current.birthYear != nil, before.birthYear == nil { return ("ساڵی لەدایکبوون", "sala jidayikbûnê") }
         if current.dinarsPer100Dollars != nil, before.dinarsPer100Dollars == nil { return ("نرخی دۆلار", "nirxê dolar") }
+        if current.dinarsPer100Euros != nil, before.dinarsPer100Euros == nil { return ("نرخی یۆرۆ", "nirxê euro") }
+        for kind in HealthRecord.Kind.allCases where current.log(kind).count > before.log(kind).count {
+            let words = describe(.init(kind: kind, text: current.log(kind).last!.text))
+            return (words, words)
+        }
         return nil
     }
 
     var knowsHome: Bool { store.load() && store.records.home != nil }
 
+    /// For a tap in Settings: there is no sentence to follow.
+    func useInterfaceLanguage() { latin = KurdishText.interfaceIsKurmanji }
+
     /// For Settings: home was saved in the wrong place, or the person moved.
     /// False when it couldn't be saved; `message` then says so.
     @discardableResult
-    func forgetHome() -> Bool { save({ $0.home = nil }, "ماڵەکەتم لەبیر کرد.", "Min mala te ji bîr kir.") }
-
-    private func write(_ rest: String, to log: WritableKeyPath<CommandStore.Records, [CommandStore.Note]>, _ sorani: String, _ kurmanji: String) {
-        let text = rest.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !KurdishNumbers.all(in: text).isEmpty else { return say("ژمارەکە بڵێ، بۆ نموونە: \(sorani).", "Hejmarê bêje, mînak: \(kurmanji).") }
-        save({ $0[keyPath: log].append(.init(text: text, date: now())) }, "نووسیم: \(text).", "Min nivîsî: \(text).")
+    func forgetHome() -> Bool {
+        useInterfaceLanguage()
+        return save({ $0.home = nil }, "ماڵەکەتم لەبیر کرد.", "Min mala te ji bîr kir.")
     }
 
-    private func show(_ log: [CommandStore.Note], _ sorani: String, _ kurmanji: String) {
+    /// What each command writes down, and an example of saying it. Those with a number in the example need one.
+    private static let writing: [VoiceCommandID: (HealthRecord.Kind, String, String)] = [
+        .writePressure: (.pressure, "پەستانی خوێنم بنووسە ١٢٠ لەسەر ٨٠", "tansiyona min binivîse 120 ser 80"),
+        .writeSugar: (.sugar, "شەکرەکەم بنووسە ١١٠", "şekirê min binivîse 110"),
+        .writeWeight: (.weight, "کێشم بنووسە ٧٠ کیلۆ", "kêşa min binivîse 70 kîlo"),
+        .writeTemperature: (.temperature, "پلەی گەرمیم بنووسە ٣٧", "germahiya min binivîse 37"),
+        .writePain: (.pain, "ئازارەکەم بنووسە ئەژنۆم", "êşa min binivîse çoka min"),
+        .writeSleep: (.sleep, "خەوم بنووسە ٦ سەعات", "xewa min binivîse 6 saet"),
+        .writeSteps: (.steps, "هەنگاوەکانم بنووسە ٣ هەزار", "gavên min binivîse 3 hezar"),
+        .writePulse: (.pulse, "لێدانی دڵم بنووسە ٧٢", "lêdana dilê min binivîse 72"),
+        .writeDoctorQuestion: (.question, "پرسیارێک بۆ دکتۆر بنووسە چەند بڕۆم", "pirsekê ji bo doktor binivîse çiqas bimeşim"),
+        .writeBloodGroup: (.blood, "گرووپی خوێنم بنووسە ئۆ پۆزەتیڤ", "koma xwîna min binivîse O pozîtîv"),
+        .writeDebt: (.debt, "قەرز بنووسە ئازاد ٥٠ هەزار", "deyn binivîse Azad 50 hezar"),
+        .writeSpending: (.spending, "خەرجی بنووسە ١٠ هەزار بۆ نان", "xercê binivîse 10 hezar ji bo nan"),
+        .saveAddress: (.address, "ناونیشانم بنووسە هەولێر گەڕەکی ئازادی", "navnîşana min binivîse Hewlêr taxa Azadî"),
+    ]
+
+    /// What each command reads back, and what to call it.
+    private static let showing: [VoiceCommandID: (HealthRecord.Kind, String, String)] = [
+        .showPressure: (.pressure, "پەستانی خوێنت", "Tansiyona te"), .showSugar: (.sugar, "شەکرەکەت", "Şekirê te"), .showWeight: (.weight, "کێشت", "Kêşa te"),
+        .showTemperature: (.temperature, "پلەی گەرمیت", "Germahiya te"), .showPain: (.pain, "ئازارەکانت", "Êşên te"), .showSleep: (.sleep, "خەوت", "Xewa te"),
+        .showSteps: (.steps, "هەنگاوەکانت", "Gavên te"), .showPulse: (.pulse, "لێدانی دڵت", "Lêdana dilê te"),
+        .showDoctorQuestions: (.question, "پرسیارەکانت بۆ دکتۆر", "Pirsên te ji bo doktor"), .showBloodGroup: (.blood, "گرووپی خوێنت", "Koma xwîna te"),
+        .showDebts: (.debt, "قەرزەکان", "Deyn"),
+    ]
+
+    private func write(_ rest: String, _ kind: HealthRecord.Kind, _ sorani: String, _ kurmanji: String) {
+        let text = rest.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !KurdishNumbers.all(in: sorani).isEmpty, KurdishNumbers.all(in: text).isEmpty { return say("ژمارەکە بڵێ، بۆ نموونە: \(sorani).", "Hejmarê bêje, mînak: \(kurmanji).") }
+        guard !trimmed(text).isEmpty else { return say("هەموو ڕستەکە پێکەوە بڵێ، بۆ نموونە: \(sorani).", "Hemû hevokê bi hev re bêje, mînak: \(kurmanji).") }
+        save({ $0.keep(kind, .init(text: text, date: now())) }, "نووسیم: \(text).", "Min nivîsî: \(text).")
+    }
+
+    private func show(_ kind: HealthRecord.Kind, _ sorani: String, _ kurmanji: String) {
+        let log = store.records.log(kind)
         guard !log.isEmpty else { return say("هیچ نووسراوێک نییە بۆ \(sorani).", "Ji bo \(kurmanji) tiştek nehatiye nivîsîn.") }
+        shown = (kind, now() + 60)
         say("\(sorani):", "\(kurmanji):")
         message += log.suffix(5).reversed().map { "\n\($0.text) (\(when($0.date)))" }.joined()
+    }
+
+    /// The word without "my", "the" and "a": «کلیلەکەم» and «کلیلێک» are both «کلیل».
+    private static func stem(_ word: String) -> String {
+        let word = plain(word)
+        for ending in ["ەکانم", "ەکەم", "ەکان", "ەکە", "یەکە", "یک", "ەکەی"] where word.hasSuffix(ending) && word.count >= ending.count + 2 { return String(word.dropLast(ending.count)) }
+        return word.count > 3 && "مە".contains(word.last!) ? String(word.dropLast()) : word
+    }
+
+    /// The words that say what a sentence is about.
+    private func topics(_ text: String) -> Set<String> {
+        let small: Set = ["دەربارەی", "لەسەر", "کوێ", "کوێیە", "کوێم", "دانا", "داناوە", "دامنا", "هەڵمگرت", "ku", "danî", "derbarê", "ye", "min", "کیرێ", "کیرێیە", "li"]
+        return Set(CallMatcher.words(text).filter { !small.contains($0) && !Self.filler.contains($0) }.map(Self.stem))
     }
 
     // MARK: Timers and the wake-up alarm
@@ -881,9 +1288,9 @@ extension VoiceCommands {
     private func live(_ alarm: CommandStore.Alarm?) -> CommandStore.Alarm? { running(alarm) ?? alarm.flatMap { device.isRinging($0.id) ? $0 : nil } }
 
     /// One timer and one wake-up alarm at a time: a new one replaces the old one, after it is safely set.
-    private func setAlarm(wake: Bool) async {
+    private func setAlarm(wake: Bool, until later: Date? = nil) async {
         let length = wake ? nil : KurdishNumbers.seconds(in: heard)
-        guard let end = length.map({ now().addingTimeInterval($0) }) ?? (wake ? wakeTime() : clockTime()) else {
+        guard let end = later ?? length.map({ now().addingTimeInterval($0) }) ?? (wake ? wakeTime() : clockTime()) else {
             return wake ? say("سەعات چەند هەڵتبستێنم؟ بڵێ: سەعات ٧ هەڵمبستێنە.", "Saet çendan te şiyar bikim? Bêje: saet 7 min şiyar bike.")
                         : say("بۆ چەند خولەک؟ بڵێ: تایمەر بۆ ١٠ خولەک دابنێ.", "Ji bo çend deqeyan? Bêje: tîmerê ji bo 10 deqeyan deyne.")
         }
@@ -905,14 +1312,28 @@ extension VoiceCommands {
             return failedToSave()
         }
         if let old { device.cancelAlarm(old.id) }
+        if later != nil {
+            store.forgetChange()  // undoing a longer timer must not stop it
+            let left = span(end.timeIntervalSince(now()))
+            return say("زیادم کرد. \(left) ماوە.", "Min lê zêde kir. \(left) maye.")
+        }
         if wake { say("\(when(end)) هەڵتدەستێنم، تەنها یەک جار.", "Ez ê te \(when(end)) şiyar bikim, tenê carekê.") }
         else if let length { say("تایمەرم دانا بۆ \(span(length)).", "Min tîmer danî: \(span(length)).") }
         else { say("تایمەرم دانا بۆ \(when(end)).", "Min tîmer danî: \(when(end)).") }
         if old != nil { message += latin ? " Yê berê hat rakirin." : " ئەوەی پێشووم لابرد." }
     }
 
+    private func extendTimer() async {
+        guard let timer = running(store.timers.timer) else { return say("هیچ تایمەرێک نییە.", "Tu tîmer tune ye.") }
+        guard let more = KurdishNumbers.seconds(in: heard) else {
+            return say("چەند زیاد بکەم؟ بڵێ: ٥ خولەک زیاد بکە بۆ تایمەرەکە.", "Çiqas lê zêde bikim? Bêje: 5 deqeyan li tîmerê zêde bike.")
+        }
+        await setAlarm(wake: false, until: timer.end + more)
+    }
+
     private func clockTime() -> Date? {
-        ReminderParser.parse("بیرخەرەوە " + KurdishNumbers.tokens(heard).joined(separator: " "), now: now(), calendar: calendar)?.date
+        let request = ReminderParser.parse("بیرخەرەوە " + KurdishNumbers.tokens(heard).joined(separator: " "), now: now(), calendar: calendar)
+        return request?.others.isEmpty == true ? request?.date : nil  // two times: ask which
     }
 
     /// Like a reminder's time, but a bare "at 7" means the morning: nobody asks to be woken at 7 in the evening without saying so.
@@ -997,7 +1418,7 @@ extension VoiceCommands {
         let names = latin ? ["Sibê", "Nîvro", "Esr", "Êvar", "Şev"] : ["بەیانی", "نیوەڕۆ", "عەسر", "ئێوارە", "خەوتنان"]
         let all = Array(zip(names, prayers(0))) + Array(zip(names, prayers(1)))
         guard let (name, time) = all.first(where: { $0.1 > now() }) else { return noSun() }
-        let at = lastPlace == nil ? (latin ? " (ji bo Hewlêrê)" : " (بۆ هەولێر)") : ""
+        let at = hereOrErbil
         if until {
             let left = span((time.timeIntervalSince(now()) / 60).rounded(.up) * 60)
             say("\(left) ماوە بۆ بانگی \(name)\(at).", "\(left) maye ji bo nimêja \(name)\(at).")
@@ -1006,18 +1427,22 @@ extension VoiceCommands {
         }
     }
 
+    /// Prayer and sun times are for Erbil until the place is known.
+    private var hereOrErbil: String { lastPlace == nil ? (latin ? " (ji bo Hewlêrê)" : " (بۆ هەولێر)") : "" }
+
+    private func sunHours(_ offset: Int) -> (rise: Date, set: Date)? {
+        let start = day(offset)
+        let hours = QuickAnswer.prayerTimes(on: start, at: lastPlace ?? QuickAnswer.erbil, calendar: calendar)
+        guard hours[1].isFinite, hours[3].isFinite else { return nil }
+        // The noon and sunset prayers are solar noon and sunset; sunrise is as long before noon as sunset is after.
+        func date(_ hour: Double) -> Date { start.addingTimeInterval((hour * 60).rounded() * 60) }
+        return (date(2 * hours[1] - hours[3]), date(hours[3]))
+    }
+
     private func sun(rise: Bool) {
-        let time = [0, 1].compactMap { offset -> Date? in
-            let start = day(offset)
-            let hours = QuickAnswer.prayerTimes(on: start, at: lastPlace ?? QuickAnswer.erbil, calendar: calendar)
-            // The noon and sunset prayers are solar noon and sunset; sunrise is as long before noon as sunset is after.
-            let hour = rise ? 2 * hours[1] - hours[3] : hours[3]
-            return hour.isFinite ? start.addingTimeInterval((hour * 60).rounded() * 60) : nil
-        }.first { $0 > now() }
-        guard let time else { return noSun() }
-        let at = lastPlace == nil ? (latin ? " (ji bo Hewlêrê)" : " (بۆ هەولێر)") : ""
-        if rise { say("خۆر هەڵدێت: \(when(time))\(at).", "Roj hildê: \(when(time))\(at).") }
-        else { say("خۆر ئاوا دەبێت: \(when(time))\(at).", "Roj diçe ava: \(when(time))\(at).") }
+        guard let time = [0, 1].compactMap({ sunHours($0) }).map({ rise ? $0.rise : $0.set }).first(where: { $0 > now() }) else { return noSun() }
+        if rise { say("خۆر هەڵدێت: \(when(time))\(hereOrErbil).", "Roj hildê: \(when(time))\(hereOrErbil).") }
+        else { say("خۆر ئاوا دەبێت: \(when(time))\(hereOrErbil).", "Roj diçe ava: \(when(time))\(hereOrErbil).") }
     }
 
     private func noSun() { say("ببورە، ناتوانم کاتەکە بۆ ئەو شوێنە حیساب بکەم.", "Bibore, ez nikarim demê ji bo wî cihî hesab bikim.") }
@@ -1053,6 +1478,39 @@ extension VoiceCommands {
 
     private func days(to date: Date) -> Int { calendar.dateComponents([.day], from: day(0), to: date).day! }
 
+    /// Names, month and day in the Islamic calendar.
+    private static let holyDays: [VoiceCommandID: (String, String, Int, Int)] = [
+        .eidFitr: ("جەژنی ڕەمەزان", "Cejna Remezanê", 10, 1), .eidAdha: ("جەژنی قوربان", "Cejna Qurbanê", 12, 10), .mawlid: ("مەولوود", "Mewlûd", 3, 12),
+        .ashura: ("عاشورا", "Aşûra", 1, 10), .arafah: ("ڕۆژی عەرەفە", "Roja Erefê", 12, 9), .hijriNewYear: ("سەری ساڵی کۆچی", "Serê sala hicrî", 1, 1),
+    ]
+
+    /// «١٥ی ئازار», "15ê Adarê": the next such day, and the other words of the sentence.
+    private func spokenDay(_ text: String) -> (date: Date, others: String)? {
+        var words = KurdishNumbers.words(text)
+        let plain = words.map(Self.plain)
+        for (m, names) in KurdishTime.monthNames.joined().enumerated().map({ ($0.offset % 12 + 1, Self.plain($0.element).split(separator: " ").map(String.init)) }) {
+            guard let i = plain.indices.first(where: { i in names.indices.allSatisfy { k in
+                i + k < plain.count && (plain[i + k].hasPrefix(names[k]) || k == 1 && plain[i + k] == (names[k].hasPrefix("یەک") ? "1" : "2"))
+            } }) else { continue }
+            let ending: Set = ["ی", "ێ", "ê", "î", "e"]
+            var d = i - 1
+            while d >= 0, ending.contains(words[d]) { d -= 1 }
+            if d < 0 || Int(words[d]) == nil { d = i + names.count }  // «ئازاری ١٥»
+            guard d < words.count, let day = Int(words[d]),
+                  let date = calendar.nextDate(after: self.day(0).addingTimeInterval(-1), matching: DateComponents(month: m, day: day), matchingPolicy: .strict) else { return nil }
+            words.removeSubrange(min(d, i)..<max(d + 1, i + names.count))
+            return (date, words.filter { !ending.contains($0) }.joined(separator: " "))
+        }
+        return nil
+    }
+
+    /// «١٥ی ئازار», without the weekday and the year.
+    private func dayAndMonth(_ date: Date) -> String {
+        let full = fullDate(date)  // «دووشەممە، ١٥ی ئازاری ٢٠٢٧»
+        let short = full.split(separator: latin ? "," : "،").last.map { $0.split(separator: " ").dropLast().joined(separator: " ") } ?? full
+        return !latin && short.hasSuffix("ی") ? String(short.dropLast()) : short
+    }
+
     /// Ramadan and Eid depend on seeing the moon, so the date can move.
     private func holy(_ sorani: String, _ kurmanji: String, _ date: Date) {
         let days = days(to: date)
@@ -1079,14 +1537,15 @@ extension VoiceCommands {
     private static let cities = ["America/New_York": "ئەمریکا (نیویۆرک)", "America/Toronto": "کەنەدا (تۆرۆنتۆ)",
                                  "Australia/Sydney": "ئوسترالیا (سیدنی)", "Europe/Moscow": "ڕووسیا (مۆسکۆ)"]
 
+    /// One spelling for letters the models mix up: ڵ/ل, ڕ/ر, ۆ/و, ێ/ی.
+    private static func plain(_ text: String) -> String {
+        let same: [Character: Character] = ["ڵ": "ل", "ڕ": "ر", "ۆ": "و", "ێ": "ی"]
+        return String(KurdishText.letters(text.lowercased()).folding(options: .diacriticInsensitive, locale: nil).map { same[$0] ?? $0 }).replacingOccurrences(of: "وو", with: "و")
+    }
+
     private func timeAbroad() {
-        // One spelling for letters the models mix up: ڵ/ل, ڕ/ر, ۆ/و, ێ/ی.
-        func plain(_ text: String) -> String {
-            let same: [Character: Character] = ["ڵ": "ل", "ڕ": "ر", "ۆ": "و", "ێ": "ی"]
-            return String(KurdishText.letters(text.lowercased()).folding(options: .diacriticInsensitive, locale: nil).map { same[$0] ?? $0 })
-        }
-        let words = CallMatcher.words(heard).map(plain)
-        guard let (names, kurmanji, zone) = Self.countries.first(where: { names, _, _ in names.contains { name in words.contains { $0.hasPrefix(plain(name)) } } }),
+        let words = CallMatcher.words(heard).map(Self.plain)
+        guard let (names, kurmanji, zone) = Self.countries.first(where: { names, _, _ in names.contains { name in words.contains { $0.hasPrefix(Self.plain(name)) } } }),
               let timeZone = TimeZone(identifier: zone) else {
             return say("کام وڵات؟ بۆ نموونە بڵێ: لە ئەڵمانیا سەعات چەندە؟", "Kîjan welat? Mînak bêje: li Almanya saet çend e?")
         }
@@ -1096,32 +1555,124 @@ extension VoiceCommands {
         say("ئێستا لە \(Self.cities[zone] ?? names[0]): \(clock).", "Niha li \(kurmanji): \(clock).")
     }
 
-    // MARK: Dollars
+    // MARK: Sums, units and money
 
-    /// "The dollar is 150,000" saves a rate; "20 dollars to dinars" uses it. The app never looks a rate up.
-    private func dollars() {
-        let numbers = KurdishNumbers.all(in: heard)
+    private struct Conversion {
+        /// How the units begin when said, their names, and the way from one to the other.
+        var from: [String], to: [String]
+        var names: (String, String), namesKurmanji: (String, String)
+        var there: (Double) -> Double, back: (Double) -> Double
+        var note = ("", "")
+        init(_ from: [String], _ to: [String], _ names: (String, String), _ namesKurmanji: (String, String), times factor: Double, note: (String, String) = ("", "")) {
+            self.init(from, to, names, namesKurmanji, there: { $0 * factor }, back: { $0 / factor }, note: note)
+        }
+        init(_ from: [String], _ to: [String], _ names: (String, String), _ namesKurmanji: (String, String),
+             there: @escaping (Double) -> Double, back: @escaping (Double) -> Double, note: (String, String) = ("", "")) {
+            (self.from, self.to, self.names, self.namesKurmanji, self.there, self.back, self.note) = (from, to, names, namesKurmanji, there, back, note)
+        }
+    }
+
+    private static let conversions: [VoiceCommandID: Conversion] = [
+        .miles: .init(["میل", "mîl"], ["کیلۆم", "کیلۆ", "کیلومی", "kîlom", "km"], ("میل", "کیلۆمەتر"), ("mîl", "kîlometre"), times: 1.609344),
+        .pounds: .init(["پاوند", "پاوەند", "ڕەتڵ", "pawnd", "pound"], ["کیلۆ", "kîlo", "kg"], ("پاوند", "کیلۆ"), ("pawnd", "kîlo"), times: 0.45359237),
+        .fahrenheit: .init(["فەهر", "فارن", "fahr", "fehr"], ["سیلیز", "سەنتی", "سانتی", "cels", "santîg"], ("پلەی فەهرەنهایت", "پلەی سیلیزی"), ("pileyên Fahrenheit", "pileyên Celsius"),
+                           there: { ($0 - 32) / 1.8 }, back: { $0 * 1.8 + 32 }),
+        .mithqal: .init(["مسقاڵ", "مثقاڵ", "misqal"], ["گرام", "گەرەم", "gram"], ("مسقاڵ", "گرام"), ("misqal", "gram"), times: 5,
+                        note: (" بە مسقاڵی عێراق، کە ٥ گرامە.", " Bi misqalê Iraqê, ku 5 gram e.")),
+        .donum: .init(["دۆنم", "donim"], ["مەتر", "میتر", "metre"], ("دۆنم", "مەتری چوارگۆشە"), ("donim", "metreçargoşe"), times: 2500,
+                      note: (" بە دۆنمی عێراق، کە ٢٥٠٠ مەترە.", " Bi donimê Iraqê, ku 2500 metre ye.")),
+    ]
+
+    /// The unit that follows the number is the one to change: «٥ میل چەند کیلۆمەترە», «١٠ کیلۆمەتر چەند میلە».
+    private func convert(_ change: Conversion) {
+        let said = KurdishNumbers.quantities(in: heard).first
+        let backwards = said.map { quantity in isUnit(quantity.after, change.to, before: change.from) } ?? false
+        let value = said?.value ?? 1
+        let result = number(backwards ? change.back(value) : change.there(value)), names = latin ? change.namesKurmanji : change.names
+        let (from, to) = backwards ? (names.1, names.0) : names
+        say("\(number(value)) \(from) دەکاتە \(result) \(to)." + change.note.0, "\(number(value)) \(from) dike \(result) \(to)." + change.note.1)
+    }
+
+    /// True when a word that begins like `these` comes before one that begins like `others`.
+    private func isUnit(_ words: [String], _ these: [String], before others: [String]) -> Bool {
+        for word in words.map(Self.plain) {
+            if others.contains(where: { word.hasPrefix(Self.plain($0)) }) { return false }
+            if these.contains(where: { word.hasPrefix(Self.plain($0)) }) { return true }
+        }
+        return false
+    }
+
+    /// The share said after «سەدا» (or before «٪»), and the other number.
+    private func share() -> (percent: Double, of: Double)? {
+        let all = KurdishNumbers.quantities(in: heard)
+        guard all.count == 2, let i = all.firstIndex(where: { $0.before.hasPrefix("سەد") || $0.before.hasPrefix("sed") || $0.after.first == KurdishNumbers.percent }) else { return nil }
+        return (all[i].value, all[1 - i].value)
+    }
+
+    private func percent(off: Bool) {
+        guard let (percent, whole) = share(), !off || percent <= 100 else {
+            return off ? say("هەردوو ژمارەکە بڵێ، بۆ نموونە: لە سەدا ٢٠ داشکاندن لە ٥٠ هەزار چەندە؟", "Herdu hejmaran bêje, mînak: ji sedî 20 daxistin ji 50 hezarî çend e?")
+                       : say("هەردوو ژمارەکە بڵێ، بۆ نموونە: لە سەدا ١٠ی ٢٠٠ دەکاتە چەند؟", "Herdu hejmaran bêje, mînak: ji sedî 10 ê 200 dike çend?")
+        }
+        let part = whole * percent / 100
+        if off { say("\(number(whole - part)) دەدەیت. \(number(part)) کەمترە.", "Tu \(number(whole - part)) didî. \(number(part)) kêmtir e.") }
+        else { say("لە سەدا \(number(percent))ی \(number(whole)) دەکاتە \(number(part)).", "Ji sedî \(number(percent)) ê \(number(whole)) dike \(number(part)).") }
+    }
+
+    private func split() {
+        let all = KurdishNumbers.quantities(in: heard), people = ["کەس", "نەفەر", "منداڵ", "برا", "بەش", "kes", "zarok"].map(Self.plain)
+        let counted = all.firstIndex { quantity in people.contains { Self.plain(quantity.after.first ?? "").hasPrefix($0) } }
+        guard all.count == 2, let i = counted ?? [0, 1].min(by: { all[$0].value < all[$1].value }), all[i].value >= 1, all[i].value == all[i].value.rounded() else {
+            return say("پارەکە و ژمارەی کەسەکان بڵێ، بۆ نموونە: ١٠٠ هەزار بەسەر ٤ کەس دابەش بکە.", "Pere û hejmara kesan bêje, mînak: 100 hezarî li 4 kesan parve bike.")
+        }
+        let each = number(all[1 - i].value / all[i].value)
+        say("بەش هەر کەسێک \(each).", "Para her kesî \(each).")
+    }
+
+    private func zakat() {
+        guard let money = KurdishNumbers.quantities(in: heard).map(\.value).max(), money > 0 else {
+            return say("زەکاتی چەند؟ بۆ نموونە بڵێ: زەکاتی ١٠ ملیۆن چەندە؟", "Zekata çiqasî? Mînak bêje: zekata 10 mîlyonî çend e?")
+        }
+        say("لە سەدا ٢.٥ی \(number(money)) دەکاتە \(number(money / 40)). بۆ مەرجەکانی زەکات لە مامۆستای ئایینی بپرسە.",
+            "Ji sedî 2.5 ê \(number(money)) dike \(number(money / 40)). Ji bo mercên zekatê ji mele bipirse.")
+    }
+
+    /// "The dollar is 150,000" saves a rate; "20 dollars to dinars" uses it, "300,000 dinars to dollars" too. The app never looks a rate up.
+    private func money(_ rate: WritableKeyPath<CommandStore.Records, Int?>, _ name: String, _ kurmanji: String, _ units: [String]) {
+        let numbers = KurdishNumbers.quantities(in: heard)
         let words = ReminderParser.words(heard).keys
         if words.contains(where: { word in ["نرخ", "بەهای", "nirx", "biha"].contains(where: word.hasPrefix) }) {
             // People quote the rate for 100 dollars (150,000, or just 150) or for one (1,500).
-            let per100: Int? = switch numbers.max() ?? 0 {
-            case 100..<1000: numbers.max()! * 1000
-            case 1000..<10_000: numbers.max()! * 100
-            case 10_000..<1_000_000: numbers.max()!
+            let said = Int(numbers.map(\.value).max() ?? 0)
+            let per100: Int? = switch said {
+            case 100..<1000: said * 1000
+            case 1000..<10_000: said * 100
+            case 10_000..<1_000_000: said
             default: nil
             }
             if let per100 {
-                save({ $0.dinarsPer100Dollars = per100 }, "باشە، ١٠٠ دۆلار بە \(amount(per100)) دینار.", "Baş e, 100 dolar \(amount(per100)) dînar e.")
+                save({ $0[keyPath: rate] = per100 }, "باشە، ١٠٠ \(name) بە \(amount(per100)) دینار.", "Baş e, 100 \(kurmanji) \(amount(per100)) dînar e.")
                 return
             }
-        } else if let rate = store.records.dinarsPer100Dollars {
-            let dollars = numbers.max() ?? 100
-            guard dollars <= 1_000_000_000 else { return say("ئەو ژمارەیە زۆر گەورەیە.", "Ew hejmar pir mezin e.") }
-            let dinars = amount(dollars * rate / 100)
-            return say("\(amount(dollars)) دۆلار دەکاتە \(dinars) دینار، بە نرخی پاشەکەوتکراو: ١٠٠ دۆلار بە \(amount(rate)).",
-                       "\(amount(dollars)) dolar dike \(dinars) dînar, bi nirxê tomarkirî: 100 dolar \(amount(rate)).")
+        } else if let per100 = store.records[keyPath: rate] {
+            let value = numbers.map(\.value).max() ?? 100
+            guard value <= 1_000_000_000_000 else { return say("ئەو ژمارەیە زۆر گەورەیە.", "Ew hejmar pir mezin e.") }
+            let backwards = numbers.first.map { isUnit($0.after, ["دینار", "dînar"], before: units) } ?? false
+            let result = number(backwards ? value * 100 / Double(per100) : value * Double(per100) / 100)
+            let (from, to) = backwards ? ("دینار", name) : (name, "دینار"), (fromK, toK) = backwards ? ("dînar", kurmanji) : (kurmanji, "dînar")
+            return say("\(number(value)) \(from) دەکاتە \(result) \(to)، بە نرخی پاشەکەوتکراو: ١٠٠ \(name) بە \(amount(per100)).",
+                       "\(number(value)) \(fromK) dike \(result) \(toK), bi nirxê tomarkirî: 100 \(kurmanji) \(amount(per100)).")
         }
-        say("نرخی دۆلارم پێ بڵێ، بۆ نموونە: نرخی سەد دۆلار ١٥٠ هەزار دینارە.", "Nirxê dolar bêje, mînak: nirxê sed dolar 150 hezar dînar e.")
+        say("نرخی \(name)م پێ بڵێ، بۆ نموونە: نرخی سەد \(name) ١٥٠ هەزار دینارە.", "Nirxê \(kurmanji) bêje, mînak: nirxê sed \(kurmanji) 150 hezar dînar e.")
+    }
+
+    /// At most two decimals: «٣٣.٣٣», «٢ هەزار و ٥٠٠».
+    private func number(_ value: Double) -> String {
+        let cents = (value * 100).rounded()
+        guard abs(cents) < 1e17 else { return n(0) }
+        let whole = Int(abs(cents)) / 100, part = Int(abs(cents)) % 100
+        let decimals = part == 0 ? "" : "." + n(part < 10 ? 0 : part / 10) + (part % 10 == 0 ? "" : n(part % 10))
+        return (cents < 0 ? "-" : "") + (whole < 1000 ? n(whole) : amount(whole)) + (whole >= 1000 && whole % 1000 == 0 && part > 0 ? (latin ? " û 0" : " و ٠") : "") + decimals
     }
 
     /// «١٥٠ هەزار», easier to hear and read than ١٥٠٠٠٠.
@@ -1133,14 +1684,39 @@ extension VoiceCommands {
 
     // MARK: Maps
 
-    private func near(_ query: String, _ sorani: String, _ kurmanji: String) async {
-        say("بەدوای نزیکترین \(sorani) دەگەڕێم لە نەخشە.", "Ez li nexşeyê li \(kurmanji) ya herî nêzîk digerim.")
-        await openMaps("search?query=\(Self.encoded(query))")
-    }
-
     private func openMaps(_ path: String) async {
         await open("https://maps.apple.com/" + path, "نەخشە نەکرایەوە.", "Nexşe venebû.")
     }
+}
+
+// MARK: - Proverbs, riddles and stories
+
+/// Kept in the app, so nothing is looked up. The proverbs and riddles are traditional; the stories were written for this app.
+/// A draft: not yet read by a native speaker.
+extension VoiceCommands {
+    private static let proverbs = ["بەرد لە جێی خۆی سەنگینە.", "کەس بە دۆی خۆی ناڵێت ترشە.", "دوو شووتی بە دەستێک هەڵناگیرێت.", "شێر شێرە، چ ژنە چ مێرە."]
+    private static let proverbsKurmanji = ["Şêr şêr e, çi jin e çi mêr e.", "Zimanê şîrîn mar ji qulê derdixe.", "Dilop dilop gol çêdibe.", "Dar li ser koka xwe şîn dibe."]
+
+    private static let riddles = [
+        ("ئەو چییە: هەرچەند لێی دەربهێنیت، گەورەتر دەبێت؟", "چاڵ"), ("ئەو چییە: ددانی هەیە و ناخوات؟", "شانە"),
+        ("ئەو چییە: هەمیشە دەڕوات و پێی نییە؟", "ڕووبار"), ("ئەو چییە: هی خۆتە، بەڵام خەڵک زیاتر بەکاری دەهێنن؟", "ناوەکەت"),
+        ("ئەو چییە: خەڵک وشک دەکاتەوە و خۆی تەڕ دەبێت؟", "خاولی"),
+    ]
+    private static let riddlesKurmanji = [
+        ("Ew çi ye: çiqas jê derxî, ewqas mezin dibe?", "çal"), ("Ew çi ye: diranên wî hene û naxwe?", "şeh"), ("Ew çi ye: her tim diçe û lingên wî tune ne?", "çem"),
+        ("Ew çi ye: ya te ye, lê xelk bêtir bi kar tîne?", "navê te"), ("Ew çi ye: xelkê zuwa dike û xwe şil dike?", "pêjgîr"),
+    ]
+
+    private static let stories = [
+        "پیاوێکی پیر دار گوێزێکی دەچاند. منداڵێک پێی گوت: باپیرە، تۆ بەری ئەم دارە نابینیت. پیرەکە پێکەنی و گوتی: من گوێزی ئەو دارانەم خواردووە کە خەڵکی پێش من چاندوویانە. ئەمەش بۆ تۆیە.",
+        "دوو هاوسێ لەسەر ئاوی جۆگەیەک تووڕە بوون. هاوینێک جۆگەکە وشک بوو. هەردووکیان پێکەوە چوون و کانییەکەیان پاک کردەوە. لەو ڕۆژەوە ئاو بەشی هەردووکیانی دەکرد.",
+        "کچێک چرایەکی بچووکی هەبوو. هاوڕێکانی گوتیان: ئەم چرایە زۆر بچووکە. شەوێک ڕێگا تاریک بوو و کەس چرای نەبوو. کچەکە چراکەی هەڵکرد و هەموویان گەیشتنە ماڵەوە.",
+    ]
+    private static let storiesKurmanji = [
+        "Kalekî dara gûzê diçand. Zarokekî jê re got: Bapîro, tu fêkiyê vê darê nabînî. Kal keniya û got: Min gûzên wan daran xwarine ku xelkê berî min çandine. Ev jî ji bo te ye.",
+        "Du cîran li ser ava coyekê xeyidîn. Havînekê co zuwa bû. Herdu bi hev re çûn û kanî paqij kirin. Ji wê rojê ve av têra herduyan kir.",
+        "Çirayeke piçûk a keçekê hebû. Hevalên wê gotin: Ev çira pir piçûk e. Şevekê rê tarî bû û çiraya kesî tune bû. Keçikê çiraya xwe vêxist û hemû gihîştin malê.",
+    ]
 }
 
 // MARK: - Spoken numbers
@@ -1152,7 +1728,7 @@ enum KurdishNumbers {
         "sest": 60, "hefte": 70, "heste": 80, "not": 90, "nod": 90, "sed": 100, "hezar": 1000,
     ]
 
-    private static func value(_ word: String) -> Int? {
+    static func value(_ word: String) -> Int? {
         if !word.isEmpty, word.allSatisfy({ $0.wholeNumberValue != nil }) { return Int(KurdishTime.digits(word, .kurmanji).map { String($0.wholeNumberValue!) }.joined()) }
         for word in [word, word.count > 3 && "ەیe".contains(word.last!) ? String(word.dropLast()) : word] {  // «هەزارە»: it is a thousand
             if let value = big[word] { return value }
@@ -1195,6 +1771,50 @@ enum KurdishNumbers {
 
     static func all(in text: String) -> [Int] { tokens(text).compactMap { Int($0) } }
 
+    /// Digits and the ending after them apart, «١٥ی» → «١٥ ی»; spoken numbers in digits.
+    static func words(_ text: String) -> [String] {
+        let digits = "0-9٠-٩۰-۹"
+        return tokens(text.replacingOccurrences(of: "([\(digits)])[,٬،](?=[\(digits)]{3}(?![\(digits)]))", with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: "([\(digits)])[.٫,](?=[\(digits)])", with: "$1 پۆینت ", options: .regularExpression)
+            .replacingOccurrences(of: "[%٪]", with: " \(percent) ", options: .regularExpression)
+            .replacingOccurrences(of: "([\(digits)])(?=[^\\s\(digits):])", with: "$1 ", options: .regularExpression))
+    }
+    static let percent = "پێرسێنت"
+
+    /// Every amount said, with halves, decimals and millions: «٣ و نیو», 2.5, «دوو ملیۆن و پێنج سەد هەزار».
+    /// `before` is the word in front of it, `after` the words up to the next number.
+    static func quantities(in text: String) -> [(value: Double, before: String, after: [String])] {
+        let words = words(text)
+        func at(_ i: Int) -> String { words.indices.contains(i) ? words[i] : "" }
+        func isHalf(_ i: Int) -> Bool { ["نیو", "نیڤ", "نیوی", "nîv", "nîvek"].contains(at(i)) }
+        func isMillion(_ i: Int) -> Bool { ["ملیۆن", "ملیون", "mîlyon", "milyon"].contains(where: at(i).lowercased().hasPrefix) }
+        let and: Set = ["و", "û"], points: Set = ["پۆینت", "فاریزە", "خاڵ", "nuqte"]
+        var found: [(value: Double, before: String, after: [String])] = [], i = 0
+        while i < words.count {
+            let start = i
+            var value: Double
+            if let number = Int(words[i]) { value = Double(number); i += 1 }
+            else if isHalf(i) { value = 0.5; i += 1 }
+            else if isMillion(i) { value = 1 }
+            else {
+                if !found.isEmpty { found[found.count - 1].after.append(words[i]) }
+                i += 1
+                continue
+            }
+            if points.contains(at(i)), let decimals = Int(at(i + 1)) { value += Double(decimals) / pow(10, Double(at(i + 1).count)); i += 2 }
+            if isMillion(i) {
+                value *= 1_000_000
+                i += 1
+                if and.contains(at(i)), isHalf(i + 1) { value += 500_000; i += 2 }
+                else if and.contains(at(i)), let more = Int(at(i + 1)), more < 1_000_000 { value += Double(more); i += 2 }
+            } else if and.contains(at(i)), isHalf(i + 1) { value += 0.5; i += 2 }
+            let small: Set = ["ی", "ê", "ێ", "î", "yê"]
+            while small.contains(at(i)) { i += 1 }  // «١٠ی ٢٠٠»
+            found.append((value, at(start - 1), []))
+        }
+        return found
+    }
+
     /// «نان و شیر» → two things.
     static func parts(_ text: String) -> [String] {
         text.replacingOccurrences(of: "،", with: " و ").replacingOccurrences(of: ",", with: " و ")
@@ -1202,7 +1822,6 @@ enum KurdishNumbers {
     }
 
     /// The length of time said, in seconds: «١ کاتژمێر و ٣٠ خولەک», «سەعاتێک و نیو». nil for a clock time («سەعات ٥») or none.
-    /// ReminderParser reads only one unit and hears «بیست و پێنج خولەک» as 5 minutes, so it isn't used here.
     static func seconds(in text: String) -> TimeInterval? {
         let keys = ReminderParser.words(tokens(text).joined(separator: " ")).keys
         let units: [([String], Double)] = [(["چرکە", "سانیە", "saniye", "cirke"], 1), (["خولەک", "دەقیقە", "دەقە", "deq", "xulek"], 60),
@@ -1217,6 +1836,7 @@ enum KurdishNumbers {
             else if halves.contains(before) { amount = 0.5 }
             else if key.hasSuffix("ێک") || key.hasSuffix("ek") && unit != 900 || unit == 900 { amount = 1 }
             else if unit == 3600, Int(after) != nil || after.contains(":") { return nil }
+            else if total > 0, i > 1, ["و", "u"].contains(keys[i - 2]) { return nil }  // «یەک سەعات و ؟ خولەک»: ask, not one hour
             else { continue }
             if ["و", "u"].contains(after), i + 2 < keys.count, halves.contains(keys[i + 2]),
                !(i + 3 < keys.count && units.contains { $0.0.contains(where: keys[i + 3].hasPrefix) }) { amount += 0.5 }
@@ -1227,6 +1847,46 @@ enum KurdishNumbers {
 }
 
 // MARK: - The local file
+
+/// One health note or the birth year, to delete it on its own.
+struct HealthRecord: Equatable, Hashable {
+    enum Kind: String, CaseIterable {
+        case pressure, sugar, medicine, water, weight, temperature, pain, sleep, steps, pulse, question, blood, birthYear
+        case birthday, thing, debt, spending, number, address
+        static let health: [Kind] = [.pressure, .sugar, .weight, .temperature, .pain, .sleep, .steps, .pulse, .question, .blood]
+        /// A new one replaces the old one.
+        var single: Bool { [.blood, .number, .address].contains(self) }
+        /// Its name, and how the words begin that mean it, with ڕ ۆ ێ written ر و ی.
+        var words: (sorani: String, kurmanji: String, roots: [String]) {
+            switch self {
+            case .pressure: ("پەستانی خوێن", "tansiyon", ["پەستان", "زەخت", "فشار", "tansiyon"])
+            case .sugar: ("شەکر", "şekir", ["شەکر", "şekir"])
+            case .medicine: ("تۆماری خواردنی دەرمان", "tomara derman", ["دەرمان", "حەب", "derman"])
+            case .water: ("تۆماری ئاو خواردنەوە", "tomara avê", ["ئاو", "ئاڤ", "avê"])
+            case .birthYear: ("ساڵی لەدایکبوون", "sala jidayikbûnê", ["لەدایک", "تەمەن", "jidayik", "temen"])
+            case .birthday: ("لەدایکبوون", "rojbûn", ["rojbûn", "ژدایک"])
+            case .weight: ("کێش", "kêş", ["کیش", "وەزن", "kêş", "giran"])
+            case .temperature: ("پلەی گەرمی", "germahî", ["گەرم", "germ"])
+            case .pain: ("ئازار", "êş", ["ئازار", "ئیش", "ژان", "êş"])
+            case .sleep: ("خەو", "xew", ["خەو", "xew"])
+            case .steps: ("هەنگاو", "gav", ["هەنگاو", "پینگاڤ", "gav"])
+            case .pulse: ("لێدانی دڵ", "lêdana dil", ["لیدان", "نەبز", "lêdan"])
+            case .question: ("پرسیار بۆ دکتۆر", "pirs ji bo doktor", ["پرسیار", "پسیار", "pirs"])
+            case .blood: ("گرووپی خوێن", "koma xwînê", ["گروپ", "گرووپ", "koma", "grûp"])
+            case .thing: ("لەبیرم بێت", "bîranîn", ["شت", "tişt"])
+            case .debt: ("قەرز", "deyn", ["قەرز", "دەین", "deyn"])
+            case .spending: ("خەرجی", "xerc", ["خەرج", "مەسرەف", "xerc"])
+            case .number: ("ژمارەی خۆت", "hejmara te", ["ژمار", "hejmar"])
+            case .address: ("ناونیشان", "navnîşan", ["ناونیشان", "ناڤونیشان", "navnîşan"])
+            }
+        }
+    }
+    var kind: Kind
+    /// As said. Empty for a dose or a glass of water.
+    var text = ""
+    var date: Date?
+    fileprivate var note: UUID?
+}
 
 /// What the person asked to keep, in one small JSON file on this phone: not backed up, never sent.
 /// A field added later must be optional, or older files would count as damaged.
@@ -1244,9 +1904,25 @@ final class CommandStore {
         var notes: [Note] = [], list: [String] = []
         var pressure: [Note] = [], sugar: [Note] = []
         var water: [Date] = [], medicine: [Date] = []
-        var birthYear: Int?, dinarsPer100Dollars: Int?
+        var birthYear: Int?, dinarsPer100Dollars: Int?, dinarsPer100Euros: Int?
+        /// Everything else that is written down, by `HealthRecord.Kind`.
+        private var logs: [String: [Note]]?
+        func log(_ kind: HealthRecord.Kind) -> [Note] { kind == .pressure ? pressure : kind == .sugar ? sugar : logs?[kind.rawValue] ?? [] }
+        mutating func keep(_ kind: HealthRecord.Kind, _ note: Note) {
+            switch kind {  // these two had a place of their own first
+            case .pressure: pressure.append(note)
+            case .sugar: sugar.append(note)
+            default:
+                if kind.single { drop(kind, nil) }
+                logs = logs ?? [:]
+                logs![kind.rawValue, default: []].append(note)
+            }
+        }
+        mutating func drop(_ kind: HealthRecord.Kind, _ id: UUID?) { logs?[kind.rawValue]?.removeAll { id == nil || $0.id == id } }
         /// Latitude and longitude.
         var home: [Double]?
+        /// Where the car was parked.
+        var car: [Double]?
     }
     /// Apart from `Records`, so "undo" never loses track of an alarm that will still ring.
     struct Timers: Codable, Equatable {
@@ -1257,7 +1933,7 @@ final class CommandStore {
         var timers = Timers()
     }
 
-    private let file: URL
+    private let file: PrivateFile
     private var saved: Saved?
     /// The last change the person made, for "undo". Anything that changes something later replaces or forgets it.
     enum Change { case records(before: Records), timer, wake }
@@ -1265,19 +1941,15 @@ final class CommandStore {
     var records: Records { saved?.records ?? Records() }
     var timers: Timers { saved?.timers ?? Timers() }
 
-    init(file: URL) { self.file = file }
+    init(file: URL) { self.file = PrivateFile(url: file) }
 
     /// False when there is a file that can't be read now (phone not unlocked since it started): then nothing may overwrite it.
     func load() -> Bool {
         if saved != nil { return true }
-        guard FileManager.default.fileExists(atPath: file.path) else { saved = Saved(); return true }
-        guard let data = try? Data(contentsOf: file) else { return false }
-        do { saved = try JSONDecoder().decode(Saved.self, from: data) }
-        catch {
-            let aside = file.appendingPathExtension("damaged-\(Int(Date.now.timeIntervalSince1970))")
-            guard (try? FileManager.default.moveItem(at: file, to: aside)) != nil else { return false }
-            print("Voice command file unreadable, kept aside: \(error)")
-            saved = Saved()
+        switch file.read(Saved.self) {
+        case .value(let value): saved = value
+        case .none: saved = Saved()
+        case .notYet: return false
         }
         return true
     }
@@ -1285,7 +1957,7 @@ final class CommandStore {
     func change(_ edit: (inout Records) -> Void) -> Bool {
         guard var next = saved else { return false }
         edit(&next.records)
-        guard write(next) else { return false }
+        guard file.write(next) else { return false }
         last = .records(before: records)
         saved = next
         return true
@@ -1294,7 +1966,7 @@ final class CommandStore {
     func change(as change: Change? = nil, timers edit: (inout Timers) -> Void) -> Bool {
         guard var next = saved else { return false }
         edit(&next.timers)
-        guard write(next) else { return false }
+        guard file.write(next) else { return false }
         saved = next
         last = change
         return true
@@ -1306,29 +1978,26 @@ final class CommandStore {
     func undo() -> Bool {
         guard case .records(let before) = last, var next = saved else { return false }
         next.records = before
-        guard write(next) else { return false }
+        guard file.write(next) else { return false }
         saved = next
         last = nil
         return true
     }
 
-    private func write(_ saved: Saved) -> Bool {
-        do {
-            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            #if os(iOS)
-            // Readable after the first unlock, like History.
-            try JSONEncoder().encode(saved).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            #else
-            try JSONEncoder().encode(saved).write(to: file, options: .atomic)
-            #endif
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            var url = file
-            try url.setResourceValues(values)
-            return true
-        } catch {
-            print("Voice command file not saved: \(error)")
-            return false
-        }
+    /// Damaged copies too. False when a file is still there.
+    func deleteAll() -> Bool {
+        saved = nil
+        last = nil
+        return file.delete()
+    }
+}
+
+extension VoiceCommands {
+    /// Home, Cancel and Help drop every open question, so a later «بەڵێ» does nothing.
+    static func cancelQuestions(_ calling: Calling?, _ reminders: Reminders?, _ commands: VoiceCommands?) {
+        reminders?.clear()
+        calling?.clear()  // also a confirmed call that isn't dialled yet
+        calling?.message = ""
+        commands?.clear()  // also stops a message still being prepared
     }
 }

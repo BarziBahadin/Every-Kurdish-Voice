@@ -1,3 +1,4 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Cut a 16 kHz mono WAV at the quietest 100 ms frame between 18 and 28 s from the last cut."""
 import sys, wave, array
 from pathlib import Path

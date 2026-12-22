@@ -89,6 +89,54 @@ struct LanguageSettingsTests {
         expect("empty text is nil", KurdishVariety.heard(recognizer: "kurmanji", text: " ") == nil)
         expect("every recogniser maps back", KurdishVariety.allCases.allSatisfy { KurdishVariety.heard(recognizer: $0.recognizer, text: "Ez") != nil })
 
+        // Slice 5: which speech model listens, for each dialect, installed files and model picked by hand
+        let all: Set<String> = ["automatic", "omniASR", "soraniLive", "kurmanji", "southern", "hawrami"]
+        let noLive = all.subtracting(["soraniLive"])
+        let noOmni = all.subtracting(["omniASR", "automatic"])
+        let bundled: Set<String> = ["hawrami"]  // a fresh install without any copied files
+        typealias Row = (variety: KurdishVariety, picked: String?, installed: Set<String>, want: String)
+        let rows: [Row] = [
+            (.sorani, nil, all, "soraniLive"), (.sorani, nil, noOmni, "soraniLive"),
+            (.sorani, nil, noLive, "omniASR"), (.sorani, nil, bundled, "soraniLive"),  // missing: the app says so
+            (.kurmanji, nil, all, "kurmanji"), (.badini, nil, all, "kurmanji"),
+            (.southern, nil, all, "southern"), (.hawrami, nil, all, "hawrami"),
+            (.kurmanji, nil, bundled, "kurmanji"), (.badini, nil, bundled, "kurmanji"),
+            (.southern, nil, bundled, "southern"), (.hawrami, nil, bundled, "hawrami"),
+            // Picked by hand: kept while its files are there
+            (.sorani, "omniASR", all, "omniASR"), (.sorani, "automatic", all, "automatic"),
+            (.sorani, "hawrami", all, "hawrami"), (.kurmanji, "soraniLive", all, "soraniLive"),
+            (.badini, "automatic", all, "automatic"), (.southern, "omniASR", all, "omniASR"),
+            (.hawrami, "kurmanji", all, "kurmanji"),
+            // Its files are gone: back to the dialect's own model
+            (.sorani, "automatic", noOmni, "soraniLive"), (.sorani, "soraniLive", noLive, "omniASR"),
+            (.kurmanji, "omniASR", noOmni, "kurmanji"), (.hawrami, "southern", bundled, "hawrami"),
+            (.sorani, "a model from an old version", all, "soraniLive"),
+        ]
+        for row in rows {
+            let got = row.variety.model(picked: row.picked, installed: row.installed)
+            expect("\(row.variety) picked \(row.picked ?? "nothing") of \(row.installed.sorted()): \(got), want \(row.want)", got == row.want)
+        }
+
+        // Slice 6: the picked model is remembered until a dialect is chosen
+        let pickStore = fresh()
+        var picking = LanguageSettings(store: pickStore)
+        expect("nothing picked at first", picking.pickedModel == nil)
+        picking.pickedModel = "automatic"
+        expect("the pick survives restart", LanguageSettings(store: pickStore).pickedModel == "automatic")
+        _ = picking.heard(.hawrami); _ = picking.heard(.hawrami)
+        picking.answerSwitch(yes: false)
+        expect("a no keeps the pick", picking.pickedModel == "automatic")
+        picking.choose(.sorani)
+        expect("choosing a dialect clears the pick", LanguageSettings(store: pickStore).pickedModel == nil)
+        picking.pickedModel = "automatic"
+        _ = picking.heard(.kurmanji); _ = picking.heard(.kurmanji)
+        picking.answerSwitch(yes: true)
+        expect("a yes to switching clears it too", picking.pickedModel == nil && picking.current == .kurmanji)
+
+        // Slice 7: who may get Latin letters from OmniASR
+        expect("Latin only for Kurmanji and Badini", KurdishVariety.allCases.filter { $0.keepsLatin(model: "omniASR") } == [.kurmanji, .badini])
+        expect("Detect automatically keeps Latin", KurdishVariety.allCases.allSatisfy { $0.keepsLatin(model: "automatic") })
+
         print("\(checks - failures)/\(checks) passed")
         exit(failures == 0 ? 0 : 1)
     }

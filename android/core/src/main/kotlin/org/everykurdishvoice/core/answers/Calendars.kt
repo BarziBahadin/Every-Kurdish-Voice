@@ -37,6 +37,15 @@ data class KurdishDate(val day: Int, val month: Int, val year: Int) {
             return KurdishDate(k % 30 + 1, 7 + k / 30, jy + 1321)
         }
 
+        /** Kurdish solar date → Gregorian; null when there is no such day («٣١ی ڕەشەمە»). */
+        fun date(day: Int, month: Int, year: Int): LocalDate? {
+            if (month !in 1..12 || day !in 1..31) return null
+            val jy = year - 1321
+            val start = LocalDate.of(jy + 621, 3, jalCal(jy).second)
+            val date = start.plusDays((if (month <= 6) (month - 1) * 31 else 186 + (month - 7) * 30) + day - 1L)
+            return date.takeIf { of(it) == KurdishDate(day, month, year) }
+        }
+
         private val breaks = intArrayOf(
             -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178,
         )

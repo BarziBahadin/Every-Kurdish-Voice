@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sorani: the default interface. The new design's texts (ui/calm), apart from strings.xml. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="calm_stops_itself">کە تەواو بوویت، خۆی دەوەستێت.</string>
+    <string name="calm_you_said">گوتت:</string>
+    <string name="calm_is_it_right">ڕاستە؟</string>
+    <string name="calm_speak_again">دووبارە قسە بکە</string>
+    <string name="calm_hear_again">دووبارە بیڵێ</string>
+    <string name="calm_undo">پاشگەز بەرەوە</string>
+    <string name="calm_call">پەیوەندی بکە</string>
+    <string name="calm_new_reminder">بیرخستنەوەی نوێ</string>
+    <string name="calm_more">زیاتر</string>
+    <string name="calm_copy">لەبەری بگرەوە</string>
+    <string name="calm_copied">لەبەرگیرایەوە</string>
+    <string name="calm_share">بینێرە</string>
+    <string name="calm_delete_first">بیسڕەوە</string>
+    <string name="calm_say_reminder">بڵێ «بیرم بخەرەوە…».</string>
+    <string name="calm_google">لە گووگڵ بگەڕێ</string>
+    <string name="calm_google_failed">گووگڵ نەکرایەوە.</string>
+    <!-- Material's own name for the sheet, read by TalkBack, has no Kurdish. -->
+    <string name="m3c_bottom_sheet_pane_title" tools:override="true">کامیان؟</string>
+</resources>

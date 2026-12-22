@@ -1,8 +1,8 @@
 # Ovanya · Words while you speak
 
-**13 December 2026 · Highest engineering priority.** All seven [paced audio checks](issues/01-audio.md) passed. The next milestone is a complete Kurdish word on screen before speech ends, offline, using only audio heard so far. It depends on [model and data eligibility](issues/02-rights.md) and a [compatible stream](issues/03-stream.md). [Full product plan](../../docs/implementation-plan.md)
+**13 December 2026 · Highest engineering priority.** All seven [paced audio checks](issues/01-audio.md) passed. The next milestone is a complete Kurdish word on screen before speech ends, offline, using only audio heard so far. It depends on [model and data eligibility](issues/02-rights.md) and a [compatible stream](issues/03-stream.md). [Full product plan](../../docs/archive/implementation-plan.md)
 
-[Streaming research](../../docs/streaming-research.md) · [Current iPhone results](../../docs/handoff/Results.md) · [Competition handoff](../../docs/release-status.md) · [Remaining pilot work](../../docs/daily-prompt-plan.md)
+[Streaming research](../../docs/archive/streaming-research.md) · [Current iPhone results](../../docs/handoff/Results.md) · [Competition handoff](../../docs/archive/release-status.md) · [Remaining pilot work](../../docs/archive/daily-prompt-plan.md)
 
 [Open requirements and verification](requirements-status.md) · [Licensing audit](licensing/package.md)
 
@@ -10,7 +10,7 @@
 
 The [earlier baseline](../../docs/handoff/Results.md) processes complete recordings. The installed draft build also processes short windows. The [seven-clip benchmark and separate repetition check](issues/04-words.md) missed both timing targets. Prioritize a compatible incremental encoder. The 106-clip regional phone run measured medians of 0.94–1.13 seconds per file. Those measurements cannot establish first-word or final-display latency. The two Whisper Small models use Metal and Q5_1, and Sorani uses CPU FP16. None demonstrates the requested streaming CPU INT8 path.
 
-The leading research candidate is an adapted Icefall Zipformer with persistent decoder state. It needs eligible Kurdish weights. Under one proposed export, 160 ms advances require about 248 ms of initial audio and leave about 52 ms for other work. This is a calculation from the runtime, not a measured phone result. The [research note](../../docs/streaming-research.md#first-decode-and-the-300-ms-target) gives its assumptions.
+The leading research candidate is an adapted Icefall Zipformer with persistent decoder state. It needs eligible Kurdish weights. Under one proposed export, 160 ms advances require about 248 ms of initial audio and leave about 52 ms for other work. This is a calculation from the runtime, not a measured phone result. The [research note](../../docs/archive/streaming-research.md#first-decode-and-the-300-ms-target) gives its assumptions.
 
 ## Execution order
 
@@ -30,7 +30,7 @@ Work on the first unblocked goal. P0 takes precedence over the old calendar, ass
 
 ## What to do first
 
-1. **Next implementation session.** Start with the [current decoder and streaming priorities](../../docs/implementation-plan.md#implementation-priorities). Missing-model recovery passed on the owner's phone. Check [new releases only](licensing/candidate-search.md#new-models-only) for a reusable Kurdish export with 160 ms advances. Use the saved baseline until a new device comparison is authorized. Keep the [0.1.0 (1) snapshot](../../docs/release-status.md#what-is-in-the-snapshot) for comparison.
+1. **Next implementation session.** Start with the [current decoder and streaming priorities](../../docs/archive/implementation-plan.md#implementation-priorities). Missing-model recovery passed on the owner's phone. Check [new releases only](licensing/candidate-search.md#new-models-only) for a reusable Kurdish export with 160 ms advances. Use the saved baseline until a new device comparison is authorized. Keep the [0.1.0 (1) snapshot](../../docs/archive/release-status.md#what-is-in-the-snapshot) for comparison.
 2. **In parallel.** The [AI audio review](review.md) includes sample boundaries and excludes two mismatched references. The [seven reviewed replays](review-iphone.txt) passed. Keep timing and reference text outside the recognizer and obtain independent speaker coverage.
 3. **14 December, noon Erbil.** At the existing readiness review, record whether the streaming artifact, permissions, reference clips and judge route exist. Keep the prepared final-only demo if any streaming claim lacks evidence.
 4. **15 December, 18:00 internal target.** Prepare only the verified scope for authorized handoff. The supplied deadline is 23:59 Erbil. Do not assume a new four-variety model can be trained and validated by then. Do not send anything without approval.
@@ -44,7 +44,7 @@ The brief supplies 300 ms, 800 ms and 0.30 RTF. Until the organizer specifies ag
 - **First word.** Measure speech onset to first complete, readable word presented. Additionally record first fragment, first correct stable word and delay relative to the annotated word end. A spinner, partial character or placeholder never counts. Use a render-frame estimate only if labeled. A state assignment alone cannot verify visible latency.
 - **Finalization.** Measure last speech to the last displayed, immutable transcript. Separately report Stop or automatic cutoff to display. Include endpoint silence, queue delay, flushing, any rescoring and display time. Never hide a late replacement.
 - **Cost.** Log processing intervals for conversion, features, encoder, decoder and finalization. Count overlapping worker time once for elapsed processing RTF. Exclude paced audio waiting, report startup, queue delay and device conditions separately. Log actual peak process and engine memory independently where possible.
-- **Accuracy.** Use [the fixed scoring rules](../../docs/release-status.md#reporting-rules-for-the-pilot). Keep raw text, normalized text and failures. Do not average development percentages into an overall completion score.
+- **Accuracy.** Use [the fixed scoring rules](../../docs/archive/release-status.md#reporting-rules-for-the-pilot). Keep raw text, normalized text and failures. Do not average development percentages into an overall completion score.
 
 ## Boundaries
 

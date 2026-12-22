@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Pick 20 FLEURS ckb test clips (first 20 distinct sentences in test.tsv) and write them as
 16 kHz mono PCM16 WAVs for the latency bench, plus clips.tsv (file, sha256, seconds, reference).
 

@@ -1,0 +1,11 @@
+# Training and voice data
+
+What was trained, and which recordings can be used.
+
+- Kaggle `ekv-sorani-160` (accuracy fine-tune, approved) ~~was still QUEUED at 23:30; fetch and score when COMPLETE.~~ (struck 2026-12-22: finished on 15 December, below)
+- 2026-12-15: Kaggle `ekv-sorani-160` finished with no gain (dev CER 11.97% before and after 1 epoch; best epoch 0). Keep the 160 ms model on the phone; remaining option for first word ≤300 ms is a delay-penalty run.
+- **2026-12-15** · Voice data search: `docs/kurdish-voice-data.md`. Best new training speech is Common Voice 28 (Kurmanji 82 validated h, 717 speakers; Sorani 137 h, 2,077), CC0 but needs the owner's Mozilla login, and its terms may forbid our planned private Kaggle upload. Nothing clean for Southern or Badini. Best new unseen-speaker Kurmanji test: WOWA Ankara (30 speaker codes, CC BY, 301 MB, not downloaded). FLEURS-Kobani shares 33 of 34 test speaker IDs with its train split, so 13.2% is not an unseen-speaker score.
+- **2026-12-15** · Mozilla Data Collective terms (2(b)(ix)) and the Common Voice 28 Kurmanji page forbid storing or re-hosting the data on another platform, so a private Kaggle dataset is out. Downloading inside a temporary Kaggle session is unclear; ask Mozilla first. Account: 18+. https://mozilladatacollective.com/terms
+- **2026-12-15** · Kurmanji voices without a Mozilla account (owner doesn't want Mozilla's site): the Common Voice 15 copy at `fsicoli/common_voice_15_0` on Hugging Face (62.1 validated h, 465 speakers, CC-0, no login). VOA's 75 h of "human subtitles" are only headlines, not transcripts. Details at the end of `docs/kurdish-voice-data.md`.
+- **2026-12-15** · Kaggle `barzybahadin/ekv-kurmanji` ~~launched~~ (struck 2026-12-22: finished on 16 December, next line) (owner's yes): fine-tunes the app's Kurmanji Whisper on Common Voice 15 (24.3 h, 208 speakers after a 45-minute cap per speaker; dev = 60 other speakers). 5 h of training. The base almost certainly saw part of Common Voice (under 1% CER on our regional clips, which come from it), so the gain may be small. Judge it on WOWA Ankara (23.90% now). Script: `engine/training/ekv_kurmanji.py`.
+- Open for owner: yes/no on a second Kaggle run with delay penalty (wire `--delay-penalty` into `ekv_finetune.py`, only path to ≤300 ms first word); Lock Screen Stop test; check profile sheet.

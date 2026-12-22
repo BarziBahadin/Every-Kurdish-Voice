@@ -42,6 +42,9 @@ class Alarms(private val context: Context) {
         notifications.cancel(id, NOTIFICATION)
     }
 
+    /** Silences every alarm that rings now. Android can't list the ones still to come: the known ones are cancelled by id. */
+    fun stopRinging() = notifications.activeNotifications.filter { it.id == NOTIFICATION }.forEach { notifications.cancel(it.tag, it.id) }
+
     fun isRinging(id: String) = notifications.activeNotifications.any { it.id == NOTIFICATION && it.tag == id }
 
     internal fun ring(id: String, title: String) {

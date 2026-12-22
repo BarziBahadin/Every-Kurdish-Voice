@@ -1,6 +1,8 @@
 #!/bin/zsh
 # Phone check for the Lock Screen Stop button. Usage: zsh stop-check.sh <derived data folder>. The phone must be unlocked.
-dd=${1:?derived data folder}; root=${0:A:h:h:h}; id=00008150-000C0D9E3621401C; app=$dd/Build/Products/Debug-iphoneos/EveryKurdishVoice.app
+dd=${1:?derived data folder}; root=${0:A:h:h:h}; app=$dd/Build/Products/Debug-iphoneos/EveryKurdishVoice.app
+env="$(git -C $root rev-parse --path-format=absolute --git-common-dir)/../.env.local"; [[ -f $env ]] && source $env
+id=${EKV_DEVICE:?put EKV_DEVICE=<id> in .env.local in the main checkout; find it with: xcrun devicectl list devices}
 xcodebuild -project $root/ios/EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -configuration Debug -destination "id=$id" -derivedDataPath $dd -allowProvisioningUpdates build 2>&1 | grep -E 'error:|BUILD (SUCCEEDED|FAILED)'
 [[ ${pipestatus[1]} == 0 ]] || exit 1
 zsh ${0:A:h}/check-app-intents.sh $app

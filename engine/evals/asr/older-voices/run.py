@@ -1,3 +1,4 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Run the app's models on older Hewramî voices and on a younger Hewramî baseline. One process.
 
 Usage, from the main checkout's root:

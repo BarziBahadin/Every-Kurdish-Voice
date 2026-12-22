@@ -146,6 +146,22 @@ for (said, expected, action) in tricky {
     print(ok ? "✓" : "✗", said, "→", reply.map { "\($0.text) \($0.action.map { "\($0)" } ?? "")" } ?? "nil")
 }
 
+// A fixed answer needs a question to the app, not only the word in the sentence (2026-12-22).
+let questions = [
+    "سەعات", "کاتژمێر", "سەعات چەندە ئێستا", "تکایە پێم بڵێ سەعات چەندە", "دەزانیت سەعات چەندە", "سەعاتم پێ بڵێ", "کاتی نوێژ", "نوێژی عەسر سەعات چەندە", "بانگی شێوان", "کەی بانگی مەغریب دەدات",
+    "ئەمڕۆ بەروار", "بەروار", "پێنج کۆ سێ دەکاتە چەند", "گڵۆپەکە هەڵکە", "تکایە دەنگەکەت نەبیستم دووبارەی بکەرەوە",
+    "saet", "ji kerema xwe saet çend e", "tu dizanî saet çend e", "demên nimêjê", "nimêja êvarê", "kengî ezan e", "îro çi roj e", "dîroka îro", "saet çend e niha", "ئەڤرۆ چ ڕۆژە",
+]
+let statements = [
+    "سەعات پێنج لە ماڵ دەرچووم", "دوێنێ دوو سەعات چاوەڕێی پاسەکەم کرد", "چەند سەعاتێک لەوێ بووین", "پێش نوێژ", "نوێژم کرد", "ez ê careke din werim malê", "ew merivekî nezan e", "کوڕەکەم سەعات هەشت دەگاتە ماڵ", "باوکم هەموو بەیانییەک نوێژ دەکات", "دوای نوێژ نانمان خوارد", "سەعاتەکەم لە ماڵ بەجێهێشت",
+    "ئەو پیاوە نوێژی خۆی کرد و چووە دەرەوە", "ئەو بەروارە بۆ من زۆر گرنگە", "لە بەرواری لەدایکبوونی کوڕەکەمدا میوانمان هەبوو", "لە مێژووی کوردیدا ساڵی سەخت زۆر بوون", "سێ کوڕ و دوو کچم هەیە چەند جوانن",
+    "خەڵکەکە لە کاتی بانگدا هاتن بۆ مزگەوت و چەند کەسێک لە دەرەوە بوون", "ئەوان نازانن سەعات چەندە چونکە لەو گوندە کەس کاتژمێری نەبوو", "لایتی ئۆتۆمبێلەکە پێویستە چاک بکرێت و دەرگاکە دابخە",
+    "saet di pêncan de ez ji malê derketim", "min du saetan li bendê ma", "bavê min her roj nimêj dike", "piştî nimêjê me nan xwar", "dîroka gelê kurd dirêj e", "ew dîrok ji bo min girîng e", "wî got saet çend e",
+    "di wê demê de çi roj bû nayê bîra min lê hewa pir sar bû", "me li pirtûka dîrokê nihêrî", "سەعەت پێنجێ ئەز ژ مال دەرکەفتم", "بابێ من نڤێژ کر و چوو",
+]
+for (list, want) in [(questions, true), (statements, false)] {
+    for said in list where QuickAnswer.knows(said) != want { failed += 1; print("✗", want ? "a question:" : "not a question:", said) }
+}
 var extraChecks = 0
 func check(_ name: String, _ ok: Bool) { extraChecks += 1; if !ok { failed += 1; print("✗", name) } }
 // Routing asks "is this a fixed question?" before calling; asking must not change what "repeat" says.
@@ -153,6 +169,20 @@ QuickAnswer.lastReply = "ئێستا پەیوەندی بە دایکت دەکەم.
 check("knows() is true for a fixed question", QuickAnswer.knows("کاتژمێر چەندە؟"))
 check("knows() is false for a call", !QuickAnswer.knows("پەیوەندی بە دایکم بکە"))
 check("knows() leaves repeat memory alone", QuickAnswer.lastReply == "ئێستا پەیوەندی بە دایکت دەکەم.")
+
+// Locked phone: «repeat» must not read out what was answered while it was unlocked, such as the notes.
+var locked = false
+QuickAnswer.unlocked = { !locked }
+QuickAnswer.lastReply = "تێبینییەکانت: کلیلەکە لای ئازادە"
+locked = true
+check("locked: a private reply is not repeated", QuickAnswer.answer("دووبارەی بکەرەوە")?.text == "سەرەتا مۆبایلەکە بکەرەوە.")
+check("locked, Kurmanji", QuickAnswer.answer("careke din bibêje")?.text == "Pêşî telefonê veke.")
+locked = false
+check("unlocked again: it is", QuickAnswer.answer("دووبارەی بکەرەوە")?.text.contains("کلیلەکە") == true)
+locked = true
+QuickAnswer.lastReply = "ئێستا سەعات ٩ی بەیانییە."
+check("locked: what was said while locked is repeated", QuickAnswer.answer("دووبارەی بکەرەوە")?.text.contains("٩") == true)
+locked = false
 
 // Torch with no camera, both languages; brightness stays within 5%…100%.
 let torchChecks: [(String?, String?)] = [
@@ -175,6 +205,6 @@ let computed = QuickAnswer.prayerTimes(on: ISO8601DateFormatter().date(from: "20
 for (r, c) in zip(reference, computed) where abs(r - c) * 60 > 2 { failed += 1; print("✗ prayer time off by \(Int(abs(r - c) * 60)) min") }
 print("Erbil 18 Dec 2025 computed:", computed.map { String(format: "%d:%02d", Int($0), Int((($0 - Double(Int($0))) * 60).rounded())) })
 
-let total = cases.count + commands.count + tricky.count + torchChecks.count + brightnessChecks.count + extraChecks + 5
+let total = cases.count + commands.count + tricky.count + torchChecks.count + brightnessChecks.count + extraChecks + 5 + questions.count + statements.count
 print("\(total - failed)/\(total) passed")
 exit(failed == 0 ? 0 : 1)

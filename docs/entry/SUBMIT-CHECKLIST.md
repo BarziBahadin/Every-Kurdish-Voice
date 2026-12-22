@@ -24,7 +24,8 @@ Goal: from "we have the rules" to "submitted" in about 5 minutes. The work is do
    All 7 lines must say PASS: no voice, no GPL code, Speaker left out.
 3. Copy the models the phone really uses into a scratch folder (the app's Documents, about 1 GB):
    ```bash
-   xcrun devicectl device copy from --device 00008150-000C0D9E3621401C --domain-type appDataContainer --domain-identifier com.barzy.everykurdishvoice --source Documents --destination <scratchpad>/Documents
+   source .env.local   # EKV_DEVICE; see .agents/skills/phone-test/SKILL.md
+   xcrun devicectl device copy from --device "$EKV_DEVICE" --domain-type appDataContainer --domain-identifier com.barzy.everykurdishvoice --source Documents --destination <scratchpad>/Documents
    ```
    Remove `tts/` from the copy if it is there: the entry has no voices, and the script refuses it.
 4. Freeze: write the checksums, commit them and tag the commit. The tag name comes from the rules (default `entry-v1`):

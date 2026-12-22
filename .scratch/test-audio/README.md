@@ -1,5 +1,7 @@
 # Public Kurdish test audio (Batch A)
 
+> **Deleted on 17 December 2026** to free disk space, with the owner's OK. This page says where to download each file again. Ask the owner first.
+
 Downloaded 14 Dec 2026 from public pages, no accounts. Source list: [sources.md](sources.md), "Top 10", items #1–7 and #10. Every file matched the size and checksum (MD5 or SHA-256) given by its host's API. Each folder has a `SHA256SUMS`. This folder is git-ignored; keep the files (owner, 14 Dec 2026).
 
 Total: 35 files, 4.27 GB downloaded; 4.7 GB on disk including the extracted FLEURS audio.

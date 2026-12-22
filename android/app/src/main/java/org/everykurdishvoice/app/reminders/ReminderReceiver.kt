@@ -16,41 +16,55 @@ import org.everykurdishvoice.app.container
 import org.everykurdishvoice.core.reminders.Dialect
 import org.everykurdishvoice.core.reminders.Frequency
 import org.everykurdishvoice.core.reminders.Phrase
+import org.everykurdishvoice.core.reminders.Reminder
 
-/** An alarm went off: show the reminder (sound, lock screen), then set the next one or drop a one-off. */
+/** An alarm went off: a normal notification on the reminder channel (its sound once), then the next one is set or a one-off dropped. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val store = context.container.reminderStore
         val reminder = intent.getStringExtra(EXTRA_ID)?.let(store::find) ?: return
-        val dialect = Dialect.of(reminder.title) ?: Dialect.SORANI
-        val open = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
-        )
-        val notification = NotificationCompat.Builder(Locales.wrap(context), Notifications.REMINDER_CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_listen)
-            .setContentTitle(Phrase.NOTIFICATION_TITLE.text(dialect))
-            .setContentText(reminder.title)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(reminder.title))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .build()
-        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED ||
-            android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU
-        ) {
-            NotificationManagerCompat.from(context).notify(reminder.id.hashCode(), notification)
-        }
+        show(context, reminder, intent.getLongExtra(EXTRA_AT, 0).takeIf { it > 0 } ?: System.currentTimeMillis())
         if (reminder.frequency == Frequency.ONCE) store.remove(listOf(reminder.id)) else store.schedule(reminder)
     }
 
     companion object {
         const val EXTRA_ID = "reminder"
+        /** When it was due, in epoch milliseconds. */
+        const val EXTRA_AT = "at"
+        /** On the tap: the reminder's words, for MainActivity. */
+        const val EXTRA_TITLE = "reminderTitle"
+
+        /** [at] shows on the notification, so one shown late after a restart says when it was due. */
+        fun show(context: Context, reminder: Reminder, at: Long) {
+            val dialect = Dialect.of(reminder.title) ?: Dialect.SORANI
+            val open = PendingIntent.getActivity(
+                context, reminder.id.hashCode(),
+                Intent(context, MainActivity::class.java).putExtra(EXTRA_TITLE, reminder.title).putExtra(EXTRA_AT, at),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val notification = NotificationCompat.Builder(Locales.wrap(context), Notifications.REMINDER_CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_listen)
+                .setContentTitle(Phrase.NOTIFICATION_TITLE.text(dialect))
+                .setContentText(reminder.title)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(reminder.title))
+                .setWhen(at)
+                .setShowWhen(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()
+            if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED ||
+                android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU
+            ) {
+                NotificationManagerCompat.from(context).notify(reminder.id.hashCode(), notification)
+            }
+        }
     }
 }
 
-/** Alarms are forgotten on reboot and app update: set them again. */
+/** Alarms are forgotten on reboot and app update, and a new time zone or clock moves «at 5»: set them again. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         context.container.reminderStore.scheduleAll()

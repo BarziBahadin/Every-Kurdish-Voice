@@ -12,7 +12,7 @@ import { maxSeconds, sampleRate } from './audio.mjs';
 const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/studio.css', ['studio.css', 'text/css']],
-  ['/icon.svg', ['../docs/design/icons/F3-three-waves.svg', 'image/svg+xml']],
+  ['/icon.png', ['../docs/images/icon.png', 'image/png']],
   ['/studio.mjs', ['studio.mjs', 'text/javascript']],
   ['/audio.mjs', ['audio.mjs', 'text/javascript']],
   ['/hawrami-comparison.wav', ['../ios/EveryKurdishVoice/hawrami-comparison.wav', 'audio/wav']],

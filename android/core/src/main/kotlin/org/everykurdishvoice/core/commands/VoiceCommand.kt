@@ -2,7 +2,6 @@ package org.everykurdishvoice.core.commands
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
@@ -11,7 +10,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * The fixed spoken commands (spec: .scratch/voice-commands/spec.md), in the spec's order. Port of iOS `VoiceCommandID`.
- * The words are in `commands.json`, the matching in [CommandMatcher], the effects in [VoiceCommands].
+ * The words are in `voice-commands.json`, the matching in [CommandMatcher], the effects in [VoiceCommands].
  */
 @Serializable(with = CommandId.ByKey::class)
 enum class CommandId {
@@ -42,7 +41,36 @@ enum class CommandId {
     // 88–91 more apps
     OpenTelegram, OpenSnapchat, SearchGoogle, SearchYouTube,
     // 92–100 more help with the phone
-    Magnify, FindPhone, DialPad, EmergencyNumbers, ListenAgain, ChangeDialect, Dollars, ShowCommands, Undo;
+    Magnify, FindPhone, DialPad, EmergencyNumbers, ListenAgain, ChangeDialect, Dollars, ShowCommands, Undo,
+    // 101–114 more messages
+    SendHowAreYou, SendWhenComing, SendComeHere, SendMissYou, SendHappyEid, SendHappyNewroz, SendHappyBirthday, SendCondolence,
+    SendGetWell, SendAtHome, SendCantTalk, SendCallLater, SendPickMeUp, SendWater,
+    // 115–129 more places
+    NearDentist, NearOptician, NearPolice, NearCafe, NearHotel, NearToilet, NearBusStation, NearButcher, NearGreengrocer,
+    NearMechanic, NearBarber, NearExchange, SaveCar, FindCar, SaveHome,
+    // 130–138 more apps, without 130 (weather): no intent opens a weather app on every Android phone
+    OpenCalendar, OpenPhotos, OpenMusic, OpenMessages, OpenEmail, OpenGoogleMaps, OpenTranslate, OpenBrowser,
+    // 139–143 more help with the phone
+    Volume, KeepScreenOn, LetScreenSleep, NormalText, OpenSettings,
+    // 144–149 dates
+    DayAfterTomorrow, WeekdayOf, DayOrNight, UntilNewYear, SaveBirthday, Birthdays,
+    // 150–157 religious days
+    EidFitr, EidAdha, Mawlid, Ashura, Arafah, HijriNewYear, Iftar, Suhoor,
+    // 158–160 timers and alarms
+    ExtendTimer, ShowWake, CancelWake,
+    // 161–170 sums, units and money
+    Percent, Discount, Split, Zakat, Miles, Pounds, Fahrenheit, Mithqal, Donum, Euros,
+    // 171–188 health notes
+    WriteWeight, ShowWeight, WriteTemperature, ShowTemperature, WritePain, ShowPain, WriteSleep, ShowSleep, WriteSteps,
+    ShowSteps, WritePulse, ShowPulse, WriteDoctorQuestion, ShowDoctorQuestions, WriteBloodGroup, ShowBloodGroup, HealthSummary,
+    ShareHealth,
+    // 189–202 notes, lists, debts and spending
+    RemoveFromList, ShareList, ReadLastNote, FindNote, ShareNote, ClearNotes, RememberThing, WhereThing, WriteDebt, ShowDebts,
+    DeleteDebt, WriteSpending, ShowSpending, DeleteSpending,
+    // 203–208 about me and my family
+    SaveMyNumber, ShowMyNumber, SaveAddress, ShowAddress, FamilyNames, FamilyNumber,
+    // 209–214 small pleasant things
+    Proverb, Riddle, RiddleAnswer, Story, Dice, Coin;
 
     /** The iOS name: "openWhatsApp". */
     val key get() = name.replaceFirstChar { it.lowercaseChar() }
@@ -71,8 +99,18 @@ data class CommandSpec(
     val takesRest: Boolean = false,
     /** Contacts someone, deletes something or logs a dose: it needs a closer match. */
     val careful: Boolean = false,
+    /** Words that often come with it and change nothing: «لێرە» in "is there a bank here?". Leaving them over costs nothing. */
+    val may: List<String> = emptyList(),
+    /** Words that mean it is something else: «تێبینی» (note) is never a message. */
+    val unless: List<String> = emptyList(),
     val canonical: String? = null,
-)
+    /** Kurmanji words for the button. NOT CHECKED by a native speaker. */
+    val kurmanji: String? = null,
+) {
+    fun title(kurmanji: Boolean): String = if (kurmanji) this.kurmanji ?: title else title
+    /** false for a command only the iPhone can do. */
+    val here get() = id != null || canonical != null
+}
 
 /** [rest]: the words that belong to no slot, as the person said them. [score]: 0…1. */
 data class CommandMatch(val spec: CommandSpec, val rest: String, val score: Double)
@@ -87,13 +125,24 @@ sealed interface CommandResult {
 }
 
 /**
- * The words for every command, copied from iOS `VoiceCommandCatalog.swift` by tools/ios-export/export.sh.
- * Never edit `commands.json` by hand: change the Swift file and export again.
+ * The words for every command, copied from iOS `VoiceCommandCatalog.swift` by tools/command-export/export.sh.
+ * Never edit `voice-commands.json` by hand: change the Swift file and export again.
  */
 object CommandCatalog {
-    val all: List<CommandSpec> by lazy {
-        val text = checkNotNull(CommandCatalog::class.java.getResourceAsStream("/commands.json")) { "commands.json is missing" }
-            .bufferedReader().use { it.readText() }
-        Json.decodeFromString(ListSerializer(CommandSpec.serializer()), text)
+    @Serializable data class Group(private val title: String, private val kurmanji: String, val specs: List<CommandSpec>) {
+        fun title(kurmanji: Boolean) = if (kurmanji) this.kurmanji else title
     }
+    @Serializable private class Exported(val groups: List<Group>, val otherWays: List<CommandSpec>, val useful: List<String>)
+
+    private val exported by lazy {
+        val text = checkNotNull(CommandCatalog::class.java.getResourceAsStream("/voice-commands.json")) { "voice-commands.json is missing" }
+            .bufferedReader().use { it.readText() }
+        Json.decodeFromString(Exported.serializer(), text)
+    }
+    /** What "What can I say?" shows, in this order: every command once. */
+    val groups get() = exported.groups
+    /** The first things to try. */
+    val useful: List<CommandSpec> by lazy { groups.flatMap { it.specs }.let { all -> exported.useful.map { title -> all.first { it.title == title } } } }
+    /** For the matcher: also a second word order or verb for some commands. */
+    val all: List<CommandSpec> by lazy { groups.flatMap { it.specs } + exported.otherWays }
 }

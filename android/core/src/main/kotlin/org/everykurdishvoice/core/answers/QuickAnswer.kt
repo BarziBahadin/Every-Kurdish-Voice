@@ -2,6 +2,8 @@ package org.everykurdishvoice.core.answers
 
 import org.everykurdishvoice.core.KurdishText
 import org.everykurdishvoice.core.Text
+import org.everykurdishvoice.core.reminders.Dialect
+import org.everykurdishvoice.core.reminders.Phrase
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.ZonedDateTime
@@ -21,9 +23,11 @@ data class Reply(val text: String, val action: Action? = null)
  * Sorani by default; Kurmanji when the question is in Latin script.
  * shortcut: Badini in Arabic script is answered in Sorani; add Badini wording when a speaker can check it.
  */
-class QuickAnswer(private val battery: () -> Int? = { null }) {
+class QuickAnswer(private val battery: () -> Int? = { null }, private val unlocked: () -> Boolean = { true }) {
     /** The last reply spoken, for «دووبارە». Other features may set it too. */
     var lastReply: String? = null
+        set(value) { field = value; saidLocked = !unlocked() }
+    private var saidLocked = false
 
     /** null when the question is not a fixed one. [place] defaults to Erbil for prayer times. */
     fun answer(question: String, now: ZonedDateTime = ZonedDateTime.now(), place: Place? = null): Reply? {
@@ -41,7 +45,11 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
         val kurmanji = words.any { w -> w != "x" && w.any { it in 'a'..'z' || it in "çêîşû" } }
         val has = { phrases: List<String> -> phrases.any { it in q } }
         val hasWord = { list: List<String> -> list.any { it in words } }
-        if (isRepeat(question)) return Reply(lastReply ?: if (kurmanji) "Min hîn tiştek negotiye." else "هێشتا هیچم نەگوتووە.")
+        if (isRepeat(question)) {
+            // On a locked phone only what was already said on a locked phone: a list read out before may be private.
+            if (lastReply != null && !saidLocked && !unlocked()) return Reply(Phrase.UNLOCK_FIRST.text(if (kurmanji) Dialect.KURMANJI else Dialect.SORANI))
+            return Reply(lastReply ?: if (kurmanji) "Min hîn tiştek negotiye." else "هێشتا هیچم نەگوتووە.")
+        }
         return command(words.size, has, hasWord, kurmanji) ?: fixedText(q, has, kurmanji, now, place)?.let { Reply(it) }
     }
 
@@ -245,7 +253,7 @@ class QuickAnswer(private val battery: () -> Int? = { null }) {
         private val HIJRI_MONTHS_KURMANJI = listOf(
             "Muherem", "Sefer", "Rebîulewel", "Rebîulaxir", "Cemaziyelewel", "Cemaziyelaxir", "Receb", "Şeban", "Remezan", "Şewal", "Zîlqede", "Zîlhicce",
         )
-        private val KURDISH_MONTHS = listOf(
+        internal val KURDISH_MONTHS = listOf(
             "خاکەلێوە", "بانەمەڕ", "جۆزەردان", "پووشپەڕ", "گەلاوێژ", "خەرمانان", "ڕەزبەر", "گەڵاڕێزان", "سەرماوەز", "بەفرانبار", "ڕێبەندان", "ڕەشەمە",
         )
 

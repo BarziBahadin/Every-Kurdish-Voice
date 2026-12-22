@@ -59,6 +59,35 @@
         }
       }
     },
+    "Not listening now": {
+      "extractionState": "manual",
+      "localizations": {
+        "ckb": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ئێستا گوێ ناگرم"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Niha guhdarî nakim"
+          }
+        },
+        "sdh": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ئێستا گوێ ناگرم"
+          }
+        },
+        "hac": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ئێستا گوێ ناگرم"
+          }
+        }
+      }
+    },
     "Open the app and try again.": {
       "extractionState": "manual",
       "localizations": {

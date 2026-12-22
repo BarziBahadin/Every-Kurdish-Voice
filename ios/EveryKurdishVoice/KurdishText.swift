@@ -16,10 +16,24 @@ enum KurdishText {
     }
 
     /// One flag per token of a multilingual model's vocabulary: true when the token can appear in Kurdish.
-    /// Token 0 (the CTC blank) is always allowed.
-    static func allowedTokens(_ pieces: [String]) -> [Bool] {
-        pieces.enumerated().map { index, piece in index == 0 || canWrite(piece) }
+    /// Token 0 (the CTC blank) is always allowed. `latin: false` also blocks Latin letters.
+    static func allowedTokens(_ pieces: [String], latin: Bool = true) -> [Bool] {
+        pieces.enumerated().map { index, piece in
+            index == 0 || canWrite(piece) && (latin || !piece.unicodeScalars.contains(where: isLatin))
+        }
     }
+
+    private static func isLatin(_ scalar: Unicode.Scalar) -> Bool {
+        ("a"..."z").contains(scalar) || ("A"..."Z").contains(scalar) || kurmanjiLetters.contains(scalar)
+    }
+
+    /// Latin letters mean Kurmanji; the first letter decides. nil without letters («١١٢»).
+    static func isKurmanji(_ text: String) -> Bool? {
+        text.unicodeScalars.first(where: \.properties.isAlphabetic).map(isLatin)
+    }
+
+    /// The language chosen in Settings (Kurmanji and Badini share one), for what is shown or said without a sentence to follow.
+    static var interfaceIsKurmanji: Bool { UserDefaults.standard.string(forKey: "interfaceLanguage") == "kmr" }
 
     private static let lookAlikes = [("ھ", "ه"), ("ه\u{200C}", "ە"), ("ي", "ی"), ("ى", "ی"), ("ك", "ک"), ("ة", "ە"),
                                      ("\u{200C}", ""), ("\u{200D}", ""), ("ـ", "")]

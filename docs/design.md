@@ -4,9 +4,9 @@
 
 ## Decision
 
-**14 December 2026.** Follow the [implementation priorities and full assistant plan](implementation-plan.md#implementation-priorities). The [first Hawrami draft replay](../.scratch/ovanya/hawrami-preview-iphone.txt) missed both latency targets. Reduce draft and final delay on the current decoder while pursuing an eligible stream. All seven [paced audio checks](../.scratch/ovanya/issues/01-audio.md) passed. Missing-model recovery passed. Continue the search for a new Kurdish streaming model alongside independent audio preparation. The [Ovanya plan](../.scratch/ovanya/spec.md) sets engineering priority. Only the owner's physical iPhone may run app or model tests. Use public clips and simulated interruptions. Mac results are historical.
+**14 December 2026.** Follow the [implementation priorities and full assistant plan](archive/implementation-plan.md#implementation-priorities). The [first Hawrami draft replay](../.scratch/ovanya/hawrami-preview-iphone.txt) missed both latency targets. Reduce draft and final delay on the current decoder while pursuing an eligible stream. All seven [paced audio checks](../.scratch/ovanya/issues/01-audio.md) passed. Missing-model recovery passed. Continue the search for a new Kurdish streaming model alongside independent audio preparation. The [Ovanya plan](../.scratch/ovanya/spec.md) sets engineering priority. Only the owner's physical iPhone may run app or model tests. Use public clips and simulated interruptions. Mac results are historical.
 
-The [four-week pilot](implementation-plan.md#four-week-execution), [daily prompts](daily-prompt-plan.md) and [startup checklist](startup-checklist.md) cover dictation. Earlier research, the Word plan, handbook and slides provide background. On 13 December the [iPhone tests](week-two-review.md) confirmed offline Hawrami dictation. Meta CTC v2 replaced the slower LLM on the phone for Sorani. The Mac benchmark remains the original LLM baseline.
+The [four-week pilot](archive/implementation-plan.md#four-week-execution), [daily prompts](archive/daily-prompt-plan.md) and [startup checklist](archive/startup-checklist.md) cover dictation. Earlier research, the Word plan, handbook and slides provide background. On 13 December the [iPhone tests](archive/week-two-review.md) confirmed offline Hawrami dictation. Meta CTC v2 replaced the slower LLM on the phone for Sorani. The Mac benchmark remains the original LLM baseline.
 
 ## Confirmed requirements
 
@@ -48,7 +48,7 @@ Source: AI Olympiad 2026 Participant QA Answers, issued 8 December 2026. Read al
 | Submission | Deadline 15 December 2026, 23:59 Erbil time. Private team repository inside the AI Olympiad GitHub organisation; judges need hands-on access. Full source plus a compact running version is ideal; weights/deployment arrangements are agreed per team. No resubmission after the deadline. Q15-Q18, page 4 | Confirm organisation access and an install/test route for judges. Include hardware specs, dependencies, data licences, model versions and reproducible evaluation. A video or slides alone is insufficient. |
 | Ownership and pending details | Q12 states joint ownership by the team and challenge partner. Sharing/confidentiality, independent commercialisation, judging/demo details and other answers remain pending in this edition. Pages 4-5 and 12 | Record this source statement without assuming private repository access settles ownership or later commercial rights. Check subsequent organiser updates before publication or commercial decisions. |
 
-The competition demonstration and full assistant remain distinct deliveries. See the [competition preparation plan](implementation-plan.md#competition-through-15-december).
+The competition demonstration and full assistant remain distinct deliveries. See the [competition preparation plan](archive/implementation-plan.md#competition-through-15-december).
 
 ## Historical research and original offline proposal
 
@@ -226,7 +226,7 @@ The [Ovanya goals](../.scratch/ovanya/spec.md) require documented rights for eve
 
 ## Execution milestones before the submission deadline
 
-These are seven ordered milestones. The official deadline supplied is 15 December 2026 at 23:59 Erbil time. The competition scope is the speech engine plus a simple iPhone demo. The [four-week implementation plan](implementation-plan.md) proposes a separate competition schedule and offline dictation pilot, with the full assistant following as the product MVP.
+These are seven ordered milestones. The official deadline supplied is 15 December 2026 at 23:59 Erbil time. The competition scope is the speech engine plus a simple iPhone demo. The [four-week implementation plan](archive/implementation-plan.md) proposes a separate competition schedule and offline dictation pilot, with the full assistant following as the product MVP.
 
 | Stage | Deliverable | Verification |
 | --- | --- | --- |

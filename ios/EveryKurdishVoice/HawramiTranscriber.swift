@@ -43,21 +43,25 @@ final class HawramiTranscriber {
     /// Mean token log-probability of the last `transcribe`, for `DialectDetector`.
     private(set) var confidence: Double?
 
-    init(model: Model) throws {
-        self.model = model
-        let modelURL: URL
+    /// The model's file; throws when it isn't on the phone.
+    static func file(_ model: Model) throws -> URL {
         if model == .hawrami {
             guard let bundled = Bundle.main.url(forResource: "hawrami-base", withExtension: "bin") else {
                 throw Failure.missingModel
             }
-            modelURL = bundled
-        } else {
-            let name = model == .kurmanji ? "kurmanji-q5_1.bin" : "southern-q5_1.bin"
-            modelURL = URL.documentsDirectory.appendingPathComponent(name)
-            guard (try? modelURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) == 190_085_504 else {
-                throw Failure.missingFile(name)
-            }
+            return bundled
         }
+        let name = model == .kurmanji ? "kurmanji-q5_1.bin" : "southern-q5_1.bin"
+        let url = URL.documentsDirectory.appendingPathComponent(name)
+        guard (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) == 190_085_504 else {
+            throw Failure.missingFile(name)
+        }
+        return url
+    }
+
+    init(model: Model) throws {
+        self.model = model
+        let modelURL = try Self.file(model)
         var options = whisper_context_default_params()
         options.use_gpu = model != .hawrami
 #if DEBUG

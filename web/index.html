@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Every Kurdish Voice · Studio</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon.png" type="image/png">
   <link rel="stylesheet" href="studio.css">
   <script type="module" src="studio.mjs"></script>
 </head>
@@ -26,7 +26,7 @@
     <symbol id="loop" viewBox="0 0 24 24"><path d="M2 16C2 10 5 6 8 6s7 12 11 12c5 0 2-12-3-12S8 18 5 18q-3 0-3-2Z"/></symbol>
   </svg>
   <header><div class="wrap top">
-    <span class="brand"><img src="icon.svg" alt="">Every Kurdish Voice</span>
+    <span class="brand"><img src="icon.png" alt="">Every Kurdish Voice</span>
     <nav>
       <button data-page="studio" aria-current="page"><svg><use href="#wave"/></svg>Studio</button>
       <button data-page="clips"><svg><use href="#library"/></svg>Clips</button>
@@ -104,22 +104,23 @@
       <button class="button" id="export">Export clip details · JSON</button>
     </section>
     <section id="results" hidden>
-      <p>The iPhone app as entered (<a href="https://github.com/BarziBahadin/Every-Kurdish-Voice/tree/entry-v1" target="_blank" rel="noopener">entry-v1</a>), measured 14 December 2026. Source: <a href="https://github.com/BarziBahadin/Every-Kurdish-Voice/blob/entry-v1/docs/entry/RESULTS.md" target="_blank" rel="noopener">full results</a>.</p>
+      <p>The models in the iPhone app (entered as <a href="https://github.com/BarziBahadin/Every-Kurdish-Voice/tree/entry-v1" target="_blank" rel="noopener">entry-v1</a>), measured 14–15 December 2026. Nobody has measured real spoken commands yet. Source: <a href="https://github.com/BarziBahadin/Every-Kurdish-Voice/blob/main/docs/entry/RESULTS.md" target="_blank" rel="noopener">full results</a>.</p>
       <h2>Letters wrong, by variety</h2>
       <p>Character error rate. Lower is better.</p>
       <div class="panel table"><table class="card-table">
         <thead><tr><th>Variety</th><th>Test set</th><th class="bar" aria-hidden="true"></th><th class="num">Errors</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Sorani<small>Live text while you speak</small></th><td><small>FLEURS, 922 clips</small></td><td class="bar" aria-hidden="true"><i style="width:50.8%"></i></td><td class="num"><strong>12.7%</strong></td></tr>
-          <tr><th scope="row">Kurmanji<small>Text after you stop</small></th><td><small>FLEURS-Kobani, 100 clips</small></td><td class="bar" aria-hidden="true"><i style="width:52.8%"></i></td><td class="num"><strong>13.2%</strong></td></tr>
-          <tr><th scope="row">Kurmanji, new speaker<small>One person the model very likely never heard</small></th><td><small>WOWA Muş, 207 utterances</small></td><td class="bar" aria-hidden="true"><i style="width:91.2%"></i></td><td class="num"><strong>22.8%</strong></td></tr>
-          <tr><th scope="row">Southern Kurdish<small>Text after you stop</small></th><td><small>DOLMA Laki, 60 clips</small></td><td class="bar" aria-hidden="true"><i style="width:54.8%"></i></td><td class="num"><strong>13.7%</strong></td></tr>
-          <tr><th scope="row">Hawrami<small>Text after you stop</small></th><td><small>hawrami_speech, 100 clips</small></td><td class="bar" aria-hidden="true"><i style="width:73.6%"></i></td><td class="num"><strong>18.4%</strong></td></tr>
+          <tr><th scope="row">Sorani<small>Live text while you speak</small></th><td><small>FLEURS, 922 clips</small></td><td class="bar" aria-hidden="true"><i style="width:31.75%"></i></td><td class="num"><strong>12.7%</strong></td></tr>
+          <tr><th scope="row">Kurmanji, natural speech<small>30 new speakers telling stories</small></th><td><small>WOWA Ankara, 34 minutes</small></td><td class="bar" aria-hidden="true"><i style="width:59.75%"></i></td><td class="num"><strong>23.9%</strong></td></tr>
+          <tr><th scope="row">Kurmanji, read sentences<small>Text after you stop</small></th><td><small>FLEURS-Kobani, 100 clips</small></td><td class="bar" aria-hidden="true"><i style="width:33%"></i></td><td class="num"><strong>13.2%</strong></td></tr>
+          <tr><th scope="row">Southern Kurdish<small>Effectively 2 speakers</small></th><td><small>DOLMA Laki, 60 clips</small></td><td class="bar" aria-hidden="true"><i style="width:34.25%"></i></td><td class="num"><strong>13.7%</strong></td></tr>
+          <tr><th scope="row">Hawrami<small>Text after you stop</small></th><td><small>hawrami_speech, 100 clips</small></td><td class="bar" aria-hidden="true"><i style="width:47.75%"></i></td><td class="num"><strong>19.1%</strong></td></tr>
+          <tr><th scope="row">Hawrami, older speakers<small>4 speakers, most aged about 75 to 85</small></th><td><small>Hewramî corpus, 20 clips</small></td><td class="bar" aria-hidden="true"><i style="width:92.5%"></i></td><td class="num"><strong>37%</strong></td></tr>
         </tbody>
       </table></div>
-      <p>Run on a Mac with the app's models. Each variety has its own test set, so the rows aren't a strict ranking. Hawrami uses a slower, more thorough search than the app, which scores 19.1%.</p>
+      <p>Run on a Mac with the app's models. Each variety has its own test set, so the rows aren't a strict ranking. Hawrami has its own scoring rule, because its vowels are spelled in several ways; without it the score is 23.1%. Younger speakers in the older-voices test got about 18%. The live Sorani model is slightly worse than the original, slower one (12.7% against 12.2%).</p>
       <h2>Speed on the iPhone</h2>
-      <p>Live Sorani on an iPhone 17 Pro Max. Medians over 20 clips played into the app.</p>
+      <p>Live Sorani on an iPhone 17 Pro Max. Medians over 20 clips played into the app. Southern Kurdish takes 1,125 ms to show its final text, which misses the target.</p>
       <div class="panel table"><table class="card-table">
         <thead><tr><th>Measure</th><th class="num">Result</th><th>Target</th><th>Status</th></tr></thead>
         <tbody>

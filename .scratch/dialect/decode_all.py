@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Run the live Sorani model (INT8, 320 ms streaming, greedy, as on the phone) over the dev clips
 of every variety and save what it writes, for DialectDetector to be measured on.
 

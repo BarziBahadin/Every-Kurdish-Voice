@@ -37,6 +37,18 @@ enum KurdishVariety: String, CaseIterable, Codable {
     /// Used when the live Sorani model isn't installed.
     var fallbackRecognizer: String? { self == .sorani ? "omniASR" : nil }
 
+    /// The `SpeechModel` case that listens: the one picked by hand while it is installed, else this dialect's own.
+    /// With no file for the dialect it still names the dialect's model, so the app says it is missing
+    /// and never listens with another dialect's model.
+    func model(picked: String?, installed: Set<String>) -> String {
+        if let picked, installed.contains(picked) { return picked }
+        if !installed.contains(recognizer), let fallbackRecognizer, installed.contains(fallbackRecognizer) { return fallbackRecognizer }
+        return recognizer
+    }
+
+    /// OmniASR writes stray Latin letters into Sorani, Southern and Hawrami, so only Kurmanji and Automatic keep them.
+    func keepsLatin(model: String) -> Bool { model == "automatic" || family == .kurmanji }
+
     /// Spoken-reply voice folder (`Documents/tts/<voice>`). Only Sorani and Kurmanji voices exist; the nearest one is used.
     var voice: String {
         switch self {
@@ -82,6 +94,7 @@ struct LanguageSettings {
     private let store: UserDefaults
     private static let chosenKey = "language.chosen"
     private static let declinedKey = "language.declined"
+    private static let pickedModelKey = "language.pickedModel"
     /// Sentences in a row needed before asking, so one misheard sentence doesn't trigger a question.
     static let sentencesBeforeAsking = 2
     private var streak: (variety: KurdishVariety, count: Int)?
@@ -95,10 +108,17 @@ struct LanguageSettings {
     var current: KurdishVariety { chosen ?? .sorani }
     var needsFirstChoice: Bool { chosen == nil }
 
-    /// Choosing by hand also forgets earlier "no" answers.
+    /// The `SpeechModel` case picked by hand in Settings; nil means the dialect decides.
+    var pickedModel: String? {
+        get { store.string(forKey: Self.pickedModelKey) }
+        nonmutating set { store.set(newValue, forKey: Self.pickedModelKey) }
+    }
+
+    /// Choosing by hand also forgets earlier "no" answers and the picked speech model.
     mutating func choose(_ variety: KurdishVariety) {
         store.set(variety.rawValue, forKey: Self.chosenKey)
         store.removeObject(forKey: Self.declinedKey)
+        pickedModel = nil
         streak = nil
         pendingSwitch = nil
     }

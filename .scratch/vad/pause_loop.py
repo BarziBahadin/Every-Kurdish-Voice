@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Feedback loop for 'models add words in long pauses' (older Hewramî voices).
 
 For each clip: find the quiet stretches (by 30 ms frame energy relative to the clip's

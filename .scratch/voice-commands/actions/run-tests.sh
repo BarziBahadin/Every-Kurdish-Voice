@@ -3,8 +3,8 @@
 set -e
 root=${0:A:h:h:h:h}; app=$root/ios/EveryKurdishVoice
 out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
-shared=($app/{VoiceCommand,VoiceCommands,Assistant,Calling,Reminders,KurdishText,Theme,DesignA}.swift $root/.scratch/reminders/MacTheme.swift)
-swiftc -o "$out/tests" $shared "${0:A:h}/main.swift" 2> >(grep -E "error|VoiceCommands.*warning" >&2)
+shared=($app/{VoiceCommand,VoiceCommands,Assistant,Calling,Reminders,SpokenTime,CommandMatcher,WakeWord,KurdishText,Theme,DesignA}.swift $root/.scratch/reminders/MacTheme.swift)
+"${0:A:h:h}/limited.sh" 2048 300 swiftc -o "$out/tests" $shared "${0:A:h}/main.swift" 2> >(grep -E "error|VoiceCommands.*warning" >&2)
 "$out/tests" "$out"
 # 17.0 is the app's deployment target: it proves the AlarmKit availability checks are right.
 for ios in 27.0 17.0; do

@@ -4,7 +4,7 @@
 
 ## Verified inventory
 
-All 187 entries in the [frozen SHA-256 inventory](../../kurdish-dictation/handoff-local/EveryKurdishVoice-0.1.0-1/SHA256SUMS) matched on 13 December. The sole regular file outside the manifest is the manifest itself. Nine framework symlinks resolve to existing targets inside the package. The manifest covers regular-file contents. Inspect link targets again if producing an archive.
+All 187 entries in the frozen SHA-256 inventory matched on 13 December. The sole regular file outside the manifest is the manifest itself. Nine framework symlinks resolve to existing targets inside the package. The manifest covers regular-file contents. Inspect link targets again if producing an archive.
 
 | Package material | Evidence and open action |
 | --- | --- |
@@ -24,4 +24,4 @@ The Kobani attribution in the app presents CC BY 4.0 without qualification. The 
 - Obtain Q10 in writing from the organizer or an updated participant FAQ. Cover upstream Whisper and OmniASR pretraining, fine-tune corpora, derived weights, and whether judge access can use a prepared iPhone.
 - Apply Q11's additional categories, including conditional CC BY-SA for applicable tools or data. Confirm the scope for model components independently. Exclude non-commercial and unresolved material from the proposed release.
 - For every selected corpus, pin release and split, retain the source licence and attribution, and record usable duration, speaker counts and overlap. Missing speaker identities remain unknown. For any proposed new acquisition, verify consent or published use terms first.
-- Confirm ownership, registered contributors, repository and exact revision, judge access, distribution route, and weight handoff with the authorized team contact. [Draft questions](../../../docs/release-status.md#decision-for-the-team)
+- Confirm ownership, registered contributors, repository and exact revision, judge access, distribution route, and weight handoff with the authorized team contact. [Draft questions](../../../docs/archive/release-status.md#decision-for-the-team)

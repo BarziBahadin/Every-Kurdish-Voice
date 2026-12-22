@@ -1,3 +1,4 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Robustness test: score the live Sorani model (INT8, greedy, 320 ms chunks, as in the app)
 on 50 FLEURS ckb test clips, clean and degraded. One process, one thread.
 

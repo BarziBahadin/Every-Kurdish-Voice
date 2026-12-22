@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import org.everykurdishvoice.app.R
 import org.everykurdishvoice.core.answers.QuickAnswer
 import java.io.IOException
 import kotlin.math.abs
@@ -36,7 +37,12 @@ import kotlin.math.abs
  * Ordinary photos open the phone's camera app. Everything with the camera runs on one thread, in order.
  * shortcut: for phones held upright; a tablet that is wide by nature would show the picture turned.
  */
-class CameraSession(private val context: Context, private val selfie: Boolean, private val permissions: PermissionAsker, private val scope: CoroutineScope) {
+class CameraSession(
+    private val context: Context, private val selfie: Boolean, private val permissions: PermissionAsker, private val scope: CoroutineScope,
+    /** The screen's words, in the interface language. */
+    private val words: (Int) -> String,
+    private val kurmanji: Boolean,
+) {
     private val _note = MutableStateFlow("")
     /** What to tell the person. */
     val note: StateFlow<String> = _note
@@ -126,7 +132,7 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
 
     fun toggleLight() = onCamera {
         if (features?.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) != true) {
-            _note.value = QuickAnswer.torchFailed(kurmanji = false)
+            _note.value = QuickAnswer.torchFailed(kurmanji)
         } else {
             light = !light
             show()
@@ -141,7 +147,7 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
         }.build()
         session.capture(still, object : CameraCaptureSession.CaptureCallback() {
             override fun onCaptureFailed(session: CameraCaptureSession, request: CaptureRequest, failure: CaptureFailure) {
-                _note.value = NOT_TAKEN
+                _note.value = words(R.string.photo_not_taken)
             }
         }, handler)
     }
@@ -161,7 +167,7 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
     private suspend fun save(jpeg: ByteArray) {
         val old = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
         if (old && !permissions.ask(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-            _note.value = "بۆ هەڵگرتنی وێنە، ڕێگە بدە بە وێنەکان لە ڕێکخستنەکان."
+            _note.value = words(R.string.allow_photos)
             return
         }
         val resolver = context.contentResolver
@@ -178,10 +184,10 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
                 resolver.delete(file, null, null) // leave no empty picture behind
                 throw e
             }
-            "وێنەکە هەڵگیرا."
+            words(R.string.photo_saved)
         } catch (e: Exception) {
             Log.w(TAG, "Photo not saved", e)
-            "وێنەکە هەڵنەگیرا."
+            words(R.string.photo_not_saved)
         }
     }
 
@@ -191,7 +197,7 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
         if (closed) thread.quitSafely() else broken()
     }
 
-    private fun broken() { _note.value = "کامێرا کار ناکات." }
+    private fun broken() { _note.value = words(R.string.camera_broken) }
 
     private fun onCamera(work: () -> Unit) { handler.post { if (!closed) attempt(work) } }
 
@@ -212,6 +218,5 @@ class CameraSession(private val context: Context, private val selfie: Boolean, p
 
     private companion object {
         const val TAG = "CameraSession"
-        const val NOT_TAKEN = "وێنەکە نەگیرا. دووبارە هەوڵ بدەوە."
     }
 }

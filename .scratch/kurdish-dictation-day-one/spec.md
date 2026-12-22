@@ -18,7 +18,7 @@ Use local sign-in and normal access invitations for Apple and GitHub. File paths
 
 The Mac run used an exact public checkpoint and reference clip and saved the command, prediction and hashes. Expand with independent Kurdish clips when reviewers have them. Verify private repo access and document the judge route when the team supplies it. Resume the signed build and pairing check on the iPhone when requested.
 
-Day 1 ends with a signed launch or an exact iPhone blocker, a reproducible Kurdish host result or its exact missing input, and the recorded repo and judge-access status. The phone and host checks can proceed independently once authorised. [Daily plan](../../docs/daily-prompt-plan.md)
+Day 1 ends with a signed launch or an exact iPhone blocker, a reproducible Kurdish host result or its exact missing input, and the recorded repo and judge-access status. The phone and host checks can proceed independently once authorised. [Daily plan](../../docs/archive/daily-prompt-plan.md)
 
 ## Local issues
 

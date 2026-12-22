@@ -64,3 +64,4 @@ check(taps.summary == "tap buffers 4, median 10 ms, max 100 ms", taps.summary)
 check(LatencyBench.TapLog(rate: 48_000).summary == "tap buffers 0", "empty")
 
 print(failed == 0 ? "ALL PASS" : "\(failed) FAILED")
+exit(failed == 0 ? 0 : 1)

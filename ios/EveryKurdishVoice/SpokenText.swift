@@ -121,6 +121,10 @@ enum Reply {
     case calling(String)               // a name or a family word, e.g. کوڕەکەت / kurê te
     case reminderSet(hour: Int, minute: Int)  // 24-hour clock
     case reminderDue(String)
+    case hint                          // sounded like a request, but nothing matched
+    case saved                         // confirmed text that is no request
+    case earlier(String)               // what the app did before the correction: its reply then
+    case limit(Int)                    // the recording reached its longest length, in seconds
 
     func text(_ variety: VoiceVariety) -> String {
         let sorani = variety == .sorani
@@ -140,6 +144,14 @@ enum Reply {
             let time = Self.time(hour, minute, variety)
             let clock = Self.minutesAfter(hour, minute, variety) ? "" : "سەعات "
             return sorani ? "باشە، \(clock)\(time)، بیرت دەخەمەوە." : "Baş e, saet \(time), ez ê bînim bîra te."
+        // They name the buttons «چی بڵێم؟» and «دووبارە قسە بکە» as the screen does. Kurmanji not yet checked by a native speaker.
+        case .hint: return sorani ? "تێنەگەیشتم چیت دەوێت. دەست لە «چی بڵێم؟» بدە." : "Min fêm nekir tu çi dixwazî. «Çi bêjim?» bitikîne."
+        case .saved: return sorani ? "باشە، نووسینەکەم پاشەکەوت کرد. ئەمە داوایەک نییە کە بیزانم. دەست لە «چی بڵێم؟» بدە."
+                                   : "Baş e, min nivîs tomar kir. Ev ne daxwazek e ku ez dizanim. «Çi bêjim?» bitikîne."
+        case .earlier(let reply): return sorani ? "پێش ڕاستکردنەوەکە: «\(reply)»" : "Berî rastkirinê: «\(reply)»"
+        case .limit(let seconds):
+            return sorani ? "دوای \(Self.words(seconds, variety)) چرکە وەستام. ئەگەر ماوتە، دووبارە قسە بکە."
+                          : "Piştî \(Self.words(seconds, variety)) çirkeyan min rawestand. Heke hîn heye, dîsa biaxive."
         case .reminderDue(let item): return sorani ? "کاتی \(item) هات." : "Wexta \(item) hat."
         }
     }

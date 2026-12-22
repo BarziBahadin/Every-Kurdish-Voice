@@ -171,4 +171,20 @@ class QuickAnswerTest {
         assertEquals(KurdishDate(23, 9, 2726), KurdishDate.of(now.toLocalDate()))
         assertEquals(KurdishDate(1, 1, 2726), KurdishDate.of(java.time.LocalDate.of(2026, 3, 21)))
     }
+
+    /** From .scratch/assistant/tests/main.swift: «repeat» must not read out on a locked phone what was answered while it was unlocked. */
+    @Test
+    fun `locked repeat`() {
+        var locked = false
+        val answers = QuickAnswer(unlocked = { !locked })
+        answers.lastReply = "تێبینییەکانت: کلیلەکە لای ئازادە"
+        locked = true
+        assertEquals("سەرەتا مۆبایلەکە بکەرەوە.", answers.answer("دووبارەی بکەرەوە", now)?.text, "locked: a private reply is not repeated")
+        assertEquals("Pêşî telefonê veke.", answers.answer("careke din bibêje", now)?.text, "locked, Kurmanji")
+        locked = false
+        assertTrue(answers.answer("دووبارەی بکەرەوە", now)?.text.orEmpty().contains("کلیلەکە"), "unlocked again: it is")
+        locked = true
+        answers.lastReply = "ئێستا سەعات ٩ی بەیانییە."
+        assertTrue(answers.answer("دووبارەی بکەرەوە", now)?.text.orEmpty().contains("٩"), "locked: what was said while locked is repeated")
+    }
 }

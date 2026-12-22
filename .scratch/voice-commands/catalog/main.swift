@@ -11,10 +11,17 @@ func name(_ spec: CommandSpec) -> String { spec.id?.rawValue ?? "«\(spec.canoni
 
 // MARK: The list itself
 for id in VoiceCommandID.allCases {
-    let count = all.filter { $0.id == id }.count
+    let count = VoiceCommandCatalog.groups.flatMap(\.specs).filter { $0.id == id }.count
     check(count == 1, "\(id.rawValue) appears \(count) times")
 }
-check(VoiceCommandID.allCases.count == 100, "the spec has 100 commands")
+
+// "What can I say?": every command once, in groups with a name in both languages, the most useful ones first.
+let groups = VoiceCommandCatalog.groups
+check(Set(groups.map(\.title)).count == groups.count && groups.allSatisfy { !$0.specs.isEmpty && KurdishText.isKurmanji($0.kurmanji) == true }, "group titles")
+check(VoiceCommandCatalog.useful.count == 12, "useful: \(VoiceCommandCatalog.useful.map(\.title))")
+let listed = groups.flatMap(\.specs)
+check(Set(listed.map { $0.title(kurmanji: false) }).count == listed.count && Set(listed.map { $0.title(kurmanji: true) }).count == listed.count, "no two commands with one title")
+for spec in all { check(listed.contains { name($0) == name(spec) && $0.careful == spec.careful }, "\(name(spec)): another way of saying a command that isn't listed") }
 
 /// No Latin form on purpose: none today. Add the command's name here with the reason.
 let kurmanjiGaps: Set<String> = []
@@ -40,9 +47,13 @@ for spec in all {
 }
 
 // MARK: What asks for «بەڵێ» and what takes free words (from the spec and the brief, not from the code)
-let contactsOrDeletes: Set<VoiceCommandID> = [.callAgain, .videoCall, .shareText, .deleteNote, .clearList, .undo, .tookMedicine]
+let contactsOrDeletes: Set<VoiceCommandID> = [.callAgain, .videoCall, .shareText, .deleteNote, .clearList, .undo, .tookMedicine, .saveHome, .cancelWake,
+                                              .shareHealth, .removeFromList, .shareList, .shareNote, .clearNotes, .deleteDebt, .deleteSpending]
 let free: Set<VoiceCommandID> = [.setTimer, .wakeMe, .writeNote, .addToList, .goTo, .searchGoogle, .searchYouTube,
                                  .writePressure, .writeSugar, .timeAbroad, .dollars, .age,
+                                 .weekdayOf, .saveBirthday, .extendTimer, .percent, .discount, .split, .zakat, .miles, .pounds, .fahrenheit, .mithqal, .donum, .euros,
+                                 .writeWeight, .writeTemperature, .writePain, .writeSleep, .writeSteps, .writePulse, .writeDoctorQuestion, .writeBloodGroup,
+                                 .removeFromList, .findNote, .rememberThing, .whereThing, .writeDebt, .writeSpending, .saveMyNumber, .saveAddress, .familyNumber,
                                  .videoCall]  // VoiceCommands reads who to call from the rest
 for spec in all {
     guard let id = spec.id else { continue }
@@ -80,6 +91,10 @@ for (title, careful, proof) in older {
     guard let spec = canonicals.first(where: { $0.title == title }) else { check(false, "no request titled \(title)"); continue }
     check(spec.careful == careful, "\(title): careful")
     check(proof(spec.canonical!), "\(title): the older code doesn't do this for «\(spec.canonical!)»")
+    // A Kurmanji speaker gets the Kurmanji sentence, so the answer is Kurmanji too.
+    let answers = ["سەعات چەندە؟": "Niha saet", "بەرواری ئەمڕۆ چەندە؟": "Kanûn", "ئەمڕۆ چ ڕۆژێکە؟": "Îro pêncşem", "کاتی بانگ": "Demên nimêjê", "پاتری چەندی ماوە؟": "Batarya"]
+    let kurmanji = spec.title(kurmanji: true)
+    check((answers[title].map(says) ?? proof)(kurmanji), "\(title): the older code doesn't do this for «\(kurmanji)»")
 }
 
 // MARK: With the real matcher, every title and example reaches its own command and never runs another
@@ -97,6 +112,14 @@ func reaches(_ text: String, _ want: String, _ label: String, mustRun: Bool = fa
     }
 }
 for spec in all { reaches(spec.title, name(spec), "title", mustRun: true) }
+// The Kurmanji title on the button is a sentence that works too.
+for spec in all {
+    let title = spec.title(kurmanji: true)
+    check(KurdishText.isKurmanji(title) == true && KurdishText.canWrite(title), "\(name(spec)) has no Kurmanji title")
+    // For what the older code does, being asked "did you mean?" would do no harm, but the older code must get it first.
+    if spec.id == nil, Routing.commandsFirst(title, matcher.match(title), waiting: false, otherQuestion: false) { reaches(title, name(spec), "Kurmanji title", mustRun: true) }
+    if spec.id != nil { reaches(title, name(spec), "Kurmanji title", mustRun: true) }
+}
 
 let dialects = ["Sorani", "Kurmanji", "Badini", "Southern", "Hawrami"]
 var filled = Array(repeating: 0, count: dialects.count), rows = 0
@@ -114,11 +137,35 @@ for line in table.split(separator: "\n") {
     }
     check(!cells[3].isEmpty && !cells[4].isEmpty, "row \(number) needs Sorani and Kurmanji")
 }
-check(rows == 100, "words-to-check.md has \(rows) rows")
+check(rows == VoiceCommandID.allCases.count, "words-to-check.md has \(rows) rows for \(VoiceCommandID.allCases.count) commands")
+
+// MARK: Every command, misheard: its two titles with one letter in eight wrong, the way the models write them
+let errors = ErrorModel(CommandLine.arguments[2])
+var random = SeededRandom(5), heard = 0, understood = 0, mistaken: [String] = []
+for spec in all {
+    for title in [spec.title(kurmanji: false), spec.title(kurmanji: true)] {
+        var found = 0
+        for _ in 0..<25 {
+            let text = errors.corrupt(title, 0.13, &random)
+            switch matcher.match(text) {
+            case .run(let match) where name(match.spec) == name(spec): found += 1
+            case .choose(let list) where list.contains { name($0.spec) == name(spec) }: found += 1
+            case .run(let match): mistaken.append("\(name(spec)) → \(name(match.spec)) «\(text)»")
+            default: break
+            }
+        }
+        heard += 25
+        understood += found
+        // Low for the shortest sentences: two short words heard badly are asked again rather than guessed (see `evidence`).
+        check(found >= 7, "\(name(spec)): «\(title)» with wrong letters is understood only \(found) of 25 times")
+    }
+}
+check(mistaken.count * 200 <= heard, "\(mistaken.count) of \(heard) misheard titles run another command: \(mistaken.prefix(20))")
+print("misheard titles: \(understood) of \(heard) understood, \(mistaken.count) run another command")
 
 // Ordinary speech and free words.
 for text in ["ئەمڕۆ لەگەڵ براکەم چووین بۆ بازاڕ و نانمان خوارد", "دوێنێ باران زۆر باری و کەس نەچووە دەرەوە", "ئەو وێنەیەم زۆر پێ جوانە",
-             "ئاوەکە زۆر ساردە", "من دەرمانخانەکەم نەدۆزییەوە دوێنێ", "Ez îro bi birayê xwe re çûm bazarê"] {
+             "ئاوەکە زۆر ساردە", "چۆنی دایە گیان", "هەوا زۆر سارد بوو و باران دەباری", "من دەرمانخانەکەم نەدۆزییەوە دوێنێ", "Ez îro bi birayê xwe re çûm bazarê"] {
     if case .run(let match) = matcher.match(text) { check(false, "ordinary speech «\(text)» runs \(name(match.spec))") }
 }
 // A question about a dose must never be logged as a dose, nor home time become a foreign clock.

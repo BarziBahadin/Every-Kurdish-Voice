@@ -19,7 +19,12 @@ import kotlin.coroutines.coroutineContext
  * Says replies aloud with the offline Kurdish voice, sentence by sentence so long replies start quickly.
  * [speaking] lets the wake service ignore the microphone meanwhile, so the app never answers itself.
  */
-class Speaker(private val voicesDir: File, private val scope: CoroutineScope) {
+class Speaker(
+    private val voicesDir: File,
+    private val scope: CoroutineScope,
+    /** Each time the voice stops: what the microphone heard meanwhile was the app itself. */
+    private val quiet: () -> Unit = {},
+) {
     private val voices = mutableMapOf<Voice, KurdishVoice?>()
     private var job: Job? = null
     private val _speaking = MutableStateFlow(false)
@@ -42,6 +47,7 @@ class Speaker(private val voicesDir: File, private val scope: CoroutineScope) {
             } finally {
                 // Only the newest reply clears the flag, so a cancelled one can't hide a reply still playing.
                 synchronized(this@Speaker) { if (job === self) { _speaking.value = false; job = null } }
+                quiet()
             }
         }
         job = self
@@ -53,6 +59,7 @@ class Speaker(private val voicesDir: File, private val scope: CoroutineScope) {
         job?.cancel()
         job = null
         _speaking.value = false
+        quiet()
     }
 
     @Synchronized

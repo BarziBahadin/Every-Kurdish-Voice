@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import org.everykurdishvoice.app.Locales
 import org.everykurdishvoice.app.MainActivity
@@ -25,13 +26,14 @@ import org.everykurdishvoice.app.container
 import org.everykurdishvoice.app.speech.RecognizerStream
 import org.everykurdishvoice.core.answers.Action
 import org.everykurdishvoice.core.wake.WakeGate
-import org.everykurdishvoice.core.wake.WakeWord
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Listens for «برادەر» with the screen locked. A foreground service with a visible notification, as Android
  * requires for the microphone in the background. The model runs only while there is sound ([WakeGate]).
- * While the app waits for «بەڵێ», the next sentence needs no wake word.
+ * While a yes/no question is open, a strict yes or no needs no wake word ([WakeGate.End.request]).
  */
 class WakeService : LifecycleService() {
     private var loop: Job? = null
@@ -60,7 +62,9 @@ class WakeService : LifecycleService() {
                         listen()
                         break
                     } catch (e: IOException) {
-                        Log.w("WakeService", "Microphone stopped", e) // another app took it: try again
+                        // Another app or a phone call took it, or the headset changed: start the microphone again.
+                        Log.w("WakeService", "Microphone stopped", e)
+                        pause(true)
                         delay(2_000)
                     }
                 }
@@ -69,38 +73,74 @@ class WakeService : LifecycleService() {
         return START_STICKY
     }
 
+    /** "Not listening now" on the lock screen while a call has the microphone; back to listening after. */
+    @Volatile private var paused = false
+
+    private fun pause(on: Boolean) {
+        if (on == paused) return
+        paused = on
+        show(notification(null))
+    }
+
     private suspend fun listen() {
-        val recognizer = container.recognizer() ?: return stopWithNotice()
+        container.recognizer.hold()
+        try {
+            hear()
+        } finally {
+            container.recognizer.letGo()
+        }
+    }
+
+    private suspend fun hear() {
+        val recognizer = withContext(Dispatchers.IO) { container.recognizer.get() } ?: return stopWithNotice()
         val assistant = container.assistant
         val speaking = container.speaker.speaking
         val beeping = container.findPhone.playing
-        var gate = WakeGate()
+        val gate = WakeGate()
         var stream: RecognizerStream? = null
+        fun drop() {
+            stream?.close()
+            stream = null
+        }
+        fun feed(blocks: List<ShortArray>) {
+            for (block in blocks) {
+                val open = stream ?: recognizer.open().also { stream = it }
+                open.accept(block)
+                gate.heard(open.text(), block.size)
+            }
+        }
         try {
-            container.microphone.blocks().collect { block ->
-                if (speaking.value || beeping.value) { // never answer our own voice
-                    stream?.close(); stream = null; gate = WakeGate()
+            container.microphone.timedBlocks(::pause).onStart { pause(false) }.collect { (heard, block) ->
+                // Deaf to our own voice, and to what was said before the last request was carried out or a tap
+                // dropped the question: it can't answer a question that wasn't asked yet.
+                if (speaking.value || beeping.value || container.deafness.drops(heard)) {
+                    gate.deafen()
+                    drop()
                     return@collect
                 }
-                val result = gate.push(block)
-                if (result.blocks.isNotEmpty() && stream == null) stream = recognizer.open()
-                result.blocks.forEach { stream?.accept(it) }
-                if (!result.segmentEnded) return@collect
-                val text = stream?.finish().orEmpty()
-                stream?.close()
-                stream = null
-                val command = if (assistant.waiting) text.trim() else WakeWord.command(text, final = true)
-                if (command.isNullOrEmpty()) return@collect
-                val outcome = assistant.handle(command)
+                // The published state, not the router: that changes on other threads.
+                val step = gate.push(block, asked = assistant.last.value.confirming)
+                feed(step.feed)
+                val end = step.end ?: return@collect
+                val final = container.deafness.unlessDropped(heard) { if (end.text == null) stream?.finish().orEmpty() else "" }
+                drop()
+                if (final == null) return@collect
+                val request = end.request(final, asked = assistant.last.value.confirming)
+                if (request == null) {
+                    feed(step.next)
+                    return@collect
+                }
+                val outcome = assistant.handle(request.text)
+                container.deafness.deafen()
                 if (outcome.action == Action.Stop) {
                     container.setWakeEnabled(false)
                     stopSelf()
                 } else if (!outcome.cancelled) {
-                    show(notification("$command\n${outcome.reply}"))
+                    show(notification("${request.text}\n${outcome.reply}", understood = !outcome.hint))
                 }
             }
         } finally {
-            stream?.close()
+            drop()
         }
     }
 
@@ -118,17 +158,23 @@ class WakeService : LifecycleService() {
         }
     }
 
-    /** What was said and answered shows only on an unlocked phone; the lock screen shows that the app listens. */
-    private fun notification(detail: String?): android.app.Notification = NotificationCompat.Builder(this, Notifications.WAKE_CHANNEL)
-        .setSmallIcon(R.drawable.ic_stat_listen)
-        .setContentTitle(getString(R.string.wake_title))
-        .setContentText(detail ?: getString(R.string.wake_text))
-        .setStyle(NotificationCompat.BigTextStyle().bigText(detail ?: getString(R.string.wake_text)))
-        .setOngoing(true)
-        .setVisibility(if (detail == null) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
-        .setPublicVersion(if (detail == null) null else notification(null))
-        .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
-        .build()
+    /**
+     * What was said and answered shows only on an unlocked phone. The lock screen shows that the app listens and, as on
+     * iOS, «تێگەیشتم» after a request was [understood]: never the words.
+     */
+    private fun notification(detail: String?, understood: Boolean = false): android.app.Notification {
+        val text = detail ?: if (paused) null else getString(if (understood) R.string.wake_understood else R.string.wake_text)
+        return NotificationCompat.Builder(this, Notifications.WAKE_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_listen)
+            .setContentTitle(getString(if (paused) R.string.wake_paused else R.string.wake_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setOngoing(true)
+            .setVisibility(if (detail == null) NotificationCompat.VISIBILITY_PUBLIC else NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(if (detail == null) null else notification(null, understood))
+            .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+            .build()
+    }
 
     companion object {
         /** Must be called while the app is on screen (Android blocks starting a microphone service from the background). */

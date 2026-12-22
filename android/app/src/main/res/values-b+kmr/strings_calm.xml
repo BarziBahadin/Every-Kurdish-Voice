@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- REVIEW: Kurmanji (Latin), not yet checked by a native speaker. The new design's texts (ui/calm), apart from strings.xml. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="calm_stops_itself">Dema tu biqedînî, ew bi xwe disekine.</string>
+    <string name="calm_you_said">Te got:</string>
+    <string name="calm_is_it_right">Rast e?</string>
+    <string name="calm_speak_again">Dîsa biaxive</string>
+    <string name="calm_hear_again">Dîsa bêje</string>
+    <string name="calm_undo">Paşve vegerîne</string>
+    <string name="calm_call">Telefon bike</string>
+    <string name="calm_new_reminder">Bîranîna nû</string>
+    <string name="calm_more">Zêdetir</string>
+    <string name="calm_copy">Kopî bike</string>
+    <string name="calm_copied">Hat kopîkirin</string>
+    <string name="calm_share">Parve bike</string>
+    <string name="calm_delete_first">Jê bibe</string>
+    <string name="calm_say_reminder">Bêje «bîne bîra min…».</string>
+    <string name="calm_google">Li Google bigere</string>
+    <string name="calm_google_failed">Google venebû.</string>
+    <!-- Material's own name for the sheet, read by TalkBack, has no Kurdish. -->
+    <string name="m3c_bottom_sheet_pane_title" tools:override="true">Kîjan?</string>
+</resources>

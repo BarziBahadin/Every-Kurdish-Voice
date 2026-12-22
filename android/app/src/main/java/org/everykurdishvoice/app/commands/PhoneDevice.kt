@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.location.Location
 import android.location.LocationManager
+import android.media.AudioManager
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
@@ -99,6 +100,7 @@ class PhoneDevice(
     }
 
     override fun cancelAlarm(id: String) = alarms.cancel(id)
+    override fun cancelAllAlarms(): Boolean { alarms.stopRinging(); return true }
     override fun isRinging(id: String) = alarms.isRinging(id)
 
     override suspend fun contacts() = if (permissions.granted(Manifest.permission.READ_CONTACTS) || unlocked() && permissions.ask(Manifest.permission.READ_CONTACTS)) {
@@ -115,8 +117,13 @@ class PhoneDevice(
 
     override fun freeSpace() = context.filesDir.usableSpace.takeIf { it > 0 }
 
+    override fun volume(): Int? = context.getSystemService(AudioManager::class.java).let { audio ->
+        audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).takeIf { it > 0 }?.let { 100 * audio.getStreamVolume(AudioManager.STREAM_MUSIC) / it }
+    }
+
     override suspend fun open(what: Opening): Boolean = when (what) {
         is Opening.App -> what.packages.firstNotNullOfOrNull(context.packageManager::getLaunchIntentForPackage)?.let { start(it) } ?: false
+        is Opening.OwnApp -> start(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, "android.intent.category.APP_${what.kind}"))
         is Opening.Sms -> start(Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", what.number, null)).putExtra("sms_body", what.body))
         is Opening.Link -> start(Intent(Intent.ACTION_VIEW, Uri.parse(what.uri)))
         is Opening.VideoCall -> start(Intent("$MEET.action.CALL", Uri.fromParts("tel", what.number, null)).setPackage(MEET))

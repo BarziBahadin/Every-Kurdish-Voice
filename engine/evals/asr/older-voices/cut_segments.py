@@ -1,3 +1,4 @@
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Cut short segments from the Hewramî corpus (Zenodo 15419952, CC BY 4.0) using its ELAN
 transcription tier. Picks 5 per recording: 2.5-6 s, 4-10 words, no editorial marks, spread out.
 

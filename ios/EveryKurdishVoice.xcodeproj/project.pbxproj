@@ -32,7 +32,6 @@
 		E1000000000000000000AA03 /* Calling.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA04 /* Calling.swift */; };
 		E1000000000000000000CC01 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC02 /* Theme.swift */; };
 		E1000000000000000000CC03 /* FamilyPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC04 /* FamilyPhotos.swift */; };
-		E1000000000000000000CC05 /* FamilyPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC06 /* FamilyPicker.swift */; };
 		E1000000000000000000CC07 /* InterfaceLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC08 /* InterfaceLanguage.swift */; };
 		E1000000000000000000CC09 /* DesignA.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000CC0A /* DesignA.swift */; };
 		E1000000000000000000AA05 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA06 /* History.swift */; };
@@ -49,6 +48,7 @@
 		E1000000000000000000AA0B /* ListenIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA0C /* ListenIntent.swift */; };
 		E1000000000000000000AA22 /* SpokenText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA23 /* SpokenText.swift */; };
 		E1000000000000000000AA24 /* KurdishText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA25 /* KurdishText.swift */; };
+		E1000000000000000000DD01 /* GoogleSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000DD02 /* GoogleSearch.swift */; };
 		E1000000000000000000AA26 /* LanguageSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA27 /* LanguageSettings.swift */; };
 		E1000000000000000000AA28 /* ListeningShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA29 /* ListeningShortcuts.swift */; };
 		E1000000000000000000AA2A /* LatencyBench.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000AA2B /* LatencyBench.swift */; };
@@ -102,6 +102,7 @@
 		E1000000000000000000AA0C /* ListenIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenIntent.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA23 /* SpokenText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenText.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA25 /* KurdishText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KurdishText.swift; sourceTree = "<group>"; };
+		E1000000000000000000DD02 /* GoogleSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSearch.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA27 /* LanguageSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSettings.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA29 /* ListeningShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningShortcuts.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA2B /* LatencyBench.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatencyBench.swift; sourceTree = "<group>"; };
@@ -116,7 +117,6 @@
 		E1000000000000000000AA08 /* Assistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Assistant.swift; sourceTree = "<group>"; };
 		E1000000000000000000CC02 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		E1000000000000000000CC04 /* FamilyPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyPhotos.swift; sourceTree = "<group>"; };
-		E1000000000000000000CC06 /* FamilyPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyPicker.swift; sourceTree = "<group>"; };
 		E1000000000000000000CC08 /* InterfaceLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceLanguage.swift; sourceTree = "<group>"; };
 		E1000000000000000000CC0A /* DesignA.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignA.swift; sourceTree = "<group>"; };
 		E1000000000000000000AA06 /* History.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = History.swift; sourceTree = "<group>"; };
@@ -201,12 +201,12 @@
 				E1000000000000000000AA06 /* History.swift */,
 				E1000000000000000000CC0A /* DesignA.swift */,
 				E1000000000000000000CC08 /* InterfaceLanguage.swift */,
-				E1000000000000000000CC06 /* FamilyPicker.swift */,
 				E1000000000000000000AA10 /* Speaker.swift */,
 				E1000000000000000000CC04 /* FamilyPhotos.swift */,
 				E1000000000000000000CC02 /* Theme.swift */,
 				E1000000000000000000AA23 /* SpokenText.swift */,
 				E1000000000000000000AA25 /* KurdishText.swift */,
+				E1000000000000000000DD02 /* GoogleSearch.swift */,
 				E1000000000000000000AA27 /* LanguageSettings.swift */,
 				E1000000000000000000AA29 /* ListeningShortcuts.swift */,
 				E1000000000000000000AA2B /* LatencyBench.swift */,
@@ -385,12 +385,12 @@
 				E1000000000000000000AA05 /* History.swift in Sources */,
 				E1000000000000000000CC09 /* DesignA.swift in Sources */,
 				E1000000000000000000CC07 /* InterfaceLanguage.swift in Sources */,
-				E1000000000000000000CC05 /* FamilyPicker.swift in Sources */,
 				E1000000000000000000AA0F /* Speaker.swift in Sources */,
 				E1000000000000000000CC03 /* FamilyPhotos.swift in Sources */,
 				E1000000000000000000CC01 /* Theme.swift in Sources */,
 				E1000000000000000000AA22 /* SpokenText.swift in Sources */,
 				E1000000000000000000AA24 /* KurdishText.swift in Sources */,
+				E1000000000000000000DD01 /* GoogleSearch.swift in Sources */,
 				E1000000000000000000AA26 /* LanguageSettings.swift in Sources */,
 				E1000000000000000000AA28 /* ListeningShortcuts.swift in Sources */,
 				E1000000000000000000AA2A /* LatencyBench.swift in Sources */,

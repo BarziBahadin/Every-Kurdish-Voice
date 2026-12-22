@@ -19,6 +19,8 @@ Do the app's models cope with older speakers? A small first look, **Mac only** (
 
 Without the 3 unsure references, Hawrami Whisper on older voices is 36.86% tolerant CER, so the unsure ones don't change the picture.
 
+**Rescored 22 Dec** with today's `score.py`, same saved outputs: younger 17.35% tolerant CER, older 36.95%. The headline doesn't change.
+
 **Headline:** on older Hewramî voices, the app's Hawrami model makes about **twice the character errors** it makes on younger speakers (37% vs 18%). WER is near 100% because almost every word has at least one wrong letter or a wrong word boundary.
 
 ## What goes wrong (from the 20 outputs)

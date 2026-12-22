@@ -21,6 +21,8 @@ None needed. The app already calls `reminders.receive(text)` after every recordi
 
 Compiles `Reminders.swift` with [ReminderParserTests.swift](ReminderParserTests.swift) for the Mac and runs them (pure date logic, no audio). 14 Dec 2026: 27/27 pass. Not yet tried on the iPhone with real speech.
 
+Can a saved reminder fail to reach the person? Risks, fixes and phone checks: [delivery.md](delivery.md).
+
 ## iPhone test · 14 Dec 2026
 
 Debug build of this branch (Reminders.swift self-test), owner's iPhone 17 Pro Max, iOS 27.2.1, 2 runs. Typed Kurdish text only, no audio.
@@ -30,6 +32,38 @@ Launch argument `--test-reminders`: 8 sentences through the parser, then the ful
 - Full path: proposal shown, «بەڵێ» scheduled it, pending notifications 1 then 2 (one per run), both for 10:36.
 - Logs: [iphone-reminders-1.txt](iphone-reminders-1.txt), [iphone-reminders-2.txt](iphone-reminders-2.txt).
 - Not checked: a spoken sentence through speech recognition, and the banner itself appearing (owner to confirm).
+
+## 22 Dec 2026: times people can trust
+
+Rule: anything that could be a time and wasn't understood gives no date. The editor then opens with what is known, and the app says so.
+
+- `ReminderParser.Reading` reads the sentence in steps; the words no step takes are the title. `unsure` means ask.
+- Now read: «بیست و پێنج خولەک», «سەعاتێک و بیست خولەک», «دوای سێ ڕۆژ», dates (Gregorian and Kurdish month names, «٢٥/١٢», «٢٥ی مانگی ١٢»), several times («٨ی بەیانی و ٨ی ئێوارە», one yes for all).
+- Asks on purpose: «سەعات هەشت و چوار» (8:04, or 8 and 4?), «١٢ی بەیانی», «هەموو هەفتەیەک» with no day, two days, "the 25th" with no month, «پێش سەعات ٨», "every 8 hours", lengths with no «دوای» or «تر».
+- Changing: «بیرخستنەوەی دەرمان بگۆڕە بۆ سەعات ٦». What isn't said stays. With no part of the day, it takes the half nearest to the old time, and says it back.
+- Saving: all or none, at most 64 waiting notifications, and a changed reminder is added before the old one goes.
+- `TimeTests.swift` (sentences), `GeneratorTests.swift` (about 10,000 built sentences; `EKV_ALL=1` for all word orders), `ConversationTests.swift` (the whole talk with a pretend phone).
+
+## 22 Dec 2026: misheard numbers
+
+`SpokenTime.repair` corrects a number the speech model got wrong, in a reminder, a change to one, or a timer, and only where nothing but a number fits: after «سەعات», «کاتژمێر», "saet", and before «خولەک», «کاتژمێر», «ڕۆژ» (after «دوای» or «و», or before «تر»). Titles, calls and dictation stay as heard.
+
+- The nearest number word wins, by the letter costs of `CommandMatcher`: at most 0.25 of the word wrong (0.15 in a timer, which starts at once) and 0.10 ahead of the next number. Otherwise the app asks.
+- «دووعەمزە دووعامزەخ دوازدە» is 12: the last clear number counts when the words before it sound like it. «سەعات پێن دوو نان» (5, or 2?) asks.
+- Minutes said but not understood («سەعات حەوت و ڤیس خولەک») now ask; before, they went into the title and 7:00 was set. "One hour and ? minutes" no longer starts a one-hour timer.
+- Table of 82 real mistakes (`.scratch/voice-commands/real/main.swift`), in a reminder: right 2 → 30, asks 64 → 45, wrong 16 → 7. The other 7 are clean but wrong number words (8 heard as 6, 7 or 9; 4 as 14; 30 as 3; 60 as 6) and "du anzek": only reading the time back catches these.
+- 13 of 4,685 ordinary words sound like an hour right after «سەعات» («خوار», «هەست»…), if the number itself is missing. The question reads the time back.
+- Not covered: "wake me at…", a bare «سەعات …» as an answer while editing, Kurmanji timers.
+
+## 22 Dec 2026: misheard "remind me", «سەعات», «خولەک», «نیو», «چارەک»
+
+All in `SpokenTime.repair`, before anything is routed. Three causes: the request was compared word by word, so a split or joined word broke it; Kurmanji requests and clock words were never repaired; and an unknown word after «و» went into the title, so "saet heft û çarek" set 7:00.
+
+- **The request** is compared without spaces, over 1 to 5 words, by letter cost. Up to 0.10 wrong is a request. Up to 0.30 (Kurmanji 0.17, because "birayê min" is near) only with a time in the sentence. «بیرم کردەوە», «بیرم مەخەرەوە», "neyne bîra min" and similar are never a request.
+- **Clock words** are corrected next to a number only: «سەهات شەش», "set neh", «حەوتوونیو», "şeş ûnîv", "deqe yan", "nîv sa et". "ser sê" counts as "saet sê" only when half or quarter past follows.
+- **Asks on purpose:** «سەعات نۆ نیو حەب» (9:30, or half a pill?), «سەعاتە» (the number is lost), "û çarik", «پێت خولەک».
+- Tests: `.scratch/voice-commands/real/main.swift`, with sentences written for this, and 799 ordinary sentences, also with a time in front: none becomes a reminder.
+- End-to-end clips (computer voice, heard texts through the routing): reminders right 17 → 30 of 34 clean and 10 → 14 of 17 noisy; the rest ask; wrong actions 2 → 0 and 1 → 0. A first scoring gave 24 of 34 and showed limits set slightly too strict, so 30 is not a blind result. New recordings are needed to confirm it.
 
 ## Examples (test time: Monday 14 Dec 2026, 10:00)
 
@@ -68,11 +102,13 @@ Not reminders (parser returns nil): «سەعات چەندە», «ئەمڕۆ کە
 
 ## Replies
 
-Every reply is Kurdish, in the dialect of the last sentence: Latin letters → Kurmanji, Arabic script with Badini words (ڤ, بیرا، سەعەت…) → Badini, else Sorani. A one-word answer such as «بەڵێ» keeps the dialect. Times are said the way people say them: «سبەی سەعات ٥ی ئێوارە», «هەموو ڕۆژێک سەعات ٨ی بەیانی», with Kurdish digits. Confirmation: «بیرت دەخەمەوە: «دەرمانەکەم بخۆم»، ئەمڕۆ سەعات ٥ی ئێوارە. ڕاستە؟ بڵێ بەڵێ.» Yes words: بەڵێ، ئا، باشە، erê، ئەرێ.
+Every reply is Kurdish, in the dialect of the last sentence: Latin letters → Kurmanji, Arabic script with Badini words (ڤ, بیرا، سەعەت…) → Badini, else Sorani. A one-word answer such as «بەڵێ» keeps the dialect. Times are said the way people say them: «سبەی سەعات ٥ی ئێوارە», «هەموو ڕۆژێک سەعات ٨ی بەیانی», with Kurdish digits. Confirmation: «بیرت دەخەمەوە: «دەرمانەکەم بخۆم»، ئەمڕۆ سەعات ٥ی ئێوارە. ڕاستە؟ بڵێ بەڵێ.» Yes words: بەڵێ، ئا، باشە، erê، ئەرێ. Without «برادەر» only بەڵێ, ئەرێ, erê and belê count (22 Dec 2026).
 
 ## Voice commands about saved reminders
 
 `ReminderCommand` (rules) runs before the new-reminder parser in `receive`.
+
+Since 22 Dec 2026, listing, changing or cancelling a named reminder needs an unlocked phone. Setting a new one, and cancelling all, doesn't.
 
 - List: «بیرخستنەوەکانم چین», «بیرخستنەوەکانم بخوێنەوە», «چ بیرخستنەوەیەکم هەیە», «Bîranînên min çi ne», «بیرئینانێن من چنە». Reply: «ئەمانە بیرخستنەوەکانتن:» and a numbered list with Kurdish times, ready to be read aloud.
 - Cancel one: «بیرخستنەوەی دەرمانەکە هەڵبوەشێنەوە», «… بسڕەوە», «… لابە», «Bîranîna dermên betal bike», «بیرئینانا دەرمانی ژێ ببە». Matches by word stem («دەرمانەکە» finds «دەرمانەکەم بخۆم»). One match → «بەڵێ» confirmation; several → "which number?"; none → «بیرخستنەوەیەکی وام نەدۆزییەوە.»
@@ -103,6 +139,6 @@ Skills used: `grilling` (on myself; decisions in [grill.md](grill.md)), then `td
 
 ## Not done
 
-- Monthly or yearly repeats, several times in one sentence («٨ی بەیانی و ٨ی ئێوارە»), «چارەکێکی ماوە بۆ پێنج», Southern Kurdish and Hawrami words (they get Sorani replies).
-- Reminder list and editor screens still have English labels (allowed for debugging); every spoken or written reply is Kurdish.
+- Monthly or yearly repeats, «چارەکێکی ماوە بۆ پێنج», Southern Kurdish and Hawrami words (they get Sorani replies).
+- The Kurdish words on the list and editor screens (added 22 Dec 2026) haven't been checked by a native speaker.
 - Badini and Kurmanji words are from general knowledge, not checked by a native speaker.

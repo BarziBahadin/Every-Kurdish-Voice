@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Needs public audio that was deleted on 17 Dec 2026. Download it again first (ask the owner): .scratch/test-audio/README.md
 """Build holdout.json: what training must never see. Run on the Mac (.scratch/live-sorani/local/venv python -I).
 
 For every public test set in .scratch/test-audio: the speaker IDs and a short hash of each

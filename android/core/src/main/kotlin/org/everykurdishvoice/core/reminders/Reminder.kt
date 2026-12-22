@@ -2,7 +2,8 @@ package org.everykurdishvoice.core.reminders
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
+import org.everykurdishvoice.core.PrivateFile
+import java.io.IOException
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
@@ -21,14 +22,28 @@ data class Reminder(
     val frequency: Frequency,
     /** For "every day for a week": repeats stop before this time (epoch milliseconds). */
     val end: Long? = null,
+    /** The phone's time zone when it was saved: the alarm follows the clock on the wall, so a new zone keeps «at 8». Null: saved before this. */
+    val zone: String? = null,
 ) {
+    /** The same clock time in [to]. One saved without a zone only gets [to]: its clock time is unknown. */
+    fun kept(to: ZoneId): Reminder {
+        val from = zone?.let(ZoneId::of) ?: return copy(zone = to.id)
+        if (from == to) return this
+        fun move(ms: Long) = Instant.ofEpochMilli(ms).atZone(from).toLocalDateTime().atZone(to).toInstant().toEpochMilli()
+        return copy(at = move(at), end = end?.let(::move), zone = to.id)
+    }
+
+    /** A one-off whose time passed without it ringing, as when the phone was off: shown late, not dropped. */
+    fun missed(now: ZonedDateTime) = frequency == Frequency.ONCE && next(now) == null
+
     /** The next time it rings after [now], or null when a one-off is in the past or the repeats have ended. Seconds are dropped. */
     fun next(now: ZonedDateTime): ZonedDateTime? {
         val first = Instant.ofEpochMilli(at).atZone(now.zone).truncatedTo(ChronoUnit.MINUTES)
+        val from = if (first.isAfter(now)) first.minusMinutes(1) else now // a repeat never rings before its first time
         val next = when (frequency) {
             Frequency.ONCE -> first.takeIf { it.isAfter(now) }
-            Frequency.DAILY -> Clock.next(now, first.hour, first.minute, null)
-            Frequency.WEEKLY -> Clock.next(now, first.hour, first.minute, first.dayOfWeek.value % 7 + 1)
+            Frequency.DAILY -> Clock.next(from, first.hour, first.minute, null)
+            Frequency.WEEKLY -> Clock.next(from, first.hour, first.minute, first.dayOfWeek.value % 7 + 1)
         }
         return next?.takeIf { end == null || it.toInstant().toEpochMilli() < end }
     }
@@ -45,24 +60,38 @@ data class Reminder(
         return frequency == other.frequency && sameTime && ReminderParser.words(title).keys == ReminderParser.words(other.title).keys
     }
 
-    /** One-off times that replace an endless repeat when there's an end (at most 30); null means repeat forever or once. */
+    /** Every time a repeat with an end rings; null means repeat forever or once. Unlike iOS there is no cap: the alarm rings until the end. */
     fun occurrences(zone: ZoneId = ZoneId.systemDefault()): List<Instant>? {
         val end = end ?: return null
         if (frequency == Frequency.ONCE) return null
         val step = if (frequency == Frequency.DAILY) 1L else 7L
         return generateSequence(Instant.ofEpochMilli(at).atZone(zone)) { it.plusDays(step) }
-            .map { it.toInstant() }.takeWhile { it.toEpochMilli() < end }.take(30).toList()
+            .map { it.toInstant() }.takeWhile { it.toEpochMilli() < end }.toList()
     }
 
     fun summary(dialect: Dialect, now: ZonedDateTime): String {
         val whenText = next(now)?.let { KurdishTime.`when`(it, frequency, dialect, now) } ?: Phrase.PAST_TIME.text(dialect)
-        val count = occurrences(now.zone)?.size ?: return "«$title»، $whenText"
-        val times = KurdishTime.digits("$count", dialect)
+        val dates = occurrences(now.zone)
+        val last = dates?.lastOrNull()
+        if (dates == null || last == null || end == null) return "«$title»، $whenText"
+        // How long it really runs: how many times, until when.
+        val times = KurdishTime.digits("${dates.count { it.isAfter(now.toInstant()) }}", dialect)
+        val until = KurdishTime.fullDate(last.atZone(now.zone), dialect)
         return "«$title»، $whenText" + when (dialect) {
-            Dialect.SORANI -> "، $times جار"
-            Dialect.KURMANJI -> ", $times caran"
-            Dialect.BADINI -> "، $times جاران"
+            Dialect.SORANI -> "، $times جار، تا $until"
+            Dialect.KURMANJI -> ", $times caran, heta $until"
+            Dialect.BADINI -> "، $times جاران، هەتا $until"
         }
+    }
+}
+
+/** What the phone's settings let a reminder do. Android says notifications are on even with the reminder channel off or silent. */
+data class ReminderDelivery(val allowed: Boolean = true, val heard: Boolean = true) {
+    val warning get() = if (!allowed) Phrase.ALLOW_NOTIFICATIONS else if (!heard) Phrase.QUIET else null
+
+    companion object {
+        /** [importance]: the reminder channel's (NotificationManager: 0 off, 1 min, 2 low = silent, 3 default); null when unknown. */
+        fun of(enabled: Boolean, importance: Int?) = ReminderDelivery(enabled, importance == null || importance >= 3)
     }
 }
 
@@ -71,28 +100,40 @@ interface ReminderStore {
     fun all(): List<Reminder>
     fun save(reminder: Reminder)
     fun remove(ids: Collection<String>)
+    /** False when one is still there. */
+    fun deleteAll(): Boolean {
+        remove(all().map { it.id })
+        return all().isEmpty()
+    }
 }
 
 /** Reminders in one JSON file on the phone. Never sent anywhere. */
-class FileReminderStore(private val file: File) : ReminderStore {
-    private val json = Json { ignoreUnknownKeys = true }
+class FileReminderStore(file: File) : ReminderStore {
+    private val file = PrivateFile(file)
     private val serializer = ListSerializer(Reminder.serializer())
 
     @Synchronized
-    override fun all(): List<Reminder> =
-        if (file.exists()) runCatching { json.decodeFromString(serializer, file.readText()) }.getOrDefault(emptyList()) else emptyList()
+    override fun all(): List<Reminder> = runCatching { saved() }.getOrDefault(emptyList())
 
     @Synchronized
-    override fun save(reminder: Reminder) = write(all().filter { it.id != reminder.id } + reminder)
+    override fun save(reminder: Reminder) = write(saved().filter { it.id != reminder.id } + reminder)
 
     @Synchronized
-    override fun remove(ids: Collection<String>) = write(all().filter { it.id !in ids })
+    override fun remove(ids: Collection<String>) = write(saved().filter { it.id !in ids })
+
+    /** Damaged copies too. */
+    @Synchronized
+    override fun deleteAll() = file.delete()
+
+    /** Throws when the file can't be read yet, so it is never overwritten. A damaged one is kept aside. */
+    private fun saved(): List<Reminder> = when (val content = file.read(serializer)) {
+        is PrivateFile.Content.Value -> content.value
+        PrivateFile.Content.None -> emptyList()
+        PrivateFile.Content.NotYet -> throw IOException("reminders can't be read yet")
+    }
 
     private fun write(items: List<Reminder>) {
-        file.parentFile?.mkdirs()
-        val temp = File(file.path + ".tmp")
-        temp.writeText(json.encodeToString(serializer, items))
-        if (!temp.renameTo(file)) { file.delete(); temp.renameTo(file) }
+        if (!file.write(serializer, items)) throw IOException("reminders not saved")
     }
 }
 

@@ -3,12 +3,21 @@
 import Foundation
 
 struct Spec: Encodable { let id: String?, title: String, slots: [[String]], takesRest: Bool, careful: Bool, canonical: String? }
+/// A reminder sentence as the app reads it (speech repair first), on Monday 14 December 2026 at 10:00 in Baghdad.
+/// Dates are seconds since 1970; `known` is the day or time kept for the editor when `date` is nil.
+struct Request: Encodable { let title: String, date: Double?, frequency: String, end: Double?, others: [Double], known: Double? }
 struct Match: Encodable { let name: String, rest: String, score: Double }
 struct Result: Encodable {
     let text: String, kind: String, matches: [Match]
     /// Whether the fixed commands get the sentence before calling, reminders and answers; `beside`: while one of those waits for an answer.
     let first: Bool, beside: Bool
     let repaired: String, numbers: [String], seconds: Double?
+    /// Calling: Help, Help that opens the Help question, Help clear enough to call when said again, nothing but 112,
+    /// the strict yes (nil: neither), and whether calling gets the sentence before reminders and answers.
+    let help: Bool, asksForHelp: Bool, clearHelp: Bool, only112: Bool, answer: Bool?, roomAnswer: Bool?, callingFirst: Bool
+    /// Whether the commands keep the sentence while their own question is open.
+    let commandsAsked: Bool
+    let reminder: Request?
 }
 struct Export: Encodable { let sources: [String: String], results: [Result] }
 
@@ -25,9 +34,12 @@ for line in try String(contentsOfFile: arguments[1], encoding: .utf8).split(sepa
 let errors = ErrorModel(arguments[2])
 var random = SeededRandom(17)
 let misheard = sentences.flatMap { text in [0.12, 0.24].map { errors.corrupt(text, $0, &random) } }
-sentences += misheard + extra
+sentences += misheard + extra + safetySentences + reminderSentences + realSentences
 var seen = Set<String>()
 sentences = sentences.filter { seen.insert($0).inserted }
+
+let baghdad = { var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "Asia/Baghdad")!; return calendar }()
+let reminderNow = baghdad.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 10))!
 
 func export(_ text: String) -> Result {
     let found = matcher.match(text)
@@ -39,7 +51,14 @@ func export(_ text: String) -> Result {
     return Result(text: text, kind: kind,
                   matches: matches.map { Match(name: $0.spec.id?.rawValue ?? $0.spec.canonical!, rest: $0.rest, score: $0.score) },
                   first: Routing.commandsFirst(text, found, waiting: false), beside: Routing.commandsFirst(text, found, waiting: false, otherQuestion: true),
-                  repaired: SpokenTime.repair(text), numbers: KurdishNumbers.tokens(text), seconds: KurdishNumbers.seconds(in: text))
+                  repaired: SpokenTime.repair(text), numbers: KurdishNumbers.tokens(text), seconds: KurdishNumbers.seconds(in: text),
+                  help: CallMatcher.isHelp(text), asksForHelp: CallMatcher.asksForHelp(text), clearHelp: CallMatcher.isClearHelp(text),
+                  only112: CallMatcher.isOnly112(text), answer: CallMatcher.answer(text), roomAnswer: CallMatcher.roomAnswer(text), callingFirst: Routing.callingFirst(text, callWaiting: false),
+                  commandsAsked: Routing.commandsFirst(text, found, waiting: true),
+                  reminder: ReminderParser.parse(SpokenTime.repair(text), now: reminderNow, calendar: baghdad).map {
+                      Request(title: $0.title, date: $0.date?.timeIntervalSince1970, frequency: $0.frequency.rawValue, end: $0.end?.timeIntervalSince1970,
+                              others: $0.others.map(\.timeIntervalSince1970), known: $0.known?.timeIntervalSince1970)
+                  })
 }
 
 func write(_ value: some Encodable, _ path: String, pretty: Bool) throws {
