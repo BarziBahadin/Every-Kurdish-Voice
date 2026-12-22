@@ -40,23 +40,32 @@ class QuickAnswer(private val battery: () -> Int? = { null }, private val unlock
     /** The reply [answer] would give, without remembering it: for routing checks. */
     fun peek(question: String, now: ZonedDateTime = ZonedDateTime.now(), place: Place? = null): Reply? {
         val q = normalize(question)
-        val words = q.split(' ').filter { it.isNotEmpty() }.toSet()
+        val list = q.split(' ').filter { it.isNotEmpty() }
+        val words = list.toSet()
         // The Kurmanji recogniser writes Latin letters; a lone "x" is the times sign, not a letter.
         val kurmanji = words.any { w -> w != "x" && w.any { it in 'a'..'z' || it in "çêîşû" } }
         val has = { phrases: List<String> -> phrases.any { it in q } }
         val hasWord = { list: List<String> -> list.any { it in words } }
+        // Requests are short; a long sentence or someone else's words are talk.
+        if (!isRequest(q, list)) return arithmetic(q)?.let { fixedText(q, list, has, kurmanji, now, place)?.let(::Reply) }
         if (isRepeat(question)) {
             // On a locked phone only what was already said on a locked phone: a list read out before may be private.
             if (lastReply != null && !saidLocked && !unlocked()) return Reply(Phrase.UNLOCK_FIRST.text(if (kurmanji) Dialect.KURMANJI else Dialect.SORANI))
             return Reply(lastReply ?: if (kurmanji) "Min hîn tiştek negotiye." else "هێشتا هیچم نەگوتووە.")
         }
-        return command(words.size, has, hasWord, kurmanji) ?: fixedText(q, has, kurmanji, now, place)?.let { Reply(it) }
+        return command(words.size, has, hasWord, kurmanji) ?: fixedText(q, list, has, kurmanji, now, place)?.let { Reply(it) }
     }
 
     private fun isRepeat(question: String): Boolean {
         val q = normalize(question)
-        return REPEAT.any { it in q }
+        val list = q.split(' ').filter { it.isNotEmpty() }
+        // «جارەکا دی», "careke din" also mean "once more": only alone or with "say".
+        val again = listOf("جارەکا دی", "careke din").any { it in q } && (list.size <= 2 || list.size <= 5 && listOf("بێژ", "bêj").any { it in q })
+        return isRequest(q, list) && (again || REPEAT.any { it in q })
     }
+
+    private fun isRequest(q: String, list: List<String>) =
+        list.size <= 9 && (list.none { it in REPORTED } || listOf("چیت گوت", "چیت وت", "te çi got").any { it in q })
 
     private fun command(wordCount: Int, has: (List<String>) -> Boolean, hasWord: (List<String>) -> Boolean, kurmanji: Boolean): Reply? {
         val ok = if (kurmanji) "Baş e." else "باشە."
@@ -65,6 +74,7 @@ class QuickAnswer(private val battery: () -> Int? = { null }, private val unlock
         ) {
             return Reply(ok, Action.Stop)
         }
+        if (wordCount > 7) return null
         if (has(listOf("چرا", "لایت", "فلاش", "گڵۆپ", "çira", "fener", "flaş", "lampe"))) {
             if (has(listOf("بکوژێنەوە", "بکوژێنە", "بکوژینە", "کوژاندنەوە", "ڤەمرینە", "دابخە", "بگرە", "vemirîne", "bitefîne", "bigire"))) {
                 return Reply(if (kurmanji) "Çira hate girtin." else "چراکە کوژایەوە.", Action.Torch(false))
@@ -85,25 +95,27 @@ class QuickAnswer(private val battery: () -> Int? = { null }, private val unlock
         return null
     }
 
-    private fun fixedText(q: String, has: (List<String>) -> Boolean, kurmanji: Boolean, now: ZonedDateTime, place: Place?): String? {
+    private fun fixedText(q: String, words: List<String>, has: (List<String>) -> Boolean, kurmanji: Boolean, now: ZonedDateTime, place: Place?): String? {
         if (has(listOf("چی دەتوانیت", "چیت پێدەکرێت", "چی دەزانیت", "چ دەکەیت", "tu dikarî çi", "çi dikarî", "tu çi dizanî"))) {
             return if (kurmanji) "Ez dikarim saet, dîrok, roj, demên nimêjê, bataryayê û hesabên hêsan ji te re bibêjim. " +
                 "Herwiha çirayê vêxim, ekranê ronîtir an tarîtir bikim û gotina xwe dubare bikim."
             else "دەتوانم سەعات، بەروار، ڕۆژ، کاتی بانگ، پاتری و حیسابی ئاسانت پێ بڵێم. " +
                 "هەروەها چرا هەڵدەکەم، شاشە ڕووناکتر یان تاریکتر دەکەم و قسەکەم دووبارە دەکەمەوە."
         }
-        // «بانگ» / "bang" also means "call (someone)": only prayer times when asked when, or a prayer is named.
-        if (has(listOf("نوێژ", "nimêj", "ezan")) ||
-            has(listOf("بانگ", "bang")) && (has(listOf("کەی", "کات", "چەند", "kengî", "çend", "saet", "dem")) || prayerIndex(q) != null)
-        ) return prayerAnswer(q, kurmanji, now, place)
-        if (has(listOf("پاتری", "باتری", "شەحن", "شارژ", "batarya", "şarj"))) {
-            val level = battery() ?: return null
-            return if (kurmanji) "Bataryaya te ji sedî $level e." else "پاترییەکەت لە سەدا ${digits(level)}ی ماوە."
-        }
         arithmetic(q)?.let { result ->
             if (!result.isFinite()) return if (kurmanji) "Li sifirê nayê parvekirin." else "بە سفر دابەش ناکرێت."
             val text = BigDecimal(result).setScale(2, RoundingMode.HALF_EVEN).stripTrailingZeros().toPlainString()
             return if (kurmanji) "Dike $text." else "دەکاتە ${sorani(text)}."
+        }
+        if (!asks(words)) return null
+        val starts = { nouns: List<String> -> words.any { w -> nouns.any { w.startsWith(it) } } }
+        // «بانگ» / "bang" also means "call (someone)": only prayer times when asked when, or a prayer is named.
+        if (starts(listOf("نوێژ", "nimêj", "ezan")) ||
+            starts(listOf("بانگ", "bang")) && (has(listOf("کەی", "کات", "چەند", "kengî", "çend", "saet", "dem")) || prayerIndex(q) != null)
+        ) return prayerAnswer(q, kurmanji, now, place)
+        if (has(listOf("پاتری", "باتری", "شەحن", "شارژ", "batarya", "şarj"))) {
+            val level = battery() ?: return null
+            return if (kurmanji) "Bataryaya te ji sedî $level e." else "پاترییەکەت لە سەدا ${digits(level)}ی ماوە."
         }
         if (has(listOf("کۆچی", "هیجری", "hicrî", "hîcrî"))) {
             val (day, month, year) = hijri(now.toLocalDate())
@@ -125,7 +137,10 @@ class QuickAnswer(private val battery: () -> Int? = { null }, private val unlock
             return if (kurmanji) "Îro ${KURMANJI_DAYS[weekday]}, ${now.dayOfMonth} ${KURMANJI_MONTHS[now.monthValue - 1]} ${now.year} e."
             else "ئەمڕۆ ${SORANI_DAYS[weekday]}، ${digits(now.dayOfMonth)}ی ${SORANI_MONTHS[now.monthValue - 1]}ی ${digits(now.year)}."
         }
-        if (has(listOf("سەعات", "کاتژمێر", "کات چەندە", "saet", "seet", "dem çi"))) {
+        // «چەند سەعاتێک» is "some hours": the question comes after the clock word.
+        val clock = words.indexOfLast { w -> listOf("سەعات", "کاتژمێر", "saet", "seet").any { w.startsWith(it) } }
+        val some = clock >= 0 && words.subList(0, clock).any { it == "چەند" || it == "çend" }
+        if (clock >= 0 && !some || has(listOf("کات چەندە", "dem çi"))) {
             val time = clock(now.hour, now.minute, kurmanji)
             if (kurmanji) return "Niha saet $time e." // 24-hour: no morning/evening word needed
             val part = when (now.hour) {
@@ -158,8 +173,30 @@ class QuickAnswer(private val battery: () -> Int? = { null }, private val unlock
     companion object {
         private val REPEAT = listOf(
             "دووبارەی بکە", "دووبارە بیڵێ", "دووبارە بکە", "دوبارە بکە", "دووبارە بێژە", "دوبارە بێژە", "چیت گوت", "چیت وت",
-            "جارێکی تر بیڵێ", "جارێکی تر بڵێ", "جارەکا دی", "dubare bike", "dubare bibêje", "careke din", "te çi got",
+            "جارێکی تر بیڵێ", "جارێکی تر بڵێ", "dubare bike", "dubare bibêje", "te çi got",
         )
+        private val REPORTED = setOf("وتی", "گوتی", "گۆت", "گۆتی", "got", "gotin")
+
+        private val QUESTION_WORDS = setOf("کەی", "کەیە", "چی", "چییە", "چیە", "چ", "کام", "کامە", "کامەیە", "کەنگی", "çi", "çiye", "kengî", "kengê", "kîjan")
+        private fun isQuestion(word: String) = word in QUESTION_WORDS || listOf("چەند", "چەن", "چقا", "çend", "çiqa").any { word.startsWith(it) }
+        private val TELL_ME = setOf("پێم", "بڵێ", "بێژە", "bêje", "bibêje", "بزانم")
+        private val STORY = setOf(
+            "کرد", "کردم", "کر", "بوو", "بووین", "بووم", "خوێند", "هات", "چوو", "دەکات", "دەکەم", "دەکەن", "دکەت", "دکەم",
+            "kir", "bû", "bûn", "hat", "çû", "dike", "dikin", "dikim", "nakim", "nake", "ناکەم", "ناکات", "خوارد", "xwar",
+        )
+        private val BEFORE_AND_AFTER = setOf("پێش", "دوای", "پاش", "لە", "ل", "پشتی", "بەری", "piştî", "berî", "li", "di", "ji")
+
+        /** The word asked about is in a question, or said alone: «سەعات چەندە», «کاتی بانگ». Otherwise it is only talk about it. */
+        private fun asks(words: List<String>): Boolean {
+            val question = words.any { isQuestion(it) || it in TELL_ME }
+            if (words.any { it in STORY }) return false
+            val first = words.firstOrNull()
+            if (first == null || first in BEFORE_AND_AFTER) return question
+            return question || words.size <= if (first.startsWith("کات") || first.startsWith("dem")) 3 else 2
+        }
+
+        /** Words a sum may hold besides numbers and operators. */
+        private val SUM_WORDS = setOf("=", "+", "بە", "بکە", "دەکات", "دەکاتە", "دەبێتە", "ئەگەر", "e", "ye", "bi", "ji", "bike", "dike", "dibe", "ئێستا", "تکایە")
 
         // Order everywhere: dawn, noon, afternoon, sunset, night.
         private val PRAYER_KEYS = listOf(
@@ -205,6 +242,7 @@ class QuickAnswer(private val battery: () -> Int? = { null }, private val unlock
             val ops = mutableListOf<Char>()
             var lastWord: Double? = null
             var pendingAnd = false
+            var others = 0
             for (token in spaced.split(' ').filter { it.isNotEmpty() }) {
                 val value = NUMBER_WORDS[token] ?: token.takeIf { PLAIN_NUMBER.matches(it) }?.toDouble()
                 val op = OPERATORS[token]
@@ -223,9 +261,12 @@ class QuickAnswer(private val battery: () -> Int? = { null }, private val unlock
                 } else if (op != null && numbers.size == ops.size + 1) {
                     ops += op
                     pendingAnd = op == '+' && (token == "و" || token == "û")
+                } else if (token !in SUM_WORDS && !isQuestion(token) && token !in TELL_ME) {
+                    others++
                 }
             }
-            if (ops.isEmpty() || numbers.size != ops.size + 1) return null
+            // «سێ کوڕ و دوو کچم هەیە»: numbers of something are no sum.
+            if (ops.isEmpty() || numbers.size != ops.size + 1 || others > 0) return null
             // × and ÷ before + and -.
             val terms = mutableListOf(numbers[0])
             val signs = mutableListOf<Char>()

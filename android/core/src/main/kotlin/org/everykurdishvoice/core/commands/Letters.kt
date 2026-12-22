@@ -67,9 +67,6 @@ internal object Letters {
     val drop: DoubleArray = DoubleArray(128) { 1.0 }.also { table ->
         for ((cost, letters) in dropped) for (letter in codes(letters)) table[letter] = cost
     }
-    /** What one letter heard as another costs, and a lost one: also for `SpokenTime`. */
-    fun swapCost(a: String, b: String) = swap[(code(a) shl 7) or code(b)]
-    fun dropCost(letter: String) = drop[code(letter)]
 
     val folded: IntArray = IntArray(128) { it }.also { table ->
         for (pair in SAME.split(" ")) codes(pair).let { (first, last) -> table[last] = first }

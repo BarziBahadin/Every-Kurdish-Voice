@@ -7,10 +7,14 @@ part=${${1:-1/1}%/*} parts=${${1:-1/1}#*/} n=0
 [[ $part == <1-> && $parts == <1-> ]] && (( part <= parts )) || { echo "usage: $0 [part/parts], such as 2/3"; exit 2 }
 out=$(mktemp -d); trap 'rm -rf $out' EXIT
 failed=()
+limited() {  # stops a test, and all it started, after 10 minutes: one that waits for ever must fail by name
+    perl -e '$p = fork; if (!$p) { setpgrp; exec @ARGV or exit 127 }
+        $SIG{ALRM} = sub { print "STOPPED after 10 minutes\n"; kill 9, -$p }; alarm 600; waitpid $p, 0; exit($? >> 8 || ($? ? 1 : 0))' "$@"
+}
 run() {  # run <name> <command...>: prints one line, plus the output when it fails, and keeps going
     (( n++ % parts == part - 1 )) || return 0
     # A test that prints "3 FAILED" but still exits with 0 counts as failed too.
-    if "${@:2}" > $out/log 2>&1 && ! grep -qE '^[1-9][0-9]* FAILED' $out/log; then echo "PASS $1"; else echo "FAIL $1"; tail -40 $out/log; failed+=$1; fi
+    if limited "${@:2}" > $out/log 2>&1 && ! grep -qE '^[1-9][0-9]* FAILED' $out/log; then echo "PASS $1"; else echo "FAIL $1"; tail -40 $out/log; failed+=$1; fi
 }
 
 for script in .scratch/{history,kurdish-only,language,live-model,reminders}/run-tests.sh \

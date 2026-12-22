@@ -12,9 +12,11 @@ struct Result: Encodable {
     /// Whether the fixed commands get the sentence before calling, reminders and answers; `beside`: while one of those waits for an answer.
     let first: Bool, beside: Bool
     let repaired: String, numbers: [String], seconds: Double?
-    /// Calling: Help, Help that opens the Help question, Help clear enough to call when said again, nothing but 112,
+    /// Calling: Help, a cry that keeps an open Help question, Help that opens the Help question, Help clear enough to call when said again, nothing but 112,
     /// the strict yes (nil: neither), and whether calling gets the sentence before reminders and answers.
-    let help: Bool, asksForHelp: Bool, clearHelp: Bool, only112: Bool, answer: Bool?, roomAnswer: Bool?, callingFirst: Bool
+    let help: Bool, cry: Bool, asksForHelp: Bool, clearHelp: Bool, only112: Bool, answer: Bool?, roomAnswer: Bool?, callingFirst: Bool, call: Bool
+    /// A fixed answer exists.
+    let knows: Bool
     /// Whether the commands keep the sentence while their own question is open.
     let commandsAsked: Bool
     let reminder: Request?
@@ -34,7 +36,7 @@ for line in try String(contentsOfFile: arguments[1], encoding: .utf8).split(sepa
 let errors = ErrorModel(arguments[2])
 var random = SeededRandom(17)
 let misheard = sentences.flatMap { text in [0.12, 0.24].map { errors.corrupt(text, $0, &random) } }
-sentences += misheard + extra + safetySentences + reminderSentences + realSentences
+sentences += misheard + extra + safetySentences + reminderSentences + realSentences + helpSentences + misheardRequests
 var seen = Set<String>()
 sentences = sentences.filter { seen.insert($0).inserted }
 
@@ -52,8 +54,9 @@ func export(_ text: String) -> Result {
                   matches: matches.map { Match(name: $0.spec.id?.rawValue ?? $0.spec.canonical!, rest: $0.rest, score: $0.score) },
                   first: Routing.commandsFirst(text, found, waiting: false), beside: Routing.commandsFirst(text, found, waiting: false, otherQuestion: true),
                   repaired: SpokenTime.repair(text), numbers: KurdishNumbers.tokens(text), seconds: KurdishNumbers.seconds(in: text),
-                  help: CallMatcher.isHelp(text), asksForHelp: CallMatcher.asksForHelp(text), clearHelp: CallMatcher.isClearHelp(text),
+                  help: CallMatcher.isHelp(text), cry: CallMatcher.isCry(text), asksForHelp: CallMatcher.asksForHelp(text), clearHelp: CallMatcher.isClearHelp(text),
                   only112: CallMatcher.isOnly112(text), answer: CallMatcher.answer(text), roomAnswer: CallMatcher.roomAnswer(text), callingFirst: Routing.callingFirst(text, callWaiting: false),
+                  call: CallMatcher.isCall(text), knows: QuickAnswer.knows(text),
                   commandsAsked: Routing.commandsFirst(text, found, waiting: true),
                   reminder: ReminderParser.parse(SpokenTime.repair(text), now: reminderNow, calendar: baghdad).map {
                       Request(title: $0.title, date: $0.date?.timeIntervalSince1970, frequency: $0.frequency.rawValue, end: $0.end?.timeIntervalSince1970,

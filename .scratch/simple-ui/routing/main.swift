@@ -3,6 +3,13 @@
 import Foundation
 /// Never the real family file.
 let noBook = FileManager.default.temporaryDirectory.appendingPathComponent("ekv-routing-\(UUID())/family.json")
+/// No test may reach the Mac's own Contacts: on a fresh Mac, such as GitHub's, macOS would ask for permission and wait for ever.
+@MainActor func testCalling(file: URL) -> Calling {
+    let calling = Calling(file: file)
+    calling.loadContacts = { contactsReached += 1; return nil }; calling.contactsNeverAsked = { false }
+    return calling
+}
+nonisolated(unsafe) var contactsReached = 0
 var failed = 0
 func check(_ ok: Bool, _ what: String) { if !ok { failed += 1; print("FAIL", what) } }
 
@@ -27,7 +34,7 @@ for (text, waiting, want) in cases {
 // A confirmed call is not placed until the reply has been spoken.
 await MainActor.run {}
 let calling = await MainActor.run { () -> Calling in
-    let c = Calling(file: noBook); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
+    let c = testCalling(file: noBook); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
 }
 _ = await calling.receive("پەیوەندی بە دایکم بکە")
 _ = await calling.receive("بەڵێ")
@@ -63,7 +70,7 @@ UserDefaults.standard.removeObject(forKey: Calling.whatsAppKey)
 // WhatsApp is off until the owner turns it on in Settings: the same words offer a phone call.
 UserDefaults.standard.removeObject(forKey: Calling.whatsAppKey)
 let phoneOnly = await MainActor.run { () -> Calling in
-    let c = Calling(file: noBook); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
+    let c = testCalling(file: noBook); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
 }
 _ = await phoneOnly.receive("لە واتساپ پەیوەندی بە دایکم بکە")
 await MainActor.run { check(!phoneOnly.message.contains("واتساپ"), "WhatsApp off: \(phoneOnly.message)") }
@@ -75,7 +82,7 @@ UserDefaults.standard.removeObject(forKey: Calling.whatsAppKey)
 
 // Item 15: a sentence that isn't yes or no drops the question and is routed as a new request.
 let asked = await MainActor.run { () -> Calling in
-    let c = Calling(file: noBook); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
+    let c = testCalling(file: noBook); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
 }
 _ = await asked.receive("پەیوەندی بە دایکم بکە")
 let passedOn = await asked.receive("سەعات چەندە؟")
@@ -88,7 +95,7 @@ await MainActor.run { check(newCall && asked.confirming && asked.message.contain
 
 // The red Help tile asks before calling the emergency contact (or 112 when there is none).
 let helper = await MainActor.run { () -> Calling in
-    let c = Calling(file: noBook); c.book.emergency = Person(name: "ئارام", phone: "0750999"); c.askForHelp(); return c
+    let c = testCalling(file: noBook); c.book.emergency = Person(name: "ئارام", phone: "0750999"); c.askForHelp(); return c
 }
 await MainActor.run { check(helper.confirming && helper.message.contains("ئارام"), "Help tile asks first") }
 _ = await helper.receive("بەڵێ")
@@ -105,7 +112,7 @@ check(queue.take() == nil, "Help and Home drop a held command")
 // An unanswered call question makes room for a tapped reminder only once its 60 s are over.
 await Task { @MainActor in
     var now = ContinuousClock.now
-    let calling = Calling(); calling.now = { now }; calling.unlocked = { true }
+    let calling = testCalling(file: noBook); calling.now = { now }; calling.unlocked = { true }
     calling.confirm(Person(name: "دایکم", phone: "0750777"))
     calling.dropExpired(); check(calling.confirming, "a live question stays")
     now += .seconds(61)
@@ -133,7 +140,7 @@ check(queue.take(at: t0.addingTimeInterval(31)) == nil, "re-held wake keeps its 
 
 // Asked about Mum, the user names someone else: a new request, never a yes to Mum.
 let other = await MainActor.run { () -> Calling in
-    let c = Calling(file: noBook); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
+    let c = testCalling(file: noBook); c.book.roles[.mother] = [Person(name: "دایکم", phone: "0750111")]; return c
 }
 _ = await other.receive("پەیوەندی بە دایکم بکە")
 _ = await other.receive("پەیوەندی بە ئەحمەد بکە")

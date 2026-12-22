@@ -143,6 +143,33 @@ class QuickAnswerTest {
         }
     }
 
+    /** A fixed answer needs a question to the app, not only the word in the sentence (iOS 915fe98, 2026-12-22). */
+    @Test
+    fun `answers only a question`() {
+        val answers = QuickAnswer(battery = { 50 })
+        val questions = listOf(
+            "سەعات", "کاتژمێر", "سەعات چەندە ئێستا", "تکایە پێم بڵێ سەعات چەندە",
+            "دەزانیت سەعات چەندە", "سەعاتم پێ بڵێ", "کاتی نوێژ", "نوێژی عەسر سەعات چەندە",
+            "بانگی شێوان", "کەی بانگی مەغریب دەدات", "ئەمڕۆ بەروار", "بەروار",
+            "پێنج کۆ سێ دەکاتە چەند", "گڵۆپەکە هەڵکە", "تکایە دەنگەکەت نەبیستم دووبارەی بکەرەوە", "saet",
+            "ji kerema xwe saet çend e", "tu dizanî saet çend e", "demên nimêjê", "nimêja êvarê",
+            "kengî ezan e", "îro çi roj e", "dîroka îro", "saet çend e niha",
+            "ئەڤرۆ چ ڕۆژە",
+        )
+        val statements = listOf(
+            "سەعات پێنج لە ماڵ دەرچووم", "دوێنێ دوو سەعات چاوەڕێی پاسەکەم کرد", "چەند سەعاتێک لەوێ بووین", "پێش نوێژ",
+            "نوێژم کرد", "ez ê careke din werim malê", "ew merivekî nezan e", "کوڕەکەم سەعات هەشت دەگاتە ماڵ",
+            "باوکم هەموو بەیانییەک نوێژ دەکات", "دوای نوێژ نانمان خوارد", "سەعاتەکەم لە ماڵ بەجێهێشت", "ئەو پیاوە نوێژی خۆی کرد و چووە دەرەوە",
+            "ئەو بەروارە بۆ من زۆر گرنگە", "لە بەرواری لەدایکبوونی کوڕەکەمدا میوانمان هەبوو", "لە مێژووی کوردیدا ساڵی سەخت زۆر بوون", "سێ کوڕ و دوو کچم هەیە چەند جوانن",
+            "خەڵکەکە لە کاتی بانگدا هاتن بۆ مزگەوت و چەند کەسێک لە دەرەوە بوون", "ئەوان نازانن سەعات چەندە چونکە لەو گوندە کەس کاتژمێری نەبوو", "لایتی ئۆتۆمبێلەکە پێویستە چاک بکرێت و دەرگاکە دابخە", "saet di pêncan de ez ji malê derketim",
+            "min du saetan li bendê ma", "bavê min her roj nimêj dike", "piştî nimêjê me nan xwar", "dîroka gelê kurd dirêj e",
+            "ew dîrok ji bo min girîng e", "wî got saet çend e", "di wê demê de çi roj bû nayê bîra min lê hewa pir sar bû", "me li pirtûka dîrokê nihêrî",
+            "سەعەت پێنجێ ئەز ژ مال دەرکەفتم", "بابێ من نڤێژ کر و چوو",
+        )
+        assertTrue(questions.filter { answers.peek(it, now) == null }.isEmpty(), "a question: ${questions.filter { answers.peek(it, now) == null }}")
+        assertTrue(statements.filter { answers.peek(it, now) != null }.isEmpty(), "not a question: ${statements.filter { answers.peek(it, now) != null }}")
+    }
+
     @Test
     fun `torch and brightness limits`() {
         assertEquals("ببورە، چراکە کار ناکات.", QuickAnswer.torchFailed(kurmanji = false))

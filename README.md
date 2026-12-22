@@ -109,7 +109,7 @@ xcodebuild -project ios/EveryKurdishVoice.xcodeproj -scheme EveryKurdishVoice -c
 <details>
 <summary><b>Android (early version)</b></summary>
 
-It has the new design, both size sliders, live Sorani and 213 of the 214 commands. It builds, and 574 of its 576 logic tests pass; one is skipped, and one fails on purpose until Android has the iPhone's newest rules for calls, Help and reminders. It has had one short trial on a real phone (Android 10): every main screen opened and live Sorani wrote a spoken question correctly. Build steps: [android/](android/README.md).
+It has the new design, both size sliders, live Sorani and 213 of the 214 commands. It builds, and all 589 logic tests pass, including the check that it follows the iPhone's rules for calls, Help, answers and reminders. Those newest rules have not run on a phone. It has had one short trial on a real phone (Android 10): every main screen opened and live Sorani wrote a spoken question correctly. Build steps: [android/](android/README.md).
 
 </details>
 
@@ -226,7 +226,7 @@ Every number, with its source: [docs/entry/RESULTS.md](docs/entry/RESULTS.md).
 - The app misses most everyday wordings of a command: it gets 15–39% right. Real spoken commands have never been measured.
 - A cry for help in the same sentence as "remind me" only sets a reminder. A cry without it opens the Help question.
 - On the iPhone, a person has checked a timer, both size sliders and refusing a call. Reminder warnings, correcting text and misheard numbers pass the Mac tests, but haven't been checked there.
-- The Help, call, reminder and privacy faults found in the [22 December audit](docs/audit-2026-12-22.md#fix-status) are fixed in the iPhone code and pass the Mac tests. A phone run of an earlier build on 22 December passed: live words, the first 100 commands and Stop. The rest of the [phone list](docs/testing.md#check-on-the-iphone) is open. Android doesn't have the newest calls, Help and reminder rules yet.
+- The Help, call, reminder and privacy faults found in the [22 December audit](docs/audit-2026-12-22.md#fix-status) are fixed in the iPhone code and pass the Mac tests. A phone run of an earlier build on 22 December passed: live words, the first 100 commands and Stop. The rest of the [phone list](docs/testing.md#check-on-the-iphone) is open. Android follows the same rules in its tests; they have not run on an Android phone.
 - Don't rely on the app as the only way to call for help or remember medicine.
 - The live Sorani model has no published licence. See [Licences](#licences).
 

@@ -2,9 +2,12 @@ package org.everykurdishvoice.core.reminders
 
 import org.everykurdishvoice.core.KurdishText
 import org.everykurdishvoice.core.Text
+import org.everykurdishvoice.core.calling.CallMatcher
 import org.everykurdishvoice.core.commands.KurdishNumbers
 import org.everykurdishvoice.core.commands.Letters
 import org.everykurdishvoice.core.wake.WakeWord
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.abs
 
 /**
  * Repairs what the speech model gets wrong in reminder and timer requests, before anything reads them:
@@ -26,11 +29,13 @@ object SpokenTime {
     private val otherwise = listOf("وەست", "ڕاگر", "راگر", "کوژ", "لابە", "لادە", "بسڕ", "بسر", "ماوە", "چەند", "مەنێ", "مەنی")
 
     fun repair(text: String): String {
+        // The Help rules skip a reminder, so writing «بیرم بخەرەوە» right would hide a cry for help beside it.
+        if (CallMatcher.asksForHelp(text)) return text
         val words = Text.words(ReminderParser.written(KurdishText.letters(text))) { it == ':' }
-        remindMe(words)?.let { return times(numbers(it)).first.joinToString(" ") }
+        remindMe(words)?.let { return finished(it) }
         val timer = words.firstOrNull(::isTimer) ?: run {
             if (ReminderParser.parse(text) == null && ReminderCommand.parse(text) == null) return text
-            val fixed = numbers(words)
+            val fixed = numbers(clocks(words))
             return if (fixed == words) text else fixed.joinToString(" ")
         }
         val (fixed, found) = times(numbers(words, timer = true))
@@ -41,17 +46,210 @@ object SpokenTime {
         return (fixed.take(at) + "تایمەر" + fixed.drop(at + 1) + set).joinToString(" ")
     }
 
+    /** A reminder request with its times written right. */
+    private fun finished(asked: List<String>) = times(numbers(clocks(asked))).first.joinToString(" ")
+
+    // Misheard "remind me"
+
+    /** Compared without spaces, because the models also split and join words. */
+    private val requests = listOf(
+        listOf("بیرم", "بخەرەوە"), listOf("یادم", "بخەرەوە"), listOf("ئاگادارم", "بکەرەوە"), listOf("بینە", "بیرا", "من"), listOf("bîne", "bîra", "min"), listOf("bîra", "min", "bîne"),
+    )
+    /** Sounds like a request and is none: I thought, remembered, forgot; it reminded me; don't remind me; bring it to me. */
+    private val noRequest = listOf(
+        "بیرم کردەوە", "بیرم کردوە", "بیرم کردووەتەوە", "بیرم لێ کردەوە", "بیرم هاتەوە", "بیرم دێتەوە", "بیرم کەوتەوە", "بیرم دەکەوێتەوە", "بیرم چووەوە", "بیرم چوو",
+        "بیرم خستەوە", "بیرم خستمەوە", "بیرم دەخاتەوە", "بیرم مەخەرەوە", "بیرم نەخەرەوە", "یادم کردەوە", "یادم هاتەوە", "یادم مەخەرەوە", "ئاگادارم مەکەرەوە", "ئاگادارم کردەوە", "سەرم بخەرەوە",
+        "mebîne bîra min", "nebîne bîra min", "neyne bîra min", "tîne bîra min", "dîne bîra min", "bînim bîra min", "hate bîra min", "tê bîra min", "anî bîra min", "bîne ber min", "bîne bi min", "bîne birayê min",
+    ).map { it.replace(" ", "") }
+
+    private class Asked(val from: Int, val to: Int, val request: List<String>, val cost: Double) {
+        val count get() = to - from
+    }
+
     /** The words with «بیرم بخەرەوە» written right, or null when nobody asked for a reminder. */
-    private fun remindMe(words: List<String>): List<String>? {
+    private fun remindMe(said: List<String>): List<String>? {
+        if (said.size > 60) return null // shortcut: a longer text is dictation; the parser still finds an exact request
+        val words = unglued(said)
+        fun fixed(from: Int, to: Int, request: List<String>) = words.take(from) + request + words.drop(to)
+        val near = mutableListOf<Asked>()
+        val denied = mutableSetOf<Int>()
+        for (start in words.indices) for (end in start + 1 until minOf(start + 6, words.size + 1)) {
+            val joined = words.subList(start, end).joinToString("").lowercase()
+            if (joined.length !in 7..18) continue
+            val latin = isLatin(joined)
+            val best = requests.filter { isLatin(it[0]) == latin }.map { Asked(start, end, it, misheard(joined, it.joinToString(""))) }.minBy { it.cost }
+            if (best.cost == 0.0) return fixed(start, end, best.request)
+            if (best.cost < 0.3) near += best
+            val other = noRequest.filter { isLatin(it) == latin && abs(it.length - joined.length) <= 2 }.minOfOrNull { misheard(joined, it) }
+            if (other != null && other <= 0.1 && other < best.cost) denied += start until end
+        }
+        // A few words more or less around «بیرم مەخەرەوە» are still "don't remind me".
+        near.removeAll { n -> (n.from until n.to).any { it in denied } }
+        var best = near.minByOrNull { it.cost }
+        // "Bêyî ne bîra min": the whole of it, not only "ne bîra min".
+        val least = best?.cost
+        if (least != null && least > 0.1) best = near.filter { it.cost <= least + 0.05 }.maxWith(compareBy<Asked> { it.count }.thenByDescending { it.cost })
+        if (best != null && best.cost <= 0.1) return fixed(best.from, best.to, best.request)
         for (i in 0 until words.lastIndex) {
             if (words[i + 1].startsWith("مە") || words[i + 1].startsWith("نە")) continue // "don't remind me"
             for ((first, second) in reminders) {
                 val wrong = distance(words[i], first)
                 if (wrong > 1 || wrong + distance(words[i + 1], second) > 2) continue
-                return words.take(i) + first + (if (first == "ئاگادارم") "بکەرەوە" else "بخەرەوە") + words.drop(i + 2)
+                return fixed(i, i + 2, listOf(first, if (first == "ئاگادارم") "بکەرەوە" else "بخەرەوە"))
             }
         }
-        return null
+        // Less alike: only with a time. "birayê min" (my brother) is nearer to "bîra min" than any Sorani word is to «بیرم بخەرەوە».
+        if (best == null || best.cost > (if (isLatin(best.request[0])) 0.17 else 0.3) || ReminderCommand.parse(words.joinToString(" ")) != null) return null
+        val asked = fixed(best.from, best.to, best.request)
+        val timed = clocks(asked).any { word -> key(word).let { it in ReminderParser.clockMarkers || ReminderParser.unitSeconds(it) != null } }
+        return asked.takeIf { timed || ReminderParser.parse(finished(asked))?.date != null }
+    }
+
+    /** «ئێوارەبیرم بخەرەوە», «بیرم بخەرەوەکراسەکەم»: the request joined to the word beside it. */
+    private fun unglued(words: List<String>): List<String> {
+        val out = mutableListOf<String>()
+        for ((i, word) in words.withIndex()) {
+            val first = listOf("بیرم", "یادم").firstOrNull { word.endsWith(it) && word.length >= it.length + 2 }
+            val last = listOf("بخەرەوە", "بکەرەوە").firstOrNull { word.startsWith(it) && word.length >= it.length + 3 }
+            if (first != null && word != "لەبیرم" && i + 1 < words.size && misheard(words[i + 1], "بخەرەوە") <= 0.3) out += listOf(word.dropLast(first.length), first)
+            else if (last != null && out.lastOrNull() in listOf("بیرم", "یادم", "ئاگادارم")) out += listOf(last, word.drop(last.length))
+            else out += word
+        }
+        return out
+    }
+
+    // Misheard clock words
+
+    private val quarters = listOf("چارەک", "çaryek")
+    private val lengths = listOf(
+        "خولەک", "خولەکی", "دەقە", "دەقەی", "دەقیقە", "دەقیقەی", "سەعات", "سەعاتی", "deqe", "deqeyan", "deqeyên", "deqîqe", "deqîqeyan", "saet", "saetê", "saetan", "saetên",
+    )
+    /** Real words that begin with a half or sound like a quarter: noon, midnight, between, butter, a tea. */
+    private val notHalf = listOf("نیوەڕۆ", "نیوەشەو", "نیوان", "نیوە", "nîvro", "nîvişk", "nîvek", "nîvê şevê", "nîveşev", "nîvco")
+    private val notQuarter = setOf("çayek", "çayekê")
+    private val later = setOf("تر", "دیکە", "din")
+
+    /** Half or quarter past, when a word is near enough to one. */
+    private fun part(heard: String): String? {
+        val said = heard.lowercase()
+        if (said in notQuarter) return null
+        return (listOf("نیو", "nîv") + quarters).firstOrNull { misheard(said, it) <= 0.21 }
+    }
+
+    /** Sounds like a half or a quarter, but the parser doesn't know the word: then it gives no time and the app asks. */
+    internal fun maybePart(said: String) =
+        said !in notQuarter && notHalf.none { said.startsWith(it) } && (listOf("نیو", "nîv") + quarters).any { misheard(said, it) < 0.33 }
+
+    private fun key(word: String) = ReminderParser.words(word).keys.firstOrNull() ?: ""
+
+    /** Corrects the words around the number: «سەعات», «نیو», «چارەک», «خولەک», also split or joined. Only for a reminder. */
+    private fun clocks(said: List<String>): List<String> {
+        val w = said.toMutableList()
+        fun key(i: Int) = if (i in w.indices) key(w[i]) else ""
+        fun isNumber(i: Int) = key(i).any { it.isDigit() } || KurdishNumbers.value(key(i)) != null
+        fun isHour(i: Int) = ReminderParser.number(key(i))?.let { it < 24 } == true
+        fun isAnd(i: Int) = key(i) in and
+        fun isLater(i: Int) = key(i) in later
+        fun replace(from: Int, count: Int, with: List<String>) { repeat(count) { w.removeAt(from) }; w.addAll(from, with) }
+        /** «دوای», with only numbers between. */
+        fun isAfter(at: Int): Boolean {
+            var i = at - 1
+            while (isNumber(i) || isAnd(i)) i -= 1
+            return key(i) in ReminderParser.relativePrepositions
+        }
+
+        /** «حەوتوونیو», «چواروونی و», "şeş ûnîv": how many words from [i] on are the hour, «و» and the half or quarter, and those words. */
+        fun past(i: Int): Pair<Int, List<String>>? {
+            var best: Pair<Int, List<String>>? = null
+            var least = 1.0
+            for (n in 1..4) {
+                if (i + n > w.size) break
+                val joined = w.subList(i, i + n).joinToString("").lowercase()
+                val latin = isLatin(joined)
+                val and = if (latin) "û" else "و"
+                for (hour in hours) for (name in ways.getValue(hour)) {
+                    if (isLatin(name) != latin) continue
+                    for (part in if (latin) listOf("nîv", "çaryek") else listOf("نیو", "چارەک")) {
+                        val whole = name + and + part
+                        val cost = misheard(joined, whole)
+                        // A lost «و» stays unclear: «سەعات نۆ نیو حەب» may be half a pill.
+                        if (cost > 0.15 || cost * maxOf(joined.length, whole.length) > 0.9 || cost >= least || misheard(joined, name + part) <= cost) continue
+                        best = n to listOf(name, and, part)
+                        least = cost
+                    }
+                }
+            }
+            return best
+        }
+
+        // Lengths: «دوای نێو سەعات», "deh de qeyan", "nîv sa tê".
+        var i = 0
+        while (++i < w.size) {
+            val halves = part(w[i - 1])?.let { it !in quarters } == true
+            val numbered = isNumber(i - 1)
+            if (!numbered && !halves) continue
+            val after = isAfter(if (numbered) i else i - 1)
+            var count = 0
+            var word = ""
+            var least = 1.0
+            for (n in 3 downTo 1) {
+                if (i + n > w.size || n > 1 && isNumber(i + n)) continue // "deh deqe yan panzdeh": "yan" is "or"
+                val joined = w.subList(i, i + n).joinToString("").lowercase()
+                val near = lengths.minBy { misheard(joined, it) }
+                val cost = misheard(joined, near)
+                if (cost >= least || cost != 0.0 && (cost > 0.21 || !(after || isLater(i + n)) || ReminderParser.unitSeconds(key(i)) != null)) continue
+                count = n; word = near; least = cost
+            }
+            if (count == 0) continue
+            if (least > 0 || count > 1) replace(i, count, listOf(word))
+            if (halves && !numbered && (after || isLater(i + 1))) w[i - 1] = if (isLatin(w[i - 1])) "nîv" else "نیو"
+        }
+
+        // «سەهات شەش», "set neh": a word like «سەعات» right before an hour, when nothing else says «سەعات».
+        if (w.indices.none { key(it) in ReminderParser.clockMarkers }) for (i in 0 until w.lastIndex) {
+            if (isNumber(i) && key(i) != "sed" || isNumber(i - 1)) continue
+            val heard = w[i].lowercase()
+            val latin = isLatin(heard)
+            val cost = (if (latin) listOf("saet") else listOf("سەعات", "سەعاتی", "ساعت", "کاتژمێر")).minOf { misheard(heard, it) }
+            if (cost > 0.5) continue
+            val hour = if (isHour(i + 1)) w[i + 1] else nearest(w[i + 1], hours, 0.17)?.word
+            val past = if (hour == null) past(i + 1) else null
+            if (hour == null && past == null || ReminderParser.unitSeconds(key(i + 2)) != null || ReminderParser.dayUnit(key(i + 2)) != null || key(i + 2) in setOf("جار", "car", "caran")) continue
+            // «ser» (on) and other real words only when half or quarter past follows: nothing else is said like that.
+            if (cost > (if (latin) 0.41 else 0.26) && past == null && !(isAnd(i + 2) && i + 3 < w.size && (part(w[i + 3]) ?: glued(w[i + 3])) != null)) continue
+            w[i] = if (latin) "saet" else "سەعات"
+            if (hour != null) w[i + 1] = hour
+            break
+        }
+
+        i = -1
+        while (++i < w.size) {
+            if (key(i) !in ReminderParser.clockMarkers || i + 1 >= w.size || isNumber(i - 1)) continue
+            if (isHour(i + 1)) {
+                if (isAnd(i + 2) && i + 3 < w.size) {
+                    val cut = if (i + 4 < w.size && w[i + 4].length <= 2 && !isAnd(i + 4) && !isNumber(i + 4)) part(w[i + 3] + w[i + 4]) else null
+                    val whole = part(w[i + 3])
+                    if (cut != null && whole != w[i + 3]) replace(i + 3, 2, listOf(cut))
+                    else if (whole != null) w[i + 3] = whole
+                    else glued(w[i + 3])?.let { replace(i + 3, 1, it.toList()) }
+                    continue
+                }
+                if (key(i + 2) in setOf("کەم", "kem") && i + 3 < w.size) {
+                    val part = part(w[i + 3])
+                    if (part in quarters) { w[i + 3] = part!!; continue }
+                }
+            }
+            past(i + 1)?.let { (count, words) -> replace(i + 1, count, words) }
+        }
+        return w
+    }
+
+    /** "nîvavê" → "nîv" and "avê": half past, joined to the first word of the task. */
+    private fun glued(word: String): Pair<String, String>? {
+        val low = word.lowercase()
+        if (notHalf.any { low.startsWith(it) }) return null
+        val part = (listOf("نیو", "nîv") + quarters).firstOrNull { low.startsWith(it) && low.length >= it.length + 3 } ?: return null
+        return part to word.drop(part.length)
     }
 
     // Misheard numbers
@@ -85,10 +283,25 @@ object SpokenTime {
 
     /** How badly a whole word was misheard, with the models' own letter mistakes: 0 the same, 1 nothing alike. Counted per letter as Swift does. */
     private fun misheard(said: String, word: String): Double {
-        val a = Letters.characters(said)
-        val b = Letters.characters(word)
-        return WakeWord.distance(a, b, Letters::swapCost, Letters::dropCost) / maxOf(a.size, b.size, 1)
+        val a = codes(said)
+        val b = spelled.getOrPut(word) { codes(word) }
+        val row = DoubleArray(b.size + 1)
+        for (j in b.indices) row[j + 1] = row[j] + Letters.drop[b[j]]
+        for (x in a) {
+            var previous = row[0]
+            row[0] += Letters.drop[x]
+            for (j in b.indices) {
+                val above = row[j + 1]
+                row[j + 1] = minOf(above + Letters.drop[x], row[j] + Letters.drop[b[j]], previous + Letters.swap[(x shl 7) or b[j]])
+                previous = above
+            }
+        }
+        return row[b.size] / maxOf(a.size, b.size, 1)
     }
+
+    private fun codes(word: String) = Letters.characters(word).map(Letters::code).toIntArray()
+    /** The words compared with, from the fixed lists here: a sentence needs tens of thousands of comparisons. */
+    private val spelled = ConcurrentHashMap<String, IntArray>()
 
     private fun isLatin(word: String) = word.codePointAt(0) < 0x0600
 

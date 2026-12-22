@@ -156,7 +156,8 @@ class Router(
         var found = commands.find(text)
         if (confirmed) asWritten(text, found, clock()).takeIf { it != text }?.let { text = it; found = commands.find(it) }
         var dropped = ""
-        if (commandsFirst(text, found, commands.waiting, otherQuestion, clock()) { answers.peek(it, clock()) != null }) {
+        val cry = calls.askingHelp && CallMatcher.isCry(text) // «دڵم دێشێت» never opens an app over the Help question
+        if (!cry && commandsFirst(text, found, commands.waiting, otherQuestion, clock()) { answers.peek(it, clock()) != null }) {
             calls.clear()
             reminders.clear()
             val agreed = commands.confirming && CallMatcher.answer(text) == true

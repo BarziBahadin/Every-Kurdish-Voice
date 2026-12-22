@@ -27,7 +27,7 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
 | M2 | Fast Sorani model live on the iPhone (≤ 300 ms) | 🟡 paused: works at 394 ms, on another developer's unlicensed base model |
 | M3 | All 4 varieties live, with a score for each | 🟡 only Sorani is live. Scores: Sorani 12.7%, Kurmanji 23.9% (30 new speakers), Southern 13.7% (effectively 2 speakers), Hawrami 19.1% (37% for older speakers) |
 | M4 | Assistant final rehearsal passes | 🟡 |
-| M5 | Android on a real phone | 🟡 first short trial on an Android 10 phone passed (22 Dec): screens open, live Sorani works. The newest calls, Help and reminder rules and a full phone check are open |
+| M5 | Android on a real phone | 🟡 first short trial on an Android 10 phone passed (22 Dec): screens open, live Sorani works. The newest calls, Help and reminder rules are in the code since then; a full phone check is open |
 
 ## WBS
 
@@ -92,7 +92,7 @@ Owner codes: **O** = owner (Barzy) · **PM** = manager agent · **LT** = live-te
 - 5.5 Final 12-step rehearsal with a second tester: 👤 **O**
 
 ### 6.0 Android
-- 6.1 Native Kotlin code, Design A, Kurdish-only check: ✅ AN. 576 logic tests: 574 pass, 1 is skipped, 1 fails on purpose until 8.8 is done
+- 6.1 Native Kotlin code, Design A, Kurdish-only check: ✅ AN. 589 logic tests, all pass
 - 6.2 Update to the teal design: ✅ AN (teal + gold orb, user profile; APK builds). The new design, sliders and new icon followed on 22 Dec
 - 6.3 Test on a real Android phone: 🟡 first short trial done (22 Dec); the [15-minute list](testing.md#check-on-an-android-phone) needs a phone again
 
@@ -105,7 +105,7 @@ Briefs and rules: [spec](../.scratch/finish-app/spec.md). ✅ here means the iPh
 - 8.5 [Easier to use](../.scratch/finish-app/issues/05-easier-to-use.md): ✅
 - 8.6 [«برادەر»](../.scratch/finish-app/issues/06-wake-word.md): ✅
 - 8.7 [Privacy and storage](../.scratch/finish-app/issues/07-privacy-and-storage.md): ✅
-- 8.8 [Android](../.scratch/finish-app/issues/08-android.md): 🟡 all but the newest calls, Help and reminder rules
+- 8.8 [Android](../.scratch/finish-app/issues/08-android.md): 🟡 code done, with the newest calls, Help and reminder rules; phone check open
 - 8.10 [Reminder delivery](../.scratch/reminders/delivery.md): warn when the phone would hide, mute or delay a reminder, sound while «برادەر» listens, show the tapped one: ✅
 - 8.11 Act on text the person corrects or confirms: ✅
 - 8.12 Misheard clock times and numbers: ✅ nearest number, or the app asks
@@ -211,7 +211,7 @@ The same work packages, grouped under the milestone each one delivers. IDs match
 
 | ID | Work package | Owner | Status | Needs |
 | --- | --- | --- | --- | --- |
-| 6.1 | Native Kotlin code, 576 logic tests, Kurdish-only check | AN | ✅ | 1 test fails on purpose until 8.8 is done |
+| 6.1 | Native Kotlin code, 589 logic tests, Kurdish-only check | AN | ✅ | — |
 | 6.2 | Teal design, icon, user profile | AN | ✅ | — |
 | 6.3 | Test on a real Android phone | AN | 🟡 first trial done | an Android phone |
 

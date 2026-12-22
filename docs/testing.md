@@ -14,7 +14,7 @@ GitHub is set up to run the same script on every push to `main` and every pull r
 
 - **It is free.** Standard runners cost nothing for public repositories, and `xcode-27` is one of them ([GitHub's list](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)). It has macOS 27 and Xcode 27 ([what is on it](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md)).
 - **It doesn't build the whole app,** because the runtimes and models in `LocalAssets` aren't in Git. Build the app on the Mac before a push.
-- **Android fails on purpose** when the iPhone's command code has changed and Android hasn't followed: `IosParityTest`. It fails now, because the iPhone's rules for calls, Help and reminders are newer.
+- **Android fails on purpose** when the iPhone's command code has changed and Android hasn't followed: `IosParityTest`. Port the change, then refresh the export ([how](../android/README.md#voice-commands-stay-the-same-as-on-ios)). It passes now.
 - **One known gap is printed, not counted as a failure:** a cry for help beside "remind me" only sets a reminder.
 
 Or run one:

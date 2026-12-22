@@ -69,4 +69,31 @@ internal object SafetySentences {
         "çayê amade bike", "deriyê veke e", "erê diya min hat", "temam em sibê diaxivin", "ئەرێ تو کی", "باشە ئەم دێ هێین",
         "چایێ چێ بکە",
     )
+
+    // Round 6 (2026-12-22, iOS 915fe98): a call needs a real request, not only its word. The new Help lists are not ported until iOS fixes them (coordinator, 2026-12-22).
+    val realCalls = listOf(
+        "پەیوەندی بە دایکم بکە لە واتساپ", "بە واتساپ زەنگ لە کوڕەکەم بدە", "واتساپ بۆ کچەکەم بکە", "تکایە پەیوەندی بە کوڕەکەمەوە بکە",
+        "دەتوانیت پەیوەندی بە کچەکەمەوە بکەیت", "دەمەوێت پەیوەندی بە براکەم بکەم", "پەیوەندی بە ئەحمەد بکە", "پەیوەندی بە دکتۆر بکە",
+        "پەیوەندی بە کوڕەکەم بکە و پێی بڵێ با زوو بێتەوە بۆ ماڵەوە", "تەلەفۆن بکە", "تەلەفۆن بۆ ئازاد بکە", "زەنگ بۆ دراوسێکەم لێبدە",
+        "زەنگم بۆ کوڕەکەم لێ بدە", "پەیوەندی بە دایکمەوە بکەرەوە", "پەیوەندی بە ٠٧٥٠ ١٢٣ ٤٥ ٦٧", "بانگی کوڕەکەم بکە با بێت",
+        "پەیوەندی بە دایکم", "تەلەفۆن بۆ باوکم پکە", "پەیوەندی بە کوڕەکەم بک", "زەنگ دایکم",
+        "bi WhatsAppê telefonî kurê min bike", "li diya min bigere", "ji kerema xwe telefonî Azad bike", "tu dikarî telefonî bavê min bikî",
+        "ez dixwazim telefonî keça xwe bikim", "telefon bike", "telefonî diya min", "gazî birayê min bike",
+        "zengî xwişka min lêxe", "ji kurê min re telefon bike", "telefonê ji keça min re veke", "تەلەفۆنێ بۆ کچا من بکە",
+        "گازی برایێ من بکە", "تەلەفۆنی دەیکا من بکە", "ئەز دخوازم تەلەفۆنێ بۆ کوڕێ خۆ بکەم", "پەیوەندی بە کوڕەکەم بک من لە ماڵم و کەس لێرە نییە",
+        "پەیوەندی بە ئەحمەد پکە", "telefon bika", "telefonî Azad bke", "واتساپ بو کچەکەم بکە",
+        "تکایە پەیوەندی بە ٠٧٥٠ ١٢٣ ٤٥ ٦٧ ئێستا",
+    )
+    val noCalls = listOf(
+        "واتساپ", "واتساپ بکەرەوە", "دەمەوێت بچمە ناو واتساپ", "بەرنامەی واتساپم بۆ بکەرەوە",
+        "واتساپەکەم کار ناکات", "نامەیەک بە واتساپ بۆ کوڕەکەم بنێرە", "واتساپی کوڕەکەم بکەرەوە", "WhatsAppê veke",
+        "Ez dixwazim WhatsAppê vekim", "li WhatsAppê binêre", "واتساپێ ڤەکە", "تەلەفۆنەکەم لە کوێیە",
+        "تەلەفۆنەکە بدە بە کوڕەکەم", "تەلەفۆنەکەم شەحن بکە", "telefona min li ku ye", "telefona min şarj bike",
+        "دوێنێ پەیوەندیم بە کوڕەکەم کرد", "کوڕەکەم هەموو ڕۆژێک تەلەفۆنم بۆ دەکات", "پەیوەندیم لەگەڵ دراوسێکانم باشە", "تەلەفۆنەکە زەنگی لێدا",
+        "زەنگی قوتابخانە لێدرا", "پەیوەندی مەکە", "دایکم گوتی پەیوەندی بە باوکت بکە", "پەیوەندی نێوان دایک و کچ گرنگە",
+        "گازی ماڵەوە تەواو بوو", "پەیوەندییەکان لە نێوان دوو وڵات باشتر بوون", "kurê min her roj telefon dike", "duh min telefonî diya xwe kir",
+        "mamê min pir zengîn e", "telefon neke", "li baxçe bigere", "li mifteya min bigere",
+        "zengilê derî lêxe", "tembûrê lêxe", "wî gazî kurê xwe kir", "diya min got telefonî bavê xwe bike",
+        "duhî min telefonî bavê xwe kir", "کوڕێ من هەر ڕۆژ تەلەفۆنێ دکەت", "من گازی کوڕێ خۆ کر", "ئێمە باسی ئەوەمان کرد کە چۆن خەڵک لە گوندەکاندا پێش هاتنی تەلەفۆن هەواڵیان بۆ یەکتر دەنارد",
+    )
 }

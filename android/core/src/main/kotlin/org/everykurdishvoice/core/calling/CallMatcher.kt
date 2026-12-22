@@ -73,12 +73,75 @@ object CallMatcher {
     fun word(word: String, isRoot: String): Boolean =
         word.startsWith(isRoot) && word.removePrefix(isRoot) in endings
 
+    // A call needs a call word and a request: a verb said to the app, or a person who is addressed («بە دایکم»).
+    // The lists are written as [loose] leaves them. Port of iOS `CallMatcher.isCall` (915fe98).
+
+    private val callNow = setOf("بکە", "بکەن", "بدە", "بدەن", "لێبدە", "لێبدەن", "لێدە", "لێدەن", "bike", "bikin", "bide", "lexe", "lexin", "lebide", "lede", "bigere", "vexe")
+    /** «پەیوەندی بکەرەوە» is "call back", «واتساپ بکەرەوە» is "open". */
+    private val openOrCallBack = setOf("بکەرەوە", "بکەوە", "بکەنەوە", "ڤەکە", "veke", "vekin")
+    private val iCall = setOf("بکەم", "بکەین", "لێبدەم", "bikim", "lexim")
+    private val youCall = setOf("بکەیت", "بکەی", "لێبدەیت", "biki", "lexi")
+    private val want = setOf("دەمەوێت", "دەمەوێ", "ئەمەوێ", "ئەمەوێت", "پێویستە", "دەبێت", "دخوازم", "دخازم", "دڤێت", "dixwazim", "dive")
+    private val can = listOf("دەتوانی", "ئەتوانی", "دەکرێ", "دشێی", "dikari", "dikare")
+    private val toWhom = setOf("بە", "بۆ", "بو", "لە", "ب", "ل", "ژ", "bi", "bo", "li", "ji")
+    private val callReported = setOf("وتی", "گوتی", "گۆتی", "گۆت", "وتیان", "دەلێت", "دەلێ", "got", "gotin", "dibeje", "دبێژیت")
+    private val being = setOf("هەیە", "نیە", "نییە", "باشە", "heye", "nine", "tune")
+
     fun isCall(text: String): Boolean {
         if (isReminder(text)) return false
-        val said = words(text).filter { w -> callWords.any { w.startsWith(normalize(it)) } }
-        // «بانگ» is also the call to prayer («بانگی ئێوارە»): it counts only with a person or number.
-        if (said.isNotEmpty() && said.all { it.startsWith("بانگ") }) return role(text) != null || number(text) != null
-        return said.isNotEmpty()
+        val raw = words(text)
+        val said = raw.map(::loose)
+        val numbered = number(text) != null || says112(text)
+        return raw.indices.any { calls(raw, said, it, numbered) }
+    }
+
+    /** «پکە», "bke", "bika": «بکە» with a wrong letter. Not «مەکە» or "dike". */
+    private fun misheardDo(word: String) =
+        word.length in 2..4 && listOf("ب", "پ", "b").any { word.startsWith(it) } && word.drop(1).take(2).any { it == 'ک' || it == 'k' } &&
+            word !in told && word !in iCall && word !in youCall
+
+    /** Whether the call word at [i] asks for a call. */
+    private fun calls(raw: List<String>, said: List<String>, i: Int, numbered: Boolean): Boolean {
+        val word = said[i]
+        val before = said.subList(0, i)
+        val after = said.subList(i + 1, said.size)
+        if (callWords.none { raw[i].startsWith(normalize(it)) } || before.any { it in callReported }) return false
+        val app = whatsAppWords.any { raw[i].startsWith(it) }
+        val relation = word.startsWith("پەیوەندی")
+        // The phone or the bell as a thing, "relations", "related", "rich", "zip".
+        if (!app && ("ەکە" in word || "کان" in word || "دار" in word || word.startsWith("zengi") && word != "zengi" || word.startsWith("zengil"))) return false
+        if (word in setOf("telefona", "تەلەفۆنا") && after.firstOrNull() in setOf("min", "me", "xwe", "te", "من", "مە", "خۆ", "تە")) return false
+        if (said.any { w -> listOf("شەحن", "شارژ", "şarj").any { w.startsWith(it) } }) return false
+
+        val person = numbered || raw.indices.any { j ->
+            j != i && j > 0 && role(raw[j]) != null && (said[j - 1] in toWhom || j == i + 1 && !relation && !app)
+        }
+        // Hit, search and walk are also "ring"; «بانگ» is also the call to prayer.
+        if (listOf("bigere", "lexe", "lede").any { word.startsWith(it) }) return person
+        if (word.startsWith("بانگ") && !person) return false
+
+        // The verb belongs to the call word: close behind it.
+        val near = if (numbered) i + 1 until said.size else i + 1 until minOf(i + 7, said.size)
+        val asks = near.any { k ->
+            val verb = said[k]
+            when {
+                verb in callNow || misheardDo(verb) -> said[k - 1] !in setOf("پیشان", "پیشانم", "نیشان", "نیشانم", "nişan", "nisan")
+                verb in openOrCallBack -> !app && (person || !word.startsWith("تەلەف") && !word.startsWith("telef"))
+                verb in iCall -> person || said.any { it in want }
+                else -> verb in youCall && said.any { w -> can.any { w.startsWith(it) } }
+            }
+        }
+        if (app) {
+            val someone = (0 until raw.size - 2).any { j -> said[j] in setOf("بۆ", "بو", "بە", "bo") && said[j + 1] !in linking && said[j + 2] in callNow }
+            return asks && (person || someone)
+        }
+        if (asks) return true
+        // The verb was misheard or not said: only a short "call word, to someone", and nothing that tells a story.
+        if (!numbered && said.size > 10 || before.any { it in longAgo } ||
+            (before + after.take(4)).any { it in told || it in refuse || it in being }
+        ) return false
+        if (person) return near.none { said[it] in openOrCallBack }
+        return i <= 1 && after.size in 2..3 && after.firstOrNull() in setOf("بە", "بۆ", "ب", "bo")
     }
 
     /** A reminder sentence belongs to Reminders, even if it mentions phoning or helping someone. */
@@ -93,7 +156,7 @@ object CallMatcher {
     // The word lists are written as [loose] leaves them: ر for ڕ, ل for ڵ, one و, Latin e i u without a hat.
 
     /** Help nouns, as prefixes: Sorani, Kurmanji, Badini. */
-    private val helpNouns = listOf("یارمەتی", "هاوکاری", "هاریکاری", "ئالیکاری", "alikar", "arikari")
+    private val helpNouns = listOf("یارمەتی", "هاوکاری", "هاریکاری", "ئالیکاری", "کۆمەک", "یارمتی", "یامەتی", "یارمەتێ", "ئاریکاری", "alikar", "arikari")
     private val cryNouns = listOf("فریا", "هاوار", "هەوار", "hawar", "hewar", "imdat", "ئیمدات")
     private val ambulanceNouns = listOf("ئیسعاف", "ئەمبولانس", "ambulans")
     /** "I fell": Sorani, Kurmanji, Badini, Southern Kurdish. */
@@ -144,7 +207,86 @@ object CallMatcher {
     private val thanks = setOf("سوپاس", "سوپاست", "دەستخۆش", "سپاس", "spas")
     private val you = setOf("تۆ", "تە", "هەوە", "ئێوە", "te", "we")
     private val linking = setOf("من", "مە", "خۆ", "بۆ", "زۆر", "زو", "min", "me", "xwe", "ji", "re", "bo", "zu")
-    private val reported = setOf("وتی", "گوتی", "گۆتی", "وتم", "گوتم", "گۆت", "got", "دەلێت", "دەلێ", "dibeje", "دبێژیت")
+
+    // When in doubt, ask (owner, 2026-12-22): a needless question costs one tap, a missed cry can cost a life.
+    // [judge] finds the cry. Only [clearlyOther] may take it back, and only with proof of another meaning. Port of iOS 42661c4.
+
+    /** Danger, pain, illness, a failing body, being alone or trapped. One such word and Help always asks. */
+    private val danger = listOf(
+        "ئاگر", "سوتا", "سوتێ", "دەسوت", "دسۆژ", "دزێ", "دزەک", "دزەکە", "هێرش", "لافاو", "روخا", "غاز", "کارەبا", "مار", "گیر", "داخرا", "ون",
+        "هەناس", "بێهن", "خنکا", "دەخنک", "خەندق", "دخەندق", "مردن", "مرم", "مرین", "دەمر", "دمر", "بمر", "نەمر", "کوشت", "دەترس", "ترسا",
+        "ئازارم", "ئازاری", "ئازار", "ژان", "دێش", "ئێش", "دئێش", "نەخۆش", "نەساخ", "خوێن", "خوین", "برین", "شکا", "شکەست", "جەلتە", "سەکتە", "هۆش", "بێهۆش", "فشار", "شەکر",
+        "دلم", "دلی", "دلێ", "سنگ", "سینگ", "سەرم", "سەری", "پشتم", "سکم", "قاچم", "پێم", "چاوم", "دەستم", "سر", "گێژ", "کەوت", "کەفت", "کەتم", "کەتی", "راکشا", "ناجول", "بجول",
+        "ناتوان", "نەشێم", "نەشیم", "نکارم", "نیکارم", "لێرە", "ڤێرە", "تەنیا", "نەوەش", "گنۆ", "خراو",
+        "agir", "sewit", "şewit", "dişewit", "bişewit", "dizek", "erisi", "êriş", "eris", "lehi", "gaz", "mar", "asi", "ase", "girti",
+        "nefes", "behn", "xeniq", "fetis", "bifetis", "dimir", "bimir", "mir", "kust", "kuşt", "ditirs", "tirs",
+        "es", "eş", "dies", "dieş", "nexwes", "nexweş", "xwin", "birin", "sikest", "şikest", "kriz", "qriz", "hise", "hişe", "bihus",
+        "dil", "sing", "sere", "piste", "pişte", "linge", "deste", "geji", "gej", "ket", "bikev", "erde", "nikar", "nikan", "vir", "bitene", "tene", "tune",
+    )
+    /** Help was given or sent, in more words than [gave]: only proof next to a named giver. */
+    private val given = gave + setOf("بدەین", "بکەین", "کرد", "کردوە", "نارد", "هنارت", "dide", "didin", "da", "daye", "kiriye", "şand")
+    /** The person speaks of themselves or their own: then it is not talk about others. */
+    private val mine = setOf("من", "مە", "ئەز", "خۆم", "min", "me", "ez", "xwe")
+
+    private fun String?.startsWithAny(prefixes: List<String>) = this != null && prefixes.any { this.startsWith(it) }
+
+    private fun inDanger(said: List<String>) = said.any { w ->
+        !w.startsWith("خوێند") && w != "ئازاردا" && danger.any { if (it.length > 2) w.startsWith(it) else w == it } // studying, "in March"
+    }
+
+    /** Only housework or lessons: "help me with the cooking". Not a place: «لە چێشتخانە» and "at work" can be where someone needs help. */
+    private val chores = listOf("چێشت", "لێنان", "وانە", "دەرس", "نوسین", "خوێندن", "پاککردن", "پاقژکرن", "ders", "cekirin", "çekirin", "paqijkirin")
+    private val aroundChores = setOf(
+        "لە", "د", "دا", "di", "de", "تکایە", "ژ", "کەرەما", "kerema", "dikari", "tu", "دەتوانیت", "دەتوانی", "ماڵ", "مال", "مالێ", "مالەوە", "مالدا", "male",
+    )
+
+    /** Nothing in the sentence but the request and a chore: "di karê malê de alîkariya min bike". */
+    private fun helpWithChores(said: List<String>): Boolean {
+        fun chore(i: Int) = said[i].startsWithAny(chores) && !said[i].startsWith("چێشتخان") ||
+            said[i] in setOf("کاری", "کارێ", "کارەکانی", "kare", "karen") && said.getOrNull(i + 1).startsWithAny(listOf("مال", "male"))
+        return said.indices.any(::chore) && said.indices.all { i ->
+            chore(i) || said[i] in aroundChores || said[i] in linking || said[i] in doIt || said[i].startsWithAny(helpNouns)
+        }
+    }
+
+    /** Proof that the help word at [i] means something else: a chore, an idiom, a helper, or help given to someone else. */
+    private fun clearlyOther(said: List<String>, raw: List<String>, i: Int): Boolean {
+        if (helpWithChores(said)) return true
+        val word = said[i]
+        val before = said.subList(0, i)
+        val after = said.subList(i + 1, said.size)
+        if (before.lastOrNull() == "deste" && after.firstOrNull() == "direji") return true // "she lent me a helping hand"
+        if (inDanger(before + after)) return false
+        if (word in fell || word in hasFallen || word in iFell) {
+            val worried = after.take(3).any { it.startsWithAny(listOf("fikar", "xem", "guman", "فکر", "خەم", "گومان")) }
+            val pity = before.lastOrNull() == "ber" || before.takeLast(2) == listOf("ber", "te") // "ez li ber te ketim"
+            return worried || pity || after.firstOrNull() in setOf("reya", "رێیا", "رێکا") ||
+                before.lastOrNull() == "دەست" && word !in iFell // «دەستی کەوتووە»: got something
+        }
+        val own = said.indices.any { said[it] in mine || role(raw[it]) != null }
+        // "We will help the villagers", "we should help the poor", "they had asked for help".
+        if (i > 1 && said[i - 2] in setOf("em", "ez", "ئەم", "ئەز") && said[i - 1] in setOf("e", "دێ") && after.size > 1) return true
+        if (!own && "پێویستە" in before && after.size > 1 && said.last() in setOf("بدەین", "بکەین")) return true
+        if (before.lastOrNull() == "داوای" && after.any { it.startsWith("کردبو") }) return true
+        val helping = word.startsWithAny(helpNouns)
+        if (!helping && !word.startsWithAny(cryNouns) || said.size <= 2 ||
+            said.any { it in need || it in doIt || misheardDo(it) || it.startsWith("پێویستی") } || word.endsWith("م") || word.endsWith("مان")
+        ) return false
+        val isTalk = said.last() in setOf("e", "ye", "in", "ne", "bu", "bun", "بو", "بون", "باشە", "باشترە")
+        // Other words made from it: a helper, helping people, an assistant.
+        if ("یەکان" in word) return true
+        if (word.startsWithAny(listOf("یارمەتیدەر", "یارمەتیدان")) && !own) return true
+        if (helping && word in setOf("alikar", "alikare", "alikaren") && isTalk && !own) return true
+        // Help that someone gave: the giver is named before it, the verb ends the sentence.
+        val polite = setOf("تکایە", "برادەر", "خێرا", "زو", "ئای", "ئەی", "تۆ", "خوا", "lawo", "zu", "ox", "ji", "kerema", "کەرەما", "ژ")
+        val giver = before.any { it !in polite }
+        if (helping && giver && !own && (after.drop(1).take(4).any { it in given } || said.last() in given)) return true
+        // "Helping the villagers is good": in Kurmanji and Badini the next word says whose help.
+        if (helping && (word.endsWith("iya") || word.endsWith("ریا")) && isTalk && after.size > 2 && after.none { it in mine }) return true
+        // One word in long speech about others.
+        val first = own || said.any { it.length > 3 && it.endsWith("م") && it !in setOf("بەلام", "سێیەم", "سیستەم", "بەرهەم", "سەردەم") }
+        return !first && i > 1 && said.size > 14
+    }
 
     fun loose(word: String) = listOf("ڕ" to "ر", "ڵ" to "ل", "وو" to "و", "ê" to "e", "î" to "i", "û" to "u")
         .fold(word) { w, (from, to) -> w.replace(from, to) }
@@ -153,24 +295,35 @@ object CallMatcher {
 
     fun isHelp(text: String): Boolean = help(text) != Help.NONE
 
+    /** While the Help question is open, anything that may be another cry keeps it open: also a word of danger alone. */
+    fun isCry(text: String): Boolean {
+        if (isReminder(text)) return false
+        val raw = words(text)
+        val said = raw.map(::loose)
+        return inDanger(said) || said.indices.any { judge(said, raw, it) != Help.NONE }
+    }
+
     /** Help that opens the Help question. "Help me call my son" is a call to the son instead. */
     fun asksForHelp(text: String): Boolean = isHelp(text) && !helpToCall(text)
 
     /** Said again while the Help question is open, it calls: so only words that can't be ordinary talk. */
     fun isClearHelp(text: String): Boolean {
         val said = words(text).map(::loose)
-        return help(text) == Help.CLEAR && said.none { it in refuse || it in reported } && words(text).none { it in noWords }
+        return help(text) == Help.CLEAR && said.none { it in refuse || it in callReported || it == "وتم" || it == "گوتم" } && words(text).none { it in noWords }
     }
 
     private fun help(text: String): Help {
         if (isReminder(text)) return Help.NONE
         val raw = words(text)
         val said = raw.map(::loose)
-        return said.indices.maxOfOrNull { help(said, raw, it) } ?: Help.NONE
+        return said.indices.maxOfOrNull { i ->
+            val found = judge(said, raw, i)
+            if (found != Help.NONE && clearlyOther(said, raw, i)) Help.NONE else found
+        } ?: Help.NONE
     }
 
     /** What the word at [i] says about help, judged by the words around it. */
-    private fun help(said: List<String>, raw: List<String>, i: Int): Help {
+    private fun judge(said: List<String>, raw: List<String>, i: Int): Help {
         val word = said[i]
         val before = said.subList(0, i)
         val after = said.subList(i + 1, said.size)
@@ -201,6 +354,15 @@ object CallMatcher {
             return if (body && !early) Help.CLEAR else Help.NONE
         }
 
+        // «ڕزگارم بکەن», "min xilas bikin", «بە هانامەوە وەرن».
+        if (starts(listOf("رزگار", "خەلاس", "rizgar", "xilas"))) {
+            val me = setOf("من", "مە", "min", "me")
+            val us = word.endsWith("م") || word.endsWith("مان") || before.lastOrNull() in me || after.firstOrNull() in me
+            val work = before.any { it.startsWithAny("kar", "کار") } // "finish my work"
+            return if (us && !work && after.take(2).any { it in doIt || misheardDo(it) || it in setOf("کە", "کەن", "ke", "kin") }) Help.CLEAR else Help.NONE
+        }
+        if (word.startsWith("هانا")) return if (after.take(2).any { it.startsWithAny("وەر", "بێن", "were") }) Help.CLEAR else Help.NONE
+
         val ambulance = starts(ambulanceNouns)
         val helping = starts(helpNouns)
         if (!ambulance && !helping && !starts(cryNouns)) return Help.NONE
@@ -217,7 +379,8 @@ object CallMatcher {
             return if (!shouting && (toMe || ambulance || after.firstOrNull() == verb)) Help.CLEAR else Help.LIKELY
         }
         if (before.lastOrNull() in setOf("داوای", "daxwaza") && verb in setOf("دەکەم", "ئەکەم", "دکەم", "dikim")) return Help.LIKELY
-        if (verb in refuse || verb in told || (rest.size == 2 && rest[1] in gave)) return Help.NONE
+        // «یارمەتی پیاوەکەم دا» is a story, «یارمەتی باوکم سەکتەی دا» is not.
+        if (verb in refuse || verb in told || (rest.size == 2 && rest[1] in gave && !inDanger(listOf(verb)))) return Help.NONE
         if (verb == "ne" && rest.size > 1 && rest[1] in need) return Help.NONE
         if ((verb in need || verb == "پێویست") && rest.size > 1 && rest[1] in refuse) return Help.NONE
         // "I don't want your help", "no need to help me", "ne hewce ye".
@@ -238,8 +401,9 @@ object CallMatcher {
     /** A call to someone named in a cry: «یارمەتیم بدە پەیوەندی بە کوڕەکەم بکەم». «دایکم کەوتووە زەنگ بۆ ئیسعاف بدە» names no one to call. */
     private fun helpToCall(text: String): Boolean {
         val raw = words(text)
-        if (isCall(text) && callsHawar(raw)) return true
-        if (!isCall(text) || raw.any { w -> ambulanceNouns.any { loose(w).startsWith(it) } }) return false
+        if (!isCall(text)) return false
+        if (callsHawar(raw)) return true
+        if (raw.any { w -> ambulanceNouns.any { loose(w).startsWith(it) } }) return false
         if (number(text) != null || says112(text)) return true
         fun calls(i: Int) = i >= 0 && callWords.any { raw[i].startsWith(normalize(it)) }
         return raw.indices.any { i ->

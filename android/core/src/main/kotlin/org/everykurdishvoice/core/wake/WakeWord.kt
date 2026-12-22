@@ -56,22 +56,6 @@ object WakeWord {
         }
         return row[b.length]
     }
-
-    /** With a price for every letter heard as another, and for every letter lost or added. Letters as [Letters.characters] gives them. */
-    internal fun distance(a: List<String>, b: List<String>, swap: (String, String) -> Double, drop: (String) -> Double): Double {
-        val row = DoubleArray(b.size + 1)
-        for (j in b.indices) row[j + 1] = row[j] + drop(b[j])
-        for (x in a) {
-            var previous = row[0]
-            row[0] += drop(x)
-            for ((j, y) in b.withIndex()) {
-                val above = row[j + 1]
-                row[j + 1] = minOf(row[j + 1] + drop(x), row[j] + drop(y), previous + swap(x, y))
-                previous = above
-            }
-        }
-        return row[b.size]
-    }
 }
 
 /**

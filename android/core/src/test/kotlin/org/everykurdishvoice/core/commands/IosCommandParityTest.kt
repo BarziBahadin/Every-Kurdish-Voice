@@ -54,7 +54,7 @@ class IosCommandParityTest {
 
     @Test fun `the iOS commands have not changed since the export`() {
         val folder = File("../../ios/EveryKurdishVoice")
-        assumeTrue(File(folder, "VoiceCommand.swift").let { it.isFile && "sendHowAreYou" in it.readText() }, "the iPhone's new commands are not in this branch")
+        assumeTrue(folder.isDirectory, "no iOS code next to this project")
         for ((name, hash) in ios.sources) {
             val here = MessageDigest.getInstance("SHA-256").digest(File(folder, name).readBytes()).joinToString("") { "%02x".format(it) }
             assertEquals(hash, here, "$name changed on iOS: bring the change to Android, then run android/tools/command-export/export.sh")

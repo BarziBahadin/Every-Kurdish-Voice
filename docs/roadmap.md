@@ -12,7 +12,7 @@ Updated 22 December 2026. This page is the single plan. Finished work is in the 
 - **New on 22 December:** a calmer design, sliders for text and button size, a new app icon, reminders that warn when the phone would hide or mute them, acting on corrected text, misheard numbers and reminders, a family reset, and Search Google after a tap. The timer, the sliders and refusing a call were checked by hand on the iPhone; the rest was not.
 - **The faults from the audit are fixed in the iPhone code.** The [audit of 22 December](audit-2026-12-22.md) found problems with Help, calls, reminders, «برادەر» and privacy. Steps 1 to 7 below fixed them, and three reviews followed.
 - **It isn't ready to rely on yet.** On 22 December, all Mac tests pass and the iPhone app builds. A first phone run of an earlier build that day passed (live words, commands, Stop), but Help, placing a call, «برادەر» with a TV and battery are not checked on the phone. One gap is known and left for now: a cry for help beside "remind me" only sets a reminder.
-- **Android is close behind.** It has the audit fixes, the new design, the sliders and 213 commands, and has had one short trial on a real phone. It still needs the iPhone's newest rules for calls, Help and reminders; one of its tests fails on purpose until then.
+- **Android is close behind.** It has the audit fixes, the new design, the sliders, 213 commands and the iPhone's rules for calls, Help, answers and reminders. All its tests pass. It has had one short trial on a real phone, before those newest rules.
 - **The competition version is frozen** as tag `entry-v1`. Work since then is not part of it.
 
 How accurate and fast it is: [Results](entry/RESULTS.md).
@@ -32,9 +32,9 @@ The owner approved this plan on 22 December. Each step has a brief with its own 
 | 5. Easier to use | [Home and hints](../.scratch/finish-app/issues/05-easier-to-use.md) | One tap goes home, and the app says what it understands | Code done, phone check open |
 | 6. «برادەر» | [Wake word](../.scratch/finish-app/issues/06-wake-word.md) | It answers with a TV on | Code done, phone check open |
 | 7. Privacy | [Privacy and storage](../.scratch/finish-app/issues/07-privacy-and-storage.md) | One button deletes everything, and damaged files are kept | Code done, phone check open |
-| 8. Android | [Android](../.scratch/finish-app/issues/08-android.md) | It matches the iPhone app | In progress |
+| 8. Android | [Android](../.scratch/finish-app/issues/08-android.md) | It matches the iPhone app | Code done, phone check open |
 
-**Paused half-way:** "Did you mean?" (up to three nearest commands as buttons when the app doesn't understand), four small command faults, more ways to say who to call, and the newest rules on Android.
+**Paused half-way:** "Did you mean?" (up to three nearest commands as buttons when the app doesn't understand), four small command faults, and more ways to say who to call (then on Android too).
 
 **Also in progress: everyday wordings.** Add more ways to ask for each command, Hawrami first. The [benchmark](../.scratch/voice-commands/benchmark/README.md) measures it; its sentences must never be copied into the app.
 

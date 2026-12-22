@@ -1,10 +1,16 @@
 package org.everykurdishvoice.core.calling
 
 import kotlinx.coroutines.runBlocking
+import org.everykurdishvoice.core.calling.HelpSentences.askedBefore
+import org.everykurdishvoice.core.calling.HelpSentences.danger
+import org.everykurdishvoice.core.calling.HelpSentences.finished
+import org.everykurdishvoice.core.calling.HelpSentences.newCries
 import org.everykurdishvoice.core.calling.SafetySentences.cries
 import org.everykurdishvoice.core.calling.SafetySentences.moreCries
 import org.everykurdishvoice.core.calling.SafetySentences.moreTalk
+import org.everykurdishvoice.core.calling.SafetySentences.noCalls
 import org.everykurdishvoice.core.calling.SafetySentences.notYes
+import org.everykurdishvoice.core.calling.SafetySentences.realCalls
 import org.everykurdishvoice.core.calling.SafetySentences.talk
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -47,6 +53,61 @@ class CallSafetyTest {
     }
 
     @Test
+    fun `a call needs a real request`() {
+        assertTrue(realCalls.filterNot { CallMatcher.isCall(it) }.isEmpty(), "a call: ${realCalls.filterNot { CallMatcher.isCall(it) }}")
+        assertTrue(noCalls.filter { CallMatcher.isCall(it) }.isEmpty(), "not a call: ${noCalls.filter { CallMatcher.isCall(it) }}")
+    }
+
+    /** Found by the safety review of the new iOS Help rules (2026-12-22): they must keep asking. */
+    @Test
+    fun `cries the new iOS rules missed still ask`() {
+        for (text in listOf("ez ê bimirim, alîkarî", "یارمەتیم بدە لە چێشتخانە", "یارمەتی دایکم جەڵتەی کرد")) {
+            assertTrue(CallMatcher.isHelp(text) && CallMatcher.asksForHelp(text), "asks for help: $text")
+        }
+    }
+
+    /** The iPhone (d2ea066) needs a request verb it knows for a name from Contacts. Its newer rule for names isn't in this code yet. */
+    @Test
+    fun `a person named in Contacts is called only with a verb the iPhone knows`() {
+        val azad = Person("ئازاد", "0750333")
+        val azadLatin = Person("Azad", "0750444")
+        for ((text, who) in listOf("پەیوەندی بە ئازاد بکە" to azad, "telefonî Azad bike" to azadLatin, "پەیوەندی بگرە بە ئازادەوە" to null, "li Azad bigere" to null)) {
+            val calls = CallConversation(book = FamilyBook(), contacts = { listOf(azad, azadLatin) }, clock = { 0L }, unlocked = { true }, callsDirectly = { true })
+            val reply = runBlocking { calls.receive(text) }
+            assertTrue(reply.handled == (who != null) && calls.pending == who && reply.dial == null, "asks to call ${who?.name}: $text ${reply.message}")
+        }
+        assertFalse(CallMatcher.isCall("li baxçe bigere"), "no one named")
+    }
+
+    /** iOS 42661c4: when in doubt, ask. Every cry the older rules asked about, and the new ones. */
+    @Test
+    fun `every cry that asked before still asks`() {
+        val missed = (askedBefore + newCries).filterNot(CallMatcher::asksForHelp)
+        assertTrue(missed.isEmpty(), "still asks (${missed.size}): $missed")
+        assertTrue(finished.none(CallMatcher::isHelp), "finished, not rescued: ${finished.filter(CallMatcher::isHelp)}")
+        for (text in askedBefore + newCries) {
+            val phone = Phone()
+            phone.say("پەیوەندی بە دایکم بکە"); phone.say(text)
+            assertTrue(phone.dialled.isEmpty() && phone.calls.pending == helper, "Help question over call Mum: $text")
+        }
+    }
+
+    /** With the Help question open, another cry never closes it, whether it is understood as one or only names the danger. */
+    @Test
+    fun `another cry keeps the help question open`() {
+        for (text in askedBefore + newCries + danger) {
+            val phone = Phone()
+            phone.say("یارمەتی"); phone.say(text)
+            assertTrue(phone.dialled == listOf("0750555") || phone.dialled.isEmpty() && phone.calls.pending == helper, "Help stays open: $text")
+        }
+        for (text in listOf("نەخێر", "نا", "na")) {
+            val phone = Phone()
+            phone.say("یارمەتی"); phone.say(text)
+            assertTrue(phone.dialled.isEmpty() && !phone.calls.waiting, "no closes Help: $text")
+        }
+    }
+
+    @Test
     fun `one strict yes`() {
         listOf(
             "بەڵێ", "بەلێ", "بەڵێ پەیوەندی بکە", "ئەرێ", "erê", "belê", "بەڵێ بەڵێ", "بەڵێ تکایە", "erê telefon bike", "erê lê bigere", "ئەرێ تەلەفۆنێ بکە",
@@ -70,11 +131,15 @@ class CallSafetyTest {
 
     @Test
     fun `talk during any call question places no call and drops the question`() {
-        for (text in (talk + moreTalk + notYes).filter { CallMatcher.answer(it) == null && !CallMatcher.isCall(it) }) {
+        for (text in (talk + moreTalk + noCalls + notYes).filter { CallMatcher.answer(it) == null && !CallMatcher.isCall(it) }) {
             for (question in listOf("پەیوەندی بە دایکم بکە", "یارمەتی")) {
                 val phone = Phone()
                 phone.say(question)
                 val handled = phone.say(text)
+                if (question == "یارمەتی" && CallMatcher.isCry(text)) { // "yesterday I fell" may be a cry: the Help question stays, as on iOS
+                    assertTrue(phone.dialled.isEmpty() && phone.calls.pending == helper, "still asks after «$question»: $text")
+                    continue
+                }
                 assertTrue(phone.dialled.isEmpty() && !phone.calls.waiting && !handled, "talk is no yes after «$question»: $text")
             }
         }

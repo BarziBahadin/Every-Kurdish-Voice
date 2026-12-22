@@ -145,6 +145,8 @@ class MisheardNumbersTest {
             val fixed = SpokenTime.repair(s)
             check(fixed == s, "ordinary speech changed: «$s» → «$fixed»")
             check(ReminderParser.parse(fixed, now) == null, "ordinary speech became a reminder: «$s»")
+            val timed = (if (s.codePointAt(0) < 0x0600) "saet pênc " else "سەعات پێنج ") + s
+            check(ReminderParser.parse(SpokenTime.repair(timed), now) == null, "ordinary speech with a time became a reminder: «$timed»")
             val found = matcher.match(fixed)
             check(!(found is CommandResult.Run && found.match.spec.id == CommandId.SetTimer), "ordinary speech set a timer: «$s»")
             // As the title of a reminder with a clear time, nothing in it is a number to repair.

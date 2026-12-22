@@ -26,8 +26,8 @@ class IosParityTest {
     @Serializable private data class Result(
         val text: String, val kind: String, val matches: List<Match>, val first: Boolean, val beside: Boolean,
         val repaired: String, val numbers: List<String>, val seconds: Double? = null,
-        val help: Boolean, val asksForHelp: Boolean, val clearHelp: Boolean, val only112: Boolean, val answer: Boolean? = null, val roomAnswer: Boolean? = null,
-        val callingFirst: Boolean, val commandsAsked: Boolean, val reminder: Request? = null,
+        val help: Boolean, val cry: Boolean, val asksForHelp: Boolean, val clearHelp: Boolean, val only112: Boolean, val answer: Boolean? = null, val roomAnswer: Boolean? = null,
+        val callingFirst: Boolean, val call: Boolean, val knows: Boolean, val commandsAsked: Boolean, val reminder: Request? = null,
     )
     @Serializable private data class Export(val sources: Map<String, String>, val results: List<Result>)
 
@@ -42,14 +42,19 @@ class IosParityTest {
     }
 
     @Test fun `help, yes, no and 112 are heard the same`() = same("calling") { r ->
-        val here = listOf(CallMatcher.isHelp(r.text), CallMatcher.asksForHelp(r.text), CallMatcher.isClearHelp(r.text), CallMatcher.isOnly112(r.text), CallMatcher.answer(r.text), CallMatcher.roomAnswer(r.text))
-        val there = listOf(r.help, r.asksForHelp, r.clearHelp, r.only112, r.answer, r.roomAnswer)
-        if (here == there) null else "help, asks, clear, 112, yes: $here, iOS $there"
+        val here = listOf(CallMatcher.isHelp(r.text), CallMatcher.isCry(r.text), CallMatcher.asksForHelp(r.text), CallMatcher.isClearHelp(r.text), CallMatcher.isOnly112(r.text), CallMatcher.answer(r.text), CallMatcher.roomAnswer(r.text))
+        val there = listOf(r.help, r.cry, r.asksForHelp, r.clearHelp, r.only112, r.answer, r.roomAnswer)
+        if (here == there) null else "help, cry, asks, clear, 112, yes: $here, iOS $there"
     }
 
     @Test fun `help and calls reach calling the same`() = same("calling first") { r ->
         val here = callingFirst(r.text, callWaiting = false, now = now) { answers.peek(it, now) != null }
         if (here == r.callingFirst) null else "calling: $here, iOS ${r.callingFirst}"
+    }
+
+    @Test fun `calls and fixed answers are the same`() = same("call or answer") { r ->
+        val here = CallMatcher.isCall(r.text) to (answers.peek(r.text, now) != null)
+        if (here == r.call to r.knows) null else "call, answer: $here, iOS ${r.call to r.knows}"
     }
 
     @Test fun `reminders get the same date, repeat, title and other times`() = same("reminder") { r ->

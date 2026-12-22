@@ -138,8 +138,8 @@ object ReminderParser {
         repeat(2) {
             if (w.isNotEmpty() && w.length <= 2 && w.all { it.isDigit() }) return w.fold(0) { acc, c -> acc * 10 + c.digitToInt() }
             numberWords[w]?.let { return it }
-            // ezafe or case ending: «٥ی», «پێنجی», "pence", "saet 8an"
-            if (w.length > 2 && w.endsWith("an") && w != "caran") { w = w.dropLast(2); return@repeat }
+            // ezafe or case ending: «٥ی», «پێنجی», "pence", "saet 8an"; "cilan" is clothes
+            if (w.length > 2 && w.endsWith("an") && w != "caran" && w != "cilan") { w = w.dropLast(2); return@repeat }
             if (w.length <= 1 || w.last() !in "یێەea") return null
             w = w.dropLast(1)
         }
@@ -752,7 +752,7 @@ object ReminderParser {
                         if (!named && n <= 12) doubt = true // «سەعات هەشت و چوار»: 8:04, or 8 and 4?
                         minute = n
                         k += if (named) 3 else 2
-                    }
+                    } else if (free(k + 1) != null && SpokenTime.maybePart(raw[k + 1])) doubt = true // "şeş û çarik": a quarter past?
                 }
             } else if (said.second == null) {
                 val a = free(k)

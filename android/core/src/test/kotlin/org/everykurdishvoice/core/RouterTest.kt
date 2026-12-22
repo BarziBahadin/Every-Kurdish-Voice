@@ -222,6 +222,17 @@ class RouterTest {
         }
     }
 
+    /** iOS 42661c4: «دڵم دێشێت» never opens an app or a command over the Help question. */
+    @Test
+    fun `a cry keeps the help question over a command`() {
+        for (text in listOf("دڵم زۆر دێشێت", "سەرم زۆر دێشێت", "خوێنم لێ دێت", "ماڵەکەمان دەسووتێت", "dilê min pir diêşe", "serê min diêşe", "گڵۆپەکە هەڵکە ئاگر")) {
+            say("یارمەتی")
+            say(text)
+            assertTrue(router.calls.pending?.phone == "112" && !router.commands.waiting && phone.opened.isEmpty(), "Help stays open: $text")
+            router.clear()
+        }
+    }
+
     @Test
     fun `talk is no yes to a message question`() {
         for (text in listOf("ئێستا هەوا باشە", "تەلەڤیزیۆنەکە کپ بکە", "باشە هەوا چۆنە", "ئەرێ دایکم هات")) {

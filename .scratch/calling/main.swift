@@ -3,6 +3,13 @@
 import Foundation
 /// Never the real family file.
 let noBook = FileManager.default.temporaryDirectory.appendingPathComponent("ekv-calling-\(UUID())/family.json")
+/// No test may reach the Mac's own Contacts: on a fresh Mac, such as GitHub's, macOS would ask for permission and wait for ever.
+@MainActor func testCalling(file: URL, old: UserDefaults = .standard) -> Calling {
+    let calling = Calling(file: file, old: old)
+    calling.loadContacts = { contactsReached += 1; return nil }; calling.contactsNeverAsked = { false }
+    return calling
+}
+nonisolated(unsafe) var contactsReached = 0
 let book = [
     Person(name: "دایکم", phone: "1"), Person(name: "Baba", phone: "2"), Person(name: "کوڕەکەم ئارام", phone: "3"),
     Person(name: "کچەکەم", phone: "4"), Person(name: "خوشکم", phone: "5"), Person(name: "Bira Rêbîn", phone: "6"),
@@ -153,7 +160,7 @@ let flows: [(Bool, [String], String?)] = [
 ]
 for (hasEmergency, turns, want) in flows {
     let got: String? = await MainActor.run {
-        let calling = Calling(file: noBook)
+        let calling = testCalling(file: noBook)
         calling.book = family
         if !hasEmergency { calling.book.emergency = nil }
         return calling
@@ -178,7 +185,7 @@ let reviewFlows: [(Bool, [String], String?)] = [
 ]
 for (hasEmergency, turns, want) in reviewFlows {
     let got: String? = await MainActor.run {
-        let calling = Calling(file: noBook); calling.book = family
+        let calling = testCalling(file: noBook); calling.book = family
         if !hasEmergency { calling.book.emergency = nil }
         return calling
     }.run(turns)
@@ -189,7 +196,7 @@ if CallMatcher.says112("07501121234") { failed += 1; print("FAIL 112 inside a lo
 // 2. WhatsApp that won't open: say so, and place no phone call. (WhatsApp is a Settings switch, off by default.)
 UserDefaults.standard.set(true, forKey: Calling.whatsAppKey)
 let whatsAppFailed: (String?, String) = await MainActor.run {
-    let calling = Calling(file: noBook); calling.book = family
+    let calling = testCalling(file: noBook); calling.book = family
     calling.opener = { url, done in done(url.scheme != "whatsapp") }
     return calling
 }.runWithMessage(["لە واتساپ پەیوەندی بە کوڕەکەم بکە", "بەڵێ"])
@@ -200,11 +207,11 @@ if whatsAppFailed.0 != nil || !whatsAppFailed.1.contains("واتساپ") {
 // 3. Prayer time and reminders are not calls or emergencies; Calling leaves them to Reminders.
 for text in ["بانگی ئێوارە", "کەی بانگ دەدەن", "بیرم بخەرەوە یارمەتی دایکم بدەم",
              "بیرم بخەرەوە سبەی تەلەفۆن بۆ دایکم بکەم", "bîne bîra min ku telefonî diya xwe bikim"] {
-    let handled: Bool = await MainActor.run { Calling(file: noBook) }.handles(text)
+    let handled: Bool = await MainActor.run { testCalling(file: noBook) }.handles(text)
     if handled { failed += 1; print("FAIL should not be calling's", text) }
 }
 for text in ["بانگی دایکم بکە", "فریای دایکم کەون", "یارمەتی"] {
-    let handled: Bool = await MainActor.run { () -> Calling in let c = Calling(file: noBook); c.book = family; return c }.handles(text)
+    let handled: Bool = await MainActor.run { () -> Calling in let c = testCalling(file: noBook); c.book = family; return c }.handles(text)
     if !handled { failed += 1; print("FAIL should be calling's", text) }
 }
 
@@ -258,7 +265,7 @@ do {
         expect(family.save(to: bookFile), "saved")
         // Not unlocked since the phone started: the file is there but can't be read.
         mode(0, bookFile)
-        let locked = Calling(file: bookFile, old: old)
+        let locked = testCalling(file: bookFile, old: old)
         expect(locked.book == FamilyBook() && !locked.save(her) && !locked.hasDamagedBook, "unreadable is not damaged, and nothing is saved over it")
         mode(0o600, bookFile)
         expect(locked.book == family, "after unlocking the family is back")
@@ -270,26 +277,26 @@ do {
         expect(FamilyBook.load(from: bookFile, old: old) == family, "on the phone too")
 
         try! Data("{\"roles\":[\"son\"".utf8).write(to: bookFile)
-        let damaged = Calling(file: bookFile, old: old)
+        let damaged = testCalling(file: bookFile, old: old)
         expect(damaged.book == FamilyBook() && damaged.hasDamagedBook, "a damaged file: empty, and the setup screen can say so")
-        expect(damaged.save(family) && Calling(file: bookFile, old: old).book == family, "linked again")
+        expect(damaged.save(family) && testCalling(file: bookFile, old: old).book == family, "linked again")
         let aside = names().filter { $0.contains("damaged") }
         expect(aside.count == 1 && (try? String(contentsOf: folder.appendingPathComponent(aside[0]), encoding: .utf8)) == "{\"roles\":[\"son\"", "the damaged copy is kept as it was")
-        expect(Calling(file: bookFile, old: old).hasDamagedBook, "still told after a restart")
+        expect(testCalling(file: bookFile, old: old).hasDamagedBook, "still told after a restart")
         expect(damaged.deleteDamagedBook() && !damaged.hasDamagedBook && names() == ["family.json"], "until the family deletes the copy")
 
         // Before 2026-12-14 the book was in UserDefaults.
         try! files.removeItem(at: bookFile)
         old.set(try! JSONEncoder().encode(her), forKey: "familyBook")
         mode(0o500, folder)
-        expect(Calling(file: bookFile, old: old).book == her && old.data(forKey: "familyBook") != nil, "full phone: the old copy stays until the new one is saved")
+        expect(testCalling(file: bookFile, old: old).book == her && old.data(forKey: "familyBook") != nil, "full phone: the old copy stays until the new one is saved")
         mode(0o700, folder)
-        expect(Calling(file: bookFile, old: old).book == her && old.data(forKey: "familyBook") == nil && names() == ["family.json"], "then it moves")
+        expect(testCalling(file: bookFile, old: old).book == her && old.data(forKey: "familyBook") == nil && names() == ["family.json"], "then it moves")
 
         // Delete everything.
         old.set(try! JSONEncoder().encode(her), forKey: "familyBook")
         try! Data("x".utf8).write(to: folder.appendingPathComponent("family.json.damaged-1"))
-        let calling = Calling(file: bookFile, old: old)
+        let calling = testCalling(file: bookFile, old: old)
         calling.unlocked = { true }
         calling.confirm(son)
         expect(calling.deleteAll() && names().isEmpty && old.data(forKey: "familyBook") == nil, "delete all: file, damaged copy and old copy")
@@ -514,7 +521,7 @@ for text in ["ne baş im", "ez ne baş im", "ئەز نە باشم", "باش نی
 @MainActor final class PretendPhone {
     var opened: [String] = [], opens = true, unlocked = true
     var spoken: [String] = []
-    let calling = Calling(file: noBook)
+    let calling = testCalling(file: noBook)
     init(emergency: Bool = true) {
         calling.book = FamilyBook()
         calling.book.link(Person(name: "دایکم", phone: "0750777"), as: .mother)

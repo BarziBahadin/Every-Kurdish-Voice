@@ -8,8 +8,10 @@ permissions:
 
 # Every runner here is a standard one, which is free for public repositories:
 # https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+# In a private copy, such as the team repository, they use up limited minutes, so every job is skipped there.
 jobs:
   scorer:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,6 +26,7 @@ jobs:
         run: python3 score.py results/kurmanji-ankara-2026-12-15/outputs.json --check 23.90% 61.50%
 
   swift:
+    if: ${{ !github.event.repository.private }}
     runs-on: xcode-27   # macOS 27 with Xcode 27: the actions test type-checks against the iOS 27 SDK
     timeout-minutes: 45
     strategy:
@@ -38,6 +41,7 @@ jobs:
       - run: .github/mac-tests.sh ${{ matrix.part }}
 
   android:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

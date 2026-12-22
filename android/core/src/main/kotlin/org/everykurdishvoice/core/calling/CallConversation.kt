@@ -51,6 +51,7 @@ class CallConversation(
 
     val waiting get() = pending != null || choices.isNotEmpty()
     val confirming get() = pending != null
+    val askingHelp get() = helpOffered
 
     fun clear() {
         pending = null
@@ -77,6 +78,10 @@ class CallConversation(
         }
         if (helpOffered && CallMatcher.isOnly112(text)) return agree(emergency)
         val person = pending
+        // «دڵم زۆر دێشێت» is no answer: ask again, never close the Help question on a cry.
+        if (askingHelp && person != null && CallMatcher.isCry(text) && CallMatcher.answer(text, person) == null && !CallMatcher.isCall(text)) {
+            return askForHelp().also { helpHeard = waiting }
+        }
         if (person != null) {
             // "Call 0750…" or "call Ahmed" while asked about Mum is a new request, not a yes to Mum.
             val newRequest = CallMatcher.isCall(text) &&

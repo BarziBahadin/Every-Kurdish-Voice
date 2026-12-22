@@ -1,6 +1,6 @@
 # Architecture
 
-Updated 22 December 2026. This describes the iPhone app. The Android version follows the same design but has only the live Sorani model and 213 of the 214 commands. The newest rules for calls, Help and reminders below are not in it yet, and Search Google opens the browser there ([android/](../android/README.md)).
+Updated 22 December 2026. This describes the iPhone app. The Android version follows the same design but has only the live Sorani model and 213 of the 214 commands. The rules for calls, Help, answers and reminders below are the same there, and tests compare them with the iPhone. Search Google opens the browser there ([android/](../android/README.md)).
 
 The app turns Kurdish speech into text on the phone. There is no server. The voice never leaves the phone.
 
